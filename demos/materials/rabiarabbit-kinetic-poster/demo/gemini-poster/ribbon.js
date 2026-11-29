@@ -1,199 +1,274 @@
 window.drawRibbon = (() => {
   const turn = Math.PI * 2;
-  const curves = [
-    [[130, 544], [148, 415], [378, 306], [566, 353]],
-    [[566, 353], [739, 396], [840, 524], [984, 611]],
-    [[984, 611], [1155, 715], [1368, 848], [1509, 820]],
-    [[1509, 820], [1633, 795], [1714, 751], [1703, 697]],
-    [[1703, 697], [1687, 618], [1514, 604], [1382, 618]],
-    [[1382, 618], [1200, 637], [1108, 561], [984, 611]],
-    [[984, 611], [792, 688], [595, 773], [397, 733]],
-    [[397, 733], [243, 702], [112, 673], [130, 544]]
-  ];
-  const subdivisions = 32;
-  const count = curves.length * subdivisions;
-  const samples = [];
-  for (let i = 0; i <= count; i++) {
-    const segment = Math.min(7, Math.floor(i / subdivisions));
-    const u = i / subdivisions - segment;
-    const v = 1 - u;
-    const [a, b, c, d] = curves[segment];
-    const position = axis => v**3*a[axis] + 3*v*v*u*b[axis] + 3*v*u*u*c[axis] + u**3*d[axis];
-    const tangent = axis => v*v*(b[axis]-a[axis]) + 2*v*u*(c[axis]-b[axis]) + u*u*(d[axis]-c[axis]);
-    const length = Math.hypot(tangent(0), tangent(1));
-    samples.push({
-      x: position(0), y: position(1),
-      tx: tangent(0) / length, ty: tangent(1) / length,
-      angle: i * turn / count
-    });
-  }
-
-  const silver = [
-    [0, 152, 240, 247], [.05, 63, 109, 163], [.14, 35, 54, 104],
-    [.21, 102, 184, 222], [.27, 223, 243, 244], [.30, 109, 171, 216],
-    [.42, 51, 75, 143], [.52, 85, 113, 198], [.63, 160, 166, 230],
-    [.71, 106, 107, 192], [.83, 58, 57, 134], [.92, 170, 151, 210],
-    [.965, 233, 226, 239], [1, 95, 128, 202]
-  ];
-  const stops = [35, 182, 300, 455, 606, 775, 930, 1045, 1175];
-  const opacity = [.72, .79, .83, .66, .66, .51, .35, .15, 0];
-  const gradientCache = new WeakMap();
-  const lanes = 46;
-  const wires = [-1.10, -1, -.87, -.68, -.46, -.24, 0, .23, .43, .64, .82, .93, 1, 1.13];
-
-  function material(ctx) {
-    if (gradientCache.has(ctx)) return gradientCache.get(ctx);
-    const bands = [];
-    for (let j = 0; j < lanes; j++) {
-      const f = (j + .5) / lanes;
-      const grad = ctx.createLinearGradient(stops[0], 0, stops.at(-1), 0);
-      stops.forEach((x, k) => {
-        const angle = x * .007 + .55;
-        const at = f + .148 * Math.sin(angle + f * 2) * Math.sin(f * Math.PI);
-        const right = silver.findIndex(p => p[0] >= at);
-        const lo = silver[Math.max(0, right - 1)], hi = silver[right];
-        const mix = (at - lo[0]) / (hi[0] - lo[0] || 1);
-        const rgb = [1, 2, 3].map(c => lo[c] * (1-mix) + hi[c] * mix);
-        rgb[0] += 55 * Math.sin(angle - .4) + 13 * Math.sin(f * 47 + k);
-        rgb[1] += 20 * Math.cos(angle - 1) - 12 * Math.sin(f * 27);
-        grad.addColorStop((x - stops[0]) / (stops.at(-1) - stops[0]),
-          `rgba(${rgb.map(c => Math.round(Math.max(0, Math.min(255, c)))).join(',')},${opacity[k]})`);
-      });
-      bands.push(grad);
+  const steps = 24;
+  const silver = '#E6EEFF';
+  const beams = [
+    {
+      label: 'TEXT', color: '#58B8FF', radius: 61,
+      path: [[-90,335],[110,128],[260,293],[375,379],[609,551],[750,537],[852,524],[945,511],[1000,512],[1098,534]]
+    },
+    {
+      label: 'VISION', color: '#668DFF', radius: 56,
+      path: [[-120,897],[143,879],[134,514],[368,482],[500,464],[685,623],[843,618],[918,616],[1028,581],[1078,570]]
+    },
+    {
+      label: 'AUDIO', color: '#8C6BFF', radius: 45, split: 2 * steps,
+      path: [[-98,585],[89,610],[201,305],[376,340],[477,359],[565,284],[700,356],[833,426],[876,582],[1057,610]]
+    },
+    {
+      label: 'CODE', color: '#B8A4FF', radius: 46, split: steps,
+      path: [[-125,499],[88,494],[84,736],[273,740],[439,745],[594,668],[732,642],[848,620],[928,607],[1038,646]]
     }
-    const threads = wires.map((f, j) => {
-      const grad = ctx.createLinearGradient(70, 0, 1715, 0);
-      const outer = Math.abs(f) > .95;
-      const cold = j % 4 === 1 || j % 4 === 2;
-      grad.addColorStop(0, outer ? '#b6dcf1b0' : '#cfd5ef16');
-      grad.addColorStop(.40, outer ? '#ffe8d59c' : '#e0c8fb15');
-      grad.addColorStop(.57, cold ? '#78d9fcbf' : '#a49bf59c');
-      grad.addColorStop(.76, cold ? '#4996ffec' : '#9866f8d9');
-      grad.addColorStop(.93, cold ? '#60dcfff3' : '#ba8affed');
-      grad.addColorStop(1, cold ? '#93e8fff3' : '#b397fff3');
-      return grad;
-    });
-    const ink = { bands, threads };
-    gradientCache.set(ctx, ink);
-    return ink;
+  ];
+
+  function pointOnCurve(path, i) {
+    const segment = Math.min(2, Math.floor(i / steps));
+    const [a, b, c, d] = path.slice(segment * 3, segment * 3 + 4);
+    const t = i / steps - segment, s = 1 - t;
+    const value = k => s**3*a[k] + 3*s*s*t*b[k] + 3*s*t*t*c[k] + t**3*d[k];
+    const slope = k => s*s*(b[k]-a[k]) + 2*s*t*(c[k]-b[k]) + t*t*(d[k]-c[k]);
+    const dx = slope(0), dy = slope(1), length = Math.hypot(dx, dy);
+    return { x: value(0), y: value(1), nx: -dy/length, ny: dx/length };
+  }
+  for (const beam of beams) {
+    beam.curve = Array.from({ length: 3 * steps + 1 }, (_, i) => pointOnCurve(beam.path, i));
   }
 
-  let currentPhase;
-  let sections;
-  function shape(phase) {
-    if (phase === currentPhase) return sections;
-    currentPhase = phase;
-    sections = samples.map(({x, y, tx, ty, angle: a}) => {
-      const left = Math.max(0, Math.min(1, (1170 - x) / 430));
-      const roll = .84 + .88 * Math.sin(a*3 - .8) + .23 * Math.cos(a*5 + phase);
-      const width = 38 + 26 * left + 13 * Math.cos(2*a + .8);
-      const normal = width * (.19 + .81 * Math.cos(roll));
-      const slant = width * .49 * Math.sin(roll);
-      const camber = 13 + 15 * left;
-      const drift = Math.sin(2*a + phase)*4.8 + Math.cos(3*a-phase)*2.3;
+  function glassMaterial(ctx, beam) {
+    const wash = ctx.createLinearGradient(-80, 0, 1110, 100);
+    wash.addColorStop(0, beam.color+'55');
+    wash.addColorStop(.14, beam.color);
+    wash.addColorStop(.39, beam.color+'55');
+    wash.addColorStop(.68, beam.color);
+    wash.addColorStop(.90, beam.color);
+    wash.addColorStop(1, beam.color);
+    const glint = ctx.createLinearGradient(-80, 0, 1090, 0);
+    glint.addColorStop(0, beam.color);
+    glint.addColorStop(.19, silver);
+    glint.addColorStop(.42, beam.color+'bf');
+    glint.addColorStop(.75, silver);
+    glint.addColorStop(.94, beam.color);
+    glint.addColorStop(1, silver);
+    return { wash, glint };
+  }
+
+  // Each cross-section rolls about the local tangent. The incidence points stay on the glass face.
+  function section(beam, channel, phase) {
+    return beam.curve.map(({ x, y, nx, ny }, i, curve) => {
+      const t = i / (curve.length - 1);
+      const lag = 7.1*t + channel*1.38;
+      const drift = (1 - t) * (11*Math.sin(phase-lag) + 3*Math.sin(2*phase+lag));
+      const roll = .72 + .94*Math.sin(lag) + .20*Math.sin(phase+lag);
+      const radius = 10 + beam.radius * (1 - t)**.58;
+      const breadth = radius * Math.cos(roll), depth = radius * Math.sin(roll);
       return {
-        x: x - ty*drift, y: y + tx*drift,
-        ax: -ty*normal + tx*slant, ay: tx*normal + ty*slant,
-        bx: -ty*Math.sin(roll)*camber, by: tx*Math.sin(roll)*camber
+        x: x + nx*drift, y: y + ny*drift,
+        ax: nx*breadth + ny*depth*.48, ay: ny*breadth - nx*depth*.48,
+        bx: nx*depth*.36, by: ny*depth*.36
       };
     });
-    return sections;
   }
-  function trace(ctx, frames, i, f, first = false) {
-    const s = frames[(i + count) % count];
-    const bow = 1 - f*f;
-    const x = s.x + s.ax*f + s.bx*bow, y = s.y + s.ay*f + s.by*bow;
+
+  function vertex(ctx, p, f, first) {
+    const arch = 1 - f*f;
+    const x = p.x + f*p.ax + arch*p.bx, y = p.y + f*p.ay + arch*p.by;
     if (first) ctx.moveTo(x, y);
     else ctx.lineTo(x, y);
   }
-  function strand(ctx, frames, begin, end, f) {
+
+  function strip(ctx, frames, start, end, low, high, fill, opacity) {
     ctx.beginPath();
-    trace(ctx, frames, begin, f, true);
-    for (let i = begin+1; i <= end; i++) trace(ctx, frames, i, f);
-    ctx.stroke();
+    for (let i = start; i <= end; i++) vertex(ctx, frames[i], low, i === start);
+    for (let i = end; i >= start; i--) vertex(ctx, frames[i], high, false);
+    ctx.closePath();
+    ctx.globalAlpha = opacity;
+    ctx.fillStyle = fill;
+    ctx.fill();
   }
-  function render(ctx, phase, front) {
-    const frames = shape(phase);
-    const {bands, threads} = material(ctx);
-    const begin = front ? count / 2 : 0;
-    const end = front ? count : count / 2;
-    const wireBegin = front ? begin : -7;
-    const wireEnd = front ? count+7 : end;
-    const foilBegin = front ? 5*subdivisions : wireBegin;
-    const foilEnd = front ? wireEnd : 3*subdivisions;
-    ctx.save();
-    ctx.lineJoin = 'round';
-    ctx.save();
-    // Both passes draw the continuous fold before a common pixel-aligned depth cut.
-    ctx.beginPath();
-    ctx.rect(0, front ? 544 : 0, 275, front ? 536 : 544);
-    ctx.rect(275, 0, 1645, 1080);
-    ctx.clip();
-    for (let j = 0; j < lanes; j++) {
-      const f = -1 + 2*j / lanes;
-      const next = Math.min(1, f + 2.5 / lanes);
-      ctx.fillStyle = bands[j];
+
+  function sheet(ctx, frames, start, end, beam, material, phase) {
+    strip(ctx, frames, start, end, -1, 1, material.wash, .34);
+    strip(ctx, frames, start, end, -.97, -.79, material.glint, .28);
+    strip(ctx, frames, start, end, -.56, -.19, beam.color+'55', .26);
+    strip(ctx, frames, start, end, -.10, .55, material.wash, .30);
+    const crest = .64 + .10*Math.sin(phase);
+    strip(ctx, frames, start, end, crest-.07, crest+.12, material.glint, .40);
+    strip(ctx, frames, start, end, crest+.01, crest+.045, silver, .65);
+    strip(ctx, frames, start, end, .90, 1, material.glint, .46);
+    // Longitudinal optical striae follow the curvature through both depth passes.
+    for (let j = 0; j <= 18; j++) {
+      const f = -1 + 2*j/18;
       ctx.beginPath();
-      trace(ctx, frames, foilBegin, f, true);
-      for (let i = foilBegin+1; i <= foilEnd; i++) trace(ctx, frames, i, f);
-      for (let i = foilEnd; i >= foilBegin; i--) trace(ctx, frames, i, next);
-      ctx.closePath();
+      for (let i = start; i <= end; i++) vertex(ctx, frames[i], f, i === start);
+      const edge = j === 0 || j === 18;
+      ctx.lineWidth = edge ? 1.55 : .7;
+      ctx.globalAlpha = edge ? .77 : .12 + .10*Math.cos(j*1.8)**2;
+      ctx.strokeStyle = material.glint;
+      ctx.stroke();
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  function polygon(ctx, points, fill, stroke, width = 1) {
+    ctx.beginPath();
+    points.forEach(([x, y], i) => i ? ctx.lineTo(x, y) : ctx.moveTo(x, y));
+    ctx.closePath();
+    if (fill) {
+      ctx.fillStyle = fill;
       ctx.fill();
     }
-    for (let j = 0; j < wires.length; j++) {
-      ctx.strokeStyle = threads[j];
-      ctx.lineWidth = j === 1 || j === 12 ? 1.9 : .95;
-      strand(ctx, frames, wireBegin, wireEnd, wires[j]);
-    }
-    ctx.restore();
-    for (let i = begin+1; i < end; i += 3) {
-      const level = Math.max(0, Math.min(1, (frames[i].x - 900) / 400));
-      if (!level) continue;
-      ctx.strokeStyle = `rgba(146,166,255,${level * (.18 + .17 * Math.cos(i*.24 + phase)**2)})`;
-      ctx.lineWidth = .8;
-      ctx.beginPath();
-      trace(ctx, frames, i, -1, true);
-      for (let j = 1; j <= 8; j++) trace(ctx, frames, i, -1 + j/4);
+    if (stroke) {
+      ctx.strokeStyle = stroke;
+      ctx.lineWidth = width;
       ctx.stroke();
     }
-    const travel = phase / turn;
-    for (let k = 0; k < 7; k++) {
-      const pos = ((travel + k/7 + .08) % 1 + 1) % 1 * count;
-      const head = Math.floor(pos), blend = pos - head;
-      const f = [-1, .64, -.46, 1.13, .23, -.87, .93][k];
-      const warm = k === 0 || k === 3 || k === 6;
-      const color = warm ? '255,203,116' : '118,241,255';
-      const trail = k % 2 === 0 ? 10 : 6;
-      for (let j = trail; j > 0; j--) {
-        const tail = (head - j + count) % count;
-        if (tail < begin || tail >= end) continue;
-        ctx.strokeStyle = `rgba(${color},${1 - (j - 1) / trail})`;
-        ctx.lineWidth = (warm ? 3.2 : 2.6) * (1 - (j - 1) / (trail+2));
-        strand(ctx, frames, tail, tail+1, f);
+  }
+
+  function line(ctx, a, b, color, width = 1) {
+    ctx.beginPath();
+    ctx.moveTo(...a);
+    ctx.lineTo(...b);
+    ctx.strokeStyle = color;
+    ctx.lineWidth = width;
+    ctx.stroke();
+  }
+
+  const stations = [[1160,618,36,54],[1238,660,46,79],[1341,688,50,90],
+    [1451,708,55,72],[1571,673,63,82],[1691,623,47,59]];
+  const inlets = [0, 1, 3, 2].map(i => beams[i]);
+  const outer = [inlets.map(beam => beam.path.at(-1)), ...stations.map(([x,y,w,h]) =>
+    [[x+13,y-h],[x+w,y-.23*h],[x-12,y+h],[x-w,y+.05*h]])];
+  const inner = outer.map(ring => {
+    const x = ring.reduce((sum, p) => sum + p[0], 0) / 4;
+    const y = ring.reduce((sum, p) => sum + p[1], 0) / 4;
+    return ring.map(([u,v]) => [x + (u-x)*.53, y + (v-y)*.53]);
+  });
+
+  function pulse(ctx, sections, lane, phase) {
+    const beam = inlets[lane];
+    const t = (phase/turn*3 + .23*lane) % 1;
+    const count = sections.length-1, head = t*count;
+    const at = u => {
+      const index = Math.min(count-1, Math.floor(u)), f = u-index;
+      const a = sections[index][lane], b = sections[index+1][lane];
+      return [a[0]+(b[0]-a[0])*f, a[1]+(b[1]-a[1])*f];
+    };
+    ctx.globalAlpha = Math.min(1, t*22, (1-t)*22);
+    const tail = Math.max(0, head-.36), p = at(head);
+    const path = new Path2D();
+    path.moveTo(...at(tail));
+    for (let k = Math.floor(tail)+1; k <= head; k++) path.lineTo(...sections[k][lane]);
+    path.lineTo(...p);
+    ctx.strokeStyle = beam.color + '40';
+    ctx.lineWidth = 7;
+    ctx.stroke(path);
+    ctx.strokeStyle = silver;
+    ctx.lineWidth = 2;
+    ctx.stroke(path);
+    ctx.fillStyle = silver;
+    ctx.fillRect(p[0]-2, p[1]-2, 4, 4);
+    ctx.globalAlpha = 1;
+  }
+
+  function truss(ctx, phase) {
+    for (const [layer, rings] of [inner, outer].entries()) {
+      for (let i = 1; i < rings.length; i++) {
+        const near = rings[i-1], far = rings[i];
+        for (let j = 0; j < 4; j++) {
+          const next = (j+1)%4, beam = inlets[j];
+          const alpha = layer ? '8a' : '4b';
+          polygon(ctx, [near[j], far[j], far[next]], layer && (j+i)%3 === 0 ? beam.color+'12' : null);
+          line(ctx, near[j], far[j], beam.color+alpha, layer ? 1.55 : .8);
+          line(ctx, near[j], far[next], beam.color+(layer ? '60' : '24'), .8);
+        }
+        polygon(ctx, far, null, layer ? silver+'80' : '#B8A4FF40', layer ? 1.15 : .8);
       }
-      if (head < begin || head >= end) continue;
-      const a = frames[head], b = frames[head+1], bow = 1-f*f;
-      const x = (a.x+a.ax*f+a.bx*bow)*(1-blend) + (b.x+b.ax*f+b.bx*bow)*blend;
-      const y = (a.y+a.ay*f+a.by*bow)*(1-blend) + (b.y+b.ay*f+b.by*bow)*blend;
-      ctx.strokeStyle = `rgb(${color})`;
-      ctx.lineWidth = warm ? 3.2 : 2.6;
-      ctx.beginPath();
-      trace(ctx, frames, head, f, true);
-      ctx.lineTo(x, y);
-      ctx.stroke();
-      const bloom = ctx.createRadialGradient(x,y,0,x,y,19);
-      bloom.addColorStop(0, `rgba(${color},.93)`);
-      bloom.addColorStop(.23, `rgba(${color},.42)`);
-      bloom.addColorStop(1, `rgba(${color},0)`);
-      ctx.fillStyle = bloom;
-      ctx.fillRect(x-19, y-19, 38, 38);
-      ctx.fillStyle = warm ? '#fff1c7' : '#e9ffff';
-      ctx.beginPath();
-      ctx.moveTo(x-7.5,y); ctx.lineTo(x-1.1,y-1.1); ctx.lineTo(x,y-6.5);
-      ctx.lineTo(x+1.1,y-1.1); ctx.lineTo(x+7.5,y); ctx.lineTo(x+1.1,y+1.1);
-      ctx.lineTo(x,y+6.5); ctx.lineTo(x-1.1,y+1.1); ctx.fill();
+      for (let j = 0; j < 4; j++) pulse(ctx, rings, j, phase + (layer ? 0 : turn*.12));
     }
+    for (const ring of outer.slice(1)) {
+      for (const [j, [x, y]] of ring.entries()) {
+        ctx.fillStyle = inlets[j].color;
+        ctx.fillRect(x-1.2,y-1.2,2.4,2.4);
+      }
+    }
+  }
+
+  function crystalFace(ctx, phase) {
+    const a = [1138,414], b = [1188,500], c = [1008,778], d = [945,686];
+    const coating = ctx.createLinearGradient(991,530,1130,615);
+    coating.addColorStop(0,'#58B8FF0d');
+    coating.addColorStop(.36,'#E6EEFF29');
+    coating.addColorStop(.44,'#8C6BFF33');
+    coating.addColorStop(.82,'#668DFF16');
+    coating.addColorStop(1,'#B8A4FF2c');
+    polygon(ctx,[a,b,c,d],coating,'#E6EEFFa4',1.25);
+    polygon(ctx,[a,[1147,421],[1196,506],b],'#B8A4FF2e','#E6EEFFbf');
+    polygon(ctx,[b,[1196,506],[1016,785],c],'#668DFF1d','#E6EEFF80');
+    line(ctx,d,a,'#E6EEFFbe',1.85);
+    line(ctx,[948,685],[1141,414],'#668DFF8c',1.3);
+    line(ctx,d,b,'#58B8FF4c');
+    line(ctx,a,c,'#E6EEFF30');
+    for (const beam of beams) {
+      const [x,y] = beam.path.at(-1);
+      const glow = ctx.createRadialGradient(x,y,0,x,y,30);
+      glow.addColorStop(0,silver+'bf');
+      glow.addColorStop(.16,beam.color+'55');
+      glow.addColorStop(1,beam.color+'00');
+      ctx.fillStyle = glow;
+      ctx.fillRect(x-30,y-30,60,60);
+      const reach = 7+2*Math.cos(phase+y);
+      line(ctx,[x-reach,y+reach*1.4],[x+reach,y-reach*1.4],silver,1.7);
+    }
+  }
+
+  function shard(ctx, x, y, size, angle, beam) {
+    ctx.save();
+    ctx.translate(x,y);
+    ctx.rotate(angle);
+    const a=[0,-size], b=[size*.28,-size*.13], c=[0,size], d=[-size*.28,size*.13];
+    polygon(ctx,[a,b,c,d],beam.color+'24',silver+'ba');
+    polygon(ctx,[a,b,c,[size*.07,0]],silver+'50');
+    line(ctx,a,[size*.07,0],silver+'a0');
     ctx.restore();
   }
-  return render;
+
+  const materials = new WeakMap();
+  let lastPhase, frames;
+  return function drawRibbon(ctx, phase, front) {
+    if (phase !== lastPhase) {
+      frames = beams.map((beam,i) => section(beam,i,phase));
+      lastPhase = phase;
+    }
+    if (!materials.has(ctx)) materials.set(ctx, beams.map(beam => glassMaterial(ctx, beam)));
+    const inks = materials.get(ctx);
+    ctx.save();
+    ctx.lineJoin = 'round';
+    for (const [i, beam] of beams.entries()) {
+      if (front && !beam.split) continue;
+      const span = frames[i], start = front ? beam.split : 0;
+      const end = (front ? undefined : beam.split) ?? span.length-1;
+      sheet(ctx,span,start,end,beam,inks[i],phase);
+      if (!front) {
+        const anchor = span[9];
+        const x = anchor.x, y = anchor.y - Math.abs(anchor.ay) - 13;
+        line(ctx,[x-15,y+3],[x-6,y+3],beam.color);
+        ctx.fillStyle = silver;
+        ctx.font = 'bold 12px Consolas, monospace';
+        ctx.fillText(beam.label,x,y+7);
+      }
+    }
+    if (front) {
+      for (const [i, index, offset, size] of [
+        [3,33,3,31],[3,39,-37,6],[2,57,-5,37],[2,61,31,8],
+        [2,55,-42,5],[3,43,43,8],[2,66,-24,7],[3,29,32,5]
+      ]) {
+        const p = frames[i][index], drift = Math.sin(phase+index);
+        shard(ctx,p.x+drift*5,p.y+offset+5*Math.cos(phase+index),size,.56+drift*.17,beams[i]);
+      }
+    } else {
+      truss(ctx, phase);
+      crystalFace(ctx, phase);
+    }
+    ctx.restore();
+  };
 })();

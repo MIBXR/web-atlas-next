@@ -1,5 +1,6 @@
 (() => {
-  const tau = Math.PI * 2;
+  const tau = 2 * Math.PI;
+  const ink = '#13285c';
 
   function surface(width, height) {
     const canvas = document.createElement('canvas');
@@ -9,344 +10,259 @@
   }
 
   function line(ctx, x1, y1, x2, y2, color, width = 1) {
-    ctx.strokeStyle = color;
-    ctx.lineWidth = width;
     ctx.beginPath();
     ctx.moveTo(x1, y1);
     ctx.lineTo(x2, y2);
-    ctx.stroke();
-  }
-
-  function arc(ctx, x, y, radius, start, end, color, width = 1) {
     ctx.strokeStyle = color;
     ctx.lineWidth = width;
-    ctx.beginPath();
-    ctx.arc(x, y, radius, start, end);
     ctx.stroke();
   }
 
-  function star(ctx, x, y, width, height, color) {
-    ctx.fillStyle = color;
+  function ring(ctx, x, y, r, color, width = 1, start = 0, end = tau) {
     ctx.beginPath();
-    ctx.moveTo(x - width, y);
-    ctx.lineTo(x - 1.25, y - 1.25);
-    ctx.lineTo(x, y - height);
-    ctx.lineTo(x + 1.25, y - 1.25);
-    ctx.lineTo(x + width, y);
-    ctx.lineTo(x + 1.25, y + 1.25);
-    ctx.lineTo(x, y + height);
-    ctx.lineTo(x - 1.25, y + 1.25);
-    ctx.closePath();
+    ctx.arc(x, y, r, start, end);
+    ctx.strokeStyle = color;
+    ctx.lineWidth = width;
+    ctx.stroke();
+  }
+
+  function disc(ctx, x, y, radius, fill) {
+    ctx.beginPath();
+    ctx.arc(x, y, radius, 0, tau);
+    ctx.fillStyle = fill;
     ctx.fill();
   }
 
-  let seed = 67105;
-  function random() {
-    seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
-    return seed / 4294967296;
-  }
-
-  const samples = Float32Array.from({ length: 16384 }, random);
-  function noise(x, y) {
-    const ix = Math.floor(x), iy = Math.floor(y);
-    const fx = x - ix, fy = y - iy;
-    const u = fx * fx * (3 - 2 * fx), v = fy * fy * (3 - 2 * fy);
-    const a = (iy & 127) << 7, b = ((iy + 1) & 127) << 7;
-    const l = ix & 127, r = (ix + 1) & 127;
-    return (1 - v) * (samples[a + l] * (1 - u) + samples[a + r] * u)
-      + v * (samples[b + l] * (1 - u) + samples[b + r] * u);
-  }
-
-  function nightSky(size) {
-    const ctx = surface(size, size);
-    const pixels = ctx.createImageData(size, size);
-    let i = 0;
-    for (let y = 0; y < size; y++) {
-      for (let x = 0; x < size; x++) {
-        const u = x / size, v = y / size;
-        const broad = noise(u * 6, v * 6);
-        const dust = .50 * broad + .27 * noise(u * 14, v * 14)
-          + .15 * noise(u * 36, v * 36) + .08 * noise(u * 83, v * 83);
-        const band = v - .72 + .55 * u + .27 * (broad - .5);
-        const nebula = Math.exp(-45 * band * band) * dust * dust;
-        const haze = Math.exp(-5 * ((u - .27) ** 2 + (v - .5) ** 2));
-        pixels.data[i++] = 4 + 24 * nebula + 6 * haze + 3 * dust;
-        pixels.data[i++] = 12 + 77 * nebula + 16 * haze + 5 * dust;
-        pixels.data[i++] = 28 + 114 * nebula + 33 * haze + 13 * dust;
-        pixels.data[i++] = 255;
-      }
+  const scope = surface(368, 368);
+  scope.translate(184, 184);
+  for (const sx of [-1, 1]) {
+    for (const sy of [-1, 1]) {
+      const x = sx * 180, y = sy * 180;
+      line(scope, x - sx * 22, y, x, y, ink, 2);
+      line(scope, x, y, x, y - sy * 22, ink, 2);
+      line(scope, x - sx * 5, y - sy * 5, x - sx * 12, y - sy * 5, '#4d6bfe');
+      disc(scope, x - sx * 12, y - sy * 12, 1.2, ink);
     }
-    ctx.putImageData(pixels, 0, 0);
-    for (let i = 0; i < 2200; i++) {
-      const x = random() * size, y = random() * size;
-      const r = random() ** 5 * .92 + .2;
-      ctx.fillStyle = i % 11 === 0 ? '#f7d39e' : '#deefff';
-      ctx.globalAlpha = .18 + random() * .72;
-      ctx.beginPath();
-      ctx.arc(x, y, r, 0, tau);
-      ctx.fill();
-      if (r > 1.10) star(ctx, x, y, 2.9, 3.5, '#dfedfc');
-    }
-    return ctx.canvas;
   }
 
-  const sky = nightSky(360);
-  const core = surface(414, 414);
-  core.translate(207, 207);
-  const corona = core.createRadialGradient(0, 0, 142, 0, 0, 197);
-  corona.addColorStop(0, '#1592c493');
-  corona.addColorStop(.5, '#21aacc55');
-  corona.addColorStop(.77, '#94ddec31');
-  corona.addColorStop(1, '#88dbfe00');
-  core.fillStyle = corona;
-  core.fillRect(-200, -200, 400, 400);
-  core.save();
-  core.beginPath();
-  core.arc(0, 0, 155, 0, tau);
-  core.clip();
-  core.drawImage(sky, -155, -155, 310, 310);
-  const rim = core.createRadialGradient(-18, -12, 90, 0, 0, 156);
-  rim.addColorStop(0, '#001b3800');
-  rim.addColorStop(.75, '#657ead08');
-  rim.addColorStop(.93, '#337b9a45');
-  rim.addColorStop(1, '#c1f1fbc4');
-  core.fillStyle = rim;
-  core.fillRect(-155, -155, 310, 310);
-  core.restore();
-
-  [
-    [188, '#557f954e', .75], [182, '#55849b', .8],
-    [174, '#c6d7df', 2], [168, '#24394b', 1.4],
-    [161, '#3c7189', 1.3], [157.5, '#18425c', 2],
-    [153.5, '#d0ecf6', .75], [147, '#9dcfe260', .7],
-    [123, '#b1d4e924', .65], [102, '#d8ebff24', .65]
-  ].forEach(([r, color, w]) => arc(core, 0, 0, r, 0, tau, color, w));
-
-  for (let i = 0; i < 240; i++) {
-    const a = i * tau / 240;
-    const c = Math.cos(a), s = Math.sin(a);
-    const major = i % 10 === 0;
-    const r = major ? 181.5 : i % 5 === 0 ? 178.5 : 174;
-    line(core, c * 170.5, s * 170.5, c * r, s * r, major ? '#142d40' : '#48778ba6', major ? 1.4 : .8);
+  disc(scope, 0, 0, 164, '#e3ecfa');
+  ring(scope, 0, 0, 164, '#839bc7');
+  ring(scope, 0, 0, 150, ink, 1.5);
+  for (let i = 0; i < 180; i++) {
+    const angle = tau * i / 180;
+    const x = Math.cos(angle), y = Math.sin(angle);
+    const major = i % 15 === 0;
+    const r = major ? 163 : i % 5 === 0 ? 160 : 156;
+    line(scope, 152 * x, 152 * y, r * x, r * y, major ? ink : '#748db4', major ? 1.8 : .9);
   }
-  [[.04,.49],[1.10,1.33],[2.09,2.52],[3.65,4.03],[4.93,5.32]].forEach(([a,b], i) => {
-    arc(core, 0, 0, 163, a, b, i % 2 ? '#aa8956' : '#25394a', 3);
-  });
   for (let i = 0; i < 4; i++) {
-    core.save();
-    core.rotate(i * tau / 4);
-    line(core, 181, 0, 196, 0, '#33546a');
-    core.fillStyle = '#1c354b';
-    core.beginPath();
-    core.moveTo(168, 0);
-    core.lineTo(176, -3);
-    core.lineTo(176, 3);
-    core.fill();
-    core.restore();
-  }
-  for (const x of [-1, 1]) {
-    for (const y of [-1, 1]) {
-      const dx = 199 * x, dy = 200 * y;
-      line(core, dx, dy, dx - 22 * x, dy, '#101318', 3);
-      line(core, dx, dy - y, dx, dy - 22 * y, '#101318', 3);
-      core.fillStyle = '#546478';
-      core.fillRect(dx - 8 * x - 1, dy - 8 * y - 1, 2, 2);
-    }
+    scope.save();
+    scope.rotate(i * tau / 4);
+    scope.fillStyle = i === 0 ? '#4d6bfe' : ink;
+    scope.fill(new Path2D('M0 -165 L-3.5 -173 L3.5 -173 Z'));
+    line(scope, 0, -177, 0, -181, ink);
+    scope.restore();
   }
 
-  const rail = surface(150, 1080);
-  rail.fillStyle = '#e3eaf3';
-  rail.fillRect(0, 0, 150, 1080);
-  rail.fillStyle = '#f6f8fc';
-  rail.fillRect(8, 0, 134, 1080);
-  for (const x of [.5, 8.5, 141.5]) line(rail, x, 0, x, 1080, '#22394c', x < 1 ? 1.8 : .7);
-
-  function starCutout(mirror) {
-    rail.save();
-    if (mirror) {
-      rail.translate(0, 1080);
-      rail.scale(1, -1);
-    }
-    const slot = new Path2D();
-    slot.moveTo(17, -2);
-    slot.lineTo(133, -2);
-    slot.lineTo(133, 194);
-    slot.bezierCurveTo(133, 275, 17, 275, 17, 194);
-    slot.closePath();
-    rail.save();
-    rail.clip(slot);
-    rail.drawImage(sky, mirror ? 194 : 27, 6, 123, 338, 17, -10, 116, 280);
-    for (let i = 0; i < 3; i++) {
-      arc(rail, 75, 115, 75 + i * 8, .1, 3.04, i === 1 ? '#d3b986a3' : '#91c5d768', .7);
-    }
-    line(rail, 75, 0, 75, 49, '#91c0d090', .8);
-    star(rail, 73, 124, 7, 12, '#e6f4ff');
-    rail.restore();
-    rail.lineWidth = 1.3;
-    rail.strokeStyle = '#101f30';
-    rail.stroke(slot);
-    rail.beginPath();
-    rail.moveTo(12.5, 0);
-    rail.lineTo(12.5, 194);
-    rail.bezierCurveTo(12.5, 281, 137.5, 281, 137.5, 194);
-    rail.lineTo(137.5, 0);
-    rail.strokeStyle = '#8ca2b1';
-    rail.lineWidth = .65;
-    rail.stroke();
-    for (let i = 0; i < 11; i++) {
-      const x = 27 + i * 9.6;
-      line(rail, x, 275, x, i % 5 ? 278 : 282, '#415364', 1);
-    }
-    rail.restore();
+  const glass = scope.createRadialGradient(-22, -30, 2, 0, 0, 145);
+  glass.addColorStop(0, '#18357a');
+  glass.addColorStop(.72, '#112454');
+  glass.addColorStop(1, '#0a193d');
+  disc(scope, 0, 0, 146, glass);
+  for (const r of [18, 38, 63, 94, 126, 143]) {
+    ring(scope, 0, 0, r, r === 94 ? '#658dda' : '#3e5c94', r === 143 ? 1.5 : .8);
   }
-  starCutout(false);
-  starCutout(true);
-  for (const x of [14, 135]) {
-    for (let i = 0; i < 66; i++) {
-      const y = 289 + i * 7.7;
-      if (y >= 503 && y <= 571) continue;
-      line(rail, x, y, x + (x < 70 ? 1 : -1) * (i % 6 ? 2.6 : 6), y, '#3c5368', i % 6 ? .7 : 1.35);
+  for (let i = 0; i < 12; i++) {
+    const a = tau * i / 12;
+    const x = Math.cos(a), y = Math.sin(a);
+    line(scope, x * 9, y * 9, x * 142, y * 142, i % 3 === 0 ? '#5777b4' : '#354d7f', .8);
+    if (i % 3 !== 0) continue;
+    for (let r = 18; r < 143; r += 9) {
+      line(scope, x * r - y * 2, y * r + x * 2, x * r + y * 2, y * r - x * 2, '#87a8e6', .8);
     }
   }
+  const sweep = surface(294, 294);
+  sweep.translate(147, 147);
+  const fan = sweep.createConicGradient(-1.08, 0, 0);
+  fan.addColorStop(0, '#4d6bfe00');
+  fan.addColorStop(.12, '#4d6bfe55');
+  fan.addColorStop(1.08 / tau, '#7fa8ffb3');
+  sweep.fillStyle = fan;
+  sweep.beginPath();
+  sweep.moveTo(0, 0);
+  sweep.arc(0, 0, 142, -1.08, 0);
+  sweep.closePath();
+  sweep.fill();
+  line(sweep, 0, 0, 142, 0, '#dcebff', 1.5);
 
-  const chevron = new Path2D('M27 301 L75 323 L123 301 L75 343 Z M39 322 L75 339 L111 322 L75 349 Z');
-  rail.fillStyle = '#122a42';
-  rail.fill(chevron);
-  const shield = new Path2D('M34 376 L75 365 L116 376 L112 419 Q108 447 75 468 Q42 447 38 419 Z');
-  rail.fillStyle = '#142f48';
-  rail.fill(shield);
-  rail.save();
-  rail.translate(75, 416);
-  rail.scale(.89, .9);
-  rail.translate(-75, -416);
-  rail.strokeStyle = '#eff9fb';
-  rail.lineWidth = 1.5;
-  rail.stroke(shield);
-  rail.restore();
-  arc(rail, 75, 408, 24, .32, tau - .38, '#badfeb', 1);
-  arc(rail, 75, 408, 19.2, .52, tau - .6, '#a7d4e3', .8);
-  const whale = new Path2D('M49 411 Q57 414 59 404 Q63 395 73 398 Q82 400 88 410 Q93 412 97 406 Q96 401 99 398 Q101 403 104 404 Q106 400 110 401 Q108 407 102 410 Q98 421 83 422 Q77 428 68 427 L72 422 Q58 423 49 411 Z');
-  rail.fillStyle = '#f1f7fa';
-  rail.fill(whale);
-  rail.fillStyle = '#142f48';
-  rail.beginPath();
-  rail.arc(64.5, 407.5, 1.15, 0, tau);
-  rail.fill();
-  line(rail, 68, 441, 83, 441, '#c7a66d', 1.4);
-  line(rail, 28, 487.5, 122, 487.5, '#8496a1', .8);
-  line(rail, 28, 581.5, 122, 581.5, '#8496a1', .8);
-  for (let i = 0; i < 16; i++) {
-    rail.fillStyle = i % 5 ? '#283d4f' : '#aa8b60';
-    rail.fillRect(29 + i * 6.1, 596, i % 3 ? 2 : 4, 7);
-  }
-  for (let i = 0; i < 3; i++) {
-    line(rail, 38 + i * 24, 762, 48 + i * 24, 752, '#25384a', 2);
-    line(rail, 44 + i * 24, 762, 54 + i * 24, 752, '#72899a', .8);
-  }
-
-  const globe = surface(142, 142);
-  globe.translate(71, 71);
-  const lens = globe.createRadialGradient(-22, -25, 1, 0, 0, 60);
-  lens.addColorStop(0, '#43799dba');
-  lens.addColorStop(.43, '#183f68d9');
-  lens.addColorStop(.86, '#0a233ddc');
-  lens.addColorStop(1, '#9cd8ecda');
-  globe.fillStyle = lens;
-  globe.beginPath();
-  globe.arc(0, 0, 58, 0, tau);
-  globe.fill();
-  globe.save();
-  globe.rotate(-.52);
-  for (let i = 1; i < 4; i++) {
-    globe.beginPath();
-    globe.ellipse(0, 0, i * 14.3, 58, 0, 0, tau);
-    globe.strokeStyle = '#add6e34c';
-    globe.lineWidth = .6;
-    globe.stroke();
-  }
-  for (let i = -2; i <= 2; i++) {
-    const y = i * 19;
-    globe.beginPath();
-    globe.ellipse(0, y * .98, Math.sqrt(58 ** 2 - y ** 2), 5.4, 0, 0, tau);
-    globe.stroke();
-  }
-  globe.restore();
-  arc(globe, 0, 0, 58, 2.65, 5.17, '#d9efff', 1.2);
-
-  const orbits = [
-    { r: 141, h: 43, a: -.57, speed: .34, color: '#d5ba86', ink: '#967448', w: 2.1 },
-    { r: 121, h: 50, a: .72, speed: .46, color: '#dfedf3', ink: '#8da9b9', w: 1.35 },
-    { r: 105, h: 30, a: -1.69, speed: .38, color: '#9ddde9', ink: '#5c9eaf', w: 1.15 }
+  const echoes = [
+    [67, -62], [-43, -77], [-100, -12], [-62, 46], [20, 59], [110, 18], [18, -27]
   ];
-  function drawOrbit(ctx, orbit, index, phase, near) {
-    const angle = orbit.a + orbit.speed * Math.sin(phase + index * 1.91);
-    const h = orbit.h + 12 * Math.cos(phase + index * 1.8);
-    const start = near ? 0 : Math.PI;
-    ctx.save();
-    ctx.rotate(angle);
-    ctx.strokeStyle = near ? orbit.color : orbit.ink;
-    ctx.lineWidth = near ? orbit.w : 1;
-    ctx.beginPath();
-    ctx.ellipse(0, 0, orbit.r, h, 0, start, start + Math.PI);
-    ctx.stroke();
-    if (index === 0) {
-      ctx.lineWidth = .65;
-      ctx.beginPath();
-      ctx.ellipse(0, 0, orbit.r + 3, h + 2.8, 0, start, start + Math.PI);
-      ctx.stroke();
-      for (let i = 2; i < 50; i++) {
-        const t = start + Math.PI * i / 50;
-        const c = Math.cos(t), s = Math.sin(t);
-        if (i % 10 < 6) line(ctx, c * (orbit.r + 4), s * (h + 4), c * (orbit.r + 6), s * (h + (i % 5 === 0 ? 8 : 6)), orbit.color, .7);
-      }
+  const echoLight = '#DCEBFF';
+
+  const rail = surface(140, 1080);
+  rail.fillStyle = '#dce7fa';
+  rail.fillRect(0, 18, 140, 1044);
+  rail.fillStyle = '#eef4fc';
+  rail.fillRect(6, 24, 128, 1032);
+  rail.strokeStyle = ink;
+  rail.strokeRect(.5, 18.5, 139, 1043);
+
+  const port = surface(120, 141);
+  const bezel = new Path2D('M12 1H108L119 12V129L108 140H12L1 129V12Z');
+  const pane = new Path2D('M14 6H106L114 14V127L106 135H14L6 127V14Z');
+  port.fillStyle = '#b8c9e6';
+  port.fill(bezel);
+  port.strokeStyle = '#13285c';
+  port.stroke(bezel);
+  port.fillStyle = '#112454';
+  port.fill(pane);
+  port.save();
+  port.clip(pane);
+  for (let i = 0; i <= 12; i += 2) {
+    const y = i * 9;
+    port.beginPath();
+    port.moveTo(-12, y + 38);
+    port.bezierCurveTo(21, y + 38 - i * 2, 35, y - 43, 64 + i, y - 25);
+    port.bezierCurveTo(87 + i, y - 12, 93, y + 14, 131, y - 9);
+    port.strokeStyle = i % 4 === 0 ? '#7fa8ff40' : '#7fa8ff20';
+    port.lineWidth = i % 4 === 0 ? 1 : .7;
+    port.stroke();
+  }
+  for (const [x, y] of [[28, 70], [66, 42], [85, 79]]) {
+    disc(port, x, y, 2.5, '#7fa8ff24');
+    disc(port, x, y, 1.1, '#dcebff91');
+  }
+  port.restore();
+  for (const y of [12, 129]) {
+    for (const x of [12, 108]) disc(port, x, y, 1.1, '#7fa8ff');
+  }
+  rail.drawImage(port.canvas, 10, 31);
+  rail.save();
+  rail.translate(0, 1080);
+  rail.scale(1, -1);
+  rail.drawImage(port.canvas, 10, 31);
+  rail.restore();
+
+  const top = 197, bottom = 347;
+  const activeDepth = top + (bottom - top) * 3700 / 6710;
+  const pressure = rail.createLinearGradient(0, top, 0, bottom);
+  pressure.addColorStop(0, '#dcebff');
+  pressure.addColorStop(.5, '#7fa8ff');
+  pressure.addColorStop(1, '#2347c8');
+  rail.fillStyle = pressure;
+  rail.fillRect(16, top, 16, bottom - top);
+  line(rail, 38.5, top, 38.5, bottom, ink);
+  for (let i = 0; i <= 40; i++) {
+    const y = top + (bottom - top) * i / 40;
+    const length = i % 10 === 0 ? 17 : i % 5 === 0 ? 11 : 5;
+    line(rail, 39, y, 39 + length, y, ink, i % 10 === 0 ? 1.3 : .75);
+    if (i % 5 === 0) line(rail, 19, y, 29, y, '#eef4fc', .8);
+  }
+  rail.fillStyle = ink;
+  rail.font = 'bold 13px Consolas, monospace';
+  rail.fillText('0m', 61, top + 4);
+  rail.fillText('-6710m', 61, bottom + 4);
+  line(rail, 11, activeDepth, 131, activeDepth, '#4d6bfe', 1.5);
+  rail.fillStyle = '#2347c8';
+  rail.fillRect(40, activeDepth - 19, 91, 17);
+  rail.fillStyle = '#eef4fc';
+  rail.font = 'bold 12px Consolas, monospace';
+  rail.fillText('-3700m ACTIVE', 43, activeDepth - 7, 85);
+  line(rail, 10, 368.5, 130, 368.5, '#a2b4d4');
+
+  const whale = new Path2D('M23.75 4.927c-.245-.12-.34.108-.482.224c-.049.038-.09.087-.131.13c-.357.384-.773.634-1.315.604c-.796-.044-1.474.207-2.074.818c-.127-.754-.551-1.203-1.195-1.492c-.338-.15-.68-.3-.915-.626c-.165-.231-.21-.49-.293-.744c-.052-.153-.105-.31-.28-.337c-.192-.03-.266.13-.341.265c-.3.55-.416 1.158-.406 1.772c.027 1.382.608 2.482 1.762 3.266c.132.09.166.18.124.311c-.079.27-.172.531-.255.8c-.052.173-.13.211-.314.135A5.3 5.3 0 0 1 15.97 8.92c-.82-.797-1.563-1.677-2.489-2.366a11 11 0 0 0-.66-.454c-.944-.922.125-1.679.372-1.768c.259-.093.09-.416-.747-.412c-.835.004-1.6.285-2.574.659c-.143.057-.326.153-.446.13a9.2 9.2 0 0 0-2.763-.096c-1.806.203-3.25 1.06-4.31 2.525c-1.275 1.76-1.574 3.759-1.207 5.846c.385 2.197 1.502 4.019 3.22 5.442c1.78 1.474 3.83 2.197 6.169 2.058c1.42-.081 3.003-.273 4.786-1.789c.45.224.922.313 1.707.381c.603.057 1.184-.03 1.634-.123c.704-.15.655-.804.4-.926c-2.065-.966-1.612-.573-2.024-.89c1.05-1.248 2.632-2.544 3.25-6.741c.049-.334.007-.543 0-.814c-.003-.163.034-.228.22-.247a4 4 0 0 0 1.482-.457c1.338-.734 1.867-1.939 1.995-3.385c.019-.22-.004-.45-.236-.565m-11.652 13.01c-2.002-1.58-2.972-2.1-3.373-2.078c-.375.021-.308.452-.225.733c.086.277.198.468.356.711c.109.162.184.402-.108.58c-.645.403-1.766-.134-1.82-.16c-1.303-.77-2.394-1.79-3.163-3.182c-.741-1.342-1.172-2.78-1.243-4.315c-.02-.372.09-.503.456-.57a4.5 4.5 0 0 1 1.466-.037c2.043.3 3.782 1.218 5.24 2.67c.832.829 1.462 1.817 2.11 2.783c.69 1.027 1.432 2.004 2.377 2.804c.333.281.6.495.854.653c-.768.085-2.05.104-2.927-.592m.96-6.199a.294.294 0 1 1 .588 0a.294.294 0 0 1-.296.296a.29.29 0 0 1-.293-.296m2.98 1.537c-.192.078-.383.146-.566.154a1.2 1.2 0 0 1-.765-.245c-.262-.22-.45-.343-.53-.73a1.7 1.7 0 0 1 .016-.566c.068-.315-.008-.516-.228-.7c-.18-.15-.408-.19-.66-.19a.5.5 0 0 1-.244-.076c-.105-.053-.191-.184-.109-.345a1 1 0 0 1 .185-.201c.34-.195.734-.13 1.098.015c.337.139.592.393.959.752c.375.434.442.555.656.88c.168.256.323.518.428.818c.063.186-.02.34-.24.434');
+  rail.save();
+  rail.translate(70, 433);
+  disc(rail, 0, 0, 46, '#fff');
+  ring(rail, 0, 0, 47, '#18357a', 1.7);
+  ring(rail, 0, 0, 42.5, '#aec4e9', .9);
+  rail.scale(3.02, 3.02);
+  rail.translate(-12, -12);
+  rail.fillStyle = '#4d6bfe';
+  rail.fill(whale);
+  rail.restore();
+
+  rail.fillStyle = '#000';
+  rail.fillRect(0, 504, 140, 57);
+  rail.fillStyle = '#eef4fc';
+  rail.font = 'bold 15px "Arial Narrow", Arial, sans-serif';
+  rail.textAlign = 'center';
+  rail.fillText('ABYSSAL WEIGHTS // 05', 70, 538, 129);
+
+  const loads = [77, 51, 68, 86, 44, 64, 82, 57];
+  for (let i = 0; i < loads.length; i++) {
+    const y = 585 + i * 16;
+    rail.fillStyle = '#d1ddf1';
+    rail.fillRect(17, y, 106, 6);
+    line(rail, 10, y + 3, 13, y + 3, ink);
+  }
+  line(rail, 10, 720.5, 130, 720.5, '#a2b4d4');
+
+  const holes = [0b10011, 0b01100, 0b11010, 0b00111, 0b10101];
+  for (let day = 0; day < 5; day++) {
+    const y = 738 + day * 32;
+    const selected = day === 4;
+    rail.fillStyle = selected ? '#2347c8' : '#eef4fc';
+    rail.fillRect(13, y, 24, 24);
+    rail.strokeStyle = selected ? '#2347c8' : '#91a8ce';
+    rail.strokeRect(13.5, y + .5, 23, 23);
+    rail.fillStyle = selected ? '#fff' : ink;
+    rail.font = 'bold 13px Consolas, monospace';
+    rail.fillText('D' + (day + 1), 25, y + 17);
+    line(rail, 46, y + 24.5, 127, y + 24.5, '#becee4', .8);
+    for (let j = 0; j < 5; j++) {
+      const x = 52 + j * 17;
+      if (holes[day] & (1 << j)) disc(rail, x, y + 12, 3, selected ? '#4d6bfe' : ink);
+      else ring(rail, x, y + 12, 3, '#9dafce', .8);
     }
-    const t = phase + index * 2.3;
-    if ((Math.sin(t) > 0) === near) {
-      const x = orbit.r * Math.cos(t), y = h * Math.sin(t);
-      ctx.fillStyle = orbit.color;
-      ctx.beginPath();
-      ctx.arc(x, y, index === 0 ? 3.7 : 2.6, 0, tau);
-      ctx.fill();
-      arc(ctx, x, y, index === 0 ? 6 : 4.4, 0, tau, orbit.ink, .8);
-    }
-    ctx.restore();
   }
 
   window.drawApparatus = function (ctx, phase, visible) {
     ctx.clearRect(0, 0, ctx.canvas.width, ctx.canvas.height);
     if (!visible) return;
     ctx.save();
-    ctx.translate(1490, 366);
-    ctx.drawImage(core.canvas, -207, -207);
-    orbits.forEach((o, i) => drawOrbit(ctx, o, i, phase, false));
-    ctx.drawImage(globe.canvas, -71, -71);
-    orbits.forEach((o, i) => drawOrbit(ctx, o, i, phase, true));
-    const pulse = .5 + .5 * Math.cos(phase);
-    const bloom = ctx.createRadialGradient(0, 0, 0, 0, 0, 39 + 9 * pulse);
-    bloom.addColorStop(0, '#fff6d9');
-    bloom.addColorStop(.085, '#ffdf99ed');
-    bloom.addColorStop(.22, '#9aefe7b3');
-    bloom.addColorStop(.53, '#75cbec50');
-    bloom.addColorStop(1, '#5bcbff00');
-    ctx.fillStyle = bloom;
-    ctx.fillRect(-51, -51, 102, 102);
-    star(ctx, 0, 0, 32 + 10 * pulse, 25 + 8 * pulse, '#fff4ce');
-    star(ctx, 0, 0, 9, 9, '#ffffff');
+    ctx.translate(1500, 351);
+    ctx.drawImage(scope.canvas, -184, -184);
+    const bearing = phase - .85;
+    ctx.save();
+    ctx.rotate(bearing);
+    ctx.drawImage(sweep.canvas, -147, -147);
+    ctx.restore();
+    for (const [x, y] of echoes) {
+      const angle = Math.atan2(y, x);
+      const elapsed = (bearing - angle + 2 * tau) % tau;
+      const hit = elapsed > tau - .13
+        ? 1 - (tau - elapsed) / .13
+        : Math.max(0, 1 - elapsed / 2.1) ** 2;
+      ctx.globalAlpha = .32 + .68 * hit;
+      disc(ctx, x, y, 1.8 + 1.6 * hit, echoLight);
+      ctx.globalAlpha = .12 + .74 * hit;
+      ring(ctx, 0, 0, Math.hypot(x, y) + 3.5, echoLight, 2, angle - .055, angle + .055);
+      ctx.globalAlpha = hit * .48;
+      ring(ctx, x, y, 5 + 5 * (1 - hit), echoLight);
+    }
+    ctx.globalAlpha = 1;
+    disc(ctx, 0, 0, 2.5, echoLight);
+    ctx.fillStyle = '#112454';
+    ctx.fillRect(-64, 94, 128, 21);
+    line(ctx, -64, 94, -64, 115, '#4d6bfe', 2);
+    ctx.fillStyle = '#eef4fc';
+    ctx.textAlign = 'center';
+    ctx.font = 'bold 14px Consolas, monospace';
+    ctx.fillText('MLA -93.3% KV', 0, 109);
     ctx.restore();
 
     ctx.save();
-    ctx.translate(1770, 0);
+    ctx.translate(1768, 0);
     ctx.drawImage(rail.canvas, 0, 0);
-    for (let i = 0; i < 13; i++) {
-      const y = 624 + i * 8.6;
-      const wave = .46 + .27 * Math.sin(phase + .57 * i) + .14 * Math.sin(2 * phase - .67 * i);
-      const length = 7 + wave * 87;
-      ctx.fillStyle = '#d4dfe7';
-      ctx.fillRect(29, y, 90, 3.3);
-      ctx.fillStyle = i % 4 === 0 ? '#9f7e53' : '#26465c';
-      ctx.fillRect(29, y, length, 3.3);
-      ctx.fillStyle = '#80c2ce';
-      ctx.fillRect(30 + length, y - 1, 2, 5.3);
+    for (let i = 0; i < loads.length; i++) {
+      const y = 585 + i * 16;
+      const length = loads[i] + 3.2 * Math.sin(phase + i * .81);
+      ctx.fillStyle = i % 3 === 0 ? '#2347c8' : '#4d6bfe';
+      ctx.fillRect(17, y, length, 6);
+      ctx.fillStyle = '#7fa8ff';
+      ctx.fillRect(19 + length, y - 1, 2, 8);
     }
     ctx.restore();
   };

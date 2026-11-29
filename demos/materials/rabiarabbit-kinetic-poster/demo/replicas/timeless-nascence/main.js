@@ -12,17 +12,17 @@ const points = [
 ];
 
 const layers = [
-  { id: 'svg', title: '11 · 档案目录卡与矢量签名', desc: 'SVG 表格与 SleepyRabbit 贝塞尔路径', tag: 'SVG', kind: 'code' },
-  { id: 'particles', title: '10 · 漂浮星尘光点', desc: '20 颗周期性漂移柔光粒子', tag: '代码', kind: 'code' },
-  { id: 'ribbonFront', title: '09 · 前景穿插珠光丝带', desc: '掠过人物身前的程序化珠光带与光丝', tag: '代码', kind: 'code' },
-  { id: 'handStar', title: '08 · 手部星核与指尖耀光', desc: '动态径向光球与实时追踪指尖高光', tag: '代码', kind: 'code' },
-  { id: 'character', title: '07 · 悬浮人物主体（微 Live2D）', desc: '单张透明 character.png + 双层三角网格变形', tag: '位图+网格', kind: 'bitmap' },
-  { id: 'ribbonBack', title: '06 · 后景电光蓝线框 ∞ 与欧泊光片', desc: '31 站 Catmull-Rom 桁架、流光脉冲与错切', tag: '代码', kind: 'code' },
-  { id: 'rail', title: '05 · 右侧星海遥测栏', desc: '双星海 U 切口、盾徽与 17 根动态遥测条', tag: '代码', kind: 'code' },
-  { id: 'portal', title: '04 · 右上事件视界星环', desc: '逐像素星云、旋转星空、三层立体轨道环', tag: '代码', kind: 'code' },
-  { id: 'aim', title: '03 · 矢量锁定线 VEC_LOCK', desc: '手部星核直连事件视界的渐变瞄准线', tag: '代码', kind: 'code' },
-  { id: 'type', title: '02 · 镂空大字与黑条遮罩', desc: 'TIMELESS / NASCENCE / 05 路径与反白切条', tag: '代码', kind: 'code' },
-  { id: 'grid', title: '01 · 浅灰蓝图底纸与网点', desc: '11,300 噪点、工程网格、圆弧与半调网点', tag: '代码', kind: 'code' },
+  { id: 'svg', title: 'L6 · 档案目录卡与矢量签名', desc: 'SVG 表格与 SleepyRabbit 贝塞尔路径', tag: 'SVG', kind: 'code' },
+  { id: 'particles', title: 'L6-点缀 · 漂浮星尘光点', desc: '20 颗周期性漂移柔光粒子', tag: '代码', kind: 'code' },
+  { id: 'ribbonFront', title: 'L3-前 · 前景穿插珠光丝带', desc: '掠过人物身前的程序化珠光带与光丝', tag: '代码', kind: 'code' },
+  { id: 'handStar', title: 'L4-光源 · 手部星核与指尖耀光', desc: '动态径向光球与实时追踪指尖高光', tag: '代码', kind: 'code' },
+  { id: 'character', title: 'L4-位图 · 悬浮人物主体（微 Live2D）', desc: '单张透明 character.png + 双层三角网格变形', tag: '位图+网格', kind: 'bitmap' },
+  { id: 'ribbonBack', title: 'L3-后 · 后景电光蓝线框 ∞ 与欧泊光片', desc: '31 站 Catmull-Rom 桁架、流光脉冲与错切', tag: '代码', kind: 'code' },
+  { id: 'rail', title: 'L5-侧栏 · 右侧星海遥测栏', desc: '双星海 U 切口、盾徽与 17 根动态遥测条', tag: '代码', kind: 'code' },
+  { id: 'portal', title: 'L5-核心 · 右上事件视界星环', desc: '逐像素星云、旋转星空、三层立体轨道环', tag: '代码', kind: 'code' },
+  { id: 'aim', title: 'L4-连线 · 矢量锁定线 VEC_LOCK', desc: '手部星核直连事件视界的渐变瞄准线', tag: '代码', kind: 'code' },
+  { id: 'type', title: 'L2 · 镂空大字与黑条遮罩', desc: 'TIMELESS / NASCENCE / 05 路径与反白切条', tag: '代码', kind: 'code' },
+  { id: 'grid', title: 'L1 · 浅灰蓝图底纸与网点', desc: '11,300 噪点、工程网格、圆弧与半调网点', tag: '代码', kind: 'code' },
 ];
 const layerState = {
   ...Object.fromEntries(layers.map(({ id }) => [id, true])),
@@ -126,7 +126,7 @@ const inspector = {
   duration: 6,
   aspect: '16 / 9',
   hasMesh: true,
-  assetNote: '仅 1 张透明人物位图（character.png），其余 10 层纯代码实时绘制。',
+  assetNote: '按 6 层结构细拆 11 个绘制项；仅 1 张透明人物位图（character.png），其余 10 项纯代码实时绘制。',
   layers,
   setState(patch) {
     Object.assign(layerState, patch);

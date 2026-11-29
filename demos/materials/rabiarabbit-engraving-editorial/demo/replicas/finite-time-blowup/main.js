@@ -230,15 +230,15 @@ function drawFigureLight(c) {
 }
 
 const layers = [
-  { id: 'letterpress', title: '09 · 前景主标题、微注与底栏公式', desc: 'FINITE-TIME BLOWUP 标题与 ||ω(t)||∞ → ∞ 磨砂条', tag: 'SVG', kind: 'code' },
-  { id: 'lenses', title: '08 · 1:1 透视银针版画窗', desc: '贴合人物局部坐标实时生成的银针蚀刻窗', tag: '代码', kind: 'code' },
-  { id: 'streamFront', title: '07 · 前景爆破光丝与构图几何线', desc: '掠过身前的高速光丝、斜切轴线与构图圆弧', tag: '代码+SVG', kind: 'code' },
-  { id: 'plates', title: '06 · 跨界悬浮学术图版（FIG. 01 / 03）', desc: '涡度场实时热图、BKM 爆破与能谱双图', tag: '代码', kind: 'code' },
-  { id: 'lighting', title: '05 · 单侧奇点主光源与背光阴影', desc: '掌心奇点照亮单侧轮廓与暗侧体积光影', tag: '代码', kind: 'code' },
-  { id: 'character', title: '04 · 透明人物立绘（GPT 娘）', desc: '单张透明 character.png 立绘本体', tag: '位图', kind: 'bitmap' },
-  { id: 'streamBack', title: '03 · 后景流体奇点与涡旋光流', desc: '人物背后 6 秒循环的冷银紫流体奇点场', tag: '代码', kind: 'code' },
-  { id: 'slab', title: '02 · 倾斜撕边暗板、天球环与水印', desc: '深墨暗板、∇×u / T* 水印与边缘竖字', tag: '代码+SVG', kind: 'code' },
-  { id: 'ground', title: '01 · 浅色美术纸底与蓝图网格', desc: '冷调美术纸肌理与精密工程底网', tag: '代码', kind: 'code' },
+  { id: 'letterpress', title: 'L8 · 前景主标题、微注与底栏公式', desc: 'FINITE-TIME BLOWUP 标题与 ||ω(t)||∞ → ∞ 磨砂条', tag: 'SVG', kind: 'code' },
+  { id: 'lenses', title: 'L7-透视 · 1:1 透视银针版画窗', desc: '贴合人物局部坐标实时生成的银针蚀刻窗', tag: '代码', kind: 'code' },
+  { id: 'streamFront', title: 'L6-前 · 前景爆破光丝与构图几何线', desc: '掠过身前的高速光丝、斜切轴线与构图圆弧', tag: '代码+SVG', kind: 'code' },
+  { id: 'plates', title: 'L7-图版 · 跨界悬浮学术图版（FIG. 01 / 03）', desc: '涡度场实时热图、BKM 爆破与能谱双图', tag: '代码', kind: 'code' },
+  { id: 'lighting', title: 'L5 · 单侧奇点主光源与背光阴影', desc: '掌心奇点照亮单侧轮廓与暗侧体积光影', tag: '代码', kind: 'code' },
+  { id: 'character', title: 'L4 · 透明人物立绘（GPT 娘）', desc: '单张透明 character.png 立绘本体', tag: '位图', kind: 'bitmap' },
+  { id: 'streamBack', title: 'L6-后 · 后景流体奇点与涡旋光流', desc: '人物背后 6 秒循环的冷银紫流体奇点场', tag: '代码', kind: 'code' },
+  { id: 'slab', title: 'L2/3 · 倾斜撕边暗板、天球环与水印', desc: '深墨暗板、∇×u / T* 水印与边缘竖字', tag: '代码+SVG', kind: 'code' },
+  { id: 'ground', title: 'L1 · 浅色美术纸底与蓝图网格', desc: '冷调美术纸肌理与精密工程底网', tag: '代码', kind: 'code' },
 ];
 const state = Object.fromEntries(layers.map(({ id }) => [id, true]));
 state.checker = false;
@@ -326,7 +326,7 @@ window.__atlasInspector = {
   duration,
   aspect: '2816 / 1024',
   hasMesh: false,
-  assetNote: '仅 1 张透明人物位图（character.png），其余单侧受光、银针透视窗、涡旋光流与图版均由代码绘制。',
+  assetNote: '按 8 层结构细拆 9 个绘制项；仅 1 张透明人物位图（character.png），其余 8 项均由代码绘制。',
   layers,
   setState(patch) {
     Object.assign(state, patch);
