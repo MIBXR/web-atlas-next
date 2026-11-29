@@ -1,0 +1,274 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>八层版画风格 · 跨角色双模型对照</title>
+  <link rel="stylesheet" href="../../../../../site/runtime/demo-scrollbars.css" />
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f7f7f5;
+      --surface: #ffffff;
+      --surface-muted: #ecece8;
+      --fg: #1a1a18;
+      --fg-muted: #666760;
+      --line: rgba(26, 26, 24, 0.12);
+      --accent: #4b6118;
+      --font-sans: "Inter Variable", "Segoe UI Variable Text", "Segoe UI", "PingFang SC", "Microsoft YaHei UI", sans-serif;
+      --font-mono: "Cascadia Mono", "JetBrains Mono", "SF Mono", Consolas, monospace;
+    }
+    :root[data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #141414;
+      --surface: #1b1b1b;
+      --surface-muted: #242424;
+      --fg: #f0f0ee;
+      --fg-muted: #8c8d87;
+      --line: rgba(240, 240, 238, 0.14);
+      --accent: #d4ef76;
+    }
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      background: var(--bg);
+      color: var(--fg);
+      font: 12px/1.4 var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+    }
+    .shell {
+      display: grid;
+      grid-template-rows: auto minmax(0, 1fr);
+      width: 100%;
+      height: 100%;
+    }
+    .toolbar {
+      display: flex;
+      align-items: center;
+      padding: 0 8px;
+      min-height: 40px;
+      border-bottom: 1px solid var(--line);
+      background: var(--surface);
+      overflow-x: auto;
+    }
+    .segmented {
+      display: flex;
+      padding: 1px;
+      border-radius: 4px;
+      background: var(--surface-muted);
+    }
+    .seg-btn {
+      appearance: none;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--fg-muted);
+      border-radius: 4px;
+      padding: 4px 7px;
+      font: inherit;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .seg-btn:hover { color: var(--fg); }
+    .seg-btn[aria-pressed="true"] {
+      border-color: var(--line);
+      background: var(--surface);
+      color: var(--fg);
+    }
+    .workspace {
+      min-height: 0;
+      overflow-y: auto;
+      background: var(--line);
+      display: grid;
+      gap: 1px;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-auto-rows: minmax(150px, 1fr);
+    }
+    .pane {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      min-height: 0;
+      background: var(--bg);
+    }
+    .pane-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 7px 12px;
+      border-bottom: 1px solid var(--line);
+      background: var(--bg);
+    }
+    .pane-title {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: 1px 7px;
+      min-width: 0;
+    }
+    .pane-num {
+      font-family: var(--font-mono);
+      color: var(--accent);
+      flex: none;
+    }
+    .pane-title strong {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--fg);
+    }
+    .pane-sub {
+      color: var(--fg-muted);
+    }
+    .pane-link {
+      color: var(--fg-muted);
+      text-decoration: none;
+      font-size: 12px;
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      white-space: nowrap;
+      flex: none;
+      transition: color 140ms ease;
+    }
+    .pane-link:hover { color: var(--fg); }
+    .frame-box {
+      flex: 1;
+      min-height: 0;
+      container-type: size;
+      display: grid;
+      place-items: center;
+    }
+    .frame-box iframe {
+      display: block;
+      width: min(100cqw, calc(100cqh * 16 / 9));
+      height: auto;
+      aspect-ratio: 16 / 9;
+      border: 0;
+    }
+    @media (max-width: 560px) {
+      .pane-head {
+        flex-wrap: wrap;
+        gap: 3px;
+        padding-inline: 7px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <header class="toolbar">
+      <div class="segmented" role="group" aria-label="显示模式">
+        <button class="seg-btn" data-scene="all" type="button" aria-pressed="true">2×2 总览</button>
+        <button class="seg-btn" data-scene="gemini" type="button" aria-pressed="false">Gemini 娘双模型</button>
+        <button class="seg-btn" data-scene="deepseek" type="button" aria-pressed="false">DeepSeek 娘双模型</button>
+      </div>
+    </header>
+
+    <main class="workspace">
+      <section class="pane" data-scene="gemini">
+        <div class="pane-head">
+          <div class="pane-title">
+            <span class="pane-num">A1</span>
+            <strong>Gemini 4 Neon (High)</strong>
+            <span class="pane-sub">Gemini 娘 · THE AUXILIARY POINT</span>
+          </div>
+          <a class="pane-link" href="../neon/index.html" target="_blank" rel="noopener">
+            <span>新标签页</span>
+            <svg width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.5h6.5V10"/><path d="M12.5 3.5 5 11"/></svg>
+          </a>
+        </div>
+        <div class="frame-box">
+          <iframe src="../neon/index.html" title="Gemini 4 Neon High · Gemini 娘"></iframe>
+        </div>
+      </section>
+
+      <section class="pane" data-scene="gemini">
+        <div class="pane-head">
+          <div class="pane-title">
+            <span class="pane-num">B1</span>
+            <strong>Codex GPT-6.2-Astra (ultra)</strong>
+            <span class="pane-sub">Gemini 娘 · THE AUXILIARY POINT</span>
+          </div>
+          <a class="pane-link" href="../astra/index.html" target="_blank" rel="noopener">
+            <span>新标签页</span>
+            <svg width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.5h6.5V10"/><path d="M12.5 3.5 5 11"/></svg>
+          </a>
+        </div>
+        <div class="frame-box">
+          <iframe src="../astra/index.html" title="Codex GPT-6.2-Astra ultra · Gemini 娘"></iframe>
+        </div>
+      </section>
+
+      <section class="pane" data-scene="deepseek">
+        <div class="pane-head">
+          <div class="pane-title">
+            <span class="pane-num">A2</span>
+            <strong>Gemini 4 Neon (High)</strong>
+            <span class="pane-sub">DeepSeek 娘 · THE AHA MOMENT</span>
+          </div>
+          <a class="pane-link" href="../ds-neon/index.html" target="_blank" rel="noopener">
+            <span>新标签页</span>
+            <svg width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.5h6.5V10"/><path d="M12.5 3.5 5 11"/></svg>
+          </a>
+        </div>
+        <div class="frame-box">
+          <iframe src="../ds-neon/index.html" title="Gemini 4 Neon High · DeepSeek 娘"></iframe>
+        </div>
+      </section>
+
+      <section class="pane" data-scene="deepseek">
+        <div class="pane-head">
+          <div class="pane-title">
+            <span class="pane-num">B2</span>
+            <strong>Codex GPT-6.2-Astra (ultra)</strong>
+            <span class="pane-sub">DeepSeek 娘 · THE AHA MOMENT</span>
+          </div>
+          <a class="pane-link" href="../ds-astra/index.html" target="_blank" rel="noopener">
+            <span>新标签页</span>
+            <svg width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.5h6.5V10"/><path d="M12.5 3.5 5 11"/></svg>
+          </a>
+        </div>
+        <div class="frame-box">
+          <iframe src="../ds-astra/index.html" title="Codex GPT-6.2-Astra ultra · DeepSeek 娘"></iframe>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const root = document.documentElement;
+    const buttons = document.querySelectorAll('.seg-btn');
+    const panes = document.querySelectorAll('.pane');
+    const frames = document.querySelectorAll('.frame-box iframe');
+    let parentRoot;
+    if (window.parent !== window) {
+      try { parentRoot = window.parent.document.documentElement; } catch (error) {
+        if (error.name !== 'SecurityError') throw error;
+      }
+    }
+
+    function syncTheme() {
+      const theme = parentRoot?.dataset.theme ?? 'light';
+      root.dataset.theme = theme;
+      frames.forEach(frame => {
+        const frameRoot = frame.contentDocument?.documentElement;
+        if (frameRoot) frameRoot.dataset.theme = theme;
+      });
+    }
+
+    if (parentRoot) new MutationObserver(syncTheme).observe(parentRoot, { attributeFilter: ['data-theme'] });
+    frames.forEach(frame => frame.addEventListener('load', syncTheme));
+    syncTheme();
+
+    buttons.forEach(button => button.addEventListener('click', () => {
+      const scene = button.dataset.scene;
+      buttons.forEach(item => item.setAttribute('aria-pressed', String(item === button)));
+      panes.forEach(pane => { pane.hidden = scene !== 'all' && pane.dataset.scene !== scene; });
+    }));
+  </script>
+</body>
+</html>

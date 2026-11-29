@@ -1,0 +1,482 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>TIMELESS NASCENCE ∞</title>
+  <link rel="stylesheet" href="../../../site/runtime/demo-scrollbars.css" />
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f7f7f5;
+      --surface: #ffffff;
+      --surface-muted: #ecece8;
+      --fg: #1a1a18;
+      --fg-muted: #666760;
+      --line: rgba(26, 26, 24, 0.12);
+      --accent: #4b6118;
+      --bmp: #9a4a12;
+      --font-sans: "Inter Variable", "Segoe UI Variable Text", "Segoe UI", "PingFang SC", "Microsoft YaHei UI", sans-serif;
+      --font-mono: "Cascadia Mono", "JetBrains Mono", "SF Mono", Consolas, monospace;
+    }
+    :root[data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #141414;
+      --surface: #1b1b1b;
+      --surface-muted: #242424;
+      --fg: #f0f0ee;
+      --fg-muted: #8c8d87;
+      --line: rgba(240, 240, 238, 0.14);
+      --accent: #d4ef76;
+      --bmp: #f3b26f;
+    }
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    body {
+      margin: 0;
+      overflow: hidden;
+      background: var(--bg);
+      color: var(--fg);
+      font: 12px/1.4 var(--font-sans);
+    }
+    .shell {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-rows: minmax(0, 1fr);
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+    }
+    .shell.drawer-open { grid-template-columns: minmax(0, 1fr) 292px; }
+    .stage-col {
+      display: grid;
+      grid-template-rows: minmax(0, 1fr) 40px;
+      min-width: 0;
+      min-height: 0;
+    }
+    .stage {
+      display: grid;
+      grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+      overflow: hidden;
+    }
+    .stage[data-mode="pair"] {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1px;
+      background: var(--line);
+      --caption-height: 24px;
+    }
+    .pane {
+      display: grid;
+      place-items: center;
+      container-type: size;
+      background: var(--bg);
+    }
+    .poster {
+      width: min(100%, calc((100cqh - var(--caption-height, 0px)) * 16 / 9));
+      margin: 0;
+    }
+    .poster figcaption {
+      padding: 4px 8px;
+      line-height: 16px;
+      color: var(--fg-muted);
+      text-align: center;
+    }
+    .stage:not([data-mode="pair"]) figcaption { display: none; }
+    .poster :is(video, iframe) {
+      display: block;
+      width: 100%;
+      height: auto;
+      aspect-ratio: 16 / 9;
+      border: 0;
+      object-fit: contain;
+    }
+    .toolbar {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+      align-items: center;
+      gap: 6px;
+      padding: 0 8px;
+      border-top: 1px solid var(--line);
+      background: var(--surface);
+    }
+    .playback {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+    }
+    button {
+      border: 1px solid var(--line);
+      border-radius: 4px;
+      padding: 4px 7px;
+      background: var(--surface);
+      color: inherit;
+      font: inherit;
+      cursor: pointer;
+    }
+    button:hover { background: var(--surface-muted); }
+    button[aria-pressed="true"] { color: var(--accent); background: var(--surface-muted); }
+    .toolbar button { white-space: nowrap; }
+    #seek {
+      width: 100%;
+      min-width: 0;
+      max-width: 220px;
+      margin: 0;
+      accent-color: var(--accent);
+    }
+    #time {
+      color: var(--fg-muted);
+      font: 12px/1 var(--font-mono);
+      white-space: nowrap;
+    }
+    .modes {
+      display: flex;
+      background: var(--surface-muted);
+      border-radius: 4px;
+      padding: 1px;
+    }
+    .modes button {
+      border-color: transparent;
+      background: transparent;
+      color: var(--fg-muted);
+    }
+    .modes button:hover { color: var(--fg); }
+    .modes button[aria-pressed="true"] {
+      border-color: var(--line);
+      background: var(--surface);
+      color: var(--fg);
+    }
+    #drawer-toggle { grid-column: 3; justify-self: end; }
+    .drawer {
+      min-height: 0;
+      overflow: auto;
+      padding: 12px;
+      border-left: 1px solid var(--line);
+      background: var(--surface);
+    }
+    .drawer h1 {
+      margin: 0;
+      font-size: 14px;
+      font-weight: 600;
+    }
+    .drawer p {
+      margin: 4px 0 10px;
+      color: var(--fg-muted);
+    }
+    .presets {
+      display: grid;
+      grid-template-columns: repeat(2, max-content);
+      gap: 4px;
+      margin-bottom: 8px;
+    }
+    .layer-row {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr) auto;
+      align-items: start;
+      gap: 6px;
+      padding: 5px 0;
+      border-top: 1px solid var(--line);
+      cursor: pointer;
+    }
+    .layer-row input { margin: 2px 0 0; accent-color: var(--accent); }
+    .layer-title { display: block; font-weight: 600; }
+    .layer-desc { display: block; color: var(--fg-muted); }
+    .tag {
+      padding: 0 4px;
+      border-radius: 3px;
+      background: var(--surface-muted);
+      color: var(--fg-muted);
+      white-space: nowrap;
+    }
+    .tag.bmp { color: var(--bmp); }
+    @media (max-width: 960px) {
+      .shell.drawer-open {
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-rows: minmax(40px, 1fr) minmax(0, 1fr);
+      }
+      .stage[data-mode="pair"] {
+        grid-template: repeat(2, minmax(0, 1fr)) / minmax(0, 1fr);
+      }
+      .drawer { border-top: 1px solid var(--line); border-left: 0; }
+    }
+    @media (max-width: 640px) {
+      .toolbar { grid-template-columns: minmax(0, 1fr) auto auto; }
+      .modes button { padding-inline: 4px; }
+    }
+    @media (max-width: 380px) {
+      .toolbar { gap: 2px; padding-inline: 2px; }
+      .toolbar button { padding-inline: 2px; }
+      .playback {
+        display: grid;
+        grid-template-columns: auto minmax(0, 1fr);
+        grid-template-rows: repeat(2, 14px);
+        gap: 0 2px;
+      }
+      #play { grid-row: span 2; }
+      #seek { height: 14px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <div class="stage-col">
+      <main class="stage">
+        <div class="pane" id="original-pane" hidden>
+          <figure class="poster">
+            <figcaption>原作视频 · sleepy rabbit</figcaption>
+            <video loop muted playsinline></video>
+          </figure>
+        </div>
+        <div class="pane" id="code-pane">
+          <figure class="poster">
+            <figcaption>代码复刻 · Astra 6.2</figcaption>
+            <iframe></iframe>
+          </figure>
+        </div>
+      </main>
+      <div class="toolbar">
+        <div class="playback">
+          <button id="play" type="button">暂停</button>
+          <input id="seek" type="range" min="0" max="6" step="0.02" value="0" aria-label="播放进度" />
+          <span id="time">0.00s / 6s</span>
+        </div>
+        <div class="modes" role="group" aria-label="显示模式" hidden>
+          <button data-mode="pair" type="button" aria-pressed="true">并排对照</button>
+          <button data-mode="code" type="button" aria-pressed="false">代码复刻</button>
+          <button data-mode="original" type="button" aria-pressed="false">原作视频</button>
+        </div>
+        <button id="drawer-toggle" type="button" aria-pressed="false" aria-controls="drawer">图层拆解</button>
+      </div>
+    </div>
+    <aside class="drawer" id="drawer" aria-labelledby="work-title" hidden>
+      <h1 id="work-title"></h1>
+      <p id="asset-note"></p>
+      <div class="presets">
+        <button type="button" data-preset="all">全部开启</button>
+        <button type="button" data-preset="code">关掉位图（仅纯代码）</button>
+        <button type="button" data-preset="bitmap">仅人物＋网格线框</button>
+        <button type="button" data-preset="none">全部关闭</button>
+      </div>
+      <div id="layers"></div>
+      <div id="debug"></div>
+    </aside>
+  </div>
+
+  <template id="layer-row">
+    <label class="layer-row">
+      <input type="checkbox" />
+      <span>
+        <span class="layer-title"></span>
+        <span class="layer-desc"></span>
+      </span>
+      <span class="tag"></span>
+    </label>
+  </template>
+
+  <script type="module">
+    if (window.parent !== window) {
+      let parentRoot;
+      try { parentRoot = window.parent.document.documentElement; } catch (error) {
+        if (error.name !== 'SecurityError') throw error;
+      }
+      if (parentRoot) {
+        const syncTheme = () => { document.documentElement.dataset.theme = parentRoot.dataset.theme ?? 'light'; };
+        syncTheme();
+        new MutationObserver(syncTheme).observe(parentRoot, { attributeFilter: ['data-theme'] });
+      }
+    }
+
+    const works = new Map([
+      ['timeless-nascence', {
+        title: 'TIMELESS NASCENCE ∞',
+        replica: true,
+        video: 'demo/media/timeless-nascence.mp4',
+        poster: '../../../previews/materials/rabiarabbit-kinetic-poster/timeless-nascence.jpg',
+        code: 'demo/replicas/timeless-nascence/index.html',
+      }],
+      ['gemini-dark', {
+        title: 'Gemini 娘《MILLION-TOKEN HORIZON ✦》',
+        replica: false,
+        code: 'demo/gemini-poster/index.html',
+      }],
+      ['deepseek-light', {
+        title: 'DeepSeek 娘《DEEPSEEK OPEN WEEK // 05》',
+        replica: false,
+        code: 'demo/deepseek-poster/index.html',
+      }],
+    ]);
+    const work = works.get(new URLSearchParams(location.search).get('demo')) ?? works.get('timeless-nascence');
+    const shell = document.querySelector('.shell');
+    const stage = document.querySelector('.stage');
+    const originalPane = document.querySelector('#original-pane');
+    const codePane = document.querySelector('#code-pane');
+    const video = document.querySelector('video');
+    const frame = document.querySelector('iframe');
+    const play = document.querySelector('#play');
+    const seek = document.querySelector('#seek');
+    const readout = document.querySelector('#time');
+    const modes = document.querySelector('.modes');
+    const modeButtons = modes.querySelectorAll('button');
+    const drawer = document.querySelector('#drawer');
+    const drawerToggle = document.querySelector('#drawer-toggle');
+    const presets = document.querySelector('.presets');
+    const layerRows = document.querySelector('#layers');
+    const debugRows = document.querySelector('#debug');
+    const rowTemplate = document.querySelector('#layer-row');
+    const duration = Number(seek.max);
+    let mode = work.replica ? 'pair' : 'code';
+    let playing = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let dragging = false;
+    let time = 0;
+    let inspector;
+
+    function updateTime(seconds) {
+      time = seconds;
+      seek.value = time;
+      readout.textContent = `${time.toFixed(2)}s / ${duration}s`;
+    }
+
+    function seekVideo() {
+      if (video.readyState) video.currentTime = time;
+    }
+
+    function seekTo(seconds) {
+      updateTime(seconds);
+      if (mode !== 'original') inspector?.setTime(time);
+      if (mode !== 'code') seekVideo();
+    }
+
+    function syncPlayback() {
+      const running = playing && !dragging;
+      inspector?.setPlaying(running && mode !== 'original');
+      if (running && mode !== 'code') {
+        video.play().catch(error => {
+          if (error.name !== 'AbortError' && error.name !== 'NotAllowedError') throw error;
+        });
+      } else {
+        video.pause();
+      }
+      play.textContent = playing ? '暂停' : '播放';
+    }
+
+    function readVideoTime() {
+      if (mode === 'original' && playing && !dragging && video.readyState && !video.seeking) {
+        updateTime(video.currentTime % duration);
+      }
+    }
+
+    function renderMode() {
+      stage.dataset.mode = mode;
+      originalPane.hidden = mode === 'code';
+      codePane.hidden = mode === 'original';
+      for (const button of modeButtons) button.setAttribute('aria-pressed', button.dataset.mode === mode);
+    }
+
+    function switchMode(nextMode) {
+      if (mode === nextMode) return;
+      readVideoTime();
+      mode = nextMode;
+      renderMode();
+      seekTo(time);
+      syncPlayback();
+    }
+
+    function addRow(container, layer) {
+      const row = rowTemplate.content.firstElementChild.cloneNode(true);
+      const input = row.querySelector('input');
+      input.name = layer.id;
+      row.querySelector('.layer-title').textContent = layer.title;
+      const desc = row.querySelector('.layer-desc');
+      desc.textContent = layer.desc ?? '';
+      desc.hidden = !layer.desc;
+      const tag = row.querySelector('.tag');
+      tag.textContent = layer.tag;
+      tag.classList.toggle('bmp', layer.kind === 'bitmap');
+      container.append(row);
+    }
+
+    function syncChecks() {
+      const state = inspector.getState();
+      for (const input of drawer.querySelectorAll('input')) input.checked = state[input.name];
+    }
+
+    function connectInspector() {
+      if (inspector || frame.contentDocument?.readyState !== 'complete') return;
+      inspector = frame.contentWindow.__atlasInspector;
+      if (!inspector) return;
+      document.querySelector('#asset-note').textContent = inspector.assetNote;
+      for (const layer of inspector.layers) addRow(layerRows, layer);
+      presets.querySelector('[data-preset="bitmap"]').hidden = !inspector.hasMesh;
+      if (inspector.hasMesh) {
+        addRow(debugRows, { id: 'showMesh', title: '叠加显示微 Live2D 三角变形网格', tag: '调试' });
+      }
+      addRow(debugRows, { id: 'checker', title: '透明棋盘格底板', tag: '调试' });
+      inspector.setState({ checker: true });
+      inspector.setTime(time);
+      syncChecks();
+      syncPlayback();
+      inspector.onTick(seconds => {
+        if (mode === 'original' || dragging || !playing) return;
+        updateTime(seconds);
+        if (mode === 'pair' && !video.paused && !video.seeking && video.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA) {
+          const drift = Math.abs(time - video.currentTime % duration);
+          if (Math.min(drift, duration - drift) > 0.15) seekVideo();
+        }
+      });
+    }
+
+    document.title = work.title;
+    document.querySelector('#work-title').textContent = work.title;
+    frame.title = work.title;
+    modes.hidden = !work.replica;
+    renderMode();
+    frame.addEventListener('load', connectInspector);
+    frame.src = work.code;
+    connectInspector();
+
+    if (work.replica) {
+      video.addEventListener('loadedmetadata', seekVideo);
+      video.addEventListener('timeupdate', readVideoTime);
+      video.poster = work.poster;
+      video.src = work.video;
+    }
+    syncPlayback();
+
+    play.addEventListener('click', () => {
+      readVideoTime();
+      playing = !playing;
+      syncPlayback();
+    });
+    seek.addEventListener('pointerdown', () => {
+      readVideoTime();
+      dragging = true;
+      syncPlayback();
+    });
+    function finishDrag() {
+      if (!dragging) return;
+      dragging = false;
+      syncPlayback();
+    }
+    window.addEventListener('pointerup', finishDrag);
+    window.addEventListener('pointercancel', finishDrag);
+    seek.addEventListener('input', () => seekTo(seek.valueAsNumber));
+    for (const button of modeButtons) button.addEventListener('click', () => switchMode(button.dataset.mode));
+
+    drawerToggle.addEventListener('click', () => {
+      const open = drawer.hidden;
+      if (open) switchMode('code');
+      drawer.hidden = !open;
+      shell.classList.toggle('drawer-open', open);
+      drawerToggle.setAttribute('aria-pressed', open);
+    });
+    drawer.addEventListener('change', ({ target }) => inspector.setState({ [target.name]: target.checked }));
+    presets.addEventListener('click', ({ target }) => {
+      if (!inspector || !target.dataset.preset) return;
+      const preset = target.dataset.preset;
+      const patch = Object.fromEntries(inspector.layers.map(({ id, kind }) => [id, preset === 'all' || preset === kind]));
+      inspector.setState({ ...patch, showMesh: preset === 'bitmap' });
+      syncChecks();
+    });
+  </script>
+</body>
+</html>

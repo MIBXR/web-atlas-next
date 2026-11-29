@@ -26,3 +26,5 @@
 | pixelfx | [代码像素特效、角色动作与精灵表](pixelfx.md) |
 | pixelfx Skill | [像素特效接触表迭代与制作工作流](pixelfx-skill.md) |
 | Taste Skill | [反 AI 套路的网页设计技能与资产套件](taste-skill.md) |
+| sleepy rabbit 学术版画横幅 | [八层叙事版画横幅、原作复刻与双模型迁移验收](rabiarabbit-engraving-editorial.md) |
+| sleepy rabbit 科幻档案海报 | [六层张扬动态海报、微 Live2D 与浅深双主题验证](rabiarabbit-kinetic-poster.md) |

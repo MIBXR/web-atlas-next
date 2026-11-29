@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>THE AHA MOMENT</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main id="poster" aria-labelledby="work-title">
+    <svg class="blueprint" viewBox="0 0 1920 1080" aria-hidden="true">
+      <defs>
+        <pattern id="grid" patternUnits="userSpaceOnUse" width="40" height="40">
+          <path d="M0 .5H40M.5 0V40" fill="none" stroke="rgba(24,48,86,.08)"/>
+        </pattern>
+        <pattern id="dots" patternUnits="userSpaceOnUse" width="5" height="5">
+          <circle cx="1" cy="1" r=".82" fill="#59728d"/>
+        </pattern>
+        <filter id="fiber"><feTurbulence type="fractalNoise" baseFrequency=".81" numOctaves="3" stitchTiles="stitch"/></filter>
+        <pattern id="paper-grain" patternUnits="userSpaceOnUse" width="176" height="176">
+          <rect width="176" height="176" filter="url(#fiber)" opacity=".2"/>
+        </pattern>
+        <path id="slab-edge"/>
+        <clipPath id="slab-clip"><use href="#slab-edge"/></clipPath>
+        <clipPath id="globe-clip"><circle cx="1266" cy="511" r="442"/></clipPath>
+        <radialGradient id="nacre" cx=".34" cy=".29" r=".82">
+          <stop stop-color="#fbfaf4"/><stop offset=".6" stop-color="#eff2ef"/><stop offset="1" stop-color="#dce5ea"/>
+        </radialGradient>
+        <path id="halo-text-path" d="M786 511a480 480 0 1 1 960 0a480 480 0 1 1-960 0"/>
+      </defs>
+      <g id="paper" data-layer="paper">
+        <rect width="1920" height="1080" fill="#f2f5fa"/>
+        <rect width="1920" height="1080" fill="url(#grid)"/>
+        <path d="M0 0H365L80 161H0ZM1575 975h345v105h-547Z" fill="url(#dots)" opacity=".22"/>
+      </g>
+      <g id="edge-type" class="edge-type" data-layer="typography">
+        <text x="56" y="110" textLength="879" lengthAdjust="spacingAndGlyphs">PURE RL</text>
+        <text class="week-type" transform="translate(1803 115) rotate(90)"><tspan x="0" y="0" textLength="299" lengthAdjust="spacingAndGlyphs">OPEN SOURCE</tspan> <tspan x="0" y="77" textLength="163" lengthAdjust="spacingAndGlyphs">WEEK</tspan></text>
+      </g>
+      <g id="slab" data-layer="slab">
+        <use href="#slab-edge" transform="translate(1 5)" fill="#8995a0" opacity=".26"/>
+        <use href="#slab-edge" fill="#081124" stroke="#d8b36a" stroke-width="2.4"/>
+        <g clip-path="url(#slab-clip)">
+          <g id="seafloor" fill="none" stroke="#6c98b5" stroke-width=".8"/>
+          <g fill="#c1ccdc" opacity=".065" font-family="Georgia,serif" font-style="italic">
+            <text x="471" y="338" font-size="85">GRPO</text>
+            <text x="641" y="654" font-size="78">Aᵢ</text>
+            <text x="578" y="977" font-size="54">37B</text>
+          </g>
+          <path d="M56 965H512M56 959v13m456-13v13M613 268h43m-21-6v12" stroke="#b4bed0" opacity=".3"/>
+        </g>
+      </g>
+      <g id="astrolabe" data-layer="halo">
+        <circle cx="1266" cy="511" r="495" fill="none" stroke="#ad915d" stroke-width=".8"/>
+        <circle cx="1266" cy="511" r="489" fill="url(#nacre)" stroke="#909eab" stroke-width="1"/>
+        <g id="globe-lines" clip-path="url(#globe-clip)" fill="none" stroke="#778d9d" stroke-width=".9" opacity=".37"/>
+        <g id="halo-engraving" fill="none"/>
+        <path d="M792 491a474 474 0 0 1 136-313" fill="none" stroke="#8e774d" stroke-width="2"/>
+        <text class="ring-type"><textPath href="#halo-text-path" startOffset="2%">DEEPSEEK-R1  ·  GRPO  ·  PURE REINFORCEMENT LEARNING</textPath></text>
+      </g>
+      <text class="edge-type foot-type" data-layer="typography" x="45" y="1074" textLength="651" lengthAdjust="spacingAndGlyphs">AHA MOMENT</text>
+      <rect width="1920" height="1080" fill="url(#paper-grain)" data-layer="paper" opacity=".22"/>
+    </svg>
+
+    <img class="hero" id="hero" src="assets/deepseek-hero.png" alt="" draggable="false">
+    <canvas class="hero" id="hero-light" width="1122" height="1402" aria-hidden="true"></canvas>
+    <canvas id="reasoning" width="1920" height="1080" aria-hidden="true"></canvas>
+
+    <figure class="plate projection-plate" data-layer="plates">
+      <figcaption><b>FIG. 01</b><span> // MLA LOW-RANK KV PROJECTION</span><i class="register" aria-hidden="true"></i></figcaption>
+      <canvas id="projection" width="364" height="199" aria-hidden="true"></canvas>
+      <div class="projection-foot"><span>KV CACHE −93.3%</span><i class="step-rule" aria-hidden="true"></i></div>
+    </figure>
+
+    <figure class="copper-plate" data-layer="plates">
+      <svg id="copper-lens" aria-hidden="true"></svg>
+      <svg class="lens-leader" viewBox="0 0 32 24" aria-hidden="true">
+        <path d="M0 23.5h5l21-23h6" fill="none" stroke="#758493"/>
+      </svg>
+      <figcaption><b>FIG. 02</b> // COPPERPLATE ENGRAVING</figcaption>
+    </figure>
+    <div class="reverse-plate" data-layer="plates" aria-hidden="true">
+      <svg id="reverse-lens"></svg>
+      <svg class="lens-marks" viewBox="0 0 234 103">
+        <path d="M-5 7H7M2 2v10m219 83h10m-5-5v10" stroke="#ceb98c" fill="none" stroke-width=".8"/>
+      </svg>
+    </div>
+    <div class="calibration" data-layer="plates" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+
+    <figure class="plate training-plate" data-layer="plates">
+      <figcaption><b>FIG. 03</b><span> // R1-ZERO RL · LENGTH vs AIME</span></figcaption>
+      <canvas id="training" width="320" height="187" aria-hidden="true"></canvas>
+      <div class="training-foot"><i class="legend" aria-hidden="true"></i><span>Q.E.D.</span></div>
+    </figure>
+
+    <section class="open-week" data-layer="plates">
+      <header><h2>DEEPSEEK // OPEN WEEK</h2><span>05</span></header>
+      <ol>
+        <li><span>01</span> FLASHMLA</li>
+        <li><span>02</span> DEEPEP</li>
+        <li><span>03</span> DEEPGEMM</li>
+        <li><span>04</span> DUALPIPE</li>
+        <li><span>05</span> R1 AHA MOMENT</li>
+      </ol>
+    </section>
+
+    <header class="title-block" data-layer="typography">
+      <div class="eyebrow">2024 — 2026  ·  2.788M H800 HRS  ·  $5.576M</div>
+      <h1 id="work-title"><span>THE AHA</span> <em>MOMENT</em></h1>
+      <div class="technical">DEEPSEEK-R1  ·  PURE RL GRPO  ·  MLA −93.3% KV  ·  671B/37B MOE  ·  MIT LICENSE</div>
+    </header>
+    <svg class="registers" data-layer="paper" viewBox="0 0 1920 1080" aria-hidden="true">
+      <g fill="none" stroke="#4b6076" opacity=".55" stroke-width=".8">
+        <path d="M30 36h1834M31 30v135M1884 37v1007M38 1043h1840"/>
+        <path id="registration-marks"/>
+      </g>
+      <g fill="none" stroke="#e7f2fc" opacity=".56" stroke-width=".8">
+        <path d="M24 506h14m-7-7v14M24 935h14m-7-7v14M453 286h14m-7-7v14M676 655h14m-7-7v14"/>
+      </g>
+    </svg>
+    <div class="formula" data-layer="typography">· · Aᵢ = (rᵢ − μ) / σ · ·</div>
+  </main>
+  <script src="charts.js"></script>
+  <script src="reasoning.js"></script>
+  <script src="lighting.js"></script>
+  <script src="engraving.js"></script>
+  <script src="main.js"></script>
+</body>
+</html>
