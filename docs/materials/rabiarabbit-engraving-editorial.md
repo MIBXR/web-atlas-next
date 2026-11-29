@@ -36,15 +36,17 @@
 
 `demo/replicas/the-critical-line/` 与 `demo/replicas/finite-time-blowup/` 由 Codex `gpt-6.2-astra` (`ultra`) 按 `2816 × 1024` 原画幅纯代码实现，在左侧舞台「原作 vs. 代码复刻对照」中可随时在**对照**与**单幅**模式间切换核验。
 
-### 2. 跨角色盲测迁移对照（Gemini 娘 × DeepSeek 娘 · 2×2）
+### 2. 跨角色三模型盲测迁移对照（Gemini 娘 × DeepSeek 娘 · 3×2）
 
-为检验上述八层叙事风格规范能否脱离原图稳定迁移到全新角色，我们为两个角色分别设计紧扣自身真实技术里程碑的故事，并在零原作画面条件下由 **Gemini 4 Neon (High)** 与 **Codex `gpt-6.2-astra` (`ultra`)** 各自独立实现：
+为检验上述八层叙事风格规范能否脱离原图稳定迁移到全新角色，我们为两个角色分别设计紧扣自身真实技术里程碑的故事，并在零原作画面条件下由 **Gemini 4 Neon (High)**、**Codex `gpt-6.2-astra` (`ultra`)** 与 **Codex `gpt-6.2-sol` (`ultra`)** 各自独立实现：
 
 - **Gemini 娘 ·《THE AUXILIARY POINT》**（Google DeepMind / IMO 35/42 金牌奥赛几何辅助点、2017 Transformer、AlphaFold 诺奖、10M 上下文“大海捞针”检索；公式 `· · ∀△ABC, ∃✦ ∈ ⊙(O) · ·`）：
   - **Neon High**：大外接圆 `⊙(O)`、垂心与欧拉线实时收敛于食指尖辅助星点 `P* ✦`，`FIG. 01` 10M 上下文径向雷达跨出倾斜暗板左上角，右袖与左袖各配 1:1 银针与反白双透视窗；
-  - **Astra 6.2**：严谨的欧氏西姆松线与金色九点圆动态构造共点汇聚指尖 `P* ✦`，`FIG. 01` 显著探出暗板上左缘，右缘竖排 `CONCURRENCY` 补齐右上视觉重量，发丝 1:1 银针透视极为细腻。
+  - **Astra 6.2**：严谨的欧氏西姆松线与金色九点圆动态构造共点汇聚指尖 `P* ✦`，`FIG. 01` 显著探出暗板上左缘，右缘竖排 `CONCURRENCY` 补齐右上视觉重量，发丝 1:1 银针透视极为细腻；
+  - **SOL 6.2**（`demo/sol-gemini/`）：同提示词独立盲测实现欧氏外接圆、九点圆与西姆松线汇聚指尖奇点、跨界雷达矩阵与双 1:1 透视版画窗。
 - **DeepSeek 娘 ·《THE AHA MOMENT》**（DeepSeek-R1 纯 RL 顿悟回溯、GRPO、MLA −93.3% KV 压缩、671B/37B MoE、`$5.576M` / 2.788M H800 小时、开源周；公式 `· · Aᵢ = (rᵢ − μ) / σ · ·`）：
   - **Neon High**：纯 RL 思考路径与双古铜金回溯环路收敛爆发于 `AHA_01 [WAIT, RETHINK]`，`FIG. 01` 与 `FIG. 03` 均清晰探出左侧金箔撕边海盐纸边，右侧拎裙发袖区与左袖配双 1:1 铜版／反白透视窗；
-  - **Astra 6.2**：`FIG. 01` 用 3D 漏斗状高维向低秩压缩投影表现 MLA −93.3% KV 且上部四成探出暗板外，`FIG. 03` 还原 R1-Zero `AHA` 拐点跃升与 1–256 双行专家均衡频谱，右缘竖排 `OPEN SOURCE WEEK` 均衡收稳全幅。
+  - **Astra 6.2**：`FIG. 01` 用 3D 漏斗状高维向低秩压缩投影表现 MLA −93.3% KV 且上部四成探出暗板外，`FIG. 03` 还原 R1-Zero `AHA` 拐点跃升与 1–256 双行专家均衡频谱，右缘竖排 `OPEN SOURCE WEEK` 均衡收稳全幅；
+  - **SOL 6.2**（`demo/sol-deepseek/`）：同提示词独立盲测实现指尖锁定推理分叉回溯流、跨界 MLA 压缩投影、双 1:1 透视窗与 256 专家均衡条。
 
 原始帖子与对应关系见[来源表](../../demos/materials/rabiarabbit-engraving-editorial/source/README.md)，权利归属见[许可索引](../../demos/materials/rabiarabbit-engraving-editorial/LICENSES.md)。

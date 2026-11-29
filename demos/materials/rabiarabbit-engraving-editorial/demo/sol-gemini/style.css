@@ -1,0 +1,143 @@
+/* Hallmark 2.0 · custom · signature: a proof converges on the fingertip · light / roman-serif / warm */
+/* The plate edges and registration marks bind the figure, construction and type to one sheet. */
+:root {
+  --sheet: #ececf0;
+  --ink: #151626;
+  --midnight: #10101e;
+  --backlight: #121028;
+  --silver: #d7dbe8;
+  --silver-dark: #37415e;
+  --silver-paper: #dce0e7;
+  --silver-light: #edf0f4;
+  --edge-ink: #4c5677;
+  --stamp: #a8a6bd;
+  --wood: #121324;
+  --woodcut: #e0dded;
+  --chalk: #f4f0e6;
+  --foil: #e7c182;
+  --sunlight: #fff2cc;
+  --rim: #fff6dc;
+  --checker-light: #f3f3f5;
+  --checker-dark: #dadce2;
+  --display-sans: "Arial Black", "Arial", sans-serif;
+  --display-serif: "Bodoni MT", "Didot", "Times New Roman", serif;
+  --label: "Consolas", "Courier New", monospace;
+  --math: "Cambria Math", "Times New Roman", serif;
+}
+
+html, body {
+  margin: 0;
+  overflow: hidden;
+}
+
+main {
+  display: grid;
+  min-height: 100svh;
+  place-items: center;
+}
+
+#poster {
+  display: block;
+  width: min(100%, calc(100svh * 16 / 9));
+  height: auto;
+}
+
+#poster [hidden] { display: none; }
+#poster.checker {
+  background: repeating-conic-gradient(var(--checker-dark) 0 25%, var(--checker-light) 0 50%) 0 0 / 40px 40px;
+}
+.paper-fallback { fill: var(--sheet); }
+.slab-fallback { fill: var(--midnight); }
+
+#figure-shadow stop { stop-color: var(--backlight); }
+#figure-light stop { stop-color: var(--sunlight); }
+#figure-rim-light stop { stop-color: var(--rim); }
+.incident-light { opacity: var(--incident, .93); }
+.rim-light { opacity: var(--rim-strength, 1); }
+
+.silver-shadow, .woodcut-shadow {
+  fill: var(--midnight);
+  opacity: .7;
+}
+.silver-ground { fill: var(--silver-paper); }
+.silver-ink { stroke: var(--silver-dark); }
+.silver-gauge { stroke: var(--silver-light); opacity: .64; }
+.silver-caption-ground { fill: var(--silver-light); }
+.silver-rule { fill: none; stroke: var(--edge-ink); stroke-width: .8; }
+.silver-caption {
+  fill: var(--ink);
+  font: bold 13px var(--label);
+  letter-spacing: .18px;
+}
+.silver-frame {
+  fill: none;
+  stroke: var(--silver-light);
+  stroke-width: 1.6;
+}
+.engraving-corners {
+  fill: none;
+  stroke: var(--silver-light);
+  stroke-width: 1;
+  opacity: .85;
+}
+
+.woodcut-ground { fill: var(--wood); }
+.woodcut-ink { stroke: var(--woodcut); }
+.woodcut-wash { fill: var(--woodcut); opacity: .32; }
+.woodcut-rules, .woodcut-crosses, .woodcut-frame {
+  fill: none;
+  stroke: var(--silver);
+  stroke-width: 1;
+}
+.woodcut-rules { opacity: .42; }
+.woodcut-frame { stroke: var(--stamp); }
+
+.outline-type {
+  fill: none;
+  stroke: var(--edge-ink);
+  stroke-width: 1.55;
+  stroke-linejoin: round;
+  font: 900 188px var(--display-sans);
+}
+.edge-type {
+  font-size: 110px;
+  stroke-width: 1.35;
+}
+.editorial-type { fill: var(--chalk); }
+.title-first, .title-last {
+  font-family: var(--display-serif);
+  letter-spacing: -.04em;
+}
+.title-first { font-size: 88px; }
+.title-last { font-size: 156px; }
+.title-rule {
+  fill: none;
+  stroke: var(--foil);
+  stroke-width: 1;
+  opacity: .57;
+}
+.era, .technical { font-family: var(--label); }
+.era {
+  fill: var(--foil);
+  font-size: 15px;
+  letter-spacing: .19em;
+}
+.technical {
+  fill: var(--silver);
+  font-size: 14px;
+  letter-spacing: .05em;
+}
+
+#formula-glass stop { stop-color: var(--ink); }
+.formula-bar { stroke: var(--stamp); stroke-width: 1; }
+.formula-rules {
+  fill: none;
+  stroke: var(--silver);
+  stroke-width: .8;
+  opacity: .43;
+}
+.formula text {
+  fill: var(--chalk);
+  font: 24px var(--math);
+  letter-spacing: .11em;
+}

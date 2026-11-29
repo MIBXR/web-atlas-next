@@ -30,7 +30,7 @@
 ## 原作复刻与去模板化双主题迁移验收
 
 - **原作 1:1 纯代码复刻（`demo/replicas/timeless-nascence/`）**：由 Codex `gpt-6.2-astra` (`ultra`) 纯代码完整复刻《TIMELESS NASCENCE ∞》（按 6 层结构细拆 11 个独立绘制项，仅 1 张透明人物 `character.png`），支持在舞台中并排对照原作 MP4 或展开右侧抽屉逐项核验与叠加微 Live2D 三角网格。
-- **深色光学棱镜迁移（`demo/gemini-poster/` · Gemini 娘《THE MULTIMODAL PRISM // 10M》）**：以 DeepMind 多模态统一表征与 10M 上下文光学检索为叙事内核——深靛光学实验台与 380–780nm 分光标尺底场、四股模态色散光带经棱镜折射转译为多面体折射光路网格、掌心多面光学菱晶（✦）与折线光路连线、右上六角光学分光检索腔（实时锁定 `NEEDLE LOCKED @ 9.84M`）、右侧竖向光谱带＋四模态频谱＋99.7% 召回刻度栏。
-- **浅色深海测绘迁移（`demo/deepseek-poster/` · DeepSeek 娘《ABYSSAL WEIGHTS // OPEN WEEK 05》）**：以深海鲸、Open Source Week 五日开源周与 671B/37B MoE 为叙事内核——冷海盐疏朗等深线测绘海图底场、前景清透蓝白水雾丝带与后景饱满多轨电光蓝建筑线框条带无缝闭合穿插并掠过雷达后方、掌心蓝白深海声呐脉冲核与测距线、右上圆形深海声呐扫描雷达／MLA 潜空间压缩舱（`−93.3% KV`）、右侧上下对称深海暗窗＋官方 DeepSeek 鲸鱼矢量徽标＋静止潜深尺与 8 通道纯蓝 MoE 负载条。
+- **深色光学棱镜迁移（`demo/gemini-poster/` · Astra 6.2 与 `demo/sol-gemini/` · SOL 6.2）**：以 DeepMind 多模态统一表征与 10M 上下文光学检索为叙事内核——深靛光学实验台与 380–780nm 分光标尺底场、蓝紫银色散光带经棱镜折射转译为多面体折射光路网格、掌心多面光学菱晶（✦）与折线光路连线、右上六角光学分光检索腔（实时锁定 `NEEDLE LOCKED @ 9.84M`）、右侧上下对称菱切静窗＋四模态频谱＋99.7% 召回刻度栏；收录 Astra 6.2 与 SOL 6.2 双模型实现（SOL 版在色散光带与立体光路表现上极具创意）。
+- **浅色深海测绘迁移（`demo/deepseek-poster/` · Astra 6.2 与 `demo/sol-deepseek/` · SOL 6.2）**：以深海鲸、Open Source Week 五日开源周与 671B/37B MoE 为叙事内核——冷海盐疏朗等深线测绘海图底场、前景清透蓝白水雾丝带与后景饱满多轨电光蓝建筑线框条带无缝闭合穿插并掠过雷达后方、掌心蓝白深海声呐脉冲核与测距线、右上圆形深海声呐扫描雷达／MLA 潜空间压缩舱（`−93.3% KV`）、右侧上下对称深海暗窗＋官方 DeepSeek 鲸鱼矢量徽标＋静止潜深尺与 8 通道纯蓝 MoE 负载条；同样收录 Astra 6.2 与 SOL 6.2 双模型对照。
 
 原始帖子与对应关系见[来源表](../../demos/materials/rabiarabbit-kinetic-poster/source/README.md)，权利归属见[许可索引](../../demos/materials/rabiarabbit-kinetic-poster/LICENSES.md)。
