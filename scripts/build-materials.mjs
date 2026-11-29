@@ -54,9 +54,11 @@ export function loadMaterials({ root = defaultRoot } = {}) {
   return fs.readdirSync(directory).filter(name => name.endsWith('.json')).sort().map(name => {
     const material = JSON.parse(readFile(root, `entries/materials/${name}`));
     if (!idPattern.test(material.id) || name !== `${material.id}.json`) throw new Error(`Material filename/id mismatch: ${name}`);
-    for (const key of ['title', 'type', 'category', 'summary', 'prompt', 'research']) text(material[key], `${material.id}.${key}`);
-    for (const key of ['tags', 'useCases', 'avoid', 'constraints', 'sourceFiles']) textArray(material[key], `${material.id}.${key}`);
-    if (!material.useCases.length || !material.constraints.length || !material.sourceFiles.length) throw new Error(`Empty material guidance: ${material.id}`);
+    for (const key of ['title', 'type', 'category', 'summary']) text(material[key], `${material.id}.${key}`);
+    for (const key of ['prompt', 'research']) if (material[key] !== undefined) text(material[key], `${material.id}.${key}`);
+    for (const key of ['tags', 'sourceFiles']) textArray(material[key], `${material.id}.${key}`);
+    for (const key of ['useCases', 'avoid', 'constraints']) if (material[key] !== undefined) textArray(material[key], `${material.id}.${key}`);
+    if (material.useCases?.length === 0 || material.constraints?.length === 0 || !material.sourceFiles.length) throw new Error(`Empty material guidance or sources: ${material.id}`);
     if (!materialTypes.includes(material.type)) throw new Error(`Unknown material type: ${material.id}/${material.type}`);
     for (const key of ['url', 'verifiedAt']) text(material.upstream?.[key], `${material.id}.upstream.${key}`);
     for (const key of ['repository', 'version', 'commit']) if (material.upstream[key] !== undefined) text(material.upstream[key], `${material.id}.upstream.${key}`);
@@ -128,11 +130,12 @@ export function buildMaterials({ root = defaultRoot, materials, write = true } =
   const bundles = [];
   const records = materials.map(material => {
     const contentFiles = walkFiles(root, `demos/materials/${material.id}`);
-    const documentPaths = [material.research, `prompts/materials/${material.id}.md`, ...contentFiles.filter(relative => relative.endsWith('.md') || isLicense(relative))];
+    const promptPath = material.prompt ? `prompts/materials/${material.id}.md` : undefined;
+    const documentPaths = [material.research, promptPath, ...contentFiles.filter(relative => relative.endsWith('.md') || isLicense(relative))].filter(Boolean);
     const documents = [...new Set(documentPaths)].map(relative => {
       const bytes = readFile(root, relative);
       new TextDecoder('utf-8', { fatal: true }).decode(bytes);
-      return { path: relative, role: relative === material.research ? 'research' : relative === `prompts/materials/${material.id}.md` ? 'prompt' : isLicense(relative) ? 'license' : relative.includes('/source/') ? 'process' : relative.endsWith('/fidelity.md') ? 'fidelity' : 'context', content: bytes.toString('utf8') };
+      return { path: relative, role: relative === material.research ? 'research' : relative === promptPath ? 'prompt' : isLicense(relative) ? 'license' : relative.includes('/source/') ? 'process' : relative.endsWith('/fidelity.md') ? 'fidelity' : 'context', content: bytes.toString('utf8') };
     });
     const paths = new Set([`entries/materials/${material.id}.json`, material.preview, ...(material.demo ? ['site/runtime/demo-scrollbars.css'] : []), ...documentPaths, ...contentFiles, ...(material.gallery || []).flatMap(picture => [picture.path, picture.replicaPage?.split('?')[0]].filter(Boolean))]);
     const files = [...paths].sort().map(relative => {

@@ -28,7 +28,8 @@ for (const kind of ['patterns', 'materials']) {
   for (const name of fs.readdirSync(path.join(root, 'entries', kind)).filter(name => name.endsWith('.json'))) {
     const entry = JSON.parse(fs.readFileSync(path.join(root, 'entries', kind, name), 'utf8'));
     if (!entry.prompt) continue;
-    const prompt = `# ${entry.title} · 复用 Prompt\n\n[结构化条目](../../entries/${kind}/${entry.id}.json)\n\n${entry.prompt}\n\n## 制作约束\n\n${entry.constraints.map(item => '- ' + item).join('\n')}\n`;
+    const constraints = entry.constraints?.length ? `\n\n## 制作约束\n\n${entry.constraints.map(item => '- ' + item).join('\n')}` : '';
+    const prompt = `# ${entry.title} · 复用 Prompt\n\n[结构化条目](../../entries/${kind}/${entry.id}.json)\n\n${entry.prompt}${constraints}\n`;
     fs.writeFileSync(path.join(directory, entry.id + '.md'), prompt, 'utf8');
   }
 }
