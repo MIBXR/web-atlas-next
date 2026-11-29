@@ -1,0 +1,45 @@
+:root {
+  background: #aaa49a;
+  color-scheme: light;
+}
+
+body {
+  margin: 0;
+  height: 100vh;
+  height: 100dvh;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+}
+
+main {
+  position: relative;
+  width: min(100vw, 275vh);
+  width: min(100vw, 275dvh);
+  aspect-ratio: 2816 / 1024;
+  overflow: hidden;
+  background: #f2ede4;
+}
+
+main.paper-off, :root.checker {
+  background: transparent;
+}
+
+:root.checker main {
+  --checker-base: #d6d9e0;
+  --checker-square: #bfc4ce;
+  background: repeating-conic-gradient(var(--checker-base) 0 25%, var(--checker-square) 0 50%) 0 0 / 40px 40px;
+}
+
+:root.checker[data-theme="dark"] main {
+  --checker-base: #1f222a;
+  --checker-square: #2a2e38;
+}
+
+canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}

@@ -1,0 +1,98 @@
+:root {
+  color-scheme: dark;
+  font-family: Consolas, "Lucida Console", "Courier New", monospace;
+  background: #060810;
+}
+* { box-sizing: border-box; }
+html, body { width: 100%; height: 100%; margin: 0; overflow: hidden; }
+#poster {
+  width: 1920px;
+  height: 1080px;
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%) scale(var(--scale, 0));
+  isolation: isolate;
+  overflow: hidden;
+  background: #090c18;
+}
+:root:has(#poster.checker), body:has(> #poster.checker) { background: transparent; }
+#poster.checker {
+  background: conic-gradient(#1f222a 25%, #2a2e38 0 50%, #1f222a 0 75%, #2a2e38 0);
+  background-size: calc(40px / var(--scale)) calc(40px / var(--scale));
+}
+#poster > canvas, .letterpress { position: absolute; inset: 0; width: 100%; height: 100%; }
+.display {
+  font-family: "Arial Black", "Segoe UI Black", Arial, sans-serif;
+  font-size: 207px;
+  font-weight: 900;
+  letter-spacing: -9px;
+}
+.station-id text {
+  font: 900 222px/1 "Arial Black", "Segoe UI Black", Arial, sans-serif;
+  letter-spacing: -13px;
+}
+.tapes text {
+  font-size: 15.5px;
+  font-weight: 700;
+  letter-spacing: 1.2px;
+  fill: #111528;
+}
+.archive {
+  position: absolute;
+  left: 854px;
+  top: 764px;
+  width: 377px;
+  color: #e1e5f4;
+  background: #0c101d;
+  border: 1px solid #d5dbea;
+}
+.archive header {
+  height: 35px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: #e0e4f0;
+  color: #111424;
+}
+.archive h1 {
+  font-family: "Arial Black", "Segoe UI Black", Arial, sans-serif;
+  font-size: 15px;
+  font-weight: 900;
+  letter-spacing: .45px;
+  margin: 0 0 0 13px;
+}
+.archive b {
+  display: grid;
+  place-items: center;
+  align-self: stretch;
+  width: 49px;
+  margin: 3px;
+  color: #f7d09b;
+  background: #161b2c;
+  font-size: 21px;
+  font-weight: 400;
+}
+.archive ol { margin: 0; padding: 0; list-style: none; }
+.archive li {
+  height: 24px;
+  display: flex;
+  align-items: center;
+  border-top: 1px solid #4a5266;
+  font-size: 14px;
+  letter-spacing: 1px;
+  font-weight: 600;
+}
+.archive li span {
+  display: inline-grid;
+  place-items: center;
+  width: 42px;
+  height: 100%;
+  border-right: 1px solid #4a5266;
+  margin-right: 13px;
+  font-weight: 400;
+  color: #a8b4cb;
+}
+.archive .selected { background: #5843ed; color: white; }
+.archive .selected span { color: white; }
+.selected i { margin: 0 15px 0 auto; color: #fff0c5; font: 18px Georgia, serif; }

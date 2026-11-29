@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>六层动态海报 · 浅深双主题迁移对照</title>
+  <link rel="stylesheet" href="../../../../../site/runtime/demo-scrollbars.css" />
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f7f7f5;
+      --fg: #1a1a18;
+      --line: rgba(26, 26, 24, 0.12);
+    }
+    :root[data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #141414;
+      --fg: #f0f0ee;
+      --line: rgba(240, 240, 238, 0.14);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      overflow: hidden;
+      background: var(--bg);
+      color: var(--fg);
+      font: 12px/1.4 "Inter Variable", "Segoe UI Variable Text", "Segoe UI", "PingFang SC", "Microsoft YaHei UI", sans-serif;
+    }
+    .workspace {
+      display: grid;
+      grid-template: minmax(0, 1fr) / repeat(2, minmax(0, 1fr));
+      gap: 1px;
+      width: 100vw;
+      height: 100vh;
+      background: var(--line);
+    }
+    .pane {
+      display: grid;
+      place-items: center;
+      container-type: size;
+      background: var(--bg);
+    }
+    figure {
+      width: min(100%, calc((100cqh - 40px) * 16 / 9));
+      margin: 0;
+    }
+    figcaption {
+      padding: 4px 8px;
+      line-height: 16px;
+      text-align: center;
+      overflow-wrap: anywhere;
+    }
+    iframe {
+      display: block;
+      width: 100%;
+      height: auto;
+      aspect-ratio: 16 / 9;
+      border: 0;
+    }
+    @media (max-width: 960px) {
+      .workspace { grid-template: repeat(2, minmax(0, 1fr)) / minmax(0, 1fr); }
+    }
+  </style>
+</head>
+<body>
+  <main class="workspace">
+    <div class="pane">
+      <figure>
+        <figcaption>Gemini 娘《MILLION-TOKEN HORIZON ✦》· 深色星海</figcaption>
+        <iframe src="../gemini-poster/index.html" title="Gemini 娘《MILLION-TOKEN HORIZON ✦》· 深色星海"></iframe>
+      </figure>
+    </div>
+    <div class="pane">
+      <figure>
+        <figcaption>DeepSeek 娘《DEEPSEEK OPEN WEEK // 05》· 浅色蓝图</figcaption>
+        <iframe src="../deepseek-poster/index.html" title="DeepSeek 娘《DEEPSEEK OPEN WEEK // 05》· 浅色蓝图"></iframe>
+      </figure>
+    </div>
+  </main>
+  <script>
+    if (window.parent !== window) {
+      let parentRoot;
+      try { parentRoot = window.parent.document.documentElement; } catch (error) {
+        if (error.name !== 'SecurityError') throw error;
+      }
+      if (parentRoot) {
+        const syncTheme = () => { document.documentElement.dataset.theme = parentRoot.dataset.theme ?? 'light'; };
+        syncTheme();
+        new MutationObserver(syncTheme).observe(parentRoot, { attributeFilter: ['data-theme'] });
+      }
+    }
+  </script>
+</body>
+</html>

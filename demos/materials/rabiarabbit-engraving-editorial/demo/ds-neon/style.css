@@ -1,0 +1,809 @@
+/* ==========================================================================
+   THE AHA MOMENT — DeepSeek-R1 1920x1080 Dynamic Graphic Poster
+   Color Discipline:
+     1. Cold Sea-Salt Paper: #F2F5FA
+     2. Deep Marianas Midnight Blue: #081124
+     3. Deep-Sea Cobalt & Bioluminescent Cyan: #2B7FFF / #38D6FF
+     4. Antique Gold Foil & Pearl White: #E2BC6B (#D8B36A) / #EEF5FF
+   ========================================================================== */
+
+:root {
+  --paper: #F2F5FA;
+  --paper-soft: #F7FAFE;
+  --grid-line: rgba(24, 48, 86, 0.08);
+  --grid-fine: rgba(24, 48, 86, 0.032);
+  --abyss: #081124;
+  --abyss-deep: #050C1B;
+  --cobalt: #2B7FFF;
+  --cyan: #38D6FF;
+  --gold: #E2BC6B;
+  --gold-foil: #D8B36A;
+  --pearl: #EEF5FF;
+  --ink-dark: #10203E;
+  --ink-muted: #4D6285;
+
+  --font-display: "Bahnschrift", "DIN Alternate", "Arial Black", "Segoe UI", system-ui, sans-serif;
+  --font-serif: "Didot", "Bodoni MT", "Georgia", "Palatino Linotype", "Times New Roman", serif;
+  --font-mono: "Cascadia Mono", "Consolas", "SFMono-Regular", "Courier New", monospace;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #060C18;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: geometricPrecision;
+  user-select: none;
+}
+
+.viewport {
+  position: relative;
+  width: 100vw;
+  height: 100vh;
+  overflow: hidden;
+}
+
+.poster-stage {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 1920px;
+  height: 1080px;
+  overflow: hidden;
+  background: linear-gradient(135deg, #F5F8FD 0%, var(--paper) 55%, #EBF0F8 100%);
+  transform-origin: center center;
+  transform: translate(-50%, -50%) scale(var(--stage-scale, 1));
+  box-shadow: 0 28px 90px rgba(0, 0, 0, 0.55);
+}
+
+html.paper-off, .paper-off body, .paper-off .poster-stage { background: transparent; }
+.paper-off .poster-stage { box-shadow: none; }
+.poster-stage.checker {
+  --tile: calc(40px / var(--stage-scale, 1));
+  --checker-base: #d6d9e0;
+  --checker-square: #bfc4ce;
+  background: repeating-conic-gradient(var(--checker-base) 0 25%, var(--checker-square) 0 50%) 0 0 / var(--tile) var(--tile);
+}
+:root[data-theme="dark"] .poster-stage.checker {
+  --checker-base: #1f222a;
+  --checker-square: #2a2e38;
+}
+
+.layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.svg-full {
+  position: absolute;
+  inset: 0;
+  width: 1920px;
+  height: 1080px;
+  display: block;
+}
+
+/* ==========================================================================
+   LAYER 1: PAPER & BLUEPRINT GROUND
+   ========================================================================== */
+.layer-ground {
+  z-index: 10;
+}
+
+.paper-grid-fine {
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(to right, var(--grid-fine) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grid-fine) 1px, transparent 1px);
+  background-size: 15px 15px;
+}
+
+.paper-grid-major {
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+  background-size: 60px 60px;
+}
+
+.halftone-corner {
+  position: absolute;
+  background-image: radial-gradient(circle, rgba(24, 48, 86, 0.14) 1.15px, transparent 1.35px);
+  background-size: 9px 9px;
+}
+
+.halftone-tl {
+  top: 24px;
+  left: 24px;
+  width: 220px;
+  height: 220px;
+  -webkit-mask-image: radial-gradient(ellipse at 0% 0%, #000 10%, transparent 72%);
+  mask-image: radial-gradient(ellipse at 0% 0%, #000 10%, transparent 72%);
+}
+
+.halftone-tr {
+  top: 24px;
+  right: 24px;
+  width: 440px;
+  height: 220px;
+  -webkit-mask-image: radial-gradient(ellipse at 100% 0%, #000 10%, transparent 72%);
+  mask-image: radial-gradient(ellipse at 100% 0%, #000 10%, transparent 72%);
+}
+
+.halftone-bl {
+  bottom: 24px;
+  left: 24px;
+  width: 180px;
+  height: 200px;
+  -webkit-mask-image: radial-gradient(ellipse at 0% 100%, #000 8%, transparent 70%);
+  mask-image: radial-gradient(ellipse at 0% 100%, #000 8%, transparent 70%);
+}
+
+.halftone-br {
+  bottom: 24px;
+  right: 24px;
+  width: 340px;
+  height: 260px;
+  -webkit-mask-image: radial-gradient(ellipse at 100% 100%, #000 8%, transparent 70%);
+  mask-image: radial-gradient(ellipse at 100% 100%, #000 8%, transparent 70%);
+}
+
+/* ==========================================================================
+   LAYER 3A: CELESTIAL HALO SOLID DISK
+   ========================================================================== */
+.layer-halo-disk {
+  z-index: 15;
+}
+
+/* ==========================================================================
+   LAYER 2: DARK MATTE SLAB WITH DOUBLE DECKLE-EDGE & GOLD FOIL
+   ========================================================================== */
+.layer-slab {
+  z-index: 20;
+}
+
+.slab-watermarks {
+  font-family: var(--font-serif);
+  font-weight: 400;
+  letter-spacing: -0.02em;
+}
+
+/* ==========================================================================
+   ARCHITECTURAL OUTLINE DISPLAY TYPOGRAPHY
+   ========================================================================== */
+.layer-outline-type {
+  z-index: 25;
+}
+
+.outline-display {
+  font-family: var(--font-display);
+  font-weight: 900;
+  fill: none;
+  letter-spacing: 0.08em;
+}
+
+.outline-display-top {
+  font-size: 132px;
+  stroke: rgba(24, 48, 86, 0.155);
+  stroke-width: 1.5;
+}
+
+.outline-display-side {
+  font-size: 102px;
+  stroke: rgba(24, 48, 86, 0.145);
+  stroke-width: 1.45;
+  letter-spacing: 0.11em;
+}
+
+.outline-slash-bar {
+  position: absolute;
+  top: 108px;
+  left: 984px;
+  width: 248px;
+  height: 10px;
+  background: linear-gradient(90deg, var(--abyss) 0%, #102447 72%, rgba(43, 127, 255, 0.92) 100%);
+  box-shadow: 0 2px 10px rgba(8, 17, 36, 0.18);
+}
+
+.outline-slash-bar::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  top: 0;
+  width: 34px;
+  height: 100%;
+  background: var(--gold);
+}
+
+/* ==========================================================================
+   LAYER 3B: CELESTIAL HALO ETCHED RINGS & ARC LABEL
+   ========================================================================== */
+.layer-halo-rings {
+  z-index: 30;
+}
+
+.halo-arc-label {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.24em;
+  fill: rgba(20, 44, 86, 0.68);
+}
+
+/* ==========================================================================
+   CANVAS LAYERS: BACK KINETICS / HERO WITH LIGHTING / LENSES / FRONT KINETICS
+   ========================================================================== */
+#canvas-back {
+  z-index: 35;
+}
+
+#canvas-hero {
+  z-index: 40;
+}
+
+.layer-lenses {
+  z-index: 46;
+}
+
+#canvas-front {
+  z-index: 52;
+}
+
+.layer-canvas {
+  width: 1920px;
+  height: 1080px;
+  display: block;
+}
+
+/* ==========================================================================
+   LAYER 4B: X-RAY 1:1 ALIGNED ENGRAVING LENS WINDOWS
+   ========================================================================== */
+.lens-card {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.lens-blueprint {
+  left: 822px;
+  top: 540px;
+  width: 176px;
+  height: 154px;
+  background-color: #060E1F;
+  background-image:
+    linear-gradient(to right, rgba(56, 214, 255, 0.11) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(56, 214, 255, 0.11) 1px, transparent 1px);
+  background-size: 14px 14px;
+  border: 1px solid rgba(56, 214, 255, 0.54);
+  box-shadow: 0 8px 22px rgba(3, 9, 24, 0.36), inset 0 0 0 1px rgba(226, 188, 107, 0.16);
+}
+
+#canvas-lens-dark {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.lens-copperplate {
+  left: 1266px;
+  top: 528px;
+  width: 294px;
+  height: 277px;
+  background: #F6F8FC;
+  border: 1px solid rgba(16, 36, 74, 0.44);
+  box-shadow:
+    0 10px 26px rgba(6, 16, 38, 0.18),
+    0 0 0 1px rgba(226, 188, 107, 0.24);
+}
+
+.lens-header {
+  height: 28px;
+  min-height: 28px;
+  padding: 5px 10px;
+  background: rgba(244, 247, 253, 0.97);
+  border-bottom: 1px solid rgba(18, 42, 82, 0.22);
+}
+
+.lens-stage {
+  position: relative;
+  width: 292px;
+  height: 247px;
+  overflow: hidden;
+  background-color: #F4F6FA;
+}
+
+#canvas-lens-copper {
+  display: block;
+  width: 292px;
+  height: 247px;
+}
+
+/* ==========================================================================
+   LAYER 6: EDITORIAL INSETS & TELEMETRY
+   ========================================================================== */
+.layer-insets {
+  z-index: 60;
+}
+
+.inset-card {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.inset-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 7px 10px;
+  min-height: 29px;
+}
+
+.inset-header-dark {
+  background: rgba(11, 23, 46, 0.96);
+  border-bottom: 1px solid rgba(56, 214, 255, 0.24);
+  color: var(--pearl);
+}
+
+.inset-header-light {
+  background: rgba(244, 248, 254, 0.96);
+  border-bottom: 1px solid rgba(20, 44, 86, 0.16);
+  color: var(--ink-dark);
+}
+
+.tech-label {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.tech-badge {
+  font-family: var(--font-mono);
+  font-size: 8.5px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  padding: 2px 6px;
+  white-space: nowrap;
+}
+
+.tech-badge-cyan {
+  color: var(--cyan);
+  border: 1px solid rgba(56, 214, 255, 0.38);
+  background: rgba(56, 214, 255, 0.10);
+}
+
+/* --- FIG. 01: MLA LOW-RANK KV PROJECTION (Cross-bleeds left over light sea-salt paper!) --- */
+.inset-fig01 {
+  left: 48px;
+  top: 62px;
+  width: 368px;
+  height: 298px;
+  background: #060E1F;
+  border: 1px solid rgba(56, 214, 255, 0.42);
+  box-shadow:
+    0 18px 42px rgba(5, 13, 32, 0.44),
+    -4px 6px 18px rgba(8, 17, 36, 0.26),
+    inset 0 0 0 1px rgba(226, 188, 107, 0.14);
+}
+
+.fig01-stage {
+  position: relative;
+  flex: 1;
+  background: radial-gradient(circle at 50% 50%, #0C1F42 0%, #060E1F 74%);
+}
+
+#canvas-fig01 {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.corner-mark {
+  position: absolute;
+  width: 9px;
+  height: 9px;
+  border-color: rgba(226, 188, 107, 0.80);
+  border-style: solid;
+  border-width: 0;
+}
+
+.corner-mark.dark {
+  border-color: rgba(16, 32, 62, 0.56);
+}
+
+.cm-tl { top: 8px; left: 8px; border-top-width: 1.5px; border-left-width: 1.5px; }
+.cm-tr { top: 8px; right: 8px; border-top-width: 1.5px; border-right-width: 1.5px; }
+.cm-bl { bottom: 8px; left: 8px; border-bottom-width: 1.5px; border-left-width: 1.5px; }
+.cm-br { bottom: 8px; right: 8px; border-bottom-width: 1.5px; border-right-width: 1.5px; }
+
+.fig02-reticle {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.fig02-cross-h {
+  position: absolute;
+  left: 14px;
+  right: 14px;
+  top: 50%;
+  height: 1px;
+  background: linear-gradient(90deg, rgba(16, 32, 62, 0.32) 0%, transparent 16%, transparent 84%, rgba(16, 32, 62, 0.32) 100%);
+}
+
+.fig02-cross-v {
+  position: absolute;
+  top: 14px;
+  bottom: 14px;
+  left: 50%;
+  width: 1px;
+  background: linear-gradient(180deg, rgba(16, 32, 62, 0.32) 0%, transparent 16%, transparent 84%, rgba(16, 32, 62, 0.32) 100%);
+}
+
+/* --- DEEPSEEK // OPEN WEEK ARCHIVE INDEX CARD (TOP RIGHT) --- */
+.inset-axioms {
+  left: 1574px;
+  top: 62px;
+  width: 286px;
+  background: #FAFCFF;
+  border: 1px solid rgba(18, 42, 82, 0.26);
+  box-shadow: 0 14px 32px rgba(10, 24, 52, 0.12);
+}
+
+.axioms-header {
+  padding: 7px 10px 7px 11px;
+}
+
+.axiom-count-badge {
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--pearl);
+  background: var(--abyss);
+  padding: 2px 7px;
+  border-left: 2px solid var(--gold);
+}
+
+.axioms-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.axiom-item {
+  position: relative;
+  padding: 8px 12px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.15em;
+  color: var(--ink-muted);
+  border-bottom: 1px solid rgba(18, 42, 82, 0.11);
+}
+
+.axiom-item:last-child {
+  border-bottom: 0;
+}
+
+.axiom-item.is-active {
+  background: var(--abyss);
+  color: var(--pearl);
+  padding-left: 15px;
+}
+
+.axiom-item.is-active::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 3.5px;
+  background: linear-gradient(180deg, var(--cyan) 0%, var(--cobalt) 100%);
+}
+
+.axiom-item.is-active::after {
+  content: "";
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--gold);
+  box-shadow: 0 0 8px rgba(226, 188, 107, 0.82);
+  transform: translateY(-50%);
+}
+
+/* --- BRUSHED METAL + COLOR SWATCH CALIBRATION CARD --- */
+.swatch-card {
+  position: absolute;
+  left: 1574px;
+  top: 274px;
+  width: 286px;
+  height: 44px;
+  display: flex;
+  border: 1px solid rgba(18, 42, 82, 0.30);
+  background: #0B162C;
+  box-shadow: 0 10px 24px rgba(10, 24, 52, 0.12);
+  overflow: hidden;
+}
+
+.brushed-metal {
+  position: relative;
+  width: 116px;
+  height: 100%;
+  background:
+    repeating-linear-gradient(
+      0deg,
+      rgba(255, 255, 255, 0.08) 0px,
+      rgba(255, 255, 255, 0.08) 1px,
+      rgba(12, 24, 48, 0.06) 1px,
+      rgba(12, 24, 48, 0.06) 2px
+    ),
+    linear-gradient(115deg, #8F9DB2 0%, #D9E2EE 32%, #A6B4C8 54%, #EFF4FA 76%, #7C8CA4 100%);
+  border-right: 1px solid rgba(16, 32, 62, 0.45);
+}
+
+.reg-cross {
+  position: absolute;
+  left: 14px;
+  top: 50%;
+  width: 12px;
+  height: 12px;
+  transform: translateY(-50%);
+}
+
+.reg-cross::before,
+.reg-cross::after {
+  content: "";
+  position: absolute;
+  background: rgba(16, 32, 62, 0.65);
+}
+
+.reg-cross::before {
+  left: 5.5px;
+  top: 0;
+  width: 1px;
+  height: 12px;
+}
+
+.reg-cross::after {
+  left: 0;
+  top: 5.5px;
+  width: 12px;
+  height: 1px;
+}
+
+.swatch-strip {
+  flex: 1;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+}
+
+.swatch {
+  display: block;
+  height: 100%;
+  border-right: 1px solid rgba(8, 17, 36, 0.26);
+}
+
+.swatch:last-child {
+  border-right: 0;
+}
+
+.sw-paper { background: var(--paper); }
+.sw-abyss { background: var(--abyss); }
+.sw-cobalt { background: var(--cobalt); }
+.sw-cyan { background: var(--cyan); }
+.sw-gold { background: linear-gradient(135deg, #F0D48D 0%, var(--gold-foil) 55%, #BC9348 100%); }
+
+/* --- FIG. 03: MILLIMETER GRAPH PAPER DOUBLE CHART (Cross-bleeds left paper & dark slab!) --- */
+.inset-fig03 {
+  left: 48px;
+  top: 568px;
+  width: 408px;
+  height: 236px;
+  background: #F5F8FD;
+  border: 1px solid rgba(20, 44, 86, 0.34);
+  box-shadow: 0 18px 40px rgba(2, 6, 18, 0.44);
+}
+
+.fig03-stage {
+  position: relative;
+  flex: 1;
+  background-color: #F6F9FE;
+  background-image:
+    linear-gradient(to right, rgba(35, 72, 132, 0.055) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(35, 72, 132, 0.055) 1px, transparent 1px),
+    linear-gradient(to right, rgba(35, 72, 132, 0.11) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(35, 72, 132, 0.11) 1px, transparent 1px);
+  background-size: 8px 8px, 8px 8px, 32px 32px, 32px 32px;
+}
+
+#canvas-fig03 {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.fig03-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 5px 11px;
+  height: 26px;
+  background: #EDF3FB;
+  border-top: 1px solid rgba(20, 44, 86, 0.14);
+}
+
+.fig03-legend {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.legend-chip {
+  width: 10px;
+  height: 5px;
+  display: inline-block;
+}
+
+.chip-cobalt { background: var(--cobalt); }
+.chip-cyan { background: var(--cyan); }
+.chip-gold { background: var(--gold-foil); }
+
+.legend-tag {
+  margin-left: 6px;
+  font-family: var(--font-mono);
+  font-size: 8.5px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  color: var(--ink-muted);
+}
+
+.qed-mark {
+  font-family: var(--font-serif);
+  font-size: 11px;
+  font-style: italic;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: var(--ink-dark);
+}
+
+/* ==========================================================================
+   LAYER 7: FOREGROUND TYPOGRAPHY, SINGULARITY CALLOUT & FORMULA BAR
+   ========================================================================== */
+.layer-foreground {
+  z-index: 70;
+}
+
+.singularity-callout {
+  position: absolute;
+  left: 244px;
+  top: 416px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 11px 5px 9px;
+  background: rgba(8, 17, 36, 0.88);
+  border: 1px solid rgba(56, 214, 255, 0.46);
+  box-shadow: 0 6px 20px rgba(3, 10, 24, 0.46);
+}
+
+.callout-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--cyan);
+  box-shadow: 0 0 10px var(--cyan);
+}
+
+.callout-text {
+  font-family: var(--font-mono);
+  font-weight: 600;
+  color: var(--pearl);
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  white-space: nowrap;
+}
+
+.title-block {
+  position: absolute;
+  left: 126px;
+  top: 834px;
+  width: 720px;
+}
+
+.title-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.20em;
+  color: var(--gold);
+  margin-bottom: 9px;
+  white-space: nowrap;
+}
+
+.eyebrow-rule {
+  width: 24px;
+  height: 1px;
+  background: var(--gold);
+}
+
+.main-title {
+  margin: 0;
+  display: flex;
+  align-items: baseline;
+  gap: 18px;
+  font-family: var(--font-serif);
+  font-size: 56px;
+  line-height: 1.04;
+  letter-spacing: 0.06em;
+  color: var(--pearl);
+  text-shadow: 0 4px 24px rgba(0, 0, 0, 0.44);
+  white-space: nowrap;
+}
+
+.title-roman {
+  font-weight: 400;
+  font-style: normal;
+}
+
+.title-italic {
+  font-weight: 400;
+  font-style: italic;
+  color: #F6F1E3;
+}
+
+.title-tech-line {
+  margin: 13px 0 0;
+  font-family: var(--font-mono);
+  font-size: 9.8px;
+  font-weight: 500;
+  letter-spacing: 0.105em;
+  color: rgba(238, 245, 255, 0.78);
+  white-space: nowrap;
+}
+
+.formula-bar {
+  position: absolute;
+  left: 50%;
+  bottom: 24px;
+  transform: translateX(-50%);
+  padding: 9px 34px 10px;
+  background: rgba(8, 17, 36, 0.78);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border-top: 1px solid rgba(226, 188, 107, 0.48);
+  border-bottom: 1px solid rgba(56, 214, 255, 0.38);
+  box-shadow: 0 8px 28px rgba(4, 10, 24, 0.36);
+}
+
+.formula-text {
+  font-family: var(--font-serif);
+  font-size: 17px;
+  font-style: italic;
+  letter-spacing: 0.16em;
+  color: var(--pearl);
+  white-space: nowrap;
+}
