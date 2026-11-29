@@ -294,7 +294,7 @@ Prompt 写明结构、尺度、素材、关键状态及交接、音乐和主题�
 
 ### 素材
 
-`id`、`title`、`type`、`category`、`summary`、`tags` 描述素材；`upstream` 保存 `url`、`verifiedAt` 以及存在时的 `repository`、`version`、完整 `commit`；`version` 使用上游实际版本号，提交号只记在 `commit`。`license` 保存 `name`、`url`、`scope`、`notes`；`sources` 保存出处与依据。`useCases`、`avoid`、`constraints`、`prompt` 说明使用边界。`research` 指向同 id 的中文说明，`preview` 指向素材预览，`sourceFiles` 列主要取材文件。
+`id`、`title`、`type`、`category`、`summary`、`tags` 描述素材；`upstream` 保存 `url`、`verifiedAt` 以及存在时的 `repository`、`version`、完整 `commit`；`version` 使用上游实际版本号，提交号只记在 `commit`。`license` 保存 `name`、`url`、`scope`、`notes`；`sources` 保存出处与依据。可用 `useCases`、`avoid`、`constraints`、`prompt` 说明使用边界。可选的 `research` 指向同 id 的中文说明，`preview` 指向素材预览，`sourceFiles` 列主要取材文件。
 
 `license.name`、`license.scope` 必填，说明许可状态与适用对象；`url` 仅在有真实许可或许可声明作为依据时填写，`notes` 记录独立补充信息，无内容时省略。作者网站和发布页面作为原始出处记录在 `upstream.url` 或 `sources`。`sources[].note` 说明该资料支持的事实。版权、许可和实际能力说明保留事实，页面不重复写来源身份或阶段性核验结论。
 
@@ -308,7 +308,7 @@ Prompt 写明结构、尺度、素材、关键状态及交接、音乐和主题�
 | `agent-skill` | Agent Skill |
 | `prompt-kit` | 提示词套件 |
 
-`title`、`type`、`category`、`summary`、`prompt`、`research` 必填；`useCases`、`constraints`、`sourceFiles` 非空；`sourceFiles` 与 `demos[].entrypoint` 属于本素材文件清单，样例 id 不重复。
+`title`、`type`、`category`、`summary` 必填，`sourceFiles` 为非空字符串数组。填写 `prompt` 或 `research` 时使用非空字符串，填写 `useCases` 或 `constraints` 时使用非空字符串数组，`avoid` 可为空数组。`sourceFiles` 与 `demos[].entrypoint` 属于本素材文件清单，样例 id 不重复。
 
 可运行素材使用 `demo`、`demoNote` 和非空 `demos`；每个样例包含 `id`、`title`、`summary`、`entrypoint`，可有 `component` 与 `{name,value,note}` 参数数组。字体、声音提供试排或播放样例；图像可使用站内画廊。
 
