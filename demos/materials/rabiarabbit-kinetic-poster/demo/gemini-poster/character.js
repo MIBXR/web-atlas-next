@@ -60,7 +60,7 @@ async function initCharacter(canvas, mesh) {
   const draw = gl ? texturedMesh(gl, image, points, triangles) :
     canvasMesh(canvas.getContext("2d"), image, points, triangles);
 
-  return function renderCharacter(phase, { character = true, showMesh = false, handStar = true } = {}) {
+  return function renderCharacter(phase, { layers: { character, handStar }, showMesh }) {
     const sine = Math.sin(phase);
     const cosine = Math.cos(phase);
     const angle = .010 * Math.sin(phase - .5);
@@ -74,14 +74,14 @@ async function initCharacter(canvas, mesh) {
       point.x = midX + tiltX * x - tiltY * y;
       point.y = midY + tiltY * x + tiltX * y;
     }
-    if (character) points.forEach(pose);
+    if (character || showMesh) points.forEach(pose);
     pose(hand);
-    const star = { x: hand.x - 8, y: hand.y - 34 + Math.sin(phase + .4) * 2 };
+    const star = { x: hand.x - 8, y: hand.y - 49 + Math.sin(phase + .4) * 3 };
     draw(handStar ? star : undefined, character);
-    if (character && showMesh) {
+    if (showMesh) {
       mesh.save();
-      mesh.strokeStyle = 'rgba(14, 165, 233, 0.72)';
-      mesh.lineWidth = 1.2;
+      mesh.strokeStyle = 'rgba(88, 184, 255, 0.68)';
+      mesh.lineWidth = 1;
       mesh.beginPath();
       for (let i = 0; i < triangles.length; i += 3) {
         const a = points[triangles[i]], b = points[triangles[i + 1]], c = points[triangles[i + 2]];
@@ -121,10 +121,11 @@ function texturedMesh(gl, image, points, triangles) {
     out vec4 color;
     void main() {
       color = texture(art, uv);
-      float distanceToStar = distance(vec2(gl_FragCoord.x, 1080.0 - gl_FragCoord.y), star);
-      vec3 light = vec3(1,.81,.44) * .49 * (1.0 - smoothstep(12.,138.,distanceToStar))
-                 + vec3(.36,.72,1) * .13 * (1.0 - smoothstep(44.,200.,distanceToStar));
-      color.rgb += (color.a - color.rgb) * light;
+      vec2 ray = vec2(gl_FragCoord.x, 1080.0 - gl_FragCoord.y) - star;
+      float contact = 1.0 - smoothstep(16., 130., length(ray));
+      float scatter = 1.0 - smoothstep(0., 312., length(ray * vec2(.84, 1.15)));
+      color.rgb = mix(color.rgb, vec3(.50,.69,1.) * color.a, scatter * .24);
+      color.rgb = mix(color.rgb, vec3(.90,.93,1.) * color.a, contact * .58);
     }`));
   gl.linkProgram(program);
   if (!gl.getProgramParameter(program, gl.LINK_STATUS)) throw Error(gl.getProgramInfoLog(program));
@@ -157,7 +158,7 @@ function texturedMesh(gl, image, points, triangles) {
       data[index * 4] = point.x;
       data[index * 4 + 1] = point.y;
     });
-    gl.uniform2f(starUniform, star?.x ?? -200, star?.y ?? -200);
+    gl.uniform2f(starUniform, star?.x ?? -1920, star?.y ?? -1080);
     gl.bufferSubData(gl.ARRAY_BUFFER, 0, data);
     gl.drawElements(gl.TRIANGLES, triangles.length, gl.UNSIGNED_SHORT, 0);
   };
@@ -192,14 +193,15 @@ function canvasMesh(ctx, image, points, triangles) {
       ctx.restore();
     }
     if (!star) return;
-    const light = ctx.createRadialGradient(star.x, star.y, 10, star.x, star.y, 200);
-    light.addColorStop(0, "rgba(255,228,162,.40)");
-    light.addColorStop(.55, "rgba(255,220,152,.16)");
-    light.addColorStop(1, "rgba(135,209,255,0)");
+    const light = ctx.createRadialGradient(star.x, star.y, 15, star.x, star.y, 312);
+    light.addColorStop(0, "rgba(230,238,255,.60)");
+    light.addColorStop(.18, "rgba(209,221,255,.42)");
+    light.addColorStop(.42, "rgba(128,176,255,.18)");
+    light.addColorStop(1, "rgba(128,176,255,0)");
     ctx.save();
     ctx.globalCompositeOperation = "source-atop";
     ctx.fillStyle = light;
-    ctx.fillRect(star.x - 200, star.y - 200, 400, 400);
+    ctx.fillRect(star.x - 312, star.y - 312, 624, 624);
     ctx.restore();
   };
 }

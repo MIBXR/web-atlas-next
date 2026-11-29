@@ -160,7 +160,7 @@ function createFigure(canvas, image) {
     if (!mesh) return;
     mesh.clearRect(0, 0, canvas.width, canvas.height);
     if (!visible) return;
-    mesh.strokeStyle = 'rgba(14, 165, 233, 0.72)';
+    mesh.strokeStyle = '#4D6BFEB8';
     mesh.lineWidth = 0.9;
     mesh.beginPath();
     for (let f = 0; f < indices.length; f += 3) {
@@ -190,6 +190,101 @@ function createFigure(canvas, image) {
     }
     paint(showBitmap);
     drawMesh(showBitmap && showMesh);
-    return {x: positions[count * 2], y: positions[count * 2 + 1] - 31};
+    return {x: positions[count * 2], y: positions[count * 2 + 1] - 31, canvas};
   };
+}
+
+function drawSonarLight(ctx, {x, y, canvas}, phase, showCharacter) {
+  const turn = Math.PI * 2;
+  const cycle = (phase % turn) / turn;
+  const beat = 0.5 + 0.5 * Math.cos(3 * phase);
+  if (showCharacter) {
+    const left = Math.floor(x) - 123;
+    const top = Math.floor(y) - 6;
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(left, top, 174, 156);
+    ctx.clip();
+    ctx.drawImage(canvas, left, top, 174, 156, left, top, 174, 156);
+    ctx.globalCompositeOperation = 'destination-out';
+    ctx.globalAlpha = 0.53;
+    ctx.drawImage(canvas, left, top, 174, 156, left - 3, top + 4, 174, 156);
+    ctx.globalAlpha = 1;
+    ctx.globalCompositeOperation = 'source-in';
+    const spill = ctx.createRadialGradient(x - 6, y + 30, 3, x - 20, y + 40, 105);
+    spill.addColorStop(0, '#DCEBFF');
+    spill.addColorStop(0.4, `rgba(127,168,255,${0.72 + 0.2 * beat})`);
+    spill.addColorStop(1, '#4D6BFE00');
+    ctx.fillStyle = spill;
+    ctx.fillRect(left, top, 174, 156);
+    ctx.restore();
+  }
+
+  const dx = 1342 - x;
+  const dy = 209 - y;
+  const distance = Math.hypot(dx, dy);
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.rotate(Math.atan2(dy, dx));
+  ctx.strokeStyle = '#2347C8';
+  ctx.lineWidth = 1.2;
+  ctx.setLineDash([27, 3, 2, 3]);
+  ctx.beginPath();
+  ctx.moveTo(40, 0);
+  ctx.lineTo(distance, 0);
+  ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.beginPath();
+  for (let i = 0; i <= 40; i++) {
+    const at = 42 + (distance - 42) * i / 40;
+    const major = i % 5 === 0;
+    ctx.moveTo(at, major ? -2 : 1);
+    ctx.lineTo(at, major ? 8 : 3.5);
+  }
+  ctx.lineWidth = 0.85;
+  ctx.stroke();
+  ctx.fillStyle = '#4D6BFE';
+  ctx.fillRect(distance - 3, -3, 6, 6);
+  const label = 'SONAR_LOCK [671B_MOE] -> [37B ACTIVE]';
+  ctx.font = 'bold 14px Consolas, "Courier New", monospace';
+  ctx.fillStyle = '#DCEBFFED';
+  ctx.fillRect(62, -21, ctx.measureText(label).width + 12, 19);
+  ctx.fillStyle = '#112454';
+  ctx.fillText(label, 68, -7);
+  ctx.restore();
+
+  ctx.save();
+  ctx.translate(x, y);
+  const glow = ctx.createRadialGradient(0, 0, 1, 0, 0, 39 + 4 * beat);
+  glow.addColorStop(0, '#DCEBFF');
+  glow.addColorStop(0.14, '#7FA8FFF5');
+  glow.addColorStop(0.33, '#4D6BFEAA');
+  glow.addColorStop(0.65, '#4D6BFE32');
+  glow.addColorStop(1, '#2347C800');
+  ctx.fillStyle = glow;
+  ctx.fillRect(-44, -44, 88, 88);
+
+  const rippleInk = ctx.createLinearGradient(-36, -14, 32, 18);
+  rippleInk.addColorStop(0, '#112454');
+  rippleInk.addColorStop(0.43, '#4D6BFE');
+  rippleInk.addColorStop(0.62, '#7FA8FF');
+  rippleInk.addColorStop(1, '#2347C8');
+  ctx.strokeStyle = rippleInk;
+  for (let i = 0; i < 3; i++) {
+    const age = (cycle + i / 3 + 0.12) % 1;
+    ctx.globalAlpha = Math.min(1, age * 18) * (1 - age);
+    ctx.lineWidth = 1.9 - 0.8 * age;
+    ctx.beginPath();
+    ctx.arc(0, 0, 8 + 38 * age, 0, turn);
+    ctx.stroke();
+  }
+  ctx.globalAlpha = 1;
+  ctx.beginPath();
+  ctx.arc(0, 0, 4.2 + beat * 1.1, 0, turn);
+  ctx.fillStyle = '#DCEBFF';
+  ctx.fill();
+  ctx.strokeStyle = '#4D6BFE';
+  ctx.lineWidth = 1.1;
+  ctx.stroke();
+  ctx.restore();
 }
