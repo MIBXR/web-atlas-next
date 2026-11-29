@@ -5,6 +5,7 @@ import {fileURLToPath} from 'node:url';
 export const ASSET_THRESHOLD = 131072;
 export const contentPaths = ['demos', 'previews', 'docs', 'prompts', 'entries', 'data', 'agent', 'site/runtime', 'site/icons', 'asset-cache-worker.js'];
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const antimomiCharacter = 'demos/materials/antimomi-eclipse-telemetry/demo/replicas/timeless-nascence-cycle/assets/character.png';
 const mediaExtensions = new Set(['.png', '.jpg', '.jpeg', '.webp', '.avif', '.gif', '.svg', '.mp4', '.webm', '.mp3', '.wav', '.ogg', '.m4a', '.aac', '.flac', '.woff', '.woff2', '.otf', '.ttf', '.glb', '.gltf', '.bin', '.blend', '.hdr', '.ply']);
 
 export function buildAssetSources(sourceRoot = root, commit) {
@@ -16,7 +17,7 @@ export function buildAssetSources(sourceRoot = root, commit) {
     const stat = fs.statSync(absolute);
     if (stat.isDirectory()) {
       for (const name of fs.readdirSync(absolute).sort()) collect(relative + '/' + name);
-    } else if (stat.isFile() && mediaExtensions.has(path.posix.extname(relative).toLowerCase()) && stat.size >= ASSET_THRESHOLD) {
+    } else if (stat.isFile() && mediaExtensions.has(path.posix.extname(relative).toLowerCase()) && stat.size >= ASSET_THRESHOLD && relative !== antimomiCharacter) {
       assets[relative] = {url:baseUrl + relative.split('/').map(encodeURIComponent).join('/'), bytes:stat.size};
     }
   }
