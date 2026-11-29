@@ -1,0 +1,251 @@
+/* Hallmark · custom · academic engraving · sea-salt paper, navy ink and copper foil */
+/* The fingertip sets the composition and the direction of the light. */
+:root {
+  --paper: #e8efec;
+  --surround: #101b28;
+  --checker-light: #d8e1e2;
+  --checker-dark: #b0bec4;
+  --grid: #578093;
+  --rule: #52778b;
+  --ink: #081124;
+  --slab-blue: #17283f;
+  --slab-shadow: #182b39;
+  --slab-rule: #86adba;
+  --slab-watermark: #93b6c8;
+  --foil-dim: #7f654b;
+  --foil: #b78b62;
+  --foil-pale: #f1d9ac;
+  --pearl: #edf4ee;
+  --halo-outer: #5f8793;
+  --halo-text: #d6e9e7;
+  --teal: #74ebdb;
+  --shadow-blue: #020b24;
+  --display-ink: #476e80;
+  --title-ink: #f4eee0;
+  --title-rule: #a1805e;
+  --title-meta: #e3b98c;
+  --title-technical: #d8e8eb;
+  --formula-top: #1d3547;
+  --formula-bottom: #0b182b;
+  --formula-rule: #83a5ae;
+  --font-outline: "Arial Black", "Arial", sans-serif;
+  --font-serif: "Bodoni MT", Didot, "Times New Roman", serif;
+  --font-mono: "Cascadia Mono", Consolas, "Courier New", monospace;
+  --poster-scale: min(calc(100dvw / 1920px), calc(100dvh / 1080px));
+}
+
+html,
+body {
+  overflow-x: clip;
+  margin: 0;
+  width: 100%;
+  height: 100%;
+}
+
+body {
+  position: relative;
+  overflow-y: clip;
+  background: var(--surround);
+}
+
+body:has(#paper[hidden]) {
+  background: transparent;
+}
+
+.poster {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 1920px;
+  height: 1080px;
+  overflow: clip;
+  isolation: isolate;
+  transform: translate(-50%, -50%) scale(var(--poster-scale));
+}
+
+.layer,
+#checker {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.layer[hidden],
+#checker[hidden] {
+  display: none;
+}
+
+.layer > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+#checker {
+  --checker-tile: calc(40px / var(--poster-scale));
+  background: conic-gradient(
+    var(--checker-light) 25%, var(--checker-dark) 0 50%,
+    var(--checker-light) 0 75%, var(--checker-dark) 0
+  ) 0 0 / var(--checker-tile) var(--checker-tile);
+}
+
+#hero {
+  position: absolute;
+  left: 864px;
+  top: 87px;
+  width: 768px;
+  height: auto;
+  user-select: none;
+}
+
+.paper-tooth {
+  opacity: .145;
+  mix-blend-mode: multiply;
+}
+
+.grid-fine,
+.grid-bold,
+.paper-rule,
+.registration {
+  fill: none;
+  stroke: var(--grid);
+}
+
+.grid-fine { stroke-width: .5; opacity: .23; }
+.grid-bold { stroke-width: .8; opacity: .36; }
+.grid-dot { fill: var(--grid); opacity: .56; }
+.paper-rule { stroke-width: .85; opacity: .65; }
+.paper-frame { stroke: var(--rule); stroke-opacity: .49; stroke-width: .8; }
+.registration { stroke: var(--rule); stroke-width: 1; }
+
+.slab-shadow {
+  fill: var(--slab-shadow);
+  opacity: .42;
+  filter: blur(11px);
+}
+
+.slab-linen-line {
+  fill: none;
+  stroke: var(--slab-rule);
+  stroke-width: .38;
+  opacity: .12;
+}
+
+.slab-keyline,
+.slab-register {
+  fill: none;
+  stroke: var(--slab-rule);
+  stroke-width: .8;
+  opacity: .28;
+}
+
+.slab-register { stroke: var(--foil); stroke-width: 1.15; opacity: .58; }
+
+#bathymetry {
+  fill: none;
+  stroke: var(--slab-rule);
+  stroke-width: .78;
+}
+
+.watermarks {
+  fill: var(--slab-watermark);
+  font-family: var(--font-serif);
+  opacity: .1;
+}
+
+.halo-rings,
+.halo-projection,
+.halo-ticks,
+.halo-light {
+  fill: none;
+  stroke: var(--pearl);
+}
+
+.halo-rings { opacity: .50; }
+.halo-projection { opacity: .38; stroke-width: .8; }
+.halo-ticks { opacity: .69; stroke-width: .83; }
+.halo-light { stroke: var(--teal); stroke-width: 1.65; }
+
+.halo-type {
+  fill: var(--halo-text);
+  font: 13px var(--font-mono);
+  letter-spacing: .16em;
+}
+
+.alpha-mask { mask-type: alpha; }
+
+.edge-type {
+  fill: none;
+  stroke: var(--display-ink);
+  stroke-width: 1.28;
+  stroke-opacity: .76;
+  font: 149px var(--font-outline);
+  font-weight: 900;
+  letter-spacing: .045em;
+}
+
+.edge-vertical { font-size: 76px; }
+.edge-bottom { font-size: 123px; }
+
+.title-rule,
+.title-register {
+  fill: none;
+  stroke: var(--title-rule);
+  stroke-width: .9;
+  opacity: .78;
+}
+
+.title-register { stroke: var(--foil-pale); }
+
+.title-overline,
+.title-technical {
+  font-family: var(--font-mono);
+}
+
+.title-overline {
+  fill: var(--title-meta);
+  font-size: 15px;
+  letter-spacing: .165em;
+}
+
+.title-face {
+  fill: var(--title-ink);
+  font-family: var(--font-serif);
+  font-weight: 400;
+  paint-order: stroke;
+  stroke: var(--ink);
+  stroke-width: 1;
+}
+
+.title-first { font-size: 119px; }
+.title-second { font-size: 159px; }
+
+.title-technical {
+  fill: var(--title-technical);
+  font-size: 14px;
+  letter-spacing: .085em;
+}
+
+.formula-frost {
+  fill: url(#formula-glass);
+  stroke: var(--formula-rule);
+  stroke-width: .9;
+}
+
+.formula-hairline,
+.formula-brackets {
+  fill: none;
+  stroke: var(--formula-rule);
+  stroke-width: .85;
+}
+
+.formula-hairline { opacity: .33; }
+.formula-brackets { opacity: .72; }
+.formula-grain { stroke: var(--formula-rule); stroke-width: .5; opacity: .25; }
+
+.formula-type {
+  fill: var(--title-ink);
+  font: italic 39px var(--font-serif);
+  letter-spacing: .06em;
+}

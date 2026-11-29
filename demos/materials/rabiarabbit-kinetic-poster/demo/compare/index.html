@@ -3,35 +3,81 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>六层动态海报 · 浅深双主题迁移对照</title>
+  <title>六层动态海报 · 浅深双主题与双模型对照</title>
   <link rel="stylesheet" href="../../../../../site/runtime/demo-scrollbars.css" />
   <style>
     :root {
       color-scheme: light;
       --bg: #f7f7f5;
+      --surface: #ffffff;
+      --surface-muted: #ecece8;
       --fg: #1a1a18;
+      --fg-muted: #666760;
       --line: rgba(26, 26, 24, 0.12);
     }
     :root[data-theme="dark"] {
       color-scheme: dark;
       --bg: #141414;
+      --surface: #1b1b1b;
+      --surface-muted: #242424;
       --fg: #f0f0ee;
+      --fg-muted: #8c8d87;
       --line: rgba(240, 240, 238, 0.14);
     }
     * { box-sizing: border-box; }
-    body {
+    [hidden] { display: none !important; }
+    html, body {
       margin: 0;
+      width: 100%;
+      height: 100%;
       overflow: hidden;
       background: var(--bg);
       color: var(--fg);
       font: 12px/1.4 "Inter Variable", "Segoe UI Variable Text", "Segoe UI", "PingFang SC", "Microsoft YaHei UI", sans-serif;
     }
+    .shell {
+      display: grid;
+      grid-template-rows: auto minmax(0, 1fr);
+      width: 100%;
+      height: 100%;
+    }
+    .toolbar {
+      display: flex;
+      align-items: center;
+      padding: 0 8px;
+      min-height: 40px;
+      border-bottom: 1px solid var(--line);
+      background: var(--surface);
+      overflow-x: auto;
+    }
+    .segmented {
+      display: flex;
+      padding: 1px;
+      border-radius: 4px;
+      background: var(--surface-muted);
+    }
+    .seg-btn {
+      appearance: none;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--fg-muted);
+      border-radius: 4px;
+      padding: 4px 8px;
+      font: inherit;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .seg-btn:hover { color: var(--fg); }
+    .seg-btn[aria-pressed="true"] {
+      border-color: var(--line);
+      background: var(--surface);
+      color: var(--fg);
+    }
     .workspace {
       display: grid;
       grid-template: minmax(0, 1fr) / repeat(2, minmax(0, 1fr));
       gap: 1px;
-      width: 100vw;
-      height: 100vh;
+      min-height: 0;
       background: var(--line);
     }
     .pane {
@@ -67,20 +113,30 @@
   </style>
 </head>
 <body>
-  <main class="workspace">
-    <div class="pane">
-      <figure>
-        <figcaption>Gemini 娘《THE MULTIMODAL PRISM // 10M》· 深色光学棱镜</figcaption>
-        <iframe src="../gemini-poster/index.html" title="Gemini 娘《THE MULTIMODAL PRISM // 10M》· 深色光学棱镜"></iframe>
-      </figure>
-    </div>
-    <div class="pane">
-      <figure>
-        <figcaption>DeepSeek 娘《ABYSSAL WEIGHTS // OPEN WEEK 05》· 浅色深海测绘</figcaption>
-        <iframe src="../deepseek-poster/index.html" title="DeepSeek 娘《ABYSSAL WEIGHTS // OPEN WEEK 05》· 浅色深海测绘"></iframe>
-      </figure>
-    </div>
-  </main>
+  <div class="shell">
+    <header class="toolbar">
+      <div class="segmented" role="group" aria-label="对照视图">
+        <button class="seg-btn" data-pair="astra" type="button" aria-pressed="true">Astra 6.2 双主题</button>
+        <button class="seg-btn" data-pair="sol" type="button" aria-pressed="false">SOL 6.2 双主题</button>
+        <button class="seg-btn" data-pair="gemini" type="button" aria-pressed="false">Gemini 娘 · Astra vs SOL</button>
+        <button class="seg-btn" data-pair="deepseek" type="button" aria-pressed="false">DeepSeek 娘 · Astra vs SOL</button>
+      </div>
+    </header>
+    <main class="workspace">
+      <div class="pane">
+        <figure>
+          <figcaption id="left-caption"></figcaption>
+          <iframe id="left-frame"></iframe>
+        </figure>
+      </div>
+      <div class="pane">
+        <figure>
+          <figcaption id="right-caption"></figcaption>
+          <iframe id="right-frame"></iframe>
+        </figure>
+      </div>
+    </main>
+  </div>
   <script>
     if (window.parent !== window) {
       let parentRoot;
@@ -93,6 +149,45 @@
         new MutationObserver(syncTheme).observe(parentRoot, { attributeFilter: ['data-theme'] });
       }
     }
+
+    const PAIRS = {
+      astra: [
+        { title: 'Gemini 娘《THE MULTIMODAL PRISM // 10M》· Astra 6.2（深色光学棱镜）', src: '../gemini-poster/index.html' },
+        { title: 'DeepSeek 娘《ABYSSAL WEIGHTS // OPEN WEEK 05》· Astra 6.2（浅色深海测绘）', src: '../deepseek-poster/index.html' },
+      ],
+      sol: [
+        { title: 'Gemini 娘《THE MULTIMODAL PRISM // 10M》· SOL 6.2（深色光学棱镜）', src: '../sol-gemini/index.html' },
+        { title: 'DeepSeek 娘《ABYSSAL WEIGHTS // OPEN WEEK 05》· SOL 6.2（浅色深海测绘）', src: '../sol-deepseek/index.html' },
+      ],
+      gemini: [
+        { title: 'Gemini 娘 · Astra 6.2 (ultra)', src: '../gemini-poster/index.html' },
+        { title: 'Gemini 娘 · SOL 6.2 (ultra)', src: '../sol-gemini/index.html' },
+      ],
+      deepseek: [
+        { title: 'DeepSeek 娘 · Astra 6.2 (ultra)', src: '../deepseek-poster/index.html' },
+        { title: 'DeepSeek 娘 · SOL 6.2 (ultra)', src: '../sol-deepseek/index.html' },
+      ],
+    };
+
+    const buttons = document.querySelectorAll('.seg-btn');
+    const leftCaption = document.getElementById('left-caption');
+    const rightCaption = document.getElementById('right-caption');
+    const leftFrame = document.getElementById('left-frame');
+    const rightFrame = document.getElementById('right-frame');
+
+    function showPair(key) {
+      const [left, right] = PAIRS[key] ?? PAIRS.astra;
+      buttons.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.pair === key)));
+      leftCaption.textContent = left.title;
+      rightCaption.textContent = right.title;
+      leftFrame.title = left.title;
+      rightFrame.title = right.title;
+      leftFrame.src = left.src;
+      rightFrame.src = right.src;
+    }
+
+    buttons.forEach(b => b.addEventListener('click', () => showPair(b.dataset.pair)));
+    showPair('astra');
   </script>
 </body>
 </html>

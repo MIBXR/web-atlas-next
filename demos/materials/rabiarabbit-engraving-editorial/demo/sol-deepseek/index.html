@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>THE AHA MOMENT</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="plates.js"></script>
+  <script defer src="flow.js"></script>
+  <script defer src="poster.js"></script>
+</head>
+<body>
+  <main class="poster" aria-label="THE AHA MOMENT">
+    <div id="checker" hidden></div>
+
+    <svg id="paper" class="layer" viewBox="0 0 1920 1080" aria-hidden="true">
+      <defs>
+        <pattern id="paper-grid" width="48" height="48" patternUnits="userSpaceOnUse" x="36" y="36">
+          <path d="M12 0V48M24 0V48M36 0V48M0 12H48M0 24H48M0 36H48" class="grid-fine"/>
+          <path d="M48 0H0V48" class="grid-bold"/>
+          <path d="M0 1.5A1.5 1.5 0 0 0 1.5 0H0ZM46.5 0A1.5 1.5 0 0 0 48 1.5V0ZM48 46.5A1.5 1.5 0 0 0 46.5 48H48ZM1.5 48A1.5 1.5 0 0 0 0 46.5V48Z" class="grid-dot"/>
+        </pattern>
+        <pattern id="paper-ruler-x" width="48" height="9" patternUnits="userSpaceOnUse" x="36">
+          <path d="M0 0V9M12 0V3M24 0V6M36 0V3" class="paper-rule"/>
+        </pattern>
+        <pattern id="paper-ruler-y" width="9" height="48" patternUnits="userSpaceOnUse" y="36">
+          <path d="M0 0H9M0 12H3M0 24H6M0 36H3" class="paper-rule"/>
+        </pattern>
+        <filter id="paper-tooth" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+          <feTurbulence type="fractalNoise" baseFrequency=".68 .82" numOctaves="3" seed="24" stitchTiles="stitch"/>
+          <feColorMatrix type="saturate" values="0"/>
+        </filter>
+        <g id="paper-register" class="registration">
+          <circle r="12"/><circle r="3.5"/>
+          <path d="M-23 0H-7M7 0H23M0-23V-7M0 7V23"/>
+        </g>
+      </defs>
+      <rect width="1920" height="1080" fill="var(--paper)"/>
+      <rect width="1920" height="1080" filter="url(#paper-tooth)" class="paper-tooth"/>
+      <path d="M36 36H1884V1044H36Z" fill="url(#paper-grid)" class="paper-frame"/>
+      <path d="M63 36H1857V45H63ZM63 1044H1857V1053H63Z" fill="url(#paper-ruler-x)"/>
+      <path d="M36 63H45V1017H36ZM1884 63H1893V1017H1884Z" fill="url(#paper-ruler-y)"/>
+      <use href="#paper-register" x="36" y="36"/><use href="#paper-register" x="1884" y="36"/>
+      <use href="#paper-register" x="36" y="1044"/><use href="#paper-register" x="1884" y="1044"/>
+    </svg>
+
+    <svg id="slab" class="layer" viewBox="0 0 1920 1080" aria-hidden="true">
+      <defs>
+        <path id="slab-shape" d="M159 162L197 158 204 154 218 156 266 151 270 149 284 151 335 146 411 145 420 142 481 141 485 138 490 141 511 137 574 137 596 133 640 134 687 129 755 128 758 125 772 126 823 122 887 122 892 119 918 120 979 115 1052 114 1094 110 1144 111 1156 108 1201 107 1229 104 1260 106 1315 101 1344 103 1391 97 1459 98 1500 94 1547 95 1558 91 1564 93 1619 89 1673 90 1683 87 1738 85 1752 81 1775 82 1781 90 1780 114 1784 134 1782 179 1786 187 1781 248 1784 270 1783 301 1786 305 1782 351 1786 399 1782 426 1785 467 1782 510 1784 544 1780 571 1784 598 1781 625 1784 657 1780 704 1783 759 1779 775 1780 812 1776 834 1779 853 1776 883 1777 910 1771 932 1757 936 1709 935 1702 938 1666 937 1600 940 1594 943 1581 941 1542 944 1495 944 1491 947 1431 947 1417 950 1379 948 1369 952 1307 951 1260 955 1213 955 1194 959 1184 957 1116 961 1076 960 1041 963 982 964 960 967 918 966 849 971 816 970 790 974 751 973 715 976 666 976 632 980 586 979 534 983 518 982 501 985 493 984 455 986 417 986 382 989 326 990 306 993 242 993 216 996 176 996 168 1000 149 999 116 1002 111 994 115 972 113 946 117 918 114 905 120 874 118 848 121 810 120 780 123 764 119 754 126 722 123 710 127 677 125 650 130 627 127 613 131 583 130 550 134 535 132 502 136 481 133 471 138 435 136 402 141 381 138 370 144 330 141 310 146 283 144 255 148 244 146 219 151 205 149 194 154 182Z"/>
+        <clipPath id="slab-clip"><use href="#slab-shape"/></clipPath>
+        <linearGradient id="slab-ink" x1="18%" y1="79%" x2="81%" y2="13%">
+          <stop stop-color="var(--ink)"/><stop offset=".54" stop-color="var(--ink)"/>
+          <stop offset="1" stop-color="var(--slab-blue)"/>
+        </linearGradient>
+        <linearGradient id="slab-foil" x1="9%" y1="0%" x2="91%" y2="100%">
+          <stop stop-color="var(--foil-dim)"/><stop offset=".23" stop-color="var(--foil-pale)"/>
+          <stop offset=".45" stop-color="var(--foil-dim)"/><stop offset=".67" stop-color="var(--foil)"/>
+          <stop offset=".79" stop-color="var(--foil-pale)"/><stop offset="1" stop-color="var(--foil-dim)"/>
+        </linearGradient>
+        <pattern id="slab-linen" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(-18)">
+          <path d="M0 0H9M3 0V9" class="slab-linen-line"/>
+        </pattern>
+      </defs>
+      <use href="#slab-shape" class="slab-shadow" transform="translate(4 10)"/>
+      <use href="#slab-shape" fill="url(#slab-ink)"/>
+      <g clip-path="url(#slab-clip)">
+        <rect x="100" y="80" width="1690" height="930" fill="url(#slab-linen)"/>
+        <g id="bathymetry"></g>
+        <g class="watermarks">
+          <text x="508" y="315" font-size="144" textLength="396" lengthAdjust="spacingAndGlyphs">GRPO</text>
+          <text x="627" y="455" font-size="155">Aᵢ</text>
+          <text x="1435" y="920" font-size="170">37B</text>
+        </g>
+        <path d="M170 192L1752 115 1745 908 149 974Z" class="slab-keyline"/>
+        <path d="M169 246V192L223 190M1700 117L1752 115V168M1694 910L1745 908V854M209 971L149 974 151 915" class="slab-register"/>
+      </g>
+      <use href="#slab-shape" fill="none" stroke="url(#slab-foil)" stroke-width="2.25"/>
+      <use href="#slab-shape" fill="none" stroke="var(--foil-pale)" stroke-width=".65" stroke-dasharray="1 3 5 17 3 24" stroke-opacity=".88"/>
+    </svg>
+
+    <svg id="halo" class="layer" viewBox="0 0 1920 1080" aria-hidden="true">
+      <defs>
+        <path id="halo-caption" d="M944 423a284 284 0 0 1 568 0"/>
+        <radialGradient id="halo-wash">
+          <stop offset=".46" stop-color="var(--pearl)" stop-opacity="0"/>
+          <stop offset=".90" stop-color="var(--pearl)" stop-opacity=".09"/>
+          <stop offset="1" stop-color="var(--pearl)" stop-opacity="0"/>
+        </radialGradient>
+      </defs>
+      <circle cx="1228" cy="423" r="355" fill="url(#halo-wash)"/>
+      <g transform="translate(1228 423)">
+        <g class="halo-rings">
+          <circle r="336" stroke="var(--halo-outer)" stroke-width="2.5" stroke-opacity=".54"/>
+          <circle r="331" stroke-width="1.05"/><circle r="310" stroke-width=".8"/>
+          <circle r="296" stroke-width=".9"/><circle r="262" stroke-width=".55"/>
+          <circle r="244" stroke-width=".8" stroke-dasharray="2 5"/>
+          <circle r="199" stroke-width=".62"/>
+          <g class="halo-projection" transform="rotate(-18)">
+            <ellipse rx="260" ry="110"/><ellipse rx="260" ry="180"/>
+            <ellipse rx="145" ry="260"/><ellipse rx="66" ry="260"/>
+            <path d="M-260 0H260M0-260V260M-183-183 183 183M-183 183 183-183"/>
+          </g>
+          <path d="M-352 0H-299M299 0H352M0-352V-299M0 299V352M-232-232l25 25m414 414 25 25m0-464-25 25m-414 414-25 25"/>
+        </g>
+        <g id="halo-ticks" class="halo-ticks"></g>
+        <g id="halo-light" class="halo-light">
+          <path d="M-332 0a332 332 0 0 1 59-189M300 141a332 332 0 0 1-115 134"/>
+          <circle cx="-273" cy="-189" r="3"/><circle cx="185" cy="275" r="3"/>
+        </g>
+      </g>
+      <text class="halo-type"><textPath href="#halo-caption" startOffset="50%" text-anchor="middle">DEEPSEEK-R1 · GRPO · PURE REINFORCEMENT LEARNING</textPath></text>
+    </svg>
+
+    <div id="character" class="layer">
+      <img id="hero" src="assets/deepseek-hero.png" width="1122" height="1402" alt="DeepSeek 娘" draggable="false">
+    </div>
+
+    <svg id="lighting" class="layer" viewBox="0 0 1920 1080" aria-hidden="true">
+      <defs>
+        <image id="light-silhouette" href="assets/deepseek-hero.png"/>
+        <filter id="light-incoming-edge" x="-5%" y="-5%" width="110%" height="110%">
+          <feOffset in="SourceAlpha" dx="3.2" dy="-.6" result="offset-alpha"/>
+          <feComposite in="SourceAlpha" in2="offset-alpha" operator="out" result="edge"/>
+          <feComposite in="edge" in2="SourceAlpha" operator="in"/>
+        </filter>
+        <mask id="light-alpha" class="alpha-mask" maskUnits="userSpaceOnUse" x="0" y="0" width="1920" height="1080">
+          <use href="#light-silhouette"/>
+        </mask>
+        <mask id="light-rim" class="alpha-mask" maskUnits="userSpaceOnUse" x="0" y="0" width="1920" height="1080">
+          <use href="#light-silhouette" filter="url(#light-incoming-edge)"/>
+        </mask>
+        <linearGradient id="light-shadow" gradientUnits="userSpaceOnUse" x1="1030" y1="428" x2="1675" y2="800">
+          <stop stop-color="var(--shadow-blue)" stop-opacity="0"/>
+          <stop offset=".32" stop-color="var(--shadow-blue)" stop-opacity=".03"/>
+          <stop offset=".76" stop-color="var(--shadow-blue)" stop-opacity=".19"/>
+          <stop offset="1" stop-color="var(--shadow-blue)" stop-opacity=".51"/>
+        </linearGradient>
+        <radialGradient id="light-sea" gradientUnits="userSpaceOnUse" r="665">
+          <stop stop-color="var(--pearl)" stop-opacity=".95"/>
+          <stop offset=".07" stop-color="var(--teal)" stop-opacity=".74"/>
+          <stop offset=".30" stop-color="var(--teal)" stop-opacity=".26"/>
+          <stop offset=".65" stop-color="var(--teal)" stop-opacity=".105"/>
+          <stop offset="1" stop-color="var(--teal)" stop-opacity="0"/>
+        </radialGradient>
+        <radialGradient id="light-rim-sea" gradientUnits="userSpaceOnUse" r="672">
+          <stop stop-color="var(--pearl)"/>
+          <stop offset=".26" stop-color="var(--teal)" stop-opacity=".98"/>
+          <stop offset=".60" stop-color="var(--teal)" stop-opacity=".77"/>
+          <stop offset="1" stop-color="var(--teal)" stop-opacity="0"/>
+        </radialGradient>
+      </defs>
+      <g mask="url(#light-alpha)">
+        <rect x="826" y="87" width="844" height="993" fill="url(#light-shadow)"/>
+        <rect id="light-spread" x="826" y="87" width="844" height="993" fill="url(#light-sea)"/>
+      </g>
+      <rect id="light-outline" x="826" y="87" width="844" height="993" fill="url(#light-rim-sea)" mask="url(#light-rim)"/>
+    </svg>
+
+    <div id="graphics" class="layer"></div>
+    <div id="plates" class="layer"></div>
+
+    <svg id="typography" class="layer" viewBox="0 0 1920 1080">
+      <defs>
+        <linearGradient id="formula-glass" x1="0%" y1="0%" x2="0%" y2="100%">
+          <stop stop-color="var(--formula-top)" stop-opacity=".89"/>
+          <stop offset=".46" stop-color="var(--formula-bottom)" stop-opacity=".94"/>
+          <stop offset="1" stop-color="var(--formula-bottom)" stop-opacity=".91"/>
+        </linearGradient>
+        <pattern id="formula-tooth" patternUnits="userSpaceOnUse" width="3" height="5">
+          <path d="M0 0V1M2 3V4" class="formula-grain"/>
+        </pattern>
+        <path id="formula-cut" d="M964 995H1776L1783 1002V1056H971L964 1049Z"/>
+      </defs>
+      <g class="edge-type" aria-hidden="true">
+        <text x="72" y="132" textLength="674" lengthAdjust="spacingAndGlyphs">PURE RL</text>
+        <text transform="translate(1797 167) rotate(90)" class="edge-vertical" textLength="748" lengthAdjust="spacingAndGlyphs">OPEN SOURCE WEEK</text>
+        <text x="72" y="1068" class="edge-bottom" textLength="836" lengthAdjust="spacingAndGlyphs">AHA MOMENT</text>
+      </g>
+      <g class="title-block">
+        <path d="M137 707H883M137 947H883" class="title-rule"/>
+        <path d="M137 703V711M883 703V711M137 943V951M883 943V951" class="title-register"/>
+        <text x="140" y="691" class="title-overline">2024 — 2026 · 2.788M H800 HRS · $5.576M</text>
+        <g role="heading" aria-level="1" aria-label="THE AHA MOMENT" class="title-face">
+          <text x="135" y="809" textLength="735" lengthAdjust="spacingAndGlyphs" class="title-first">THE AHA</text>
+          <text x="129" y="930" textLength="755" lengthAdjust="spacingAndGlyphs" class="title-second">MOMENT</text>
+        </g>
+        <text x="140" y="969" class="title-technical">DEEPSEEK-R1 · PURE RL GRPO · MLA −93.3% KV · 671B/37B MOE · MIT LICENSE</text>
+      </g>
+      <g class="formula-bar">
+        <use href="#formula-cut" class="formula-frost"/>
+        <use href="#formula-cut" fill="url(#formula-tooth)"/>
+        <path d="M978 1001H1771M978 1050H1769" class="formula-hairline"/>
+        <path d="M978 1015v-14h20m751 0h20v14m0 21v14h-20m-751 0h-20v-14" class="formula-brackets"/>
+        <path d="M1021 1026h113m478 0h113" class="formula-brackets"/>
+        <text x="1374" y="1040" text-anchor="middle" class="formula-type">· · Aᵢ = (rᵢ − μ) / σ · ·</text>
+      </g>
+    </svg>
+  </main>
+</body>
+</html>
