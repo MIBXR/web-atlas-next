@@ -77,7 +77,7 @@
       background: var(--bg);
     }
     .poster {
-      width: min(100%, calc((100cqh - var(--caption-height, 0px)) * 16 / 9));
+      width: min(100%, calc((100cqh - var(--caption-height, 0px)) * var(--poster-ratio, 1.777778)));
       margin: 0;
     }
     .poster figcaption {
@@ -91,7 +91,7 @@
       display: block;
       width: 100%;
       height: auto;
-      aspect-ratio: 16 / 9;
+      aspect-ratio: var(--poster-ratio, 1.777778);
       border: 0;
       object-fit: contain;
     }
@@ -184,6 +184,10 @@
       cursor: pointer;
     }
     .layer-row input { margin: 2px 0 0; accent-color: var(--accent); }
+    .layer-item { display: flex; align-items: start; gap: 5px; border-top: 1px solid var(--line); }
+    .layer-item .layer-row { flex: 1; border: 0; }
+    .layer-item button { margin-top: 4px; }
+    .moments { display: flex; gap: 4px; margin: 8px 0; }
     .layer-title { display: block; font-weight: 600; }
     .layer-desc { display: block; color: var(--fg-muted); }
     .tag {
@@ -256,6 +260,7 @@
     <aside class="drawer" id="drawer" aria-labelledby="work-title" hidden>
       <h1 id="work-title"></h1>
       <p id="asset-note"></p>
+      <div class="moments" aria-label="观察时刻"></div>
       <div class="presets">
         <button type="button" data-preset="all">全部开启</button>
         <button type="button" data-preset="code">关掉位图（仅纯代码）</button>
@@ -279,24 +284,14 @@
   </template>
 
   <script type="module">
-    if (window.parent !== window) {
-      let parentRoot;
-      try { parentRoot = window.parent.document.documentElement; } catch (error) {
-        if (error.name !== 'SecurityError') throw error;
-      }
-      if (parentRoot) {
-        const syncTheme = () => { document.documentElement.dataset.theme = parentRoot.dataset.theme ?? 'light'; };
-        syncTheme();
-        new MutationObserver(syncTheme).observe(parentRoot, { attributeFilter: ['data-theme'] });
-      }
-    }
+    import { original, studies } from './demo/studies.js';
+    import { syncTheme } from './demo/stage-theme.js';
+    syncTheme();
 
-    const work = {
-      title: 'TIMELESS ∞ NASCENCE · 昼 ⇄ 夜',
-      video: 'demo/media/timeless-nascence-cycle.mp4',
-      poster: '../../../previews/materials/antimomi-eclipse-telemetry/timeless-nascence-cycle.jpg',
-      code: 'demo/replicas/timeless-nascence-cycle/index.html',
-    };
+    const id = new URLSearchParams(location.search).get('demo');
+    const work = studies.find(study => study.id === id) ?? original;
+    const replica = work === original;
+    document.documentElement.style.setProperty('--poster-ratio', work.aspect);
     const shell = document.querySelector('.shell');
     const stage = document.querySelector('.stage');
     const originalPane = document.querySelector('#original-pane');
@@ -314,8 +309,9 @@
     const layerRows = document.querySelector('#layers');
     const debugRows = document.querySelector('#debug');
     const rowTemplate = document.querySelector('#layer-row');
-    let duration = Number(seek.max);
-    let mode = 'pair';
+    let duration = work.duration;
+    seek.max = String(duration);
+    let mode = replica ? 'pair' : 'code';
     let playing = !matchMedia('(prefers-reduced-motion: reduce)').matches;
     let dragging = false;
     let time = 0;
@@ -383,7 +379,22 @@
       const tag = row.querySelector('.tag');
       tag.textContent = layer.tag;
       tag.classList.toggle('bmp', layer.kind === 'bitmap');
-      container.append(row);
+      if (!replica && container === layerRows) {
+        const item = document.createElement('div');
+        item.className = 'layer-item';
+        const solo = document.createElement('button');
+        solo.type = 'button';
+        solo.textContent = '单显';
+        solo.setAttribute('aria-label', '单独显示' + layer.title);
+        solo.addEventListener('click', () => {
+          inspector.setState(Object.fromEntries(inspector.layers.map(other => [other.id, other.id === layer.id])));
+          syncChecks();
+        });
+        item.append(row, solo);
+        container.append(item);
+      } else {
+        container.append(row);
+      }
     }
 
     function syncChecks() {
@@ -392,7 +403,7 @@
     }
 
     function connectInspector() {
-      if (inspector || frame.contentDocument?.readyState !== 'complete') return;
+      if (inspector) return;
       inspector = frame.contentWindow.__atlasInspector;
       if (!inspector) return;
       if (Number.isFinite(inspector.duration) && inspector.duration > 0) {
@@ -401,7 +412,12 @@
       }
       document.querySelector('#asset-note').textContent = inspector.assetNote;
       for (const layer of inspector.layers) addRow(layerRows, layer);
-      presets.querySelector('[data-preset="bitmap"]').hidden = !inspector.hasMesh;
+      const bitmapPreset = presets.querySelector('[data-preset="bitmap"]');
+      if (!inspector.hasMesh) {
+        bitmapPreset.hidden = !inspector.layers.some(layer => layer.kind === 'bitmap');
+        bitmapPreset.textContent = '仅位图层';
+        presets.querySelector('[data-preset="code"]').textContent = '仅代码层';
+      }
       if (inspector.hasMesh) {
         addRow(debugRows, { id: 'showMesh', title: '叠加显示微 Live2D 三角变形网格', tag: '调试' });
       }
@@ -421,17 +437,33 @@
     }
 
     document.title = work.title;
+    modes.hidden = !replica;
+    for (const [i, label] of ['第一态', '换态中', '第二态'].entries()) {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.textContent = label;
+      button.title = work.moments[i] + ' 秒';
+      button.addEventListener('click', () => {
+        playing = false;
+        syncPlayback();
+        seekTo(work.moments[i]);
+      });
+      document.querySelector('.moments').append(button);
+    }
     document.querySelector('#work-title').textContent = work.title;
     frame.title = work.title;
     renderMode();
-    frame.addEventListener('load', connectInspector);
-    frame.src = work.code;
-    connectInspector();
-
-    video.addEventListener('loadedmetadata', seekVideo);
-    video.addEventListener('timeupdate', readVideoTime);
-    video.poster = work.poster;
-    video.src = work.video;
+    frame.addEventListener('load', () => {
+      frame.contentWindow.addEventListener('atlas-inspector-ready', connectInspector, { once: true });
+      connectInspector();
+    });
+    frame.src = replica ? 'demo/replicas/timeless-nascence-cycle/index.html' : 'demo/' + work.id + '/index.html?embed';
+    if (replica) {
+      video.addEventListener('loadedmetadata', seekVideo);
+      video.addEventListener('timeupdate', readVideoTime);
+      video.poster = '../../../previews/materials/antimomi-eclipse-telemetry/timeless-nascence-cycle.jpg';
+      video.src = 'demo/media/timeless-nascence-cycle.mp4';
+    }
     syncPlayback();
 
     play.addEventListener('click', () => {
@@ -461,12 +493,13 @@
       shell.classList.toggle('drawer-open', open);
       drawerToggle.setAttribute('aria-pressed', open);
     });
-    drawer.addEventListener('change', ({ target }) => inspector.setState({ [target.name]: target.checked }));
+    drawer.addEventListener('change', ({ target }) => inspector?.setState({ [target.name]: target.checked }));
     presets.addEventListener('click', ({ target }) => {
       if (!inspector || !target.dataset.preset) return;
       const preset = target.dataset.preset;
       const patch = Object.fromEntries(inspector.layers.map(({ id, kind }) => [id, preset === 'all' || preset === kind]));
-      inspector.setState({ ...patch, showMesh: preset === 'bitmap' });
+      if (inspector.hasMesh) patch.showMesh = preset === 'bitmap';
+      inspector.setState(patch);
       syncChecks();
     });
   </script>

@@ -24,3 +24,16 @@ Antimomi 于 2026-11-28 发布《TIMELESS ∞ NASCENCE · 昼 ⇄ 夜》。本�
 | 作品 id | 规格 | 原作媒体路径 | 代码入口 |
 | --- | --- | --- | --- |
 | `timeless-nascence-cycle` | MP4 / H.264，2560 × 1440，10s，30 fps，无音轨 | `demo/media/timeless-nascence-cycle.mp4` | `demo/replicas/timeless-nascence-cycle/index.html` |
+
+## 风格迁移
+
+四张样例均保留已确认的独立作品、同步循环影片和可控制的七层实现。社区人设图用于形象参考，运行时使用各作的新绘素材。画面为英文，无音轨。
+
+| 作品与素材来源 | 视频规格 | 独立作品 | 定稿影片 |
+| --- | --- | --- | --- |
+| [鲸声唱片](../demo/whale-on-wax/SOURCES.md) | 1440 × 1000 · 12 秒 · 30 fps | [唱片封套](../demo/whale-on-wax/index.html) | [MP4](../demo/media/whale-on-wax.mp4) |
+| [借蓝](../demo/borrowed-blue/SOURCES.md) | 1500 × 1000 · 14 秒 · 30 fps | [蓝晒图版](../demo/borrowed-blue/index.html) | [MP4](../demo/media/borrowed-blue.mp4) |
+| [双像测光](../demo/double-refraction/SOURCES.md) | 1600 × 900 · 10 秒 · 30 fps | [方解石测光](../demo/double-refraction/index.html) | [MP4](../demo/media/double-refraction.mp4) |
+| [深海回信](../demo/pelagic-echo/SOURCES.md) | 1920 × 1080 · 10 秒 · 30 fps | [水下声学观测](../demo/pelagic-echo/index.html) | [MP4](../demo/media/pelagic-echo.mp4) |
+
+《借蓝》的两张英文图版可用[排字脚本与随附字体](borrowed-blue/typeset.py)重新生成。《双像测光》的[持晶手处理脚本](double-refraction/scale-finger.cjs)读取五指底图、指形和投影遮罩，以指根为支点将小指等比放大到 1.20 倍。两套制作工具均写回对应样张的 `assets/` 目录。
