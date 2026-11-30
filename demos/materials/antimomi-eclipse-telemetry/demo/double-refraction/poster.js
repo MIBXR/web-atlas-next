@@ -17,6 +17,7 @@
   ];
   const visible=Object.fromEntries(layers.map(layer=>[layer.id,true]));
   visible.checker=false;
+  visible.showMesh=false;
   const colors=[
     {ink:'#19253e',mid:'#425675',soft:'#7689a6',rule:'#aabacf',blue:'#425ad0',violet:'#8c51ba',bright:'#527bf9',panel:'#eaf0f7',faint:'rgba(57,82,133,.17)'},
     {ink:'#e6edff',mid:'#a8b8df',soft:'#8a9bbb',rule:'#475775',blue:'#92a8ff',violet:'#efafff',bright:'#a9d9ff',panel:'#111b35',faint:'rgba(169,191,249,.21)'}
@@ -220,7 +221,7 @@
     if(!visible.field)c.clearRect(0,0,c.canvas.width/px,c.canvas.height/px);
     c.drawImage(cache[+n],0,0,W,H);
     if(visible.rays)rearRay(c,n,s);
-    if(visible.person || visible.crystal)paintPortrait(c,n,s.phase,s.atPrism,visible.person,visible.crystal);
+    if(visible.person || visible.crystal)paintPortrait(c,n,s.phase,s.atPrism,visible.person,visible.crystal,visible.showMesh,meshPixel);
     if(visible.rays)outgoing(c,n,s);
     if(visible.crystal)crystalGlow(c,n,s);
     if(visible.rays)frontArc(c,n);
@@ -252,6 +253,11 @@
     c.strokeStyle='rgba(250,250,255,'+strength*.83+')';c.lineWidth=1.4;c.beginPath();c.arc(0,0,radius,0,TAU);c.stroke();c.restore();
   }
   let time=Number(params.get('t'))||0,raf=0,baseTime,playing=false,notify;
+  let meshPixel=W/Math.max(1,canvas.clientWidth);
+  new ResizeObserver(([entry])=>{
+    meshPixel=W/Math.max(1,entry.contentRect.width);
+    if(visible.showMesh && paintPortrait)render(time);
+  }).observe(canvas);
   function render(t){
     time=((Number(t)%D)+D)%D;const s=state(time);
     const open=time>=3&&time<4.28,close=time>=7.94&&time<9.26;
@@ -267,8 +273,8 @@
     paintPortrait=draw;render(time);document.documentElement.dataset.ready='yes';
     if(!params.has('t')&&!matchMedia('(prefers-reduced-motion: reduce)').matches)setPlaying(true);
     notify=window.installStudyInspector({
-      layers,state:visible,duration:D,aspect:'16 / 9',
-      assetNote:'人物和手中方解石共用一张透明原画，晶体按指尖的遮挡轮廓分出。晶面、光路、双峰曲线、标注和波前均实时绘制。',
+      layers,meshLayers:['person'],state:visible,duration:D,aspect:'16 / 9',
+      assetNote:'人物和方解石共用一张透明原画，晶体按指尖遮挡分出。开启网格可查看人物实际形变的三角形边线。晶面、光路、双峰曲线、标注和波前实时绘制。',
       redraw(){
         if(opaque!==visible.field){
           opaque=visible.field;target=surface(!opaque);other=surface(!opaque);

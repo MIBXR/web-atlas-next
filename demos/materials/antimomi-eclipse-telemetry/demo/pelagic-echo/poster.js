@@ -15,6 +15,7 @@
   ];
   const visible=Object.fromEntries(layers.map(layer=>[layer.id,true]));
   visible.checker=false;
+  visible.showMesh=false;
   const light = { ink:'#102d45', mute:'#436777', pale:'#aac4c8', teal:'#037d88', coral:'#c94e42', hair:'#bbdcdf' };
   const dark = { ink:'#ddf3f1', mute:'#99bdce', pale:'#3c647a', teal:'#64eddb', coral:'#ffa497', hair:'#355e75' };
 
@@ -196,11 +197,13 @@
   uniform sampler2D day,deep,person,dayLabel,deepLabel,sphereMask;
   uniform float t;
   uniform vec2 figures;
-  uniform bool waterVisible,profileVisible,pathsVisible,waveVisible;
+  uniform bool waterVisible,profileVisible,pathsVisible,waveVisible,meshVisible;
+  uniform float meshPixel;
   const vec2 sz=vec2(1600.,900.);
   const float TAU=6.28318530718;
   const vec2 origin=vec2(304.,4.);
   const vec2 celSize=vec2(1296.,864.);
+  ${window.atlasTriangleGridGLSL}
   float gauss(float x){return exp(-x*x);}
   float local(vec2 q,vec2 at,vec2 scale){vec2 v=(q-at)/scale;return exp(-dot(v,v));}
   vec2 movement(vec2 q,float a){
@@ -289,7 +292,13 @@
     vec3 body=mix(dayCel,deepCel,n);
     float sheath=gauss(signedDist/14.)*step(0.,elapsed);
     if(waveVisible)body+=vec3(.20,.46,.52)*sheath*(.30+.5*white+.34*rim);
-    float figureAlpha=clamp(fg.a*1.015,0.,1.)*mix(figures.x,figures.y,texture2D(sphereMask,q).a);
+    float sphere=texture2D(sphereMask,q).a;
+    float figureAlpha=clamp(fg.a*1.015,0.,1.)*mix(figures.x,figures.y,sphere);
+    if(meshVisible){
+      vec2 cells=vec2(36.,24.);
+      float line=atlasTriangleGrid(q*cells,meshPixel*cells/celSize);
+      body=mix(body,vec3(.20,.75,.97),.70*line*(1.-sphere));
+    }
     tint(sea,seaAlpha,body,figureAlpha);
     if(pathsVisible){
       acoustic(sea,seaAlpha,p,C,r1,th,a-.4,n,1.,0.);
@@ -344,6 +353,8 @@
   const timeUniform=gl.getUniformLocation(program,'t');
   const flags=Object.fromEntries(['water','profile','paths','wave'].map(key=>[key,gl.getUniformLocation(program,key+'Visible')]));
   const figuresUniform=gl.getUniformLocation(program,'figures');
+  const meshUniform=gl.getUniformLocation(program,'meshVisible');
+  const meshPixelUniform=gl.getUniformLocation(program,'meshPixel');
   const textures=[];
   function texture(name,unit,source){
     const tex=textures[unit] ||= gl.createTexture();gl.activeTexture(gl.TEXTURE0+unit);gl.bindTexture(gl.TEXTURE_2D,tex);
@@ -355,6 +366,10 @@
     gl.uniform1i(gl.getUniformLocation(program,name),unit);
   }
   let current=0,start=0,running=false,raf=0,notify;
+  new ResizeObserver(([entry])=>{
+    gl.uniform1f(meshPixelUniform,W/Math.max(1,entry.contentRect.width));
+    if(visible.showMesh)draw(current);
+  }).observe(canvas);
   function draw(t){current=((t%duration)+duration)%duration;gl.uniform1f(timeUniform,current);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);notify?.(current);}
   function tick(now){draw((now-start)/1000);raf=requestAnimationFrame(tick);}
   function pause(){running=false;cancelAnimationFrame(raf);}
@@ -376,6 +391,7 @@
     }
     for(const [key,location] of Object.entries(flags))gl.uniform1i(location,Number(visible[key]));
     gl.uniform2f(figuresUniform,Number(visible.person),Number(visible.sphere));
+    gl.uniform1i(meshUniform,Number(visible.showMesh && visible.person));
     draw(current);
   }
   async function decode(url){
@@ -392,8 +408,8 @@
     seek(fixed===null?0:Number(fixed));
     if(fixed===null&&!matchMedia('(prefers-reduced-motion: reduce)').matches)play();
     notify=window.installStudyInspector({
-      layers,state:visible,duration,aspect:'16 / 9',
-      assetNote:'观测员与玻璃球来自同一张透明原画，球面沿五指的遮挡边界分出并随手移动。水体、声谱、声路和换光波前实时绘制。',
+      layers,meshLayers:['person'],state:visible,duration,aspect:'16 / 9',
+      assetNote:'观测员与玻璃球按手指的遮挡边界分层。人物三角网格使用与发丝、手和鲸尾相同的纹理位移坐标；玻璃球可独立查看。',
       redraw,setTime(seconds){draw(seconds);if(running)start=performance.now()-current*1000;},
       setPlaying(value){if(value)play();else pause();},getTime:()=>current,isPlaying:()=>running
     });

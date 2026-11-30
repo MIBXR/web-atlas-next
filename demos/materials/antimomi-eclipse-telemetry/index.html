@@ -264,7 +264,8 @@
       <div class="presets">
         <button type="button" data-preset="all">全部开启</button>
         <button type="button" data-preset="code">关掉位图（仅纯代码）</button>
-        <button type="button" data-preset="bitmap">仅人物＋网格线框</button>
+        <button type="button" data-preset="bitmap" hidden>仅位图层</button>
+        <button type="button" data-preset="mesh" hidden>仅人物＋网格线框</button>
         <button type="button" data-preset="none">全部关闭</button>
       </div>
       <div id="layers"></div>
@@ -288,7 +289,8 @@
     import { syncTheme } from './demo/stage-theme.js';
     syncTheme();
 
-    const id = new URLSearchParams(location.search).get('demo');
+    const params = new URLSearchParams(location.search);
+    const id = params.get('demo');
     const work = studies.find(study => study.id === id) ?? original;
     const replica = work === original;
     document.documentElement.style.setProperty('--poster-ratio', work.aspect);
@@ -312,9 +314,9 @@
     let duration = work.duration;
     seek.max = String(duration);
     let mode = replica ? 'pair' : 'code';
-    let playing = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let playing = !params.has('t') && !matchMedia('(prefers-reduced-motion: reduce)').matches;
     let dragging = false;
-    let time = 0;
+    let time = Math.max(0, Math.min(Number(params.get('t')) || 0, duration));
     let inspector;
 
     function updateTime(seconds) {
@@ -413,11 +415,9 @@
       document.querySelector('#asset-note').textContent = inspector.assetNote;
       for (const layer of inspector.layers) addRow(layerRows, layer);
       const bitmapPreset = presets.querySelector('[data-preset="bitmap"]');
-      if (!inspector.hasMesh) {
-        bitmapPreset.hidden = !inspector.layers.some(layer => layer.kind === 'bitmap');
-        bitmapPreset.textContent = '仅位图层';
-        presets.querySelector('[data-preset="code"]').textContent = '仅代码层';
-      }
+      bitmapPreset.hidden = replica || !inspector.layers.some(layer => layer.kind === 'bitmap');
+      presets.querySelector('[data-preset="mesh"]').hidden = !inspector.hasMesh;
+      if (!replica) presets.querySelector('[data-preset="code"]').textContent = '仅代码层';
       if (inspector.hasMesh) {
         addRow(debugRows, { id: 'showMesh', title: '叠加显示微 Live2D 三角变形网格', tag: '调试' });
       }
@@ -437,6 +437,7 @@
     }
 
     document.title = work.title;
+    updateTime(time);
     modes.hidden = !replica;
     for (const [i, label] of ['第一态', '换态中', '第二态'].entries()) {
       const button = document.createElement('button');
@@ -497,8 +498,13 @@
     presets.addEventListener('click', ({ target }) => {
       if (!inspector || !target.dataset.preset) return;
       const preset = target.dataset.preset;
-      const patch = Object.fromEntries(inspector.layers.map(({ id, kind }) => [id, preset === 'all' || preset === kind]));
-      if (inspector.hasMesh) patch.showMesh = preset === 'bitmap';
+      const patch = Object.fromEntries(inspector.layers.map(({ id, kind }) => {
+        const selected = preset === 'mesh'
+          ? (inspector.meshLayers ? inspector.meshLayers.includes(id) : kind === 'bitmap')
+          : preset === kind;
+        return [id, preset === 'all' || selected];
+      }));
+      if (inspector.hasMesh) patch.showMesh = preset === 'mesh';
       inspector.setState(patch);
       syncChecks();
     });

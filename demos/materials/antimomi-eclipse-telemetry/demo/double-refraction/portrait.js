@@ -1,5 +1,6 @@
 const GeminiPortrait = (() => {
   const width = 1536, height = 1024, tau = Math.PI * 2;
+  const nx=54, ny=38;
   const origin = {x:255, y:-9, scale:.91};
   const smooth = (a,b,x) => {const t=Math.max(0,Math.min(1,(x-a)/(b-a)));return t*t*(3-2*t)};
   function pose(x,y,phase){
@@ -41,7 +42,10 @@ const GeminiPortrait = (() => {
     varying vec2 uv;
     uniform sampler2D image, crystalMask;
     uniform vec2 parts;
+    uniform bool showMesh;
+    uniform vec2 meshLineWidth;
     uniform float dark,phase,charge;
+    ${window.atlasTriangleGridGLSL}
     float alpha(vec2 d){return texture2D(image,uv+d/vec2(1536.,1024.)).a;}
     void main(){
       vec4 raw=texture2D(image,uv);
@@ -68,7 +72,12 @@ const GeminiPortrait = (() => {
       float outline=outside*dark*.69;
       float a=opacity+outline*(1.-opacity);
       vec3 rgb=(result*opacity+vec3(.45,.62,1.)*outline*(1.-opacity))/max(.001,a);
-      gl_FragColor=vec4(rgb,a*mix(parts.x,parts.y,texture2D(crystalMask,uv).a));
+      float stone=texture2D(crystalMask,uv).a;
+      if(showMesh){
+        float grid=atlasTriangleGrid(uv*vec2(${nx}.0,${ny}.0),meshLineWidth);
+        rgb=mix(rgb,vec3(.20,.75,.97),.70*grid*opacity*(1.-stone));
+      }
+      gl_FragColor=vec4(rgb,a*mix(parts.x,parts.y,stone));
     }`;
   async function prepare(){
     async function decode(url){
@@ -89,10 +98,30 @@ const GeminiPortrait = (() => {
         return part;
       }
       const figure=cut('destination-out'),stone=cut('destination-in');
-      return function(ctx,dark,phase,charge,person,crystal){
+      const edges=new Path2D();
+      for(let x=0;x<=nx;x++){edges.moveTo(x*width/nx,0);edges.lineTo(x*width/nx,height);}
+      for(let y=0;y<=ny;y++){edges.moveTo(0,y*height/ny);edges.lineTo(width,y*height/ny);}
+      for(let y=0;y<ny;y++)for(let x=0;x<nx;x++){
+        edges.moveTo((x+1)*width/nx,y*height/ny);edges.lineTo(x*width/nx,(y+1)*height/ny);
+      }
+      const overlay=document.createElement('canvas');overlay.width=width;overlay.height=height;
+      const wire=overlay.getContext('2d');
+      let lastWidth=0;
+      return function(ctx,dark,phase,charge,person,crystal,showMesh,pixel){
         const p=pose(506,348,phase);ctx.save();
+        const x=origin.x+(p[0]-506)*.12;
         ctx.filter=dark?'brightness(.78) saturate(1.08)':'none';
-        ctx.drawImage(person && crystal ? img : person ? figure : stone,origin.x+(p[0]-506)*.12,origin.y,origin.scale*width,origin.scale*height);ctx.restore();
+        ctx.drawImage(person && crystal ? img : person ? figure : stone,x,origin.y,origin.scale*width,origin.scale*height);
+        if(showMesh && person){
+          if(lastWidth!==pixel){
+            wire.clearRect(0,0,width,height);wire.save();wire.lineWidth=pixel/origin.scale;
+            wire.strokeStyle='rgba(51,191,247,.7)';wire.stroke(edges);
+            wire.globalCompositeOperation='destination-in';wire.drawImage(figure,0,0);wire.restore();
+            lastWidth=pixel;
+          }
+          ctx.filter='none';ctx.drawImage(overlay,x,origin.y,origin.scale*width,origin.scale*height);
+        }
+        ctx.restore();
       };
     }
     function shader(type,source){
@@ -103,7 +132,7 @@ const GeminiPortrait = (() => {
     const program=gl.createProgram();
     gl.attachShader(program,shader(gl.VERTEX_SHADER,vs));gl.attachShader(program,shader(gl.FRAGMENT_SHADER,fs));
     gl.linkProgram(program);gl.useProgram(program);
-    const verts=[],indices=[],nx=54,ny=38;
+    const verts=[],indices=[];
     for(let y=0;y<=ny;y++){for(let x=0;x<=nx;x++)verts.push(x/nx,y/ny)}
     for(let y=0;y<ny;y++)for(let x=0;x<nx;x++){
       const i=y*(nx+1)+x;indices.push(i,i+1,i+nx+1,i+1,i+nx+2,i+nx+1);
@@ -121,11 +150,13 @@ const GeminiPortrait = (() => {
     gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
     gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
     gl.uniform1i(gl.getUniformLocation(program,'crystalMask'),1);
-    const at = Object.fromEntries(['phase','charge','dark','parts'].map(k=>[k,gl.getUniformLocation(program,k)]));
-    return function(ctx,dark,phase,charge,person,crystal){
+    const at = Object.fromEntries(['phase','charge','dark','parts','showMesh','meshLineWidth'].map(k=>[k,gl.getUniformLocation(program,k)]));
+    return function(ctx,dark,phase,charge,person,crystal,showMesh,pixel){
       gl.viewport(0,0,width,height);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);
       gl.uniform1f(at.phase,phase);gl.uniform1f(at.charge,charge);gl.uniform1f(at.dark,dark?1:0);
       gl.uniform2f(at.parts,Number(person),Number(crystal));
+      gl.uniform1i(at.showMesh,Number(showMesh && person));
+      if(showMesh && person)gl.uniform2f(at.meshLineWidth,pixel*nx/(origin.scale*width),pixel*ny/(origin.scale*height));
       gl.drawElements(gl.TRIANGLES,indices.length,gl.UNSIGNED_SHORT,0);
       ctx.drawImage(layer,origin.x,origin.y,width*origin.scale,height*origin.scale);
     };

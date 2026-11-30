@@ -37,6 +37,7 @@ function playRecordedPrint() {
     ];
     const state = Object.fromEntries(layers.map(layer => [layer.id,true]));
     state.checker = false;
+    state.showMesh = false;
     const gl = canvas.getContext("webgl", {alpha:true, premultipliedAlpha:true, antialias:false, depth:false, stencil:false, preserveDrawingBuffer:true});
     if (!gl) return playRecordedPrint();
     const vertex = "attribute vec2 position; varying vec2 point; void main(){ point=position*.5+.5; gl_Position=vec4(position,0.,1.); }";
@@ -62,6 +63,7 @@ function playRecordedPrint() {
     const time = gl.getUniformLocation(program,"time");
     const pixel = gl.getUniformLocation(program,"pixel");
     const layerFlags = gl.getUniformLocation(program,"visible[0]");
+    const meshFlag = gl.getUniformLocation(program,"showMesh");
     await Promise.all(Array.from(document.querySelectorAll("img[data-texture]"),async (img,i)=>{
         await img.decode();
         gl.activeTexture(gl.TEXTURE0+i);
@@ -89,6 +91,7 @@ function playRecordedPrint() {
     }
     function redraw() {
         gl.uniform1iv(layerFlags,layers.map(layer => Number(state[layer.id])));
+        gl.uniform1i(meshFlag,Number(state.showMesh));
         draw(sec);
     }
     function setTime(seconds) {
@@ -156,8 +159,8 @@ function playRecordedPrint() {
     redraw();
     resize();
     notifyTick=window.installStudyInspector({
-        layers, duration, aspect:"3 / 2", state, redraw, setTime, setPlaying,
-        assetNote:"七层共用一条 14 秒时间轴。蕨叶、人物、纸纹与两张英文排字片分别取自成品纹理，水滴、湿边与卷纸由着色器实时绘制。",
+        layers, meshLayers:["figure"], duration, aspect:"3 / 2", state, redraw, setTime, setPlaying,
+        assetNote:"蕨叶、人物、纸纹和两张英文排字片分别取自成品纹理。人物叠层显示按位移场取样的三角网格，随前臂、后发及围裙运动。",
         getTime:()=>sec, isPlaying:()=>playing
     });
     new ResizeObserver(resize).observe(stage);

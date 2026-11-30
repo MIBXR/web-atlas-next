@@ -15,7 +15,7 @@ const createFigures = async (canvas) => {
   const gl = !fromDisk && canvas.getContext('webgl', {alpha:true, premultipliedAlpha:true, antialias:true});
   if (!gl) {
     const ctx = canvas.getContext('2d');
-    return (state, layers) => {
+    const draw = (state, layers) => {
       ctx.setTransform(canvas.width / 1440, 0, 0, canvas.height / 1000, 0, 0);
       ctx.clearRect(0, 0, 1440, 1000);
       if (layers.whale) {
@@ -25,6 +25,7 @@ const createFigures = async (canvas) => {
       ctx.globalAlpha = 1;
       if (layers.engineer) ctx.drawImage(images[0], 565 + state.handX, 63 + state.handY*.25, 832, 832);
     };
+    return {draw, hasMesh:false};
   }
   const vertex = `
     attribute vec2 uv;
@@ -62,6 +63,7 @@ const createFigures = async (canvas) => {
     precision highp float;
     uniform sampler2D ink;
     uniform float kind, song, appear, inkStart, inkEnd;
+    uniform bool wireframe;
     varying vec2 tex;
     varying vec2 paper;
     void main(){
@@ -79,6 +81,7 @@ const createFigures = async (canvas) => {
         color.rgb=mix(color.rgb,warmer,print);
       }
       gl_FragColor=vec4(color.rgb*color.a*opacity,color.a*opacity);
+      if(wireframe) gl_FragColor=vec4(.20,.75,.97,1.)*(.70*color.a*opacity);
     }`;
   function shader(type, source){
     const shader=gl.createShader(type);
@@ -93,16 +96,24 @@ const createFigures = async (canvas) => {
   gl.linkProgram(program);
   if(!gl.getProgramParameter(program,gl.LINK_STATUS)) throw Error(gl.getProgramInfoLog(program));
   gl.useProgram(program);
-  const cols=52, rows=44, points=[];
+  const cols=52, rows=44, points=[], edges=[];
   for(let y=0;y<rows;y++) for(let x=0;x<cols;x++){
     const l=x/cols, r=(x+1)/cols, t=y/rows, b=(y+1)/rows;
+    const first=points.length/2;
     points.push(l,t,r,t,l,b, l,b,r,t,r,b);
+    // Each cell contributes its top, left and diagonal edges; include the outer rim once.
+    edges.push(first,first+1, first,first+2, first+1,first+2);
+    if(x===cols-1) edges.push(first+4,first+5);
+    if(y===rows-1) edges.push(first+3,first+5);
   }
   gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());
   gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(points),gl.STATIC_DRAW);
   const uv=gl.getAttribLocation(program,'uv');
   gl.enableVertexAttribArray(uv);
   gl.vertexAttribPointer(uv,2,gl.FLOAT,false,0,0);
+  gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,gl.createBuffer());
+  gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,new Uint16Array(edges),gl.STATIC_DRAW);
+  const wireframe=gl.getUniformLocation(program,'wireframe');
   gl.enable(gl.BLEND); gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
   const textures=images.map(image=>{
     const texture=gl.createTexture();
@@ -115,16 +126,22 @@ const createFigures = async (canvas) => {
   const uniforms=Object.fromEntries(['kind','phase','song','appear','swim','handX','handY','inkStart','inkEnd']
     .map(name=>[name,gl.getUniformLocation(program,name)]));
   const set=(name,value)=>gl.uniform1f(uniforms[name],value);
-  return (state,layers)=>{
+  const drawFigures=(state,layers)=>{
     gl.viewport(0,0,canvas.width,canvas.height);
     gl.clearColor(0,0,0,0); gl.clear(gl.COLOR_BUFFER_BIT);
     for(const name of ['phase','song','swim','handX','handY','inkStart','inkEnd']) set(name,state[name]);
     set('appear',state.whale);
     const draw=(index)=>{
       set('kind',index); gl.bindTexture(gl.TEXTURE_2D,textures[index]);
+      gl.uniform1i(wireframe,0);
       gl.drawArrays(gl.TRIANGLES,0,points.length/2);
+      if(layers.showMesh){
+        gl.uniform1i(wireframe,1);
+        gl.drawElements(gl.LINES,edges.length,gl.UNSIGNED_SHORT,0);
+      }
     };
     if(layers.whale && state.whale>0) draw(1);
     if(layers.engineer) draw(0);
   };
+  return {draw:drawFigures, hasMesh:true};
 };

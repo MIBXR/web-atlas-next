@@ -3,11 +3,14 @@ varying vec2 point;
 uniform float time;
 uniform vec2 pixel;
 uniform bool visible[7];
+uniform bool showMesh;
 uniform sampler2D surface;
 uniform sampler2D artist;
 uniform sampler2D fern;
 uniform sampler2D dayInk;
 uniform sampler2D nightInk;
+
+${window.atlasTriangleGridGLSL}
 
 const vec2 page = vec2(1500.,1000.);
 const vec2 plateStart = vec2(38.,92.);
@@ -102,6 +105,13 @@ vec4 printmaker(vec2 p,float blue) {
     float gold=smoothstep(.1,.33,pigment.r-pigment.b)*smoothstep(.2,.49,pigment.g)*.28;
     negative=mix(negative,vec3(.94,.74,.44),gold);
     pigment.rgb=mix(pigment.rgb,negative,blue*.91);
+    if(showMesh){
+        vec2 cells=vec2(24.,18.);
+        float line=atlasTriangleGrid(q*cells,pixel*page*cells/artistSize);
+        float lightness=dot(pigment.rgb,vec3(.27,.56,.17));
+        vec3 thread=mix(vec3(.25,.94,1.),vec3(.01,.41,.63),smoothstep(.32,.72,lightness));
+        pigment.rgb=mix(pigment.rgb,thread,line*.91);
+    }
     return pigment;
 }
 vec4 water(vec4 background,vec2 p) {

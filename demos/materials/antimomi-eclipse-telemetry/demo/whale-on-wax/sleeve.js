@@ -95,12 +95,13 @@
   ];
   const visible=Object.fromEntries(layers.map(layer=>[layer.id,true]));
   visible.checker=false;
+  visible.showMesh=false;
   const layerNodes=document.querySelectorAll('[data-layer]');
   let notifyTick;
   const at=search.has('t')?Number(search.get('t')):0;
   let seconds=Number.isFinite(at)?((at%duration)+duration)%duration:0;
   let running=!search.has('t')&&!matchMedia('(prefers-reduced-motion: reduce)').matches;
-  let clock=performance.now()-seconds*1000,frame=0,drawFigures;
+  let clock=performance.now()-seconds*1000,frame=0,figures;
   function render(t){
     const drop=ease(1.8,3.2,t)*(1-ease(9.35,10.3,t));
     const tracking=limit((t-3.2)/6.15)*(1-ease(10.25,11.5,t));
@@ -117,7 +118,7 @@
     q('cue-state').textContent=t>=3.2&&t<9.35?'IN PLAY':t>=9.35&&t<10.8?'LIFT':'CUE';
     q('cue-lamp').setAttribute('opacity',.32+.68*song);
     needle(state);
-    drawFigures(state,visible);
+    figures.draw(state,visible);
   }
   function redraw(){
     document.documentElement.classList.toggle('atlas-no-stock',!visible.paper);
@@ -154,7 +155,7 @@
   async function start(){
     const canvas=q('figures');
     const results=await Promise.all([createFigures(canvas),document.fonts.ready]);
-    drawFigures=results[0];
+    figures=results[0];
     const resize=()=>{
       const box=canvas.getBoundingClientRect(),dpr=Math.min(devicePixelRatio,2.5);
       canvas.width=Math.max(1,Math.round(box.width*dpr));
@@ -167,7 +168,8 @@
     clock=performance.now()-seconds*1000;
     if(running)frame=requestAnimationFrame(tick);
     notifyTick=window.installStudyInspector({
-      layers,assetNote:'监听员和座头鲸使用两张透明版画，纸纹单独叠印。唱盘、针臂、声波和朱红套印由代码逐帧绘制。座头鲸在落针后显影，6.6 秒可见完整鲸身。',
+      layers,meshLayers:figures.hasMesh ? ['engineer'] : [],
+      assetNote:'监听员和座头鲸使用两张透明版画，均可叠加实际变形网格。仅人物模式保留监听员。座头鲸在落针后显影，6.6 秒可见完整鲸身。',
       duration,aspect:'36 / 25',state:visible,redraw,setTime,setPlaying,getTime:()=>seconds,isPlaying:()=>running,
     });
   }
