@@ -191,10 +191,18 @@
     if (mappedValue !== value) el.setAttribute('style', mappedValue);
   }
   function prepare(scope = document) {
-    const elements = scope.matches?.('img,video,audio,source,[style]') ? [scope] : [];
-    if (scope.querySelectorAll) elements.push(...scope.querySelectorAll('img,video,audio,source,[style]'));
+    const selector = 'img,video,audio,source,a[href],[style]';
+    const elements = scope.matches?.(selector) ? [scope] : [];
+    if (scope.querySelectorAll) elements.push(...scope.querySelectorAll(selector));
     for (const el of elements) {
       css(el);
+      if (el.tagName === 'A' && mapped(el.href)) {
+        const href = new URL(el.href);
+        const target = new URL(resolve(href.href), el.baseURI);
+        target.search = href.search;
+        target.hash = href.hash;
+        if (target.href !== href.href) el.href = target.href;
+      }
       if (!['IMG', 'VIDEO', 'AUDIO', 'SOURCE'].includes(el.tagName)) continue;
       const state = record(el);
       for (const attribute of ['src', 'srcset', 'poster']) {
@@ -265,7 +273,7 @@
       else for (const node of row.addedNodes) if (node.nodeType === 1) prepare(node);
     }
   });
-  observer.observe(document.documentElement, { subtree: true, childList: true, attributes: true, attributeFilter: ['src', 'srcset', 'poster', 'style'] });
+  observer.observe(document.documentElement, { subtree: true, childList: true, attributes: true, attributeFilter: ['src', 'srcset', 'poster', 'style', 'href'] });
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => prepare(document), { once: true });
   else prepare(document);
 })();
