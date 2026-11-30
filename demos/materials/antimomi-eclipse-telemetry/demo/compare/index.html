@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>七层双态海报 · 横向对照</title>
+  <link rel="stylesheet" href="../../../../../site/runtime/demo-scrollbars.css">
+  <style>
+    :root { color-scheme:light; --bg:#f7f7f5; --surface:white; --ink:#1a1a18; --line:#cdcdca; }
+    :root[data-theme="dark"] { color-scheme:dark; --bg:#141414; --surface:#202020; --ink:#f0f0ee; --line:#42423e; }
+    * { box-sizing:border-box; }
+    body { margin:0; background:var(--bg); color:var(--ink); font:14px/1.4 "Segoe UI","Microsoft YaHei UI",sans-serif; }
+    main { height:100dvh; display:grid; grid-template-rows:minmax(0,1fr) auto; }
+    .pair { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); min-height:0; gap:1px; background:var(--line); }
+    .pane { display:grid; grid-template-rows:auto minmax(0,1fr); min-height:0; background:var(--bg); }
+    .choice,footer { display:flex; align-items:center; flex-wrap:wrap; gap:6px 9px; padding:6px 10px; background:var(--surface); }
+    select,button,input { font:inherit; }
+    select,button { border:1px solid var(--line); border-radius:4px; background:var(--surface); color:inherit; padding:4px 8px; }
+    select { min-width:0; max-width:100%; flex:1; }
+    button { cursor:pointer; }
+    video { width:100%; height:100%; min-height:0; object-fit:contain; }
+    video::-webkit-media-controls-mute-button, video::-webkit-media-controls-volume-slider { display:none; }
+    footer { border-top:1px solid var(--line); }
+    input { width:clamp(100px,17vw,230px); }
+    @media(max-width:760px) { .pair { grid-template-columns:1fr; grid-template-rows:repeat(2,minmax(0,1fr)); } }
+  </style>
+</head>
+<body>
+  <main>
+    <div class="pair"></div>
+    <footer><button type="button" id="replay">同时从头播放</button>
+      <label for="position">按各自周期定位</label><input id="position" type="range" min="0" max="100" step="0.1" value="0">
+      <span>对照时刻</span><button type="button" data-moment="0">第一态</button><button type="button" data-moment="1">换态中</button><button type="button" data-moment="2">第二态</button>
+    </footer>
+  </main>
+  <template id="pane">
+    <section class="pane">
+      <label class="choice"><span></span><select></select></label>
+      <video loop muted playsinline controls></video>
+    </section>
+  </template>
+  <script type="module">
+    import { original, studies } from '../studies.js';
+    import { syncTheme } from '../stage-theme.js';
+    syncTheme();
+    const works = [original, ...studies];
+    const query = new URLSearchParams(location.search);
+    const playing = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const position = document.querySelector('#position');
+    const panes = ['left', 'right'].map((side, i) => {
+      const pane = document.querySelector('#pane').content.firstElementChild.cloneNode(true);
+      pane.querySelector('span').textContent = i ? '右侧' : '左侧';
+      const select = pane.querySelector('select');
+      for (const work of works) select.add(new Option(work.title, work.id));
+      const selected = works.find(work => work.id === query.get(side)) ?? studies[i];
+      select.value = selected.id;
+      const video = pane.querySelector('video');
+      function load() {
+        const id = select.value;
+        video.setAttribute('aria-label', select.selectedOptions[0].textContent);
+        video.poster = '../../../../../previews/materials/antimomi-eclipse-telemetry/' + id + '.jpg';
+        video.src = '../media/' + id + '.mp4';
+        video.autoplay = playing;
+      }
+      load();
+      select.addEventListener('change', load);
+      document.querySelector('.pair').append(pane);
+      return { video, work: () => works.find(work => work.id === select.value) };
+    });
+    function seek(timeFor) {
+      for (const { video, work } of panes) {
+        video.pause();
+        const selected = work();
+        video.currentTime = Math.min(selected.duration - 1/30, timeFor(selected));
+      }
+    }
+    position.addEventListener('input', () => seek(work => work.duration * position.valueAsNumber / 100));
+    for (const button of document.querySelectorAll('[data-moment]')) {
+      button.addEventListener('click', () => seek(work => work.moments[Number(button.dataset.moment)]));
+    }
+    document.querySelector('#replay').addEventListener('click', () => {
+      position.value = 0;
+      for (const { video } of panes) {
+        video.currentTime = 0;
+        video.play();
+      }
+    });
+  </script>
+</body>
+</html>

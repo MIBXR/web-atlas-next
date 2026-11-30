@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1e2224">
+<title>Borrowed Blue — Gemini Press</title>
+<link rel="icon" href="data:,">
+<style>
+* { box-sizing: border-box }
+html,body { margin:0; height:100%; overflow:hidden; background:#1e2224 }
+body { display:grid; place-items:center; color:#f8f0dd; font:14px system-ui,sans-serif }
+main { position:relative; width:min(100vw,150vh); width:min(100vw,150dvh); aspect-ratio:3/2 }
+.atlas-checker main { background:repeating-conic-gradient(#dadde0 0 25%,#bfc3c8 0 50%) 0 0/24px 24px }
+canvas, video { display:block; position:absolute; inset:0; width:100%; height:100%; object-fit:contain }
+.controls { position:absolute; z-index:2; bottom:14px; left:50%; transform:translateX(-50%); display:flex; gap:12px; align-items:center; padding:5px 12px 5px 6px; color:#fff8e7; background:#20272bf2; border:1px solid #ffffff26; border-radius:4px; transition:opacity .18s; opacity:0; pointer-events:none }
+main.show .controls, .controls:focus-within { opacity:1; pointer-events:auto }
+button { color:inherit; background:transparent; border:0; cursor:pointer; width:34px; height:34px; display:grid; place-items:center }
+button svg { width:18px; height:18px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round }
+input { width:clamp(72px,19vw,220px); accent-color:#d3ba75; cursor:pointer }
+output { font-size:12px; white-space:nowrap; font-variant-numeric:tabular-nums }
+[hidden] { display:none !important }
+</style>
+<script src="../study-inspector.js" defer></script>
+<script src="assets/pigment.js" defer></script>
+<script src="assets/print.js" defer></script>
+</head>
+<body>
+<main aria-label="Borrowed Blue, a fourteen-second animated poster">
+<div hidden>
+  <img data-texture="surface" src="assets/surface.webp" crossorigin="anonymous" alt="">
+  <img data-texture="fern" src="assets/fern.webp" crossorigin="anonymous" alt="">
+  <img data-texture="artist" src="assets/artist.webp" crossorigin="anonymous" alt="">
+  <img data-texture="dayInk" src="assets/dayInk.png" crossorigin="anonymous" alt="">
+  <img data-texture="nightInk" src="assets/nightInk.png" crossorigin="anonymous" alt="">
+</div>
+<video hidden muted loop playsinline controls preload="none" src="../media/borrowed-blue.mp4" aria-label="Borrowed Blue, fourteen-second loop"></video>
+<noscript><video src="../media/borrowed-blue.mp4" autoplay muted loop playsinline controls></video></noscript>
+<canvas hidden aria-label="Gemini drops water beside a fern. The sheet turns blue and reveals a pale leaf imprint. A new sheet feeds in from below."></canvas>
+<div class="controls" hidden role="group" aria-label="Playback controls">
+<button type="button" aria-label="Pause" title="Play or pause (Space)">
+<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14"/></svg>
+</button>
+<input type="range" min="0" max="14" step=".01" value="0" aria-label="Poster time">
+<output>0.0 / 14 s</output>
+</div>
+</main>
+</body>
+</html>
