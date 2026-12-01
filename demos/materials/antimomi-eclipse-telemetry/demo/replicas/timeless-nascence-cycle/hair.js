@@ -98,7 +98,7 @@ function strand(image, lock) {
 
 export async function buildHair() {
   const image = new Image();
-  image.src = new URL('./assets/hair-strands.png',import.meta.url);
+  image.src = new URL('./assets/hair-strands.png',import.meta.url).href;
   await image.decode();
   return locks.map(lock => strand(image,lock));
 }
