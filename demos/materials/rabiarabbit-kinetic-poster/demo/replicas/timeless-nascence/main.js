@@ -1,5 +1,10 @@
 const paper = document.querySelector('#paper').getContext('2d');
 const motion = document.querySelector('#motion').getContext('2d');
+const backdropCanvas = document.createElement('canvas');
+backdropCanvas.width = ribbonRefraction.width / 2;
+backdropCanvas.height = ribbonRefraction.height / 2;
+const backdrop = backdropCanvas.getContext('2d');
+backdrop.setTransform(.5, 0, 0, .5, -ribbonRefraction.x / 2, -ribbonRefraction.y / 2);
 const poster = document.querySelector('main');
 const svgOverlay = document.querySelector('svg');
 const character = new Image();
@@ -87,7 +92,12 @@ function render(phase) {
     light(tipX, tipY, 14 + 7*reach, [[0,'#fff'], [.36,'rgba(255,255,246,.98)'], [.65,'rgba(255,255,235,.61)'], [1,'rgba(247,255,236,0)']]);
     motion.globalAlpha = 1;
   }
-  if (layerState.ribbonFront) drawRibbon(motion, phase, true);
+  if (layerState.ribbonFront) {
+    backdrop.clearRect(ribbonRefraction.x, ribbonRefraction.y, ribbonRefraction.width, ribbonRefraction.height);
+    if (layerState.grid || layerState.type || layerState.aim) backdrop.drawImage(paper.canvas, 0, 0);
+    backdrop.drawImage(motion.canvas, 0, 0);
+    drawRibbon(motion, phase, true, backdropCanvas);
+  }
   if (layerState.particles) {
     points.forEach(([x,y,r], i) => {
       const offset = i * 2.21;
