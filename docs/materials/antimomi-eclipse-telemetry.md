@@ -89,4 +89,4 @@
 3. **微 Live2D 网格核验**：点击「仅人物＋网格线框」或勾选「叠加显示微 Live2D 三角变形网格」，可在静止或拖动时间轴时核对局部柔摆幅度。《鲸声唱片》（52×44）与《双像测光》（54×38）显示实际变形三角网的边线；《借蓝》（24×18）与《深海回信》（36×24）显示按着色器／纹理位移坐标绘制的三角参考网。
 4. **跨周期横向对照**：[横向对照页](../../demos/materials/antimomi-eclipse-telemetry/demo/compare/index.html) 使用各作定稿无声影片并保留原画幅与周期（10s / 12s / 14s），支持按周期百分比同步定位，或用「第一态」「换态中」「第二态」按钮将不同周期的两张作品齐停在各自的对应事件帧上。
 
-各迁移样张的完整生图提示词、局部修手／排字脚本见对应目录的 `SOURCES.md`；媒体与源码对应表见[来源索引](../../demos/materials/antimomi-eclipse-telemetry/source/README.md)，定格核对记录见[画面与分层对照](../../demos/materials/antimomi-eclipse-telemetry/fidelity.md)，权利归属见[许可索引](../../demos/materials/antimomi-eclipse-telemetry/LICENSES.md)。
+各迁移样张的完整生图提示词、局部修手／排字脚本见对应目录的 `SOURCES.md`；媒体与源码对应表见[来源索引](../../demos/materials/antimomi-eclipse-telemetry/source/README.md)，定格核对记录见[画面与分层对照](../../demos/materials/antimomi-eclipse-telemetry/fidelity.md)，权利归属见[许可索引](../../demos/materials/antimomi-eclipse-telemetry/LICENSES.md)；L4 人物真骨骼拆层绑定工作流见关联素材 [See-through + rig-c 工作流](rig-c-skill.md)。
