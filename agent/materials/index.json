@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "repository": "https://github.com/MIBXR/web-atlas-next",
-  "materialCount": 25,
+  "materialCount": 26,
   "materials": [
     {
       "id": "shaders",
@@ -949,12 +949,14 @@
       ],
       "avoid": [
         "把原作《TIMELESS NASCENCE ∞》的具象元素（珠光丝带、电光蓝 ∞ 线框、欧泊光片、黑洞星环、右侧双 U 星空洞）当作固定模板直接套用到其他角色上",
+        "跨主题盲目复用同一种物理媒介形态——例如把属于深海/水流世界观的“液态折射光带”套用到晶体光学、棱镜与光谱主题的角色上（光学与光谱应表现为准直光束、分面二向色晶体薄片与斯涅尔定律棱镜折射，而非软性液态弯管）",
+        "一次性在同一轮把六层全部堆完导致细节粗糙或层间打架——复杂动态海报应采用分阶段逐层独立精雕并在每轮后无头截屏验收",
         "背景镂空大字描边过粗过亮或等深线／网格密度过高，挤占人物主体的呼吸空间与画面纯净度",
         "引入绿、黄、紫、蓝等过多高饱和杂色（彩虹流光或绿黄交错电路）导致主色调失焦、喧宾夺主",
         "让侧栏从上到下 3–4 段仪表同时剧烈跳动，缺少上下对称的静态锚点块稳住画面重心",
-        "使用草率手绘的简陋图标替代真实官方品牌矢量徽标（如 DeepSeek 鲸鱼标志）",
-        "与八层学术版画横幅混为一谈——本风格无倾斜撕边暗板与 1:1 透视镜版画窗，核心在于大体积空间穿插与微 Live2D 动势",
-        "把微 Live2D 网格变形施加到角色五官导致面部扭曲，或让大体积穿插装置全部平贴在人物背后失去纵深遮挡",
+        "使用草率手绘的简陋图标替代真实官方品牌矢量徽标（如 DeepSeek 鲸鱼标志、Google Gemini 四芒星）",
+        "与八层学术版画横幅混为一谈——本风格无倾斜撕边暗板与 1:1 透视镜版画窗，核心在于大体积空间穿插与轻失重骨骼动势",
+        "把微 Live2D 网格变形施加到角色五官导致面部扭曲，或在未做高清拆脸时强拆低清五官做生硬眨眼，或让大体积穿插装置全部平贴在人物背后失去纵深遮挡",
         "采用环状空间穿插构图时在环中硬性断开，或把顺滑柔和的流体曲线生硬拼接到平直硬折线电路上造成视觉割裂",
         "未标注原作者出处直接将原作媒体当作开放授权素材对外发布"
       ],
@@ -1012,6 +1014,49 @@
         "demo": "demos/materials/antimomi-eclipse-telemetry/index.html",
         "entry": "entries/materials/antimomi-eclipse-telemetry.json",
         "preview": "previews/materials/antimomi-eclipse-telemetry.jpg"
+      }
+    },
+    {
+      "id": "rig-c-skill",
+      "title": "See-through + rig-c · 单图二次元拆层、2D 骨骼绑定与纯前端播放工作流",
+      "type": "agent-skill",
+      "category": "Agent 工作流",
+      "summary": "面向 AI Agent 的单张二次元立绘 2D 骨骼绑定全链路工作流：以 SIGGRAPH 2026 论文模型 See-through 完成单图语义拆层与遮挡补全，再由 MIT 开源编译器 rig-c（@rig-c/parts + @rig-c/core）按 18 关节点自动切分四肢、生成加权三角网格、编排循环动效并过几何门禁，最终用零商业 SDK 依赖的 @rig-c/play 在浏览器纯前端实时播放。",
+      "tags": [
+        "Agent Skill",
+        "Live2D",
+        "2D 骨骼",
+        "See-through",
+        "rig-c",
+        "自动拆层",
+        "加权网格",
+        "Canvas 2D",
+        "二次元"
+      ],
+      "useCases": [
+        "将单张静态二次元全身悬浮或立绘 PNG 升级为具备真实关节层级（头颈、独立上臂/前臂、大腿/小腿、尾/耳、衣摆/发丝链）的 2D 骨骼动画",
+        "替代“单张整图套矩形网格做正弦波拉扯”的粗糙微 Live2D 做法，消除肢体交叉黏连与面部五官变形",
+        "让 AI Coding Agent 通过无头门禁校验、骨骼网格叠加图（inspect）与运动热力图（motion_heat）自检 2D 绑定质量",
+        "在纯静态网页中以 MIT 协议的 @rig-c/play 零外部 SDK 依赖地渲染并精确按时间轴驱动 2D 骨骼角色"
+      ],
+      "avoid": [
+        "直接把非正方形或透明背景立绘扔进 See-through 在线 Demo，导致裁切偏移且无法精确回映原图坐标",
+        "给非站立/悬浮姿态省略 body-18 keypoints.json，导致 rig-parts 无法自动切分独立上臂/前臂与大腿/小腿骨骼链",
+        "直接照搬默认站立待机动画（双脚踩地静止、3.33s 周期）而不按海报场景补充悬浮踢腿、尾/飘带链与目标无缝循环周期",
+        "把 See-through 体积庞大的模型权重或临时中间拆层大文件直接塞进前端演示仓库"
+      ],
+      "constraints": [
+        "本条目固化 @rig-c/core@3.12.0、@rig-c/parts@2.71.0、@rig-c/play@1.31.1 的 7 份上游 SKILL.md、纯前端播放运行库 vendor/rig-c-play@1.31.1/（MIT）及拆层桥接脚本 tools/。",
+        "See-through（shitagaki-lab/see-through，Apache-2.0）仅作外部拆层步骤调用（支持官方免费 Hugging Face Space 与 ModelScope Demo，或本地 GPU），本库不内置模型权重。",
+        "执行 rig-parts / rigc CLI 需本机安装 Bun 1.4+；执行 tools/ 下的 PSD 蒙版拍平与 Gradio 调用脚本需 Python 3.10+（uv）。",
+        "前端部署只需随作品保留编译出的 skeleton.model.json 与单张打包图集 skeleton.png，通过本条目内置的 @rig-c/play 即可离线播放。"
+      ],
+      "paths": {
+        "bundle": "agent/materials/rig-c-skill.json",
+        "snapshot": "demos/materials/rig-c-skill/",
+        "snapshotEntry": "SKILL.md",
+        "entry": "entries/materials/rig-c-skill.json",
+        "preview": "previews/materials/rig-c-skill.png"
       }
     }
   ]

@@ -1,3 +1,6 @@
+import { initCharacter } from './character.js';
+import { drawRibbon, frontBounds, glassBounds } from './ribbon.js';
+
 const poster = document.getElementById('poster');
 const fit = () => poster.style.setProperty('--scale', Math.min(innerWidth / 1920, innerHeight / 1080));
 fit();
@@ -7,6 +10,35 @@ const tau = 2 * Math.PI;
 const paper = document.getElementById('paper').getContext('2d');
 const back = document.getElementById('back').getContext('2d');
 const front = document.getElementById('front').getContext('2d');
+const figureCanvas = document.getElementById('character');
+const glassCapture = ({width,height}) => {
+  const canvas = document.createElement('canvas');
+  canvas.width = width;
+  canvas.height = height;
+  return canvas.getContext('2d');
+};
+const groundCapture = glassCapture(glassBounds), backdrop = glassCapture(frontBounds);
+let groundKey;
+function captureGround(visible, checker) {
+  const scale = Math.min(innerWidth / 1920, innerHeight / 1080);
+  const key = visible ? 'paper' : checker ? scale : 'dark';
+  if (key === groundKey) return;
+  groundKey = key;
+  const { x,y,width,height } = glassBounds;
+  if (visible) {
+    groundCapture.drawImage(paper.canvas,x,y,width,height,0,0,width,height);
+  } else {
+    groundCapture.fillStyle = checker ? '#262c3a' : '#070a16';
+    groundCapture.fillRect(0,0,width,height);
+    if (checker) {
+      const cell = 20 / scale;
+      groundCapture.fillStyle = '#171c28';
+      for (let row=Math.floor(y/cell); row*cell<y+height; row++) {
+        for (let col=1-row%2; col*cell<width; col+=2) groundCapture.fillRect(col*cell,row*cell-y,cell,cell);
+      }
+    }
+  }
+}
 const sparkle = new Path2D('M0 -1 Q.06 -.09 1 0 Q.07 .09 0 1 Q-.06 .09 -1 0 Q-.07 -.09 0 -1Z');
 
 function strokePath(ctx, points, color, width = 1) {
@@ -19,94 +51,168 @@ function strokePath(ctx, points, color, width = 1) {
 }
 
 function ground(ctx) {
-  const field = ctx.createRadialGradient(810, 474, 80, 810, 474, 1010);
-  field.addColorStop(0, '#0C1124');
-  field.addColorStop(1, '#070A16');
-  ctx.fillStyle = field;
+  const wash = ctx.createRadialGradient(390, 215, 30, 590, 395, 1370);
+  wash.addColorStop(0, '#0d142b');
+  wash.addColorStop(.52, '#0b1023');
+  wash.addColorStop(1, '#060916');
+  ctx.fillStyle = wash;
   ctx.fillRect(0, 0, 1920, 1080);
 
-  // Optical table mounting points, ruled axes and grazing caustics.
+  // A fixed film grain keeps the dark tones continuous through the loop.
+  const tile = document.createElement('canvas');
+  tile.width = tile.height = 256;
+  const film = tile.getContext('2d');
+  const grain = film.createImageData(256, 256);
   let seed = 6723;
-  function random() {
+  for (let i = 0; i < grain.data.length; i += 4) {
     seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
-    return seed / 4294967296;
+    const value = seed >>> 24;
+    grain.data[i] = 46;
+    grain.data[i+1] = 50;
+    grain.data[i+2] = 64;
+    grain.data[i+3] = value < 127 ? 0 : (value - 127) / 3;
   }
-  for (let i = 0; i < 1800; i++) {
-    const x = random() * 1768;
-    const y = random() * 1080;
-    const caustic = Math.abs(Math.sin(x / 380 + y / 117 + .69 * Math.sin(x / 180)));
-    const size = caustic < .075 ? 1 : .7;
-    ctx.fillStyle = caustic < .075 ? '#bdcfff25' : '#8594b314';
-    ctx.fillRect(x, y, size, size);
-  }
-  for (let x = 52; x < 1740; x += 144) {
-    for (let y = 54; y < 1040; y += 144) {
-      ctx.fillStyle = '#a8c7fb20';
-      ctx.fillRect(x - 1, y, 2.5, 1.5);
-      ctx.fillStyle = '#030610';
-      ctx.fillRect(x - 1, y - 1, 2.5, 1.5);
-      if ((x - 52) % 432 || (y - 54) % 432) continue;
-      ctx.fillStyle = '#7f9ac537';
-      ctx.fillRect(x - 8, y, 5, .8);
-      ctx.fillRect(x + 4, y, 5, .8);
-      ctx.fillRect(x, y - 8, .8, 5);
-      ctx.fillRect(x, y + 4, .8, 5);
-    }
-  }
+  film.putImageData(grain, 0, 0);
+  ctx.fillStyle = ctx.createPattern(tile, 'repeat');
+  ctx.fillRect(0, 0, 1920, 1080);
 
-  for (const y of [342.5, 702.5]) {
-    strokePath(ctx, [[22,y],[1742,y]], '#8fa9ca29', .7);
-    for (let i = 0; i <= 71; i++) {
-      const height = i % 12 === 0 ? 9 : i % 3 === 0 ? 4 : 2;
-      ctx.fillStyle = i % 12 === 0 ? '#b5c8da50' : '#95aaca23';
-      ctx.fillRect(28 + i * 24, y - height / 2, .8, height);
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(0, 0, 1756, 1080);
+  ctx.clip();
+
+  // The first diffraction order resolves into halftone dots on the plate.
+  function gratingPrint() {
+    const width = 294, height = 83;
+    ctx.save();
+    ctx.translate(999, 157);
+    ctx.transform(1, -.10, 0, 1, 0, 0);
+    ctx.beginPath();
+    for (let row = 0; row < height; row += 3.5) {
+      for (let col = 0; col < width; col += 3.5) {
+        const u = col / width, v = row / height;
+        const envelope = Math.sin(Math.PI * u) ** .7 * Math.sin(Math.PI * v);
+        const bend = v - .32 - .31 * Math.sin(u * 3.9 + .35);
+        const peak = Math.exp(-32 * bend * bend);
+        const fringes = .5 + .5 * Math.cos(48 * bend + u * 7);
+        const radius = envelope * (.27 + peak * (.35 + .92 * fringes));
+        const px = col + (Math.round(row / 3.5) % 2) * 1.75;
+        ctx.moveTo(px + radius, row);
+        ctx.arc(px, row, radius, 0, tau);
+      }
+    }
+    ctx.fillStyle = '#99aadb60';
+    ctx.fill();
+    ctx.restore();
+  }
+  gratingPrint();
+
+  // The dark bore and the grazing light on its lower lip keep holes recessed.
+  for (let row = 0; row < 6; row++) {
+    for (let col = 0; col < 12; col++) {
+      const x = 52.5 + col * 150, y = 159.5 + row * 145;
+      const central = Math.exp(-(((x - 600) / 420) ** 2 + ((y - 470) / 310) ** 2));
+      ctx.globalAlpha = .74 - .52 * central;
+      ctx.beginPath();
+      ctx.arc(x, y, 3.2, 0, tau);
+      ctx.fillStyle = '#040610';
+      ctx.fill();
+      ctx.strokeStyle = '#53617d77';
+      ctx.lineWidth = .65;
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(x, y, 3.7, .15, 2.42);
+      ctx.strokeStyle = '#91a2ca66';
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(x + .25, y - .1, 1.85, 2.8, 6.15);
+      ctx.strokeStyle = '#51607c66';
+      ctx.stroke();
     }
   }
-  for (const x of [28.5, 1078.5, 1742.5]) {
-    strokePath(ctx, [[x,34],[x,1046]], '#708aa226', .7);
-    for (let i = 0; i < 42; i++) {
-      const width = i % 10 === 0 ? 8 : i % 2 === 0 ? 4 : 2;
-      ctx.fillStyle = i % 10 === 0 ? '#91a5c33f' : '#91a5c323';
-      ctx.fillRect(x, 48 + i * 24, width, .7);
-    }
+  ctx.globalAlpha = 1;
+
+  function rule(path, ink, weight = .8) {
+    ctx.strokeStyle = ink;
+    ctx.lineWidth = weight;
+    ctx.stroke(new Path2D(path));
   }
-  ctx.setLineDash([16, 5, 2, 5]);
-  strokePath(ctx, [[50,824],[1096,478],[1658,575]], '#9eaec825', .7);
+  rule('M36.5 141V239 M36.5 285V846 M36.5 887V991 M1299.5 0V139 M1299.5 177V311 M1299.5 792V950 M1735.5 52V142 M1735.5 181V513 M1735.5 776V949', '#9eaed32e');
+  rule('M36 342.5H276 M928 342.5H1285 M1678 342.5H1736 M36 884.5H199 M763 884.5H1055 M1491 884.5H1736', '#96abce2b');
+  ctx.setLineDash([14, 5, 2, 5]);
+  rule('M36 400.5L287 362.5 M944 263.5L1268 214.5', '#93a9d13b');
   ctx.setLineDash([]);
+  rule('M52.5 159.5l15 15h67 M1000 195.5h15l11-11 M36.5 336v13 M30 342.5h13 M1299.5 879v11 M1294 884.5h11', '#b2bfd364');
+  ctx.fillStyle = '#8d9db6';
+  ctx.font = '10px Consolas, "Courier New", monospace';
+  ctx.fillText('M6 × 1', 74, 170);
+  ctx.fillText('GRATING  /  +1', 901, 199);
+  ctx.fillText('A–A', 42, 337);
 
-  const spectrum = ctx.createLinearGradient(210, 0, 1724, 0);
-  spectrum.addColorStop(0, '#58B8FF');
-  spectrum.addColorStop(.55, '#8C6BFF');
-  spectrum.addColorStop(1, '#B8A4FF');
-  for (const [base, direction] of [[25, -1], [1055, 1]]) {
-    ctx.font = '12px Consolas, "Courier New", monospace';
-    ctx.fillStyle = '#92a1bb';
-    ctx.fillText('380nm — 780nm', 48, base + (direction < 0 ? -2 : 12));
-    ctx.fillStyle = spectrum;
-    ctx.globalAlpha = .26;
-    ctx.fillRect(191, base, 1536, .65);
-    for (let i = 0; i <= 100; i++) {
-      const height = i % 25 === 0 ? 10 : i % 5 === 0 ? 5 : 2.5;
-      ctx.fillRect(191 + i * 15.36, base, .7, direction * height);
+  function scale(x, y, direction) {
+    const span = 416;
+    ctx.fillStyle = '#93a5c469';
+    ctx.fillRect(x, y, span, 1);
+    ctx.font = '10px Consolas, "Courier New", monospace';
+    for (let i = 0; i <= 80; i++) {
+      const major = i % 20 === 0;
+      const height = major ? 12 : i % 4 === 0 ? 7 : 3;
+      const dx = x + Math.round(span * i / 80);
+      ctx.fillStyle = major ? '#b4bfd3' : i % 4 === 0 ? '#8695b6a6' : '#7785a477';
+      ctx.fillRect(dx, y, 1, direction * height);
+      if (major) {
+        ctx.fillStyle = '#a3aec8';
+        ctx.textAlign = i === 0 ? 'left' : i === 80 ? 'right' : 'center';
+        const wavelength = 380 + 5 * i;
+        ctx.fillText(i === 0 || i === 80 ? wavelength + ' nm' : wavelength, dx, y + (direction === 1 ? 24 : -17));
+      }
     }
-    ctx.globalAlpha = 1;
+    ctx.textAlign = 'left';
   }
+  scale(1319, 12, 1);
+  scale(36, 1067, -1);
+  ctx.fillStyle = '#8f9bb7';
+  ctx.fillText('INCIDENT SPECTRUM', 1319, 53);
+  ctx.fillText('TRANSMITTED SPECTRUM', 36, 1010);
+
+  const spectrum = ctx.createLinearGradient(36, 0, 452, 0);
+  spectrum.addColorStop(0, '#a1b0c9');
+  spectrum.addColorStop(.45, '#94a9d2');
+  spectrum.addColorStop(1, '#a296bc');
+  ctx.fillStyle = spectrum;
+  for (let i = 0; i <= 416; i++) {
+    const u = i / 416;
+    const fringe = .5 + .5 * Math.cos(28 * u + 19 * u * u);
+    const light = Math.sin(Math.PI * u) ** .6;
+    const slit = Math.min(1, ...[81, 178, 253, 354].map(center => Math.abs(i - center) / 2.8));
+    const spread = light * (4 + 7 * fringe);
+    ctx.globalAlpha = light * slit * .14;
+    ctx.fillRect(36 + i, 1031 - spread, 1, spread);
+    ctx.globalAlpha = light * slit * (.16 + .25 * fringe);
+    ctx.fillRect(36 + i, 1030 - spread * .24, 1, 1.5);
+  }
+  ctx.restore();
 }
 
 function opticalPath(ctx, palm, phase) {
   const path = [[palm.x,palm.y],[642,174],[884,416],[1238,416],[1312,342],[1327,342]];
   ctx.save();
   ctx.lineJoin = 'bevel';
-  strokePath(ctx, path, '#58B8FF16', 6);
-  strokePath(ctx, path, '#c6d7ffbc', 1.15);
-  ctx.translate(0, 2);
-  strokePath(ctx, path, '#B8A4FF58', .8);
-  ctx.translate(0, -2);
+  strokePath(ctx, path, '#58b8ff13', 7);
+  strokePath(ctx, path, '#d6e7ffb8', 1.15);
+  ctx.save();
+  ctx.translate(0, 2.8);
+  strokePath(ctx, path, '#b8a4ff5c', .85);
+  ctx.restore();
+  const lengths = path.slice(1).map(([x, y], i) => Math.hypot(x - path[i][0], y - path[i][1]));
+  const span = lengths.reduce((sum, length) => sum + length, 0);
+  const pulse = (phase / tau * 2 % 1) * span;
+  let distance = 0;
 
   for (let i = 1; i < path.length; i++) {
     const [x, y] = path[i - 1];
     const [u, v] = path[i];
-    const length = Math.hypot(u - x, v - y);
+    const length = lengths[i - 1];
     ctx.save();
     ctx.translate(x, y);
     ctx.rotate(Math.atan2(v - y, u - x));
@@ -114,17 +220,28 @@ function opticalPath(ctx, palm, phase) {
     for (let s = 24; s < length - 10; s += 12) {
       ctx.fillRect(s, 3, .9, s % 60 === 0 ? 6 : 2);
     }
-    const progress = phase / tau * 2 - i * .21;
-    const t = progress - Math.floor(progress);
-    ctx.globalAlpha = Math.sin(Math.PI * t) ** 2;
-    ctx.fillStyle = '#E6EEFF';
-    ctx.fillRect(t * (length - 11), -1.2, 11, 2.4);
+    const head = (pulse - distance + span) % span;
+    if (head < length + 52) {
+      ctx.beginPath();
+      ctx.rect(0, -4, length, 8);
+      ctx.clip();
+      const streak = ctx.createLinearGradient(head - 52, 0, head, 0);
+      streak.addColorStop(0, '#88baff00');
+      streak.addColorStop(.83, '#acd4ffa6');
+      streak.addColorStop(1, '#f7fbff');
+      ctx.fillStyle = streak;
+      ctx.fillRect(head - 52, -1.5, 52, 3);
+    }
     ctx.restore();
+    distance += length;
     if (i === path.length - 1) continue;
     const corners = [[u, v-4],[u+4,v],[u,v+4],[u-4,v],[u,v-4]];
     ctx.fillStyle = '#17293e';
     strokePath(ctx, corners, '#d3deff', 1.2);
     ctx.fill();
+    const flash = Math.max(0, 1 - Math.abs(pulse - distance) / 42);
+    ctx.fillStyle = `rgba(224,243,255,${.35 + .65 * flash})`;
+    ctx.fillRect(u - 1.4, v - 1.4, 2.8, 2.8);
   }
   ctx.fillStyle = '#0b1021ed';
   ctx.fillRect(892, 390, 341, 22);
@@ -147,30 +264,39 @@ function handCrystal(ctx, palm, phase) {
   ctx.fillRect(-82,-82,164,164);
   ctx.rotate(-.16 + .07 * Math.sin(phase));
 
-  const equator = Array.from({length: 4}, (_, i) => {
-    const a = phase + i * Math.PI / 2 + .35;
-    return [21 * Math.cos(a), 6.5 * Math.sin(a), Math.sin(a)];
+  const equator = Array.from({length: 6}, (_, i) => {
+    const a = phase + i * tau / 6 + .35;
+    return [22 * Math.cos(a), 6.2 * Math.sin(a), Math.sin(a), a];
   });
-  const faces = equator.map((a, i) => [a, equator[(i + 1) % 4]]);
+  const faces = equator.map((a, i) => [a, equator[(i + 1) % equator.length]]);
   faces.sort(([a,b],[c,d]) => (a[2] + b[2]) - (c[2] + d[2]));
   for (const [a,b] of faces) {
-    for (const tip of [-33, 30]) {
-      const lit = .5 + .25 * (a[2] + b[2]);
-      const face = ctx.createLinearGradient(a[0], tip, b[0], 0);
-      face.addColorStop(0, tip < 0 ? '#d6e9ffd6' : '#9a89ed8a');
-      face.addColorStop(1, tip < 0 ? '#58B8FF99' : '#B8A4FF9c');
-      ctx.globalAlpha = .38 + .55 * lit;
+    const frontFace = a[2] + b[2] > 0;
+    const glint = Math.max(0, Math.cos(a[3] + Math.PI / 6 - 2.30)) ** 9;
+    for (const tip of [-36, 32]) {
+      const band = tip < 0 ? -1.8 : 1.8;
+      const face = ctx.createLinearGradient(0, tip, 0, band);
+      face.addColorStop(0, tip < 0 ? '#edf8ffed' : '#d4c4ffdf');
+      face.addColorStop(.54, tip < 0 ? '#95b6eab8' : '#8a7ca59a');
+      face.addColorStop(1, frontFace ? '#c2f1ffdf' : '#776ad7be');
+      ctx.globalAlpha = frontFace ? .74 : .33;
       ctx.beginPath();
       ctx.moveTo(0, tip);
-      ctx.lineTo(a[0], a[1]);
-      ctx.lineTo(b[0], b[1]);
+      ctx.lineTo(a[0], a[1] + band);
+      ctx.lineTo(b[0], b[1] + band);
       ctx.closePath();
       ctx.fillStyle = face;
       ctx.fill();
-      ctx.lineWidth = 1.2;
-      ctx.strokeStyle = '#f8f9ff';
+      ctx.lineWidth = frontFace ? 1.05 : .65;
+      ctx.strokeStyle = '#f0f6ff';
       ctx.stroke();
+      if (glint > .01) {
+        ctx.globalAlpha = glint * (tip < 0 ? .92 : .54);
+        ctx.fillStyle = '#fff';
+        ctx.fill();
+      }
     }
+    strokePath(ctx, [[a[0], a[1]], [b[0], b[1]]], '#e7eaff', 1.3);
   }
   ctx.globalAlpha = 1;
   ctx.scale(9 + pulse, 15 + 2 * pulse);
@@ -186,11 +312,11 @@ const query = new URLSearchParams(location.search);
 const pinned = query.get('t');
 const layers = [
   { id: 'archive', title: 'L6 · 前景档案目录卡', desc: 'DEEPMIND // FOUR PILLARS 六行索引卡', tag: 'DOM', kind: 'code' },
-  { id: 'handStar', title: 'L4-光源 · 掌心光学菱晶与折线光路', desc: '旋转多面菱晶核、近侧受光与折射光路连线', tag: '代码', kind: 'code' },
-  { id: 'ribbonFront', title: 'L3-前 · 前景穿插色散光带与光菱', desc: '掠过人物身前的多模态色散带与棱镜折射片', tag: '代码', kind: 'code' },
+  { id: 'handStar', title: 'L4-光源 · 掌心光学菱晶与折线光路', desc: '菱晶跟随右掌，冷光照亮手臂与发梢，脉冲经折线进入检索腔', tag: '代码', kind: 'code' },
+  { id: 'ribbonFront', title: 'L3-前 · 二向色晶片与倒角三棱镜', desc: 'CODE 与 VISION 晶片按晶面折射同帧人物，四束光在三棱镜内全反射后出射', tag: '代码', kind: 'code' },
   { id: 'apparatus', title: 'L5 · 光学分光检索腔与右侧光谱栏', desc: '六角分光腔、10M 检索锁定与右侧光谱仪表栏', tag: '代码', kind: 'code' },
-  { id: 'character', title: 'L4-位图 · 悬浮人物主体（微 Live2D）', desc: '单张透明全身立绘 + 实时网格柔摆变形', tag: '位图+网格', kind: 'bitmap' },
-  { id: 'ribbonBack', title: 'L3-后 · 后景色散光带与多面体光路网格', desc: '四模态色散带经棱镜折射转译为立体光路桁架', tag: '代码', kind: 'code' },
+  { id: 'character', title: 'L4-人物 · Gemini 娘轻失重悬浮', desc: 'See-through 拆层与 rig-c 骨骼驱动六秒悬浮，双靴错相微踢，发梢、双飘带与狐尾依次摆动', tag: '骨骼+加权网格', kind: 'bitmap' },
+  { id: 'ribbonBack', title: 'L3-后 · 准直入射光与多面体光学桁架', desc: 'TEXT 与 AUDIO 在人物身后分光，三棱镜出射光直达桁架接收面', tag: '代码', kind: 'code' },
   { id: 'tapes', title: 'L2-切条 · 编号 04 与反白光栅切条', desc: '高位反白信息条幅、光栅条码与对位准星', tag: 'SVG', kind: 'code' },
   { id: 'type', title: 'L2-大字 · 边缘巨型镂空展示大字', desc: 'MULTIMODAL / PRISM 10M 银蓝描边大字', tag: 'SVG', kind: 'code' },
   { id: 'paper', title: 'L1 · 午夜光学实验台与分光标尺底场', desc: '深靛实验台坐标网与 380–780nm 光谱刻度', tag: '代码', kind: 'code' },
@@ -211,10 +337,18 @@ function draw() {
   const visible = state.layers;
   back.clearRect(0, 0, 1920, 1080);
   front.clearRect(0, 0, 1920, 1080);
-  const palm = renderCharacter?.(phase, state);
-  if (visible.ribbonBack) drawRibbon(back, phase, false);
+  const palm = renderCharacter?.(currentTime % duration, state);
+  if (visible.ribbonBack || visible.ribbonFront) captureGround(visible.paper, state.checker);
+  if (visible.ribbonBack) drawRibbon(back, phase, false, groundCapture.canvas);
   if (visible.apparatus) drawApparatus(front, phase);
-  if (visible.ribbonFront) drawRibbon(front, phase, true);
+  if (visible.ribbonFront) {
+    const {x,y,width,height} = frontBounds;
+    backdrop.drawImage(groundCapture.canvas,x-glassBounds.x,y-glassBounds.y,width,height,0,0,width,height);
+    if (visible.ribbonBack) backdrop.drawImage(back.canvas,x,y,width,height,0,0,width,height);
+    if (visible.character || state.showMesh) backdrop.drawImage(figureCanvas,x,y,width,height,0,0,width,height);
+    if (visible.apparatus) backdrop.drawImage(front.canvas,x,y,width,height,0,0,width,height);
+    drawRibbon(front, phase, true, backdrop.canvas);
+  }
   if (visible.handStar && palm) {
     opticalPath(front, palm, phase);
     handCrystal(front, palm, phase);
@@ -233,7 +367,7 @@ const inspector = window.__atlasInspector = {
   duration,
   aspect: '16 / 9',
   hasMesh: true,
-  assetNote: '按 6 层结构细拆 9 个绘制项；仅 1 张悬浮人物透明立绘，其余 8 项纯代码实时绘制。',
+  assetNote: '6 层共 9 个绘制项。人物使用单张骨骼图集，可叠加当前帧的骨骼、关节点与加权三角网格。',
   layers,
   setState(patch) {
     for (const { id } of layers) {
@@ -280,7 +414,7 @@ if (pinned === null) {
     if (still.matches) inspector.setTime(0);
   });
 }
-initCharacter(document.getElementById('character'), front).then(render => {
+initCharacter(figureCanvas).then(render => {
   renderCharacter = render;
   if (playing) requestId = requestAnimationFrame(animate);
   draw();

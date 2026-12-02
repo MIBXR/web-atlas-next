@@ -5,88 +5,188 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>ABYSSAL WEIGHTS // OPEN WEEK 05</title>
   <link rel="stylesheet" href="style.css">
-  <script defer src="character.js"></script>
   <script defer src="ribbon.js"></script>
-  <script defer src="poster.js"></script>
+  <script type="module" src="poster.js"></script>
 </head>
 <body>
   <main id="poster" aria-label="ABYSSAL WEIGHTS // OPEN WEEK 05">
     <svg id="blueprint" class="layer" viewBox="0 0 1920 1080" aria-hidden="true">
       <defs>
-        <path id="shelf" d="M-75 420 C26 296 156 258 254 287 C340 313 397 295 441 251 C486 206 519 207 560 228 C624 260 609 312 551 345 C484 384 446 446 374 478 C302 511 267 492 211 491 C125 488 64 552 -49 561Z"/>
-        <path id="basin" d="M768 371 C857 336 881 248 966 222 C1036 202 1099 260 1162 243 C1221 227 1234 176 1308 162 C1381 149 1428 193 1458 242 C1496 305 1481 353 1411 381 C1315 419 1253 381 1157 423 C1067 462 1011 502 912 485 C812 468 701 397 768 371Z"/>
-        <path id="trench" d="M1075 891 C1141 846 1223 879 1315 853 C1421 824 1474 754 1563 716 C1662 674 1773 727 1829 801 C1883 873 1855 955 1779 992 C1659 1051 1559 978 1449 993 C1328 1008 1276 1071 1165 1039 C1094 1019 1005 939 1075 891Z"/>
-        <pattern id="paper-dots" width="7" height="7" patternUnits="userSpaceOnUse">
-          <circle cx="1" cy="1" r=".65" fill="#2347C8" opacity=".22"/>
-        </pattern>
-        <linearGradient id="dot-fade">
-          <stop stop-color="white"/>
-          <stop offset="1" stop-color="black"/>
+        <linearGradient id="salt-paper" x2="1" y2=".78">
+          <stop stop-color="#F4F8FA"/>
+          <stop offset=".52" stop-color="#F0F5F8"/>
+          <stop offset="1" stop-color="#E6EDF4"/>
         </linearGradient>
-        <mask id="dot-mask">
-          <rect x="73" y="742" width="274" height="154" fill="url(#dot-fade)"/>
-        </mask>
-        <pattern id="depth-ticks" width="16" height="48" patternUnits="userSpaceOnUse">
-          <path d="M0 .5H16 M0 12.5H5 M0 24.5H8 M0 36.5H5"/>
+        <filter id="paper-grain" color-interpolation-filters="sRGB">
+          <feTurbulence type="fractalNoise" baseFrequency=".73" numOctaves="3" seed="47"/>
+          <feColorMatrix type="matrix" values="0 0 0 0 .14  0 0 0 0 .25  0 0 0 0 .4  1.58 0 0 0 -.82"/>
+        </filter>
+        <linearGradient id="chart-ink" gradientUnits="userSpaceOnUse" x2="1760">
+          <stop stop-color="#426589" stop-opacity=".025"/>
+          <stop offset=".075" stop-color="#426589" stop-opacity=".13"/>
+          <stop offset=".14" stop-color="#426589" stop-opacity=".36"/>
+          <stop offset=".24" stop-color="#426589" stop-opacity=".24"/>
+          <stop offset=".52" stop-color="#426589" stop-opacity=".07"/>
+          <stop offset=".68" stop-color="#426589" stop-opacity=".19"/>
+          <stop offset=".87" stop-color="#426589" stop-opacity=".32"/>
+          <stop offset="1" stop-color="#426589" stop-opacity=".25"/>
+        </linearGradient>
+        <radialGradient id="dot-fade">
+          <stop stop-color="white"/>
+          <stop offset=".32" stop-color="white" stop-opacity=".72"/>
+          <stop offset="1" stop-color="white" stop-opacity="0"/>
+        </radialGradient>
+        <pattern id="paper-dots" width="5.5" height="5.5" patternUnits="userSpaceOnUse">
+          <circle cx="1" cy="1" r=".81" fill="#416D9E"/>
         </pattern>
+        <mask id="dot-mask">
+          <ellipse cx="159" cy="800" rx="125" ry="127" fill="url(#dot-fade)"/>
+          <ellipse cx="1631" cy="182" rx="116" ry="62" fill="url(#dot-fade)"/>
+        </mask>
+        <pattern id="depth-ticks" x="43" y="246.5" width="14" height="93.59" patternUnits="userSpaceOnUse">
+          <path d="M0 .5H13 M0 19.22H6 M0 37.94H6 M0 56.65H6 M0 75.37H6"/>
+        </pattern>
+        <path id="control-point" d="M-11 0H-3M3 0H11M0-11V-3M0 3V11M-1.5 0H1.5M0-1.5V1.5"/>
       </defs>
-      <g class="contours" transform="translate(-34 58)">
-        <use href="#shelf" transform="translate(240 380) scale(.62 .56) translate(-240 -380)"/>
-        <use href="#shelf" transform="translate(240 380) scale(.71 .66) translate(-240 -380)"/>
-        <use href="#shelf" transform="translate(240 380) scale(.81 .77) translate(-240 -380)"/>
-        <use href="#shelf" transform="translate(240 380) scale(.91 .88) translate(-240 -380)"/>
-        <use href="#shelf"/>
-        <use href="#shelf" transform="translate(240 380) scale(1.11 1.13) translate(-240 -380)"/>
+
+      <rect width="1920" height="1080" fill="url(#salt-paper)"/>
+      <rect width="1920" height="1080" filter="url(#paper-grain)" opacity=".155"/>
+      <rect width="1920" height="1080" fill="url(#paper-dots)" mask="url(#dot-mask)" opacity=".37"/>
+
+      <g class="chart-grid">
+        <path d="M145.5 206V890 M437.5 206V886 M733.5 206V871 M1028.5 206V877 M1324.5 206V883 M1619.5 206V891"/>
+        <path d="M145 267.5H1744 M145 463.5H1744 M145 660.5H1744 M145 855.5H1744"/>
       </g>
-      <g class="contours" transform="translate(76 5)">
-        <use href="#basin" transform="translate(1130 325) scale(.63 .54) translate(-1130 -325)"/>
-        <use href="#basin" transform="translate(1130 325) scale(.72 .65) translate(-1130 -325)"/>
-        <use href="#basin" transform="translate(1130 325) scale(.81 .76) translate(-1130 -325)"/>
-        <use href="#basin" transform="translate(1130 325) scale(.90 .88) translate(-1130 -325)"/>
-        <use href="#basin"/>
-        <use href="#basin" transform="translate(1130 325) scale(1.11 1.14) translate(-1130 -325)"/>
+      <g class="chart-rules">
+        <path d="M27.5 201V175.5H193 M410 175.5H695 M1033 175.5H1376 M1620 175.5H1744.5V224 M1744.5 852V899.5H1511 M1263 899.5H129 M27.5 873V899.5H104"/>
+        <path d="M145.5 175V181 M437.5 175V181 M733.5 175V181 M1028.5 175V181 M1324.5 175V181 M1619.5 175V181 M1737 267.5H1744 M1737 463.5H1744 M1737 660.5H1744 M1737 855.5H1744"/>
       </g>
+
       <g class="contours">
-        <use href="#trench" transform="translate(1490 880) scale(.60 .53) translate(-1490 -880)"/>
-        <use href="#trench" transform="translate(1490 880) scale(.70 .65) translate(-1490 -880)"/>
-        <use href="#trench" transform="translate(1490 880) scale(.80 .77) translate(-1490 -880)"/>
-        <use href="#trench" transform="translate(1490 880) scale(.90 .89) translate(-1490 -880)"/>
-        <use href="#trench"/>
-        <use href="#trench" transform="translate(1490 880) scale(1.11 1.13) translate(-1490 -880)"/>
+        <path d="M-16 375C96 386 127 327 209 302C297 275 404 322 418 380C432 435 361 459 317 496C273 533 288 575 231 613C175 651 76 620-12 653"/>
+        <path d="M-16 389C93 405 136 347 215 321C299 294 383 333 398 383C412 427 347 448 301 485C255 522 272 563 217 598C161 635 68 608-12 640"/>
+        <path d="M-16 404C93 421 145 369 224 341C295 316 365 348 377 385C388 420 328 440 282 479C237 517 251 551 203 582C153 613 68 593-12 626"/>
+        <path d="M-16 422C97 435 155 387 230 358C287 336 344 360 355 389C366 418 309 437 265 474C220 512 233 543 190 566C141 592 65 580-12 606"/>
+        <path d="M-16 443C105 453 166 402 239 376C283 360 319 375 326 395C333 418 289 434 244 469C201 502 211 526 172 547C129 570 53 563-12 588"/>
+        <path d="M-16 476C92 470 145 441 212 415C246 402 274 396 278 409C281 422 248 434 221 456C185 485 185 509 149 527C108 548 48 548-12 564"/>
+        <path class="index-contour" d="M-16 498C78 487 132 461 180 445C201 438 209 447 197 461C178 484 168 498 131 514C88 532 39 532-12 545"/>
+
+        <path d="M1144 229C1194 212 1255 210 1306 234C1357 258 1381 271 1421 252C1485 221 1493 163 1563 147C1636 129 1693 170 1752 229"/>
+        <path d="M1181 249C1246 227 1282 238 1324 262C1359 282 1394 291 1430 273C1490 242 1509 188 1571 172C1626 158 1684 190 1750 252"/>
+        <path d="M1223 268C1292 260 1329 298 1371 305C1416 313 1458 282 1494 250C1537 211 1571 186 1617 201C1659 215 1699 242 1749 280"/>
+        <path class="index-contour" d="M1272 288C1326 300 1355 328 1403 326C1459 323 1502 280 1539 249C1577 216 1606 215 1641 231C1675 246 1715 283 1749 310"/>
+        <path d="M1328 332C1386 353 1441 353 1485 327C1521 306 1540 280 1572 263C1624 234 1661 266 1691 296L1749 352"/>
+
+        <path d="M1083 1028C1179 1039 1274 1002 1323 948C1376 890 1346 808 1423 759C1507 706 1600 734 1658 698C1706 668 1728 621 1760 600"/>
+        <path d="M1122 1036C1208 1037 1294 1000 1345 947C1393 897 1371 821 1440 775C1510 728 1605 752 1673 713C1711 691 1733 656 1760 633"/>
+        <path class="index-contour" d="M1195 1040C1266 1027 1325 994 1363 949C1406 898 1397 830 1459 791C1525 749 1612 774 1685 730C1720 708 1737 681 1760 659"/>
+        <path d="M1282 1036C1334 1014 1366 987 1392 949C1427 898 1425 842 1479 808C1545 767 1615 799 1700 748C1729 730 1747 706 1760 693"/>
+        <path d="M1353 1032C1381 1012 1407 984 1426 946C1452 894 1452 856 1503 825C1566 787 1630 821 1717 768C1735 757 1750 744 1760 732"/>
+        <path d="M1405 1032C1437 1001 1449 972 1464 935C1482 891 1495 853 1536 840C1593 821 1659 843 1726 797C1740 788 1751 778 1760 770"/>
       </g>
-      <rect x="73" y="742" width="274" height="154" fill="url(#paper-dots)" mask="url(#dot-mask)"/>
+
       <g class="map-marks">
-        <rect x="40" y="240" width="16" height="624" fill="url(#depth-ticks)" stroke="none"/>
-        <path d="M40 228V881 M40 240H63 M40 384H63 M40 576H63 M40 864H63 M62 240h54 M62 881h54"/>
-        <path d="M176 336h18m-9-9v18 M340 838h14m-7-7v14 M1196 189h16m-8-8v16 M1635 658h16m-8-8v16"/>
-        <path d="M184 366h31l12-12 M1124 211h42l14-14 M1652 848h27l13-13 M1652 872h68v-13"/>
-        <circle cx="227" cy="354" r="2"/>
-        <circle cx="1180" cy="197" r="2"/>
-        <circle cx="1692" cy="835" r="2"/>
+        <rect x="43" y="247" width="14" height="627.5" fill="url(#depth-ticks)" stroke="none"/>
+        <path d="M43.5 234.5V883.5 M43 247.5H66 M43 340.5H66 M43 593.5H66 M43 875.5H66 M43 883.5H108"/>
+        <path d="M28 247.5H34 M28 340.5H34 M28 593.5H34 M28 875.5H34"/>
+        <use href="#control-point" x="145.5" y="267.5"/>
+        <use href="#control-point" x="145.5" y="855.5"/>
+        <use href="#control-point" x="1028.5" y="206"/>
+        <use href="#control-point" x="1324.5" y="660.5"/>
+        <use href="#control-point" x="1619.5" y="855.5"/>
+        <use href="#control-point" x="1595" y="876"/>
+        <path d="M302 305H329L343 291h16 M1519 886h40l12-10h13"/>
       </g>
+
       <g class="map-labels">
-        <text x="71" y="244">0m</text>
-        <text x="71" y="388">-1000m</text>
-        <text x="71" y="580">-3700m</text>
-        <text x="71" y="868">-6710m</text>
-        <text x="184" y="384">-1000m</text>
-        <text x="1124" y="230">-3700m</text>
-        <text x="1652" y="865">-6710m</text>
+        <text class="chart-caption" x="43" y="203">OPEN SOURCE WEEK / BATHYMETRIC SURVEY</text>
+        <text x="43" y="225">DEPTH BELOW DATUM</text>
+        <text x="75" y="252">0m</text>
+        <text x="75" y="345">-1000m</text>
+        <text class="reference-depth" x="75" y="598">-3700m</text>
+        <text x="75" y="880">-6710m</text>
+        <text x="367" y="295">STN A</text>
+        <text x="1475" y="890">STN B</text>
+      </g>
+      <g class="chart-coordinates">
+        <text x="437.5" y="161">141°00′ E</text>
+        <text x="733.5" y="161">142°00′ E</text>
+        <text x="1028.5" y="161">143°00′ E</text>
+        <text x="1324.5" y="161">144°00′ E</text>
+        <text x="1619.5" y="161">145°00′ E</text>
+        <text x="1703" y="261">42°00′ N</text>
+        <text x="1703" y="847">40°30′ N</text>
       </g>
     </svg>
 
     <svg id="type" class="layer" viewBox="0 0 1920 1080" aria-hidden="true">
-      <text x="47" y="144" textLength="1298" lengthAdjust="spacingAndGlyphs">ABYSSAL</text>
-      <text x="46" y="1059" textLength="1675" lengthAdjust="spacingAndGlyphs">OPEN WEEK</text>
+      <defs>
+        <path class="glyph" id="glyph-a" d="M0 100 36 0H64L100 100H73L67 80H32L26 100ZM38 62H61L50 25Z"/>
+        <path class="glyph" id="glyph-b" d="M0 0H62C85 0 98 10 98 25C98 36 91 44 81 48C94 51 100 60 100 72C100 90 86 100 62 100H0ZM26 18V40H57C67 40 72 36 72 29C72 22 67 18 57 18ZM26 58V82H60C69 82 75 78 75 70C75 62 69 58 60 58Z"/>
+        <path class="glyph" id="glyph-y" d="M0 0H29L51 36L73 0H100L63 57V100H37V57Z"/>
+        <path class="glyph" id="glyph-s" d="M97 25H72C69 19 61 17 50 17C36 17 29 21 29 27C29 33 34 36 48 39L66 43C88 48 100 56 100 71C100 89 81 100 52 100C23 100 4 89 0 72H26C29 79 38 83 53 83C66 83 74 79 74 72C74 67 69 63 56 60L36 56C15 51 3 43 3 29C3 11 21 0 50 0C78 0 93 9 97 25Z"/>
+        <path class="glyph" id="glyph-l" d="M0 0H28V79H100V100H0Z"/>
+        <path class="glyph" id="glyph-o" d="M50 0C83 0 100 15 100 40V60C100 85 83 100 50 100C17 100 0 85 0 60V40C0 15 17 0 50 0ZM50 19C34 19 26 27 26 42V58C26 73 34 81 50 81C66 81 74 73 74 58V42C74 27 66 19 50 19Z"/>
+        <path class="glyph" id="glyph-p" d="M0 0H61C87 0 100 12 100 31C100 50 87 63 61 63H27V100H0ZM27 19V44H58C68 44 73 40 73 31C73 23 68 19 58 19Z"/>
+        <path class="glyph" id="glyph-e" d="M0 0H100V19H26V40H87V58H26V81H100V100H0Z"/>
+        <path class="glyph" id="glyph-n" d="M0 0H23L75 61V0H100V100H77L25 38V100H0Z"/>
+        <path class="glyph" id="glyph-w" d="M0 0H22L34 66L44 19H57L68 66L80 0H100L80 100H58L50 58L41 100H20Z"/>
+        <path class="glyph" id="glyph-k" d="M0 0H25V39L67 0H97L48 46L100 100H68L25 56V100H0Z"/>
+        <path class="glyph" id="glyph-zero" d="M50 0C81 0 100 14 100 39V61C100 86 81 100 50 100C19 100 0 86 0 61V39C0 14 19 0 50 0ZM50 18C36 18 29 26 29 40V60C29 74 36 82 50 82C64 82 71 74 71 60V40C71 26 64 18 50 18Z"/>
+        <path class="glyph" id="glyph-five" d="M8 0H93V18H35L32 40C39 36 49 34 60 34C84 34 100 46 100 65V68C100 88 82 100 51 100C23 100 6 90 0 73H28C32 79 40 82 51 82C65 82 73 77 73 68V65C73 56 66 51 53 51C43 51 35 54 30 59H4Z"/>
+
+        <g id="headline-top">
+          <use href="#glyph-a" transform="translate(49 -9) scale(1.71 1.44)"/>
+          <use href="#glyph-b" transform="translate(241 -9) scale(1.57 1.44)"/>
+          <use href="#glyph-y" transform="translate(416 -9) scale(1.74 1.44)"/>
+          <use href="#glyph-s" transform="translate(608 -9) scale(1.58 1.44)"/>
+          <use href="#glyph-s" transform="translate(784 -9) scale(1.58 1.44)"/>
+          <use href="#glyph-a" transform="translate(959 -9) scale(1.70 1.44)"/>
+          <use href="#glyph-l" transform="translate(1150 -9) scale(1.75 1.44)"/>
+        </g>
+        <g id="headline-bottom">
+          <use href="#glyph-o" transform="translate(51 953) scale(1.74 1.33)"/>
+          <use href="#glyph-p" transform="translate(244 953) scale(1.58 1.33)"/>
+          <use href="#glyph-e" transform="translate(421 953) scale(1.51 1.33)"/>
+          <use href="#glyph-n" transform="translate(591 953) scale(1.72 1.33)"/>
+          <use href="#glyph-w" transform="translate(833 953) scale(2.18 1.33)"/>
+          <use href="#glyph-e" transform="translate(1071 953) scale(1.85 1.33)"/>
+          <use href="#glyph-e" transform="translate(1276 953) scale(1.85 1.33)"/>
+          <use href="#glyph-k" transform="translate(1481 953) scale(2.07 1.33)"/>
+        </g>
+      </defs>
+      <use class="headline" href="#headline-top"/>
+      <use class="headline" href="#headline-bottom"/>
     </svg>
 
-    <div id="cuts" class="layer" aria-hidden="true">
-      <svg class="edition" viewBox="0 0 268 166">
-        <text x="1" y="144" textLength="260" lengthAdjust="spacingAndGlyphs">05</text>
-      </svg>
-      <div class="cut cut-top"><i></i><span>DEEPSEEK // ABYSSAL ARCHIVE // 05</span><i></i></div>
-      <div class="cut cut-bottom"><i></i><span>DUALPIPE // 671B MOE -&gt; 37B ACTIVE // MLA -93.3%</span><i></i></div>
-    </div>
+    <svg id="cuts" class="layer" viewBox="0 0 1920 1080" aria-hidden="true">
+      <defs>
+        <clipPath id="letter-cuts">
+          <path d="M49 75H190V101H49Z M197 75H320V101H197Z M976 1014H1101V1040H976Z M1108 1014H1215V1040H1108Z"/>
+        </clipPath>
+        <path id="barcode" d="M0 0H2V14H0Z M4 0H5V14H4Z M8 0H11V14H8Z M13 0H14V14H13Z M16 0H18V14H16Z M20 0H24V14H20Z M26 0H27V14H26Z M29 0H31V14H29Z M34 0H35V14H34Z M37 0H40V14H37Z"/>
+      </defs>
+      <g class="edition">
+        <use href="#glyph-zero" transform="translate(1466 12) scale(1.16 1.23)"/>
+        <use href="#glyph-five" transform="translate(1603 12) scale(1.24 1.23)"/>
+      </g>
+      <g class="cut-ink">
+        <path d="M49 75H190V101H49Z M197 75H320V101H197Z M327 75H744V101H327Z M976 1014H1101V1040H976Z M1108 1014H1215V1040H1108Z M1222 1014H1721V1040H1222Z"/>
+        <path d="M27 75H36V101H27Z M40 75H44V101H40Z M1726 1014H1730V1040H1726Z M1735 1014H1740V1040H1735Z"/>
+      </g>
+      <g class="cut-paper">
+        <g clip-path="url(#letter-cuts)">
+          <use href="#headline-top"/>
+          <use href="#headline-bottom"/>
+        </g>
+        <use href="#barcode" x="339" y="81"/>
+        <use href="#barcode" transform="translate(732 81) scale(-1 1)"/>
+        <use href="#barcode" x="1234" y="1020"/>
+        <use href="#barcode" transform="translate(1710 1020) scale(-1 1)"/>
+        <text x="391" y="93">DEEPSEEK // ABYSSAL ARCHIVE // 05</text>
+        <text x="1282" y="1032">DUALPIPE // 671B MOE -&gt; 37B ACTIVE // MLA -93.3%</text>
+      </g>
+    </svg>
 
     <canvas id="ribbonBack" class="layer" width="1920" height="1080" aria-hidden="true"></canvas>
     <canvas id="character" class="layer" width="1000" height="920" aria-hidden="true"></canvas>
@@ -95,61 +195,135 @@
     <div id="apparatus" class="layer">
       <div class="radar">
         <svg class="radar-frame" viewBox="0 0 326 326" aria-hidden="true">
-          <path class="frame-corners" d="M1 31V1H31 M295 1H325V31 M325 295V325H295 M31 325H1V295"/>
-          <path class="frame-ticks" d="M145 8H181 M151 4v8m6-5v5m6-8v10m6-7v5m6-8v8 M145 318h36 M151 314v8m6-8v5m6-7v10m6-8v5m6-5v8 M8 150v26 M318 150v26"/>
-          <circle class="frame-dial" cx="163" cy="163" r="151"/>
+          <defs>
+            <linearGradient id="bezel" x1="0" y1="0" x2="1" y2="1">
+              <stop stop-color="#EDF7FF"/>
+              <stop offset=".23" stop-color="#809FCF"/>
+              <stop offset=".48" stop-color="#29477B"/>
+              <stop offset=".72" stop-color="#5676AB"/>
+              <stop offset="1" stop-color="#CFDEFC"/>
+            </linearGradient>
+          </defs>
+          <path class="frame-corners" d="M1.5 30V1.5H30 M296 1.5h28.5V30 M324.5 296v28.5H296 M30 324.5H1.5V296"/>
+          <path class="frame-ticks" d="M7.5 25V7.5H25 M301 7.5h17.5V25 M318.5 301v17.5H301 M25 318.5H7.5V301 M157 2.5h12 M163 1v4 M157 323.5h12 M163 321v4 M2.5 157v12 M323.5 157v12"/>
+          <circle cx="163" cy="163" r="157" fill="url(#bezel)" stroke="#29477B"/>
+          <circle cx="163" cy="163" r="153" stroke="#F0F8FF" stroke-opacity=".7" stroke-width=".75"/>
+          <circle cx="163" cy="163" r="151" fill="#11284F" stroke="#355789" stroke-width=".75"/>
+          <g class="bearing-dial">
+            <circle cx="163" cy="163" r="146" pathLength="120" stroke-width="3" stroke-dasharray=".17 .83" stroke-dashoffset=".085"/>
+            <circle cx="163" cy="163" r="146" pathLength="12" stroke-width="6.5" stroke-dasharray=".018 .982" stroke-dashoffset=".009"/>
+            <circle cx="163" cy="163" r="141" stroke-width=".65"/>
+          </g>
+          <path d="M36.1 75.8A154 154 0 0 1 194.5 12.3 M301.4 228.7A153 153 0 0 1 204.2 310.3" fill="none" stroke="#F2FAFF" stroke-opacity=".79"/>
         </svg>
-        <div class="scope">
+        <div class="scope" aria-hidden="true">
           <svg class="scope-grid" viewBox="0 0 280 280" aria-hidden="true">
             <defs>
-              <pattern id="scope-grid" width="20" height="20" patternUnits="userSpaceOnUse">
-                <path d="M20 0H0V20" fill="none" stroke="#7FA8FF" stroke-opacity=".18"/>
+              <pattern id="scope-grid" width="14" height="14" patternUnits="userSpaceOnUse">
+                <path d="M14 0H0V14" fill="none" stroke="#7FA8FF" stroke-width=".6" stroke-opacity=".19"/>
               </pattern>
             </defs>
             <rect width="280" height="280" fill="url(#scope-grid)"/>
             <g class="scope-lines">
-              <circle cx="140" cy="140" r="128"/>
-              <circle cx="140" cy="140" r="103"/>
-              <circle cx="140" cy="140" r="77"/>
-              <circle cx="140" cy="140" r="51"/>
-              <circle cx="140" cy="140" r="26"/>
-              <path d="M0 140H280 M140 0V280 M49 49l182 182 M49 231L231 49" opacity=".54"/>
-              <circle class="dial-ticks" cx="140" cy="140" r="133" pathLength="120"/>
+              <circle cx="140" cy="140" r="125"/>
+              <circle cx="140" cy="140" r="100"/>
+              <circle cx="140" cy="140" r="75"/>
+              <circle cx="140" cy="140" r="50"/>
+              <circle cx="140" cy="140" r="25"/>
+              <path d="M51 51l178 178M51 229L229 51" stroke-dasharray="1 5" opacity=".62"/>
+              <path d="M15 140.5H129 M151 140.5H265 M140.5 15V129 M140.5 151V265"/>
+              <path d="M40 137v7m25-6v5m25-6v7m25-6v5m50-5v5m25-6v7m25-6v5m25-6v7 M137 40h7m-6 25h5m-6 25h7m-6 25h5m-5 50h5m-6 25h7m-6 25h5m-6 25h7"/>
+            </g>
+            <g class="inner-bearing">
+              <circle cx="140" cy="140" r="133" pathLength="72" stroke-width="2.5" stroke-dasharray=".13 .87" stroke-dashoffset=".065"/>
+              <circle cx="140" cy="140" r="133" pathLength="8" stroke-width="6" stroke-dasharray=".012 .988" stroke-dashoffset=".006"/>
+            </g>
+            <g class="scope-contours">
+              <path d="M189 46c19 0 18 15 29 25s25 6 31 22m-52-41c11 6 9 19 21 27 8 5 19 4 24 13m-42-31c6 7 5 16 15 23 8 6 17 4 21 11"/>
+              <path d="M40 173c12-6 21-19 32-14 9 4 8 17 18 22 8 4 16 2 22 5m-66-8c10-5 19-16 25-12 5 3 5 13 12 18 7 6 18 5 25 9"/>
             </g>
           </svg>
           <div class="sweep"></div>
           <svg class="scope-echoes" viewBox="0 0 280 280" aria-hidden="true">
-            <circle class="echo" cx="87" cy="87" r="2.5"/>
-            <circle class="echo" cx="164" cy="43" r="2"/>
-            <circle class="echo" cx="205" cy="83" r="3"/>
-            <circle class="echo" cx="212" cy="109" r="1.5"/>
-            <circle class="echo" cx="231" cy="158" r="2"/>
-            <circle class="echo" cx="111" cy="122" r="2"/>
-            <circle class="echo" cx="57" cy="168" r="2"/>
-            <circle class="echo" cx="176" cy="225" r="2"/>
-            <path d="M134 140h12m-6-6v12" fill="none" stroke="#E8F1FF"/>
+            <defs>
+              <radialGradient id="echo-halo">
+                <stop stop-color="#E1F4FF" stop-opacity=".91"/>
+                <stop offset=".32" stop-color="#95C8FF" stop-opacity=".63"/>
+                <stop offset="1" stop-color="#5597FF" stop-opacity="0"/>
+              </radialGradient>
+              <g id="sonar-echo">
+                <circle class="echo-ripple" r="3.4"/>
+                <circle class="echo-halo" r="10" fill="url(#echo-halo)"/>
+                <circle class="echo-core" r="1.8"/>
+              </g>
+            </defs>
+            <g class="scope-bearings">
+              <text x="147" y="29">000</text>
+              <text x="247" y="133">090</text>
+              <text x="147" y="259">180</text>
+              <text x="16" y="133">270</text>
+            </g>
+            <use class="echo" href="#sonar-echo" x="85" y="87"/>
+            <use class="echo" href="#sonar-echo" x="165" y="46"/>
+            <use class="echo" href="#sonar-echo" x="205" y="80"/>
+            <use class="echo" href="#sonar-echo" x="222" y="106"/>
+            <use class="echo" href="#sonar-echo" x="231" y="158"/>
+            <use class="echo" href="#sonar-echo" x="109" y="124"/>
+            <use class="echo" href="#sonar-echo" x="58" y="168"/>
+            <use class="echo" href="#sonar-echo" x="176" y="234"/>
+            <path class="scope-origin" d="M130 140.5h6m9 0h6m-10.5-10.5v6m0 9v6m-2-10.5h4m-2-2v4"/>
           </svg>
-          <div class="scope-reading">MLA <strong>-93.3%</strong> KV</div>
         </div>
+        <svg class="radar-frame scope-lock" viewBox="0 0 326 326" aria-hidden="true">
+          <g transform="translate(23 23)" stroke="none">
+            <use class="echo lock-return" href="#sonar-echo" x="33" y="53"/>
+          </g>
+          <circle cx="56" cy="76" r="9"/>
+          <path d="M43 76h4m18 0h4M56 63v4m0 18v4"/>
+        </svg>
+        <div class="scope-reading"><span>MLA</span><strong>−93.3%</strong><span>KV</span></div>
+        <div class="sonar-caption">SONAR_05 // MLA LATENT DEPTH</div>
       </div>
 
       <aside class="depth-panel">
         <svg class="dark-window" viewBox="0 0 116 157" aria-hidden="true">
           <defs>
-            <pattern id="window-grid" width="12" height="12" patternUnits="userSpaceOnUse">
-              <path d="M12 0H0V12" fill="none" stroke="#7FA8FF" stroke-opacity=".21"/>
-            </pattern>
+            <linearGradient id="window-bezel" x1="0" y1="0" x2="1" y2="1">
+              <stop stop-color="#8DA9D6"/>
+              <stop offset=".36" stop-color="#3C5C92"/>
+              <stop offset=".7" stop-color="#142A54"/>
+              <stop offset="1" stop-color="#6489C2"/>
+            </linearGradient>
+            <radialGradient id="window-depth" cx=".33" cy=".31" r=".83">
+              <stop stop-color="#203D78"/>
+              <stop offset=".49" stop-color="#0B1E46"/>
+              <stop offset="1" stop-color="#061027"/>
+            </radialGradient>
+            <linearGradient id="window-glass" x1="0" y1="0" x2=".41" y2="1">
+              <stop stop-color="#A6CFFF" stop-opacity=".25"/>
+              <stop offset=".72" stop-color="#7FA8FF" stop-opacity=".035"/>
+              <stop offset="1" stop-color="#7FA8FF" stop-opacity="0"/>
+            </linearGradient>
           </defs>
           <g id="window-face">
-            <rect x=".5" y=".5" width="115" height="156" fill="#13285C" stroke="#7FA8FF" stroke-opacity=".48"/>
-            <rect x="9" y="10" width="98" height="136" fill="url(#window-grid)"/>
-            <g fill="none" stroke="#7FA8FF" stroke-opacity=".53">
-              <path d="M10 26V10h15m66 0h15v16 M10 130v16h15m66 0h15v-16"/>
-              <path d="M15 111c11-10 9-37 21-47s16 3 26-25c4-11 18-19 34-17 M15 125c17-16 13-35 25-46s23-4 31-33c2-9 13-15 26-16 M24 131c14-15 11-34 23-43s25-9 32-35c2-8 9-13 17-14 M36 132c9-13 9-28 17-35s25-12 33-36c2-6 6-9 10-12 M48 132c7-14 10-22 18-26 12-7 25-19 31-43"/>
-              <path d="M58 10v136 M10 78.5h96" stroke-dasharray="2 4"/>
-              <circle cx="58" cy="78.5" r="15"/>
+            <path d="M.5 .5h115v145l-11 11h-93l-11-11Z" fill="#0A1A38" stroke="url(#window-bezel)"/>
+            <path d="M5.5 5.5h105v138l-8 8h-89l-8-8Z" fill="url(#window-depth)" stroke="#345486"/>
+            <path d="M6 5.5h104v29c-32-13-69-4-104 42Z" fill="url(#window-glass)"/>
+            <path d="M10.5 26V10.5H26m64 0h15.5V26m0 105v10l-5 5H90m-64 0H15.5l-5-5v-10"
+              fill="none" stroke="#A5C5F2" stroke-opacity=".53" stroke-width=".75"/>
+            <g fill="none" stroke="#78A9F2" stroke-opacity=".41" stroke-width=".7">
+              <path d="M13 104C38 91 24 61 48 55 74 48 67 20 101 18 M13 113C42 99 30 70 51 64 76 57 75 29 102 25 M13 121C49 107 34 78 54 73 78 66 80 38 102 32 M16 130C52 115 41 89 61 80 83 70 85 49 102 41 M22 136C58 122 45 100 66 90 87 80 88 59 103 51 M31 139C60 132 56 107 71 100 90 90 95 65 103 62 M41 139c21-8 21-25 36-33 14-8 20-23 26-31"/>
+              <path d="M58 16v125M15 78.5h86" stroke-dasharray="1 4" stroke-opacity=".57"/>
+              <circle cx="58" cy="78.5" r="13"/>
+              <path d="M58 60v4m-18 14.5h4m28 0h4m-18 14.5v4"/>
             </g>
-            <path d="M54 78.5h8m-4-4v8" stroke="#E8F1FF" stroke-opacity=".73"/>
+            <g fill="#B9D8FF">
+              <path d="M22 21h1v1h-1Zm15 7h1v1h-1Zm35 9h1v1h-1Zm16-22h1v1h-1ZM30 48h1v1h-1Zm51 4h1v1h-1Zm15 12h1v1h-1ZM20 72h1v1h-1Zm73 20h1v1h-1Zm-66 6h1v1h-1Zm56 9h1v1h-1Zm-35 9h1v1h-1Zm19 9h1v1h-1Zm-50 9h1v1h-1Zm80-1h1v1h-1Z" opacity=".32"/>
+              <circle cx="26" cy="40" r="1" opacity=".52"/>
+              <circle cx="87" cy="114" r=".8" opacity=".56"/>
+              <circle cx="48" cy="129" r=".75" opacity=".38"/>
+            </g>
+            <path d="M54 78.5h8m-4-4v8" stroke="#E8F1FF" stroke-opacity=".78" stroke-width=".8"/>
           </g>
         </svg>
 
@@ -165,10 +339,13 @@
           <span class="active-depth">-3700m ACTIVE</span>
           <span>-6710m</span>
         </div>
-        <div class="depth-title">ABYSSAL WEIGHTS // 05</div>
+        <div class="depth-title">ABYSSAL<br>WEIGHTS <span>// 05</span></div>
         <div class="open-days"><span>D1</span><span>D2</span><span>D3</span><span>D4</span><span>D5</span></div>
-        <div class="loads" aria-label="MoE">
-          <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+        <div class="load-meter">
+          <div class="load-heading">MoE LOAD</div>
+          <div class="loads" aria-hidden="true">
+            <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+          </div>
         </div>
 
         <svg class="dark-window dark-window-bottom" viewBox="0 0 116 157" aria-hidden="true">
@@ -183,7 +360,17 @@
     </div>
 
     <div id="archive" class="layer">
-      <div class="sonar-caption">SONAR_05 // MLA LATENT DEPTH</div>
+      <svg class="archive-glints" viewBox="0 0 1920 1080" aria-hidden="true">
+        <g fill="#F2F9FF" stroke="#6A9ADD" stroke-width=".65">
+          <circle cx="917" cy="823" r="1.3" opacity=".7"/>
+          <circle cx="925" cy="798" r=".9" opacity=".56"/>
+          <circle cx="1241" cy="751" r="1.5" opacity=".78"/>
+          <circle cx="1286" cy="786" r="1.2" opacity=".65"/>
+          <circle cx="1272" cy="878" r="1.4" opacity=".7"/>
+          <circle cx="1262" cy="936" r=".9" opacity=".6"/>
+        </g>
+        <path d="M1234 770h5m-2.5-2.5v5" fill="none" stroke="#E7F4FF" stroke-opacity=".7"/>
+      </svg>
       <section class="archive-card" aria-labelledby="archive-heading">
         <header><h1 id="archive-heading">DEEPSEEK // OPEN WEEK</h1><span>05</span></header>
         <ul>
@@ -191,7 +378,9 @@
           <li><span>02</span> DEEPEP</li>
           <li><span>03</span> DEEPGEMM</li>
           <li><span>04</span> DUALPIPE</li>
-          <li class="selected"><span>05</span> R1 AHA MOMENT <b>+</b></li>
+          <li class="selected"><span>05</span> R1 AHA MOMENT
+            <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M6 1.5v9m-4.5-4.5h9"/></svg>
+          </li>
           <li><span>06</span> 3FS STORAGE</li>
         </ul>
       </section>

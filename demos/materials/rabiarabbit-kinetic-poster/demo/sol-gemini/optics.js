@@ -6,64 +6,6 @@
   const champagne = '250,232,207';
   const tau = Math.PI * 2;
 
-  const backBands = [
-    { points: [[925, 464], [718, 452], [505, 157], [276, 293]], width: 59, color: blue, offset: 0.2 },
-    { points: [[860, 555], [685, 609], [548, 401], [365, 476]], width: 48, color: violet, offset: 2.1 },
-    { points: [[996, 497], [1183, 476], [1343, 657], [1558, 560]], width: 52, color: lavender, offset: 3.7 },
-    { points: [[967, 504], [1071, 731], [1210, 857], [1410, 746]], width: 67, color: blue, offset: 5.4 }
-  ];
-
-  const frontBands = [
-    {
-      points: [[358, 764], [531, 808], [640, 685], [815, 669], [1031, 648], [1187, 839], [1410, 746]],
-      width: 33, color: lavender, offset: 2.8
-    },
-    {
-      points: [[1014, 456], [1093, 399], [1161, 411], [1229, 447], [1287, 478], [1328, 547], [1427, 550]],
-      width: 25, color: blue, offset: 4.6
-    }
-  ];
-
-  const circuits = [
-    {
-      entry: [276, 293], plate: [49, 84, 0.42], color: blue,
-      tracks: [
-        [[276, 293], [224, 255], [165, 270], [102, 226]],
-        [[276, 293], [216, 312], [169, 353], [101, 344]],
-        [[276, 293], [205, 294], [164, 310], [80, 297]]
-      ],
-      prisms: [[245, 292, 26], [166, 310, 36], [105, 268, 18], [121, 342, 12]]
-    },
-    {
-      entry: [365, 476], plate: [39, 71, 0.66], color: violet,
-      tracks: [
-        [[365, 476], [317, 468], [250, 512], [116, 493]],
-        [[365, 476], [319, 511], [249, 548], [151, 548]],
-        [[365, 476], [297, 486], [242, 491], [179, 474]]
-      ],
-      prisms: [[329, 484, 22], [247, 519, 31], [177, 527, 19], [124, 496, 10]]
-    },
-    {
-      entry: [1558, 560], plate: [37, 59, 0.65], color: lavender,
-      tracks: [
-        [[1558, 560], [1604, 574], [1646, 550], [1727, 593]],
-        [[1558, 560], [1623, 597], [1693, 621], [1740, 613]]
-      ],
-      prisms: [[1591, 568, 17], [1643, 577, 30], [1706, 595, 13]]
-    },
-    {
-      entry: [1410, 746], plate: [64, 114, 0.72], color: blue,
-      tracks: [
-        [[1410, 746], [1488, 699], [1581, 702], [1717, 646]],
-        [[1410, 746], [1506, 747], [1583, 731], [1724, 769]],
-        [[1410, 746], [1491, 786], [1598, 837], [1692, 830]],
-        [[1410, 746], [1460, 808], [1541, 869], [1642, 893]]
-      ],
-      prisms: [[1459, 749, 33], [1519, 748, 57], [1585, 729, 30], [1657, 674, 22],
-        [1620, 811, 33], [1683, 766, 20], [1540, 858, 18]]
-    }
-  ];
-
   function ink(color, alpha) {
     return 'rgba(' + color + ',' + alpha + ')';
   }
@@ -89,155 +31,6 @@
     light.addColorStop(1, ink(color, 0));
     ctx.fillStyle = light;
     ctx.fillRect(x - radius, y - radius, radius * 2, radius * 2);
-  }
-
-  function beamPoint(points, t) {
-    const segments = (points.length - 1) / 3;
-    const segment = Math.min(segments - 1, Math.floor(t * segments));
-    const u = t * segments - segment;
-    const v = 1 - u;
-    const [a, b, c, d] = points.slice(segment * 3, segment * 3 + 4);
-    return [0, 1].map(axis => v ** 3 * a[axis] + 3 * v * v * u * b[axis]
-      + 3 * v * u * u * c[axis] + u ** 3 * d[axis]);
-  }
-
-  function beam(ctx, phase, band, foreground) {
-    const { points, width, color, offset } = band;
-    const frames = 52;
-    const path = Array.from({ length: frames + 1 }, (_, i) => {
-      const t = i / frames;
-      const [x, y] = beamPoint(points, t);
-      const a = beamPoint(points, Math.max(0, t - 0.001));
-      const b = beamPoint(points, Math.min(1, t + 0.001));
-      const dx = b[0] - a[0];
-      const dy = b[1] - a[1];
-      const length = Math.hypot(dx, dy);
-      const profile = Math.sin(Math.PI * t) ** 0.86;
-      const flex = Math.sin(phase + offset + t * 5.4) * profile * (foreground ? 9 : 13);
-      const span = 2 + width * profile * (0.76 + t * 0.42 + 0.12 * Math.cos(t * tau + offset));
-      return [x + flex * dy / length, y - flex * dx / length, span * dy / length, -span * dx / length];
-    });
-    const edge = k => path.map(([x, y, dx, dy]) => [x + dx * k, y + dy * k]);
-    const start = path[0];
-    const end = path[frames];
-    const gradient = (tint, opacity) => {
-      const fill = ctx.createLinearGradient(start[0], start[1], end[0], end[1]);
-      fill.addColorStop(0, ink(tint, 0));
-      fill.addColorStop(foreground ? 0.31 : 0.19, ink(tint, opacity * 0.82));
-      fill.addColorStop(0.62, ink(tint, opacity));
-      fill.addColorStop(0.91, ink(tint, opacity * 0.5));
-      fill.addColorStop(1, ink(tint, 0));
-      return fill;
-    };
-    const strips = [
-      [-1, 1, violet, 0.09], [-0.91, 0.71, color, 0.14],
-      [-0.66, -0.14, lavender, 0.12], [-0.15, 0.42, blue, 0.15],
-      [0.40, 0.55, silver, 0.15], [0.56, 0.9, color, 0.08]
-    ];
-    for (const [low, high, tint, opacity] of strips) {
-      trace(ctx, edge(low).concat(edge(high).reverse()), true);
-      ctx.fillStyle = gradient(tint, opacity * (foreground ? 0.88 : 1));
-      ctx.fill();
-    }
-
-    const filaments = [
-      [-1, lavender, 0.31], [-0.88, color, 0.17], [-0.74, violet, 0.24],
-      [-0.61, lavender, 0.15], [-0.26, silver, 0.13], [-0.08, blue, 0.22],
-      [0.10, silver, 0.19], [0.29, color, 0.32], [0.42, silver, 0.67],
-      [0.51, lavender, 0.44], [0.59, blue, 0.35], [0.78, color, 0.17], [1, blue, 0.37]
-    ];
-    for (const [position, tint, opacity] of filaments) {
-      trace(ctx, edge(position));
-      ctx.strokeStyle = gradient(tint, opacity * (foreground ? 1.08 : 0.82));
-      ctx.lineWidth = position === 0.42 ? 1.6 : 0.85;
-      ctx.stroke();
-    }
-
-    for (let i = 0; i < 3; i++) {
-      const t = (phase / tau * (foreground ? 2 : 3) + i / 3 + offset) % 1;
-      const ridge = edge(i * 0.47 - 0.52);
-      const at = position => {
-        const index = Math.floor(position);
-        const fill = position - index;
-        const [x, y] = ridge[index];
-        return [x + (ridge[index + 1][0] - x) * fill, y + (ridge[index + 1][1] - y) * fill];
-      };
-      const from = at(Math.max(0, t * frames - 4));
-      const to = at(t * frames);
-      const alpha = Math.sin(Math.PI * t) * 0.8;
-      stroke(ctx, [from, to], i === 2 ? silver : color, alpha, 1.55);
-    }
-  }
-
-  function plate(ctx, x, y, width, height, angle, color, alpha = 1) {
-    ctx.save();
-    ctx.translate(x, y);
-    ctx.rotate(angle);
-    const perimeter = [[-width * 0.63, -height * 0.27], [width * 0.34, -height * 0.54],
-      [width * 0.58, height * 0.23], [-width * 0.28, height * 0.52]];
-    const center = [width * 0.05, -height * 0.17];
-    const gradient = ctx.createLinearGradient(-width / 2, -height / 2, width / 2, height / 2);
-    gradient.addColorStop(0, ink(silver, 0.29 * alpha));
-    gradient.addColorStop(0.4, ink(color, 0.06 * alpha));
-    gradient.addColorStop(0.8, ink(color, 0.15 * alpha));
-    gradient.addColorStop(1, ink(silver, 0.32 * alpha));
-    trace(ctx, perimeter, true);
-    ctx.fillStyle = gradient;
-    ctx.fill();
-    ctx.strokeStyle = ink(color, 0.65 * alpha);
-    ctx.lineWidth = 1;
-    ctx.stroke();
-    trace(ctx, [perimeter[0], perimeter[1], center, perimeter[3]], true);
-    ctx.fillStyle = ink(lavender, 0.13 * alpha);
-    ctx.fill();
-    stroke(ctx, [perimeter[1], center, perimeter[3]], silver, 0.43 * alpha);
-    stroke(ctx, [perimeter[0], center, perimeter[2]], color, 0.65 * alpha);
-    stroke(ctx, perimeter.slice(1, 3), silver, 0.8 * alpha, 1.35);
-    for (let i = 1; i <= 4; i++) {
-      const t = i / 5;
-      const ax = perimeter[0][0] * (1 - t) + perimeter[1][0] * t;
-      const ay = perimeter[0][1] * (1 - t) + perimeter[1][1] * t;
-      stroke(ctx, [[ax, ay], [ax + 1, ay + 4]], silver, 0.5 * alpha, 0.75);
-    }
-    ctx.restore();
-  }
-
-  function wirePrism(ctx, x, y, radius, angle, color) {
-    const vertices = [[0, -1.05, -0.7], [-0.87, 0.63, -0.7], [0.87, 0.63, -0.7],
-      [0, -1.05, 0.7], [-0.87, 0.63, 0.7], [0.87, 0.63, 0.7]];
-    const tilt = -0.29;
-    const cos = Math.cos(angle);
-    const sin = Math.sin(angle);
-    const projected = vertices.map(([a, b, c]) => {
-      const u = a * cos + c * sin;
-      const depth = c * cos - a * sin;
-      const v = b - depth * 0.32;
-      const scale = radius * 3.8 / (4.1 - depth);
-      return [x + (u * Math.cos(tilt) - v * Math.sin(tilt)) * scale,
-        y + (u * Math.sin(tilt) + v * Math.cos(tilt)) * scale];
-    });
-
-    const glass = ctx.createLinearGradient(x - radius, y - radius, x + radius, y + radius);
-    glass.addColorStop(0, ink(color, 0.13));
-    glass.addColorStop(1, ink(lavender, 0.015));
-    trace(ctx, [projected[0], projected[1], projected[4], projected[3]], true);
-    ctx.fillStyle = glass;
-    ctx.fill();
-    stroke(ctx, projected.slice(0, 3), color, 0.37, 1, true);
-    stroke(ctx, projected.slice(3), silver, 0.48, 1, true);
-    for (let i = 0; i < 3; i++) {
-      stroke(ctx, [projected[i], projected[i + 3]], color, 0.61);
-    }
-
-    const middle = projected.slice(0, 3).map(([a, b], i) => [
-      (a + projected[i + 3][0]) * 0.5,
-      (b + projected[i + 3][1]) * 0.5
-    ]);
-    stroke(ctx, middle, color, 0.28, 0.8, true);
-    for (const [a, b] of projected) {
-      ctx.fillStyle = ink(silver, 0.63);
-      ctx.fillRect(a - 0.9, b - 0.9, 1.8, 1.8);
-    }
   }
 
   function trackSlice(points, start, end) {
@@ -267,123 +60,414 @@
     stroke(ctx, trackSlice(points, Math.max(0, head - 12), head), silver, fade, 1.25);
   }
 
-  function circuit(ctx, phase, optical, index) {
-    const { entry, tracks, prisms, color } = optical;
-    const [x, y] = entry;
-    glow(ctx, x, y, index === 3 ? 135 : 82, color, 0.18);
+  const refraction = { x: 516, y: 598, width: 770, height: 265 };
+  const indigo = '16,23,57';
 
-    for (const [i, track] of tracks.entries()) {
-      stroke(ctx, track, color, 0.30, 0.8);
-      const offsetTrack = track.map(([a, b]) => [a, b + 4 + i * 1.8]);
-      stroke(ctx, offsetTrack, silver, 0.11, 0.65);
-      for (let k = 1; k < track.length - 1; k++) {
-        const [a, b] = track[k];
-        trace(ctx, [[a - 3, b], [a, b - 3], [a + 3, b], [a, b + 3]], true);
-        ctx.strokeStyle = ink(silver, 0.56);
-        ctx.lineWidth = 0.75;
-        ctx.stroke();
+  function offset([x, y], [dx, dy], scale = 1) {
+    return [x + dx * scale, y + dy * scale];
+  }
+
+  function difference([x, y], [a, b]) {
+    return [x - a, y - b];
+  }
+
+  function unit([x, y]) {
+    const length = Math.hypot(x, y);
+    return [x / length, y / length];
+  }
+
+  function dot([x, y], [a, b]) {
+    return x * a + y * b;
+  }
+
+  function cross([x, y], [a, b]) {
+    return x * b - y * a;
+  }
+
+  function outward([x, y]) {
+    return unit([y, -x]);
+  }
+
+  function path(points) {
+    const shape = new Path2D();
+    shape.moveTo(...points[0]);
+    for (const point of points.slice(1)) shape.lineTo(...point);
+    shape.closePath();
+    return shape;
+  }
+
+  function prism(corners, depth, tint, cut, bevel) {
+    const outline = corners.flatMap((point, i) => [corners.at(i - 1), corners[(i + 1) % corners.length]].map(next => {
+      const edge = difference(next, point);
+      return offset(point, edge, Math.min(.18, cut / Math.hypot(...edge)));
+    }));
+    const edges = outline.map((point, i) => difference(outline[(i + 1) % outline.length], point));
+    const normals = edges.map(outward);
+    const inset = outline.map((point, i) => {
+      const a = normals.at(i - 1);
+      const b = normals[i];
+      return offset(point, [a[0] + b[0], a[1] + b[1]], -bevel / (1 + dot(a, b)));
+    });
+    return {
+      corners, outline, edges, normals, tint, inset,
+      cap: path(inset),
+      rear: outline.map(point => offset(point, depth)),
+      depth
+    };
+  }
+
+  function parallelPlate(center, angle, radius, thickness, tint) {
+    const axis = [Math.cos(angle), Math.sin(angle)];
+    const across = [-axis[1], axis[0]];
+    const a = offset(center, across, -radius);
+    const b = offset(center, across, radius);
+    return prism([
+      offset(a, axis, -thickness), offset(a, axis, thickness),
+      offset(b, axis, thickness), offset(b, axis, -thickness)
+    ], [6, 4], tint, 5, 2);
+  }
+
+  const collimatorsA = [
+    parallelPlate([152, 393], -.36, 29, 6, blue),
+    parallelPlate([190, 388], -.36, 25, 10, silver)
+  ];
+  const collimatorsB = [
+    parallelPlate([113, 483], .4, 17, 5, lavender),
+    parallelPlate([162, 494], .4, 23, 9, violet)
+  ];
+  const inputA = prism([[211, 322], [295, 314], [369, 405], [246, 450]], [19, 13], blue, 11, 6);
+  const inputB = prism([[205, 460], [305, 450], [360, 548], [230, 563]], [17, 11], violet, 9, 5);
+  const rearA = prism([[433, 337], [1120, 433], [1139, 574], [397, 451]], [21, 14], blue, 17, 5);
+  const rearB = prism([[414, 515], [654, 610], [630, 693], [394, 582]], [12, 9], lavender, 9, 5);
+  const rearSpare = prism([[465, 304], [1051, 391], [1062, 415], [458, 330]], [9, 4], silver, 7, 2);
+  const frontPlate = prism([[548, 789], [897, 629], [1092, 622], [930, 728]], [11, 8], blue, 12, 4);
+  const frontRelay = parallelPlate([1135, 769], .17, 44, 7, lavender);
+  const receiverA = prism([[1455, 661], [1537, 672], [1593, 786], [1488, 799]], [22, 14], blue, 11, 5);
+  const receiverB = prism([[1284, 747], [1420, 731], [1470, 812], [1314, 866]], [20, 13], violet, 13, 5);
+  const turningPrism = prism([[1627, 793], [1695, 891], [1627, 891]], [14, 8], lavender, 7, 4);
+  const outputA = parallelPlate([1705, 854], .76, 36, 8, silver);
+  const outputB = parallelPlate([1638, 913], 1.85, 24, 7, blue);
+  const rearPrisms = [...collimatorsA, ...collimatorsB, rearSpare, rearA, rearB, inputA, inputB,
+    receiverB, receiverA, outputA, turningPrism, outputB];
+
+  function transmit(origin, direction, glass, index) {
+    let inside = false;
+    const contacts = [];
+    for (let hit = 0; hit < glass.edges.length; hit++) {
+      let distance = Infinity;
+      let normal;
+      for (const [i, edge] of glass.edges.entries()) {
+        const delta = difference(glass.outline[i], origin);
+        const denominator = cross(direction, edge);
+        const length = cross(delta, edge) / denominator;
+        const edgePosition = cross(delta, direction) / denominator;
+        if (length > .01 && length < distance && edgePosition >= 0 && edgePosition <= 1) {
+          distance = length;
+          normal = glass.normals[i];
+        }
       }
-      const length = track.slice(1).reduce((sum, [a, b], k) => sum + Math.hypot(a - track[k][0], b - track[k][1]), 0);
-      const progress = (phase / tau * 3 + index * 0.29 + i * 0.37) % 1;
-      vector(ctx, track, progress, color, length, 0.86);
-      vector(ctx, offsetTrack, (progress + 0.41) % 1, lavender, length, 0.5);
+      if (!normal) break;
+      origin = offset(origin, direction, distance);
+      contacts.push(origin);
+      if (inside) normal = [-normal[0], -normal[1]];
+      const cosine = -dot(normal, direction);
+      const ratio = inside ? index : 1 / index;
+      const discriminant = 1 - ratio ** 2 * (1 - cosine ** 2);
+      if (discriminant < 0) {
+        direction = offset(direction, normal, 2 * cosine);
+        continue;
+      }
+      direction = offset(direction.map(value => value * ratio), normal, ratio * cosine - Math.sqrt(discriminant));
+      if (inside) break;
+      inside = true;
     }
+    return { origin, direction, contacts };
+  }
 
-    for (const [i, [a, b, radius]] of prisms.entries()) {
-      wirePrism(ctx, a, b, radius, 0.53 + i * 0.43 + Math.sin(phase + i) * 0.11, color);
+  function lengthOf(points) {
+    return points.slice(1).reduce((length, point, i) => length + Math.hypot(...difference(point, points[i])), 0);
+  }
+
+  const detectors = [];
+
+  function beam(origin, slope, prisms, color, index, lag, turns) {
+    let direction = unit([1, slope]);
+    const points = [origin];
+    let frontStart;
+    let frontEnd;
+    for (const glass of prisms) {
+      if (glass === receiverB) {
+        frontEnd = points.length;
+        points.push(offset(origin, direction, (1241 - origin[0]) / direction[0]));
+      }
+      const result = transmit(origin, direction, glass, index);
+      if (glass === frontPlate) frontStart = points.length;
+      points.push(...result.contacts);
+      ({ origin, direction } = result);
     }
+    detectors.push({ point: origin, color, lag });
+    const total = lengthOf(points);
+    const sections = frontStart !== undefined ? [
+      [points.slice(0, frontStart + 1), false], [points.slice(frontStart, frontEnd + 1), true],
+      [points.slice(frontEnd), false]
+    ] : [[points, false]];
+    let start = 0;
+    return sections.map(([segment, front]) => {
+      const end = start + lengthOf(segment);
+      const section = { segment, front, color, lag, turns, total, start, end };
+      start = end;
+      return section;
+    });
+  }
 
-    plate(ctx, x, y, ...optical.plate, color);
+  const spectrum = [[blue, 1.54], [silver, 1.555], [violet, 1.57]];
+  const rays = spectrum.flatMap(([color, index], i) => [
+    ...beam([64, 403 + (i - 1) * 2], -.12, [...collimatorsA, inputA, rearA, receiverA, outputA],
+      color, index, .13 + i * .12, 2),
+    ...beam([64, 471 + (i - 1) * 2], .23, [...collimatorsB, inputB, rearB, frontPlate, frontRelay, receiverB, turningPrism, outputB],
+      color, index, .32 + i * .14, 3)
+  ]);
+
+  function drawRays(ctx, phase, foreground) {
+    for (const { segment, front, color, lag, turns, total, start, end } of rays) {
+      if (front !== foreground) continue;
+      stroke(ctx, segment, color, .065, 6.4);
+      stroke(ctx, segment, color, .23, 2.25);
+      stroke(ctx, segment, color, .7, .85);
+      const progress = (phase / tau * turns + lag) % 1;
+      const head = progress * total;
+      const from = Math.max(head - 48, start);
+      const to = Math.min(head, end);
+      if (to <= from) continue;
+      const fade = Math.min(1, Math.sin(progress * Math.PI) * 4);
+      stroke(ctx, trackSlice(segment, from - start, to - start), color, fade * .65, 3.5);
+      const core = Math.max(from, head - 17);
+      if (to > core) stroke(ctx, trackSlice(segment, core - start, to - start), silver, fade * .91, 1.25);
+    }
+  }
+
+  function drawPrism(ctx, glass, phase) {
+    const { outline, inset, rear, normals, depth, tint, cap, corners } = glass;
+    const light = .8 + .2 * Math.cos(phase + corners[0][0] * .009);
+    stroke(ctx, rear, tint, .24, .85, true);
+    for (const [i, a] of outline.entries()) {
+      const j = (i + 1) % outline.length;
+      const b = outline[j];
+      if (dot(normals[i], depth) > 0) {
+        trace(ctx, [a, rear[i], rear[j], b], true);
+        ctx.fillStyle = ink(tint, .14 + .09 * Math.abs(normals[i][0]));
+        ctx.fill();
+        stroke(ctx, [a, rear[i], rear[j], b], tint, .35, .75);
+      }
+      trace(ctx, [a, b, inset[j], inset[i]], true);
+      const lit = dot(normals[i], [-.39, -.92]);
+      ctx.fillStyle = lit > 0 ? ink(silver, (.14 + .22 * lit) * light) : ink(tint, .13);
+      ctx.fill();
+      stroke(ctx, [a, b], lit > .45 ? silver : tint, (lit > .45 ? .77 : .40) * light, 1.05);
+      if (lit > .25) stroke(ctx, [inset[i], inset[j]], lit > .65 ? tint : violet, .48 * light, .85);
+    }
+    const coat = ctx.createLinearGradient(...corners[0], ...corners[2]);
+    coat.addColorStop(0, ink(tint, .14));
+    coat.addColorStop(.56, ink(indigo, .10));
+    coat.addColorStop(1, ink(tint, .07));
+    ctx.fillStyle = coat;
+    ctx.fill(cap);
+  }
+
+  function between(from, to, fraction) {
+    return offset(from, difference(to, from), fraction);
+  }
+
+  const crystalCuts = new Map([inputA, inputB, receiverA, receiverB].map((glass, i) => {
+    const [a, b, c, d] = glass.corners;
+    const shoulder = between(a, b, .59);
+    const foot = between(d, c, .42);
+    const ridge = offset(between(shoulder, foot, .57), i % 2 ? [-19, 7] : [-14, -13]);
+    return [glass, {
+      polish: path([a, shoulder, ridge, foot, d]),
+      filter: path([shoulder, b, c, ridge]),
+      base: path([ridge, c, foot]),
+      ridge: [shoulder, ridge, foot],
+      keel: [ridge, c]
+    }];
+  }));
+
+  function drawCuts(ctx, glass, cuts, phase) {
+    const { polish, filter, base, ridge, keel } = cuts;
+    ctx.save();
+    ctx.clip(glass.cap);
+    const light = .82 + .18 * Math.sin(phase + ridge[0][0] * .006);
+    const reflection = ctx.createLinearGradient(...ridge[0], ...ridge[2]);
+    reflection.addColorStop(0, ink(silver, .24 * light));
+    reflection.addColorStop(.47, ink(glass.tint, .09));
+    reflection.addColorStop(1, ink(indigo, .12));
+    ctx.fillStyle = reflection;
+    ctx.fill(polish);
+    ctx.fillStyle = ink(glass.tint, .14);
+    ctx.fill(filter);
+    ctx.fillStyle = ink(indigo, .48);
+    ctx.fill(base);
+    stroke(ctx, keel, glass.tint, .35, .9);
+    stroke(ctx, ridge, silver, .57 * light, .95);
+    stroke(ctx, ridge.map(([x, y]) => [x + 1.5, y]), glass.tint, .45, .8);
+    ctx.restore();
+  }
+
+  const [tip, shoulder, point, base] = frontPlate.corners;
+  const seamA = [between(tip, shoulder, .49), between(tip, base, .40)];
+  const seamB = [between(tip, shoulder, .89), between(tip, base, .77)];
+
+  function facet(points, azimuth, tilt, thickness, tint) {
+    const incidence = tilt * Math.PI / 180;
+    const transmission = Math.asin(Math.sin(incidence) / 1.555);
+    const displacement = thickness * Math.sin(incidence - transmission) / Math.cos(transmission);
+    return {
+      shape: path(points),
+      dx: Math.round(Math.cos(azimuth) * displacement),
+      dy: Math.round(Math.sin(azimuth) * displacement),
+      tint
+    };
+  }
+
+  const frontFacets = [
+    facet([tip, ...seamA], 1.06, 34, 22, blue),
+    facet([seamA[0], ...seamB, seamA[1]], -1.79, 43, 32, silver),
+    facet([seamB[0], shoulder, point, base, seamB[1]], -.18, 37, 31, violet)
+  ];
+  const relayFace = facet(frontRelay.corners, -.76, 32, 17, lavender);
+
+  function sample(ctx, glass, facets, backdrop) {
+    ctx.save();
+    ctx.clip(glass.cap);
+    for (const { shape, dx, dy, tint } of facets) {
+      ctx.save();
+      ctx.clip(shape);
+      ctx.drawImage(backdrop, refraction.x + dx, refraction.y + dy);
+      ctx.fillStyle = ink(tint, .065);
+      ctx.fill(shape);
+      ctx.restore();
+    }
+    ctx.restore();
   }
 
   function back(ctx, phase) {
+    for (const glass of rearPrisms) {
+      drawPrism(ctx, glass, phase);
+      const cuts = crystalCuts.get(glass);
+      if (cuts) drawCuts(ctx, glass, cuts, phase);
+    }
+    drawRays(ctx, phase, false);
+    for (const { point: [x, y], color, lag } of detectors) {
+      glow(ctx, x, y, 6, color, .23 + .12 * Math.cos(phase * 2 + lag * tau));
+      ctx.fillStyle = ink(silver, .69);
+      ctx.fillRect(x - .7, y - .7, 1.4, 1.4);
+    }
+  }
+
+  function front(ctx, phase, backdrop) {
+    sample(ctx, frontPlate, frontFacets, backdrop);
+    sample(ctx, frontRelay, [relayFace], backdrop);
+    drawPrism(ctx, frontPlate, phase);
+    drawPrism(ctx, frontRelay, phase);
     ctx.save();
-    ctx.globalCompositeOperation = 'screen';
-    for (const band of backBands) beam(ctx, phase, band, false);
-    circuits.forEach((optical, i) => circuit(ctx, phase, optical, i));
+    ctx.clip(frontPlate.cap);
+    for (const seam of [seamA, seamB]) {
+      stroke(ctx, seam.map(([x, y]) => [x + 1, y]), violet, .51, .85);
+      stroke(ctx, seam, silver, .69, .9);
+    }
+    ctx.restore();
+    drawRays(ctx, phase, true);
+  }
+
+  function reflectedLight(ctx, x, y, silhouette) {
+    const radius = 195;
+    const bounds = [x - radius, y - radius, radius * 2, radius * 2];
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(...bounds);
+    ctx.clip();
+    silhouette(ctx);
+    const wash = ctx.createRadialGradient(x, y, 12, x, y, radius);
+    wash.addColorStop(0, ink(silver, 0.38));
+    wash.addColorStop(.38, ink(blue, 0.12));
+    wash.addColorStop(1, ink(blue, 0));
+    ctx.globalCompositeOperation = 'source-in';
+    ctx.fillStyle = wash;
+    ctx.fillRect(...bounds);
     ctx.restore();
   }
 
-  function front(ctx, phase) {
-    ctx.save();
-    ctx.globalCompositeOperation = 'screen';
-    for (const band of frontBands) beam(ctx, phase, band, true);
-    plate(ctx, 829, 670 + 6 * Math.sin(phase + 2.8), 31, 62, 0.70, lavender, 0.78);
-    plate(ctx, 1174, 422 + 6 * Math.sin(phase + 4.6), 20, 51, -0.49, blue, 0.74);
-    ctx.restore();
-  }
+  function hand(ctx, phase, { x, y }, silhouette) {
+    if (silhouette) reflectedLight(ctx, x, y, silhouette);
 
-  function hand(ctx, phase, { x, y }) {
     ctx.save();
     ctx.globalCompositeOperation = 'screen';
-    const route = [[x + 11, y + 1], [800, y + 1], [828, 139], [1068, 139],
+    const route = [[x, y], [801, y], [829, 139], [1068, 139],
       [1132, 203], [1283, 203], [1353, 273], [1542, 273]];
     const laser = ctx.createLinearGradient(x, y, 1542, 273);
-    laser.addColorStop(0, ink(silver, 0.86));
-    laser.addColorStop(0.33, ink(blue, 0.24));
-    laser.addColorStop(0.71, ink(lavender, 0.72));
-    laser.addColorStop(1, ink(silver, 0.62));
+    laser.addColorStop(0, ink(silver, 0.91));
+    laser.addColorStop(0.28, ink(blue, 0.31));
+    laser.addColorStop(0.68, ink(lavender, 0.73));
+    laser.addColorStop(1, ink(silver, 0.65));
+    stroke(ctx, route, blue, 0.12, 3.8);
     trace(ctx, route);
     ctx.strokeStyle = laser;
-    ctx.lineWidth = 1.2;
+    ctx.lineWidth = 1.15;
     ctx.stroke();
     stroke(ctx, route.map(([a, b]) => [a, b + 4]), lavender, 0.18, 0.7);
     stroke(ctx, [[1132, 203], [1148, 220], [1235, 220]], blue, 0.3, 0.8);
 
     for (const [a, b] of route.slice(2, -1)) {
-      trace(ctx, [[a - 3.5, b], [a, b - 3.5], [a + 3.5, b], [a, b + 3.5]], true);
-      ctx.strokeStyle = ink(silver, 0.82);
-      ctx.lineWidth = 1;
-      ctx.stroke();
+      stroke(ctx, [[a - 3.5, b], [a, b - 3.5], [a + 3.5, b], [a, b + 3.5]], silver, 0.82, 1, true);
     }
     const length = route.slice(1).reduce((sum, [a, b], i) => sum + Math.hypot(a - route[i][0], b - route[i][1]), 0);
-    vector(ctx, route, (phase / tau * 2 + 0.67) % 1, blue, length, 1);
+    const pulse = phase / tau * 2;
+    vector(ctx, route, (pulse + .67) % 1, blue, length, .96);
+    vector(ctx, route, (pulse + .63) % 1, lavender, length, .42);
     ctx.fillStyle = ink(silver, 0.85);
     ctx.font = '12px Consolas, monospace';
     ctx.fillText('PRISM_LOCK [4_MODALITIES] -> [9.84M NEEDLE]', 1122, 132);
 
-    glow(ctx, x + 2, y + 35, 47, blue, 0.38);
-    glow(ctx, x + 9, y + 30, 26, silver, 0.36);
-    glow(ctx, x + 147, y + 143, 51, lavender, 0.25);
-    glow(ctx, x, y, 67, lavender, 0.32);
-    glow(ctx, x, y, 40, blue, 0.48);
+    glow(ctx, x, y, 74, lavender, .25);
+    glow(ctx, x, y, 39, blue, .50);
 
-    const spin = phase + 0.48;
-    const crown = [x, y - 27];
-    const point = [x, y + 24];
-    const girdle = Array.from({ length: 4 }, (_, i) => {
+    const spin = phase + .48;
+    const lean = 4 * Math.sin(phase);
+    const crown = [x - lean, y - 25];
+    const point = [x + lean, y + 24];
+    const belt = Array.from({ length: 4 }, (_, i) => {
       const angle = spin + i * tau / 4;
       return [x + 20 * Math.cos(angle), y + 5 * Math.sin(angle), Math.sin(angle)];
     });
-    const faces = girdle.map((edge, i) => {
-      const next = girdle[(i + 1) % girdle.length];
-      return { edge, next, depth: (edge[2] + next[2]) * 0.5 };
+    const faces = belt.map((edge, i) => {
+      const next = belt[(i + 1) % belt.length];
+      return { edge, next, depth: (edge[2] + next[2]) / 2 };
     }).sort((a, b) => a.depth - b.depth);
 
     for (const { edge, next, depth } of faces) {
-      const facet = ctx.createLinearGradient(x - 14, y + 20, x + 9, y - 25);
-      facet.addColorStop(0, ink(violet, 0.23 + (depth + 1) * 0.19));
-      facet.addColorStop(0.5, ink(depth > 0 ? blue : lavender, 0.26 + (depth + 1) * 0.20));
-      facet.addColorStop(1, ink(silver, 0.81));
-      trace(ctx, [crown, edge, point, next], true);
-      ctx.fillStyle = facet;
-      ctx.fill();
-      ctx.strokeStyle = ink(silver, 0.49 + (depth + 1) * 0.23);
-      ctx.lineWidth = 1;
-      ctx.stroke();
-      stroke(ctx, [edge, next], lavender, 0.61, 0.8);
+      const intensity = .45 + depth * .35;
+      const top = ctx.createLinearGradient(crown[0], crown[1], x, y + 4);
+      top.addColorStop(0, ink(silver, .92));
+      top.addColorStop(.46, ink(depth > 0 ? blue : lavender, intensity));
+      top.addColorStop(1, ink(violet, .20));
+      const base = ctx.createLinearGradient(x, y - 3, point[0], point[1]);
+      base.addColorStop(0, ink(depth > 0 ? silver : blue, intensity));
+      base.addColorStop(.65, ink(violet, .30 + intensity * .27));
+      base.addColorStop(1, ink(blue, .88));
+      for (const [tip, fill] of [[crown, top], [point, base]]) {
+        trace(ctx, [tip, edge, next], true);
+        ctx.fillStyle = fill;
+        ctx.fill();
+        ctx.strokeStyle = ink(silver, .30 + intensity * .53);
+        ctx.lineWidth = .78;
+        ctx.stroke();
+      }
     }
 
-    const sparkle = [[x - 19, y], [x - 3, y - 3], [x, y - 20], [x + 3, y - 3],
-      [x + 19, y], [x + 3, y + 3], [x, y + 17], [x - 3, y + 3]];
-    trace(ctx, sparkle, true);
-    ctx.fillStyle = ink(silver, 0.72 + Math.cos(phase * 2) * 0.1);
-    ctx.fill();
-    glow(ctx, x, y - 1, 13, champagne, 0.28);
-    stroke(ctx, [[x - 37, y], [x - 24, y]], silver, 0.62, 0.8);
-    stroke(ctx, [[x + 24, y], [x + 37, y]], silver, 0.62, 0.8);
+    glow(ctx, x, y, 13, champagne, .43);
+    stroke(ctx, [[x - 13, y], [x + 13, y]], silver, .85, .8);
+    stroke(ctx, [[x, y - 10], [x, y + 10]], silver, .8, .8);
     ctx.restore();
   }
-
-  window.prismOptics = { back, front, hand };
+  window.prismOptics = { back, front, hand, refraction };
 })();

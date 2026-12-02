@@ -1,0 +1,153 @@
+{
+  "id": "rig-c-skill",
+  "order": 26,
+  "title": "See-through + rig-c · 单图二次元拆层、2D 骨骼绑定与纯前端播放工作流",
+  "type": "agent-skill",
+  "category": "Agent 工作流",
+  "summary": "面向 AI Agent 的单张二次元立绘 2D 骨骼绑定全链路工作流：以 SIGGRAPH 2026 论文模型 See-through 完成单图语义拆层与遮挡补全，再由 MIT 开源编译器 rig-c（@rig-c/parts + @rig-c/core）按 18 关节点自动切分四肢、生成加权三角网格、编排循环动效并过几何门禁，最终用零商业 SDK 依赖的 @rig-c/play 在浏览器纯前端实时播放。",
+  "install": "在工作目录执行 bun add @rig-c/parts @rig-c/core @rig-c/play，阅读 demos/materials/rig-c-skill/SKILL.md 及内置的 7 份 rig-c 上游 Skill（skills/）；在线拆层可用 tools/seethrough_gradio.py 与 tools/psd_to_wrapper.py；网页运行时直接引用已内置的 demos/materials/rig-c-skill/vendor/rig-c-play@1.31.1/index.js。",
+  "tags": [
+    "Agent Skill",
+    "Live2D",
+    "2D 骨骼",
+    "See-through",
+    "rig-c",
+    "自动拆层",
+    "加权网格",
+    "Canvas 2D",
+    "二次元"
+  ],
+  "useCases": [
+    "将单张静态二次元全身悬浮或立绘 PNG 升级为具备真实关节层级（头颈、独立上臂/前臂、大腿/小腿、尾/耳、衣摆/发丝链）的 2D 骨骼动画",
+    "替代“单张整图套矩形网格做正弦波拉扯”的粗糙微 Live2D 做法，消除肢体交叉黏连与面部五官变形",
+    "让 AI Coding Agent 通过无头门禁校验、骨骼网格叠加图（inspect）与运动热力图（motion_heat）自检 2D 绑定质量",
+    "在纯静态网页中以 MIT 协议的 @rig-c/play 零外部 SDK 依赖地渲染并精确按时间轴驱动 2D 骨骼角色"
+  ],
+  "avoid": [
+    "直接把非正方形或透明背景立绘扔进 See-through 在线 Demo，导致裁切偏移且无法精确回映原图坐标",
+    "给非站立/悬浮姿态省略 body-18 keypoints.json，导致 rig-parts 无法自动切分独立上臂/前臂与大腿/小腿骨骼链",
+    "直接照搬默认站立待机动画（双脚踩地静止、3.33s 周期）而不按海报场景补充悬浮踢腿、尾/飘带链与目标无缝循环周期",
+    "把 See-through 体积庞大的模型权重或临时中间拆层大文件直接塞进前端演示仓库"
+  ],
+  "constraints": [
+    "本条目固化 @rig-c/core@3.12.0、@rig-c/parts@2.71.0、@rig-c/play@1.31.1 的 7 份上游 SKILL.md、纯前端播放运行库 vendor/rig-c-play@1.31.1/（MIT）及拆层桥接脚本 tools/。",
+    "See-through（shitagaki-lab/see-through，Apache-2.0）仅作外部拆层步骤调用（支持官方免费 Hugging Face Space 与 ModelScope Demo，或本地 GPU），本库不内置模型权重。",
+    "执行 rig-parts / rigc CLI 需本机安装 Bun 1.4+；执行 tools/ 下的 PSD 蒙版拍平与 Gradio 调用脚本需 Python 3.10+（uv）。",
+    "前端部署只需随作品保留编译出的 skeleton.model.json 与单张打包图集 skeleton.png，通过本条目内置的 @rig-c/play 即可离线播放。"
+  ],
+  "upstream": {
+    "repository": "rig-c/core",
+    "url": "https://github.com/rig-c/getting-started",
+    "version": "core@3.12.0 / parts@2.71.0 / play@1.31.1",
+    "commit": "4d18ea844fad10869353135da072114161fe6d5d",
+    "verifiedAt": "2026-12-02"
+  },
+  "license": {
+    "name": "MIT / Apache-2.0（上游分立）",
+    "url": "https://github.com/rig-c/core/blob/4d18ea844fad10869353135da072114161fe6d5d/LICENSE",
+    "scope": "内置 7 份 rig-c 技能原文、@rig-c/play@1.31.1 前端运行库、工作流 SKILL.md 与桥接脚本均为 MIT；外部调用的 See-through 模型仓库为 Apache-2.0。"
+  },
+  "sources": [
+    {
+      "title": "rig-c 工具链总览与入门指南（rig-c/getting-started）",
+      "url": "https://github.com/rig-c/getting-started",
+      "note": "端到端说明单张立绘经 See-through 拆层后，通过 @rig-c/parts、@rig-c/core、@rig-c/play 编排与播放的完整路线。",
+      "evidence": "source"
+    },
+    {
+      "title": "@rig-c/core 骨骼编译器与 5 份内置 Agent Skills",
+      "url": "https://github.com/rig-c/core/tree/4d18ea844fad10869353135da072114161fe6d5d",
+      "note": "负责骨骼/网格/动画编译、断言门禁、inspect 骨骼网格叠加图与 contact sheet 渲染。",
+      "evidence": "source"
+    },
+    {
+      "title": "@rig-c/parts 拆层组装与骨架提议器",
+      "url": "https://github.com/rig-c/parts/tree/b6cca36de3c56e8a2c73011fc1362f204600db30",
+      "note": "读取 See-through 图层，按原画高清像素反投表面、依 body-18 关节点自动拆分四肢并构建加权网格与布料/发丝链。",
+      "evidence": "source"
+    },
+    {
+      "title": "@rig-c/play 纯前端零商业依赖播放器",
+      "url": "https://github.com/rig-c/play/tree/73b35b200b83c97120bc00c013661ad4ac9564e1",
+      "note": "MIT 协议浏览器运行时，支持单 Canvas 或 DOM 渲染 skeleton.model.json，不依赖 Spine/Live2D 商业 SDK。",
+      "evidence": "source"
+    },
+    {
+      "title": "See-through：Single-image Layer Decomposition for Anime Characters（SIGGRAPH 2026）",
+      "url": "https://github.com/shitagaki-lab/see-through/tree/fc4440db7c076518e313f378e28b1504e9886a95",
+      "note": "单张二次元立绘自动语义拆层与遮挡补全模型，提供官方免费 Hugging Face Space 与 ModelScope Demo。",
+      "evidence": "source"
+    }
+  ],
+  "snapshotPath": "demos/materials/rig-c-skill/",
+  "snapshotEntry": "SKILL.md",
+  "workflow": [
+    "正方形白底预处理：将透明立绘合成到纯白底，执行 bun x rig-parts inputs 生成记录精确偏移量的方形输入 st_input_full.png，避免在线推理裁切跑偏。",
+    "See-through 自动拆层与遮挡补全：将方形输入送入 See-through（开启 tblr_split=True 拆分左右臂/眼/耳），输出带遮挡补全像素的分层 PSD（可选二次运行 head_box 头部高清拆层）。",
+    "蒙版拍平与图层校验：运行 tools/psd_to_wrapper.py 将 PSD 图层蒙版转为最小包围盒 RGBA PNG 与 layers.json，生成总览图肉眼核验前后景次序与丢失部件，再用 bun x rig-parts layers 校验零警告。",
+    "原画像素回投与 18 关节点提议骨架：运行 rig-parts assemble 将高清原画回投至可见表面，对照 100px 网格标注 body-18 关节点 keypoints.json，执行 rig-parts propose 自动切分上臂/前臂、大腿/小腿并生成发丝、裙摆与飘带骨骼链。",
+    "定制循环动作与门禁编译：按作品场景补充悬浮腿/鞋、尾/耳/飘带轨道并设为目标无缝周期（如 6.0s），执行 rig-parts build --loop 与 rigc inspect 审核动图、骨骼网格叠加图与运动热力图。",
+    "纯前端接入播放：仅将编译产物 skeleton.model.json 与 skeleton.png 复制到作品目录，引入内置 MIT 运行库 vendor/rig-c-play@1.31.1/index.js 接入页面主时间轴。"
+  ],
+  "relatedEntries": [
+    {
+      "kind": "material",
+      "id": "rabiarabbit-kinetic-poster",
+      "note": "24 号六层科幻档案张扬动态海报：其 L4 轻失重微 Live2D 悬浮人物层采用本工作流替代单张矩形网格形变，实现独立四肢、头颈与发丝/尾/衣摆骨骼运动。"
+    },
+    {
+      "kind": "material",
+      "id": "antimomi-eclipse-telemetry",
+      "note": "25 号七层双态波纹天文观测海报：其 L4 人物微 Live2D 分件形变同样可沿用本工作流完成单图拆层与真实骨骼驱动。"
+    }
+  ],
+  "gallery": [
+    {
+      "path": "previews/materials/rig-c-skill/gemini-seethrough-zoom.png",
+      "width": 1190,
+      "height": 1354,
+      "caption": "阶段 1（See-through 1024px 拆层）：单张全身悬浮立绘自动拆分为 24 个透明补全图层（含双狐耳、狐尾、独立双臂、双腿、裙摆与五官）",
+      "kind": "style",
+      "license": "本库实测预览图（See-through Apache-2.0 输出）"
+    },
+    {
+      "path": "previews/materials/rig-c-skill/gemini-bones-mesh.png",
+      "width": 910,
+      "height": 1024,
+      "caption": "阶段 2（rig-c 55 根骨骼与加权网格）：经 body-18 关节点提议后由 rigc inspect 生成的真实四肢骨骼链与贴合轮廓三角网格",
+      "kind": "style",
+      "license": "MIT（@rig-c/core & @rig-c/parts 实测产物）"
+    },
+    {
+      "path": "previews/materials/rig-c-skill/gemini-motion-heat.png",
+      "width": 569,
+      "height": 640,
+      "caption": "阶段 3（运动热力图自检）：motion_heat.png 清晰验证头部、眨眼、双臂、发丝、裙摆与飘带各自按骨骼层级运动且五官零扭曲",
+      "kind": "style",
+      "license": "MIT（@rig-c/parts 实测产物）"
+    },
+    {
+      "path": "previews/materials/rig-c-skill/gemini-idle.gif",
+      "width": 569,
+      "height": 640,
+      "caption": "阶段 4（编译门禁通过后的循环动效）：rig-parts build --loop 生成的无缝循环预览，编译产物仅含单张图集与 JSON 供 @rig-c/play 前端播放",
+      "kind": "work",
+      "license": "MIT（@rig-c/parts & @rig-c/play 实测产物）"
+    }
+  ],
+  "preview": "previews/materials/rig-c-skill.png",
+  "research": "docs/materials/rig-c-skill.md",
+  "sourceFiles": [
+    "demos/materials/rig-c-skill/SKILL.md",
+    "demos/materials/rig-c-skill/tools/psd_to_wrapper.py",
+    "demos/materials/rig-c-skill/tools/seethrough_gradio.py",
+    "demos/materials/rig-c-skill/skills/rig-parts/SKILL.md",
+    "demos/materials/rig-c-skill/skills/rigc/SKILL.md",
+    "demos/materials/rig-c-skill/skills/rigc-rigging/SKILL.md",
+    "demos/materials/rig-c-skill/skills/rigc-motion/SKILL.md",
+    "demos/materials/rig-c-skill/skills/rig-play/SKILL.md",
+    "demos/materials/rig-c-skill/vendor/rig-c-play@1.31.1/index.js",
+    "demos/materials/rig-c-skill/LICENSES.md"
+  ],
+  "prompt": "先阅读 demos/materials/rig-c-skill/SKILL.md 与内置的 skills/rig-parts/SKILL.md、skills/rigc-rigging/SKILL.md、skills/rigc-motion/SKILL.md、skills/rig-play/SKILL.md。处理单张二次元立绘的 2D 骨骼动画时，严禁直接在单张整图上套单一矩形网格做正弦波拉扯：1）先铺纯白底并运行 bun x rig-parts inputs 生成方形输入；2）经 See-through（tblr_split=True）拆层并由 tools/psd_to_wrapper.py 拍平蒙版为 layers.json + RGBA PNG，肉眼检查 z-order 与缺失配饰并用 bun x rig-parts layers 校验零警告；3）运行 rig-parts assemble 回投高清原画，对照 landmarks.png 100px 网格写出 body-18 keypoints.json 后执行 rig-parts propose 自动拆分四肢并生成骨骼与加权网格；4）按目标作品周期（如 6.0s）补全悬浮腿/鞋、尾/耳/发丝/衣摆动作轨，运行 rig-parts build --loop 与 rigc inspect 过门禁并肉眼审查动图与热力图；5）仅将 skeleton.model.json 与 skeleton.png 随作品发布，并用 demos/materials/rig-c-skill/vendor/rig-c-play@1.31.1/index.js 接入前端画布与统一时间轴。"
+}
