@@ -11,13 +11,14 @@
   const retry = panel.querySelector('button');
   let total = 1;
   let completed = 0;
+  let state = 'loading';
   let finished = false;
 
   function mount() {
     if (!document.body || finished) return;
     observer.disconnect();
     document.body.append(panel);
-    root.dataset.atlasLoadUi = actions.hidden ? 'loading' : 'failed';
+    root.dataset.atlasLoadUi = state;
   }
 
   const observer = new MutationObserver(mount);
@@ -32,33 +33,36 @@
     count.textContent = `${completed} / ${total} 项关键素材`;
   }
 
-  function fail(message) {
+  function report(next, message) {
     if (finished) return;
-    clearTimeout(timer);
+    state = next;
     status.textContent = message;
-    progress.hidden = true;
-    count.hidden = true;
+    progress.hidden = state === 'failed';
+    count.hidden = state === 'failed';
     actions.hidden = false;
-    if (panel.isConnected) root.dataset.atlasLoadUi = 'failed';
+    if (panel.isConnected) root.dataset.atlasLoadUi = state;
   }
 
-  const timer = setTimeout(() => fail('样例加载超时'), 20000);
+  function fail() {
+    clearTimeout(timer);
+    report('failed', '样例加载失败');
+  }
+
+  const timer = setTimeout(() => report('slow', '样例仍在加载'), 20000);
   retry.onclick = () => location.reload();
 
   function onError(event) {
     const target = event.target;
-    if (target === window || target instanceof HTMLScriptElement || target instanceof HTMLLinkElement && target.rel === 'stylesheet') {
-      fail('样例加载失败');
-    }
+    if (target === window || target instanceof HTMLScriptElement) fail();
   }
   window.addEventListener('error', onError, true);
 
   function track(promise) {
     total++;
-    if (actions.hidden) updateProgress();
+    if (state !== 'failed') updateProgress();
     return Promise.resolve(promise).then(result => {
       completed++;
-      if (actions.hidden) updateProgress();
+      if (state !== 'failed') updateProgress();
       return result;
     });
   }
@@ -74,7 +78,7 @@
       window.dispatchEvent(new Event('atlas-material-ready'));
       return result;
     });
-    startup.catch(() => fail('样例加载失败'));
+    startup.catch(fail);
     return startup;
   }
 

@@ -2,8 +2,8 @@ function loadTimers(onState, onTimeout) {
   const timers = [
     setTimeout(() => onState('loading'), 200),
     setTimeout(() => onState('slow'), 8000),
-    setTimeout(onTimeout, 30000),
   ];
+  if (onTimeout) timers.push(setTimeout(onTimeout, 30000));
   return () => timers.forEach(timer => clearTimeout(timer));
 }
 
@@ -70,6 +70,19 @@ export function retryVideo(video) {
   if (!assets?.state(video)?.switching) video.load();
 }
 
+export function syncBufferedVideo(video, time, duration) {
+  if (video.paused || video.seeking || video.readyState < HTMLMediaElement.HAVE_FUTURE_DATA) return;
+  const drift = Math.abs(time - video.currentTime % duration);
+  if (Math.min(drift, duration - drift) <= 0.15) return;
+  const buffered = video.buffered;
+  for (let i = 0; i < buffered.length; i++) {
+    if (buffered.start(i) <= time && time < buffered.end(i)) {
+      video.currentTime = time;
+      return;
+    }
+  }
+}
+
 const active = new WeakMap();
 
 export function load(element, src, { expectsUi = false, language = 'zh', onReady } = {}) {
@@ -114,10 +127,13 @@ export function load(element, src, { expectsUi = false, language = 'zh', onReady
     }
     const events = new AbortController();
     const finish = state => { clear(); report(state); };
-    const clear = loadTimers(report, () => finish('timeout'));
-    element.addEventListener('loadeddata', () => finish('ready'), { signal: events.signal });
+    const clear = loadTimers(report);
+    const ready = () => finish('ready');
+    element.addEventListener('loadeddata', ready, { signal: events.signal });
+    element.addEventListener('canplay', ready, { signal: events.signal });
     element.addEventListener('error', () => finish('failed'), { signal: events.signal });
     stop = () => { clear(); events.abort(); };
+    element.preload = 'auto';
     if (retrying) retryVideo(element);
     else if (window.AtlasAssets) window.AtlasAssets.attach(element, src);
     else element.src = src;

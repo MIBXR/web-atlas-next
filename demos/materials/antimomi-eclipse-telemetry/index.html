@@ -286,7 +286,7 @@
   </template>
 
   <script type="module">
-    import { load as loadEmbed } from '../../../site/runtime/embed-loading.js';
+    import { load as loadEmbed, syncBufferedVideo } from '../../../site/runtime/embed-loading.js';
     import { original, studies } from './demo/studies.js';
     import { syncTheme } from './demo/stage-theme.js';
     syncTheme();
@@ -340,8 +340,14 @@
     function syncPlayback() {
       const running = playing && !dragging;
       inspector?.setPlaying(running && mode !== 'original');
-      if (running && mode !== 'code' && video.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA) {
-        video.play().catch(() => {});
+      if (!video.hasAttribute('src') && (mode === 'original' || mode === 'pair' && inspector)) {
+        loadEmbed(video, 'demo/media/timeless-nascence-cycle.mp4');
+      }
+      const assets = window.AtlasAssets;
+      if (running && mode !== 'code' && video.hasAttribute('src')) {
+        (assets ? assets.play(video) : video.play()).catch(() => {});
+      } else if (assets) {
+        assets.pause(video);
       } else {
         video.pause();
       }
@@ -429,10 +435,7 @@
       inspector.onTick(seconds => {
         if (mode === 'original' || dragging || !playing) return;
         updateTime(seconds);
-        if (mode === 'pair' && !video.paused && !video.seeking && video.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA) {
-          const drift = Math.abs(time - video.currentTime % duration);
-          if (Math.min(drift, duration - drift) > 0.15) seekVideo();
-        }
+        if (mode === 'pair') syncBufferedVideo(video, time, duration);
       });
     }
 
@@ -456,11 +459,12 @@
     renderMode();
     loadEmbed(frame, replica ? 'demo/replicas/timeless-nascence-cycle/index.html' : 'demo/' + work.id + '/index.html?embed', { expectsUi: true, onReady: connectInspector });
     if (replica) {
-      video.addEventListener('loadedmetadata', seekVideo);
-      video.addEventListener('loadeddata', syncPlayback);
+      video.addEventListener('loadedmetadata', () => {
+        if (mode === 'original' || !playing) seekVideo();
+      });
+      video.addEventListener('canplay', syncPlayback);
       video.addEventListener('timeupdate', readVideoTime);
       video.poster = '../../../previews/materials/antimomi-eclipse-telemetry/timeless-nascence-cycle.jpg';
-      loadEmbed(video, 'demo/media/timeless-nascence-cycle.mp4');
     }
     document.documentElement.dataset.atlasLoadUi = 'ready';
     syncPlayback();

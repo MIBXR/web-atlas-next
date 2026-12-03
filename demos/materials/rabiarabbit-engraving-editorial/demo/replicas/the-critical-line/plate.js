@@ -312,7 +312,7 @@ const printPlate = (() => {
     c.fillRect(1881,378.5,240,330);
     for (let x=1880.5;x<2122;x+=16) line(c,x,378,x,710,'rgba(119,100,75,.12)',.7);
     for (let y=377.5;y<710;y+=16) line(c,1880,y,2122,y,'rgba(119,100,75,.12)',.7);
-    c.drawImage(copper,1881,379);
+    if (copper.complete && copper.naturalWidth) c.drawImage(copper,1881,379);
     line(c,1975,594.5,2122,594.5,'rgba(196,76,47,.83)',.85);
     ring(c,cx,cy,radius,'rgba(255,252,237,.75)',0,1,.95);
     c.font = '8px ' + mono;
@@ -329,7 +329,7 @@ const printPlate = (() => {
     }
     for (let x=907.5;x<1239;x+=16) line(c,x,741,x,922,'rgba(141,126,142,.11)',.8);
     for (let y=740.5;y<923;y+=16) line(c,908,y,1239,y,'rgba(141,126,142,.11)',.8);
-    c.drawImage(wood,909,742);
+    if (wood.complete && wood.naturalWidth) c.drawImage(wood,909,742);
     c.lineWidth = 1.25;
     c.strokeStyle = '#dab47f';
     c.strokeRect(907.7,740.7,331.5,181.8);
