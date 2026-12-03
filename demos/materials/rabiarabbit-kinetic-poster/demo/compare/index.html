@@ -1,10 +1,11 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-atlas-expects-load-ui>
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>六层动态海报 · 浅深双主题与双模型对照</title>
   <link rel="stylesheet" href="../../../../../site/runtime/demo-scrollbars.css" />
+  <link rel="stylesheet" href="../../../../../site/runtime/embed-loading.css" />
   <style>
     :root {
       color-scheme: light;
@@ -126,18 +127,19 @@
       <div class="pane">
         <figure>
           <figcaption id="left-caption"></figcaption>
-          <iframe id="left-frame"></iframe>
+          <div><iframe id="left-frame"></iframe></div>
         </figure>
       </div>
       <div class="pane">
         <figure>
           <figcaption id="right-caption"></figcaption>
-          <iframe id="right-frame"></iframe>
+          <div><iframe id="right-frame"></iframe></div>
         </figure>
       </div>
     </main>
   </div>
-  <script>
+  <script type="module">
+    import { load as loadEmbed } from '../../../../../site/runtime/embed-loading.js';
     if (window.parent !== window) {
       let parentRoot;
       try { parentRoot = window.parent.document.documentElement; } catch (error) {
@@ -182,12 +184,13 @@
       rightCaption.textContent = right.title;
       leftFrame.title = left.title;
       rightFrame.title = right.title;
-      leftFrame.src = left.src;
-      rightFrame.src = right.src;
+      loadEmbed(leftFrame, left.src, { expectsUi: true });
+      loadEmbed(rightFrame, right.src, { expectsUi: true });
     }
 
     buttons.forEach(b => b.addEventListener('click', () => showPair(b.dataset.pair)));
     showPair('astra');
+    document.documentElement.dataset.atlasLoadUi = 'ready';
   </script>
 </body>
 </html>

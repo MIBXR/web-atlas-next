@@ -3,7 +3,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { renderDetailNotes } from './detail-notes.mjs';
 import { loadPatterns, buildPatterns } from './build-patterns.mjs';
-import { loadMaterials, buildMaterials } from './build-materials.mjs';
+import { loadMaterials, buildMaterials, embedRuntimeFiles } from './build-materials.mjs';
 import { assertRepositoryLineEndings } from './check-line-endings.mjs';
 
 export const repository = 'https://github.com/MIBXR/web-atlas-next';
@@ -96,6 +96,7 @@ function makeBundle(root, entry, entryPath, patternIds = []) {
     ...walkFiles(root, `demos/cases/${entry.id}`),
     entryPath, ...documentPaths, entry.preview,
     ...sharedFiles,
+    ...embedRuntimeFiles(readFile(root, entry.demo)),
   ]);
   if (entry.referencePreview) paths.add(entry.referencePreview);
   const mobilePreview = `previews/cases/${entry.id}-mobile.jpg`;

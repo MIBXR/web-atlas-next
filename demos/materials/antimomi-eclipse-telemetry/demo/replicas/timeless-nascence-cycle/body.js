@@ -132,9 +132,7 @@ function bodyPlate(image,pixels,plate) {
 }
 
 export async function buildBody() {
-  const image = new Image();
-  image.src = new URL('./assets/character.png',import.meta.url).href;
-  await image.decode();
+  const image = await AtlasMaterialLoading.image(new URL('./assets/character.png', import.meta.url).href);
   const ctx=new OffscreenCanvas(image.width,image.height).getContext('2d');
   ctx.drawImage(image,0,0);
   const pixels=ctx.getImageData(0,0,image.width,image.height).data;

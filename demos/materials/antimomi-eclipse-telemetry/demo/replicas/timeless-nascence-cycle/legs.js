@@ -67,9 +67,7 @@ export function legJoints(phase,body) {
 }
 
 async function skin(leg) {
-  const image=new Image();
-  image.src=new URL('./assets/'+leg.file,import.meta.url).href;
-  await image.decode();
+  const image=await AtlasMaterialLoading.image(new URL('./assets/'+leg.file,import.meta.url).href);
   const canvas=new OffscreenCanvas(image.width,image.height);
   const ctx=canvas.getContext('2d');
   ctx.drawImage(image,0,0);

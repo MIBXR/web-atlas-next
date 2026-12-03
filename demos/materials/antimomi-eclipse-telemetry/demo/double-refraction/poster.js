@@ -269,7 +269,7 @@
   }
   function loop(now){if(baseTime==null)baseTime=now-time*1000;render((now-baseTime)/1000);raf=requestAnimationFrame(loop)}
   function setPlaying(value){playing=Boolean(value);cancelAnimationFrame(raf);baseTime=null;if(playing)raf=requestAnimationFrame(loop)}
-  const ready=GeminiPortrait.prepare().then(draw=>{
+  const ready=AtlasMaterialLoading.run(GeminiPortrait.prepare(),draw=>{
     paintPortrait=draw;render(time);document.documentElement.dataset.ready='yes';
     if(!params.has('t')&&!matchMedia('(prefers-reduced-motion: reduce)').matches)setPlaying(true);
     notify=window.installStudyInspector({

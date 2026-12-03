@@ -23,7 +23,7 @@ import { createCharacter } from './character.js';
     ...Object.fromEntries(layers.map(({ id }) => [id, true])),
   };
 
-  const character = createCharacter(elements.character, draw);
+  const character = createCharacter(elements.character);
   const ribbon = createRibbon(elements.ribbonBack, elements.ribbonFront);
   const backdropCanvas = document.createElement('canvas');
   backdropCanvas.width = ribbonCapture.width;
@@ -52,6 +52,7 @@ import { createCharacter } from './character.js';
   let playing = !still && !reducedMotion.matches;
   let startTime;
   let frameId;
+  let sceneReady = false;
 
   function wrap(value, period) {
     return value - period * Math.floor(value / period);
@@ -63,7 +64,8 @@ import { createCharacter } from './character.js';
   }
 
   async function loadRefractionArtwork() {
-    const css = Array.from(document.styleSheets[0].cssRules, rule => rule.cssText).join('\n');
+    const sheet = document.querySelector('link[href="style.css"]').sheet;
+    const css = Array.from(sheet.cssRules, rule => rule.cssText).join('\n');
     refractionArtwork = await Promise.all(paperLayers.map(async id => {
       const svg = elements[id].cloneNode(true);
       svg.removeAttribute('class');
@@ -292,7 +294,7 @@ import { createCharacter } from './character.js';
       if (playing === Boolean(value)) return;
       playing = Boolean(value);
       startTime = undefined;
-      if (playing) frameId = requestAnimationFrame(tick);
+      if (playing && sceneReady) frameId = requestAnimationFrame(tick);
       else cancelAnimationFrame(frameId);
     },
 
@@ -316,9 +318,11 @@ import { createCharacter } from './character.js';
   };
 
   resize();
-  loadRefractionArtwork();
   window.addEventListener('resize', resize);
   if (!still) reducedMotion.addEventListener('change', () => window.__atlasInspector.setPlaying(!reducedMotion.matches));
-  draw();
-  if (playing) frameId = requestAnimationFrame(tick);
+  AtlasMaterialLoading.run(Promise.all([character.ready, AtlasMaterialLoading.track(loadRefractionArtwork())]), () => {
+    draw();
+    sceneReady = true;
+    if (playing) frameId = requestAnimationFrame(tick);
+  });
 })();

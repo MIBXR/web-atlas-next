@@ -1,3 +1,5 @@
+import { load as loadEmbed } from '../../../../site/runtime/embed-loading.js';
+
 // Themes: the genre filter, the material line for the theme under the pointer, and the full picture in a dialog.
 (function () {
   const grid = document.querySelector('[data-th-grid]');
@@ -29,18 +31,15 @@
   };
   if ('ResizeObserver' in window) new ResizeObserver(fit).observe(frame);
   const dOpen = dlg.querySelector('[data-th-dlg-open]');
-  let from, cur;
+  let from, cur, disposePreview;
   const visible = () => [...grid.querySelectorAll('.th:not([hidden]) .th__link')];
   const fillDlg = (b) => {
     cur = b;
     dName.textContent = b.dataset.name;
     dMat.textContent = b.dataset.mat;
-    frame.classList.add('is-loading');
-    page.onload = () => frame.classList.remove('is-loading');
-    page.src = `themes/${b.dataset.slug}/`;
     page.title = `The page built in the ${b.dataset.name} theme`;
     dOpen.href = `themes/${b.dataset.slug}/`;
-
+    disposePreview = loadEmbed(page, dOpen.href, { language: 'en' });
   };
   const step = (k) => { const v = visible(); const n = v.indexOf(cur); fillDlg(v[(n + k + v.length) % v.length]); };
   grid.addEventListener('click', (e) => {
@@ -54,5 +53,5 @@
   dlg.addEventListener('keydown', (e) => { if (e.key === 'ArrowLeft') { e.preventDefault(); step(-1); } else if (e.key === 'ArrowRight') { e.preventDefault(); step(1); } });
   dlg.querySelector('[data-th-dlg-close]').addEventListener('click', () => dlg.close());
   dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); });
-  dlg.addEventListener('close', () => { const v = visible(); (v.includes(cur) ? cur : from).focus(); });
+  dlg.addEventListener('close', () => { disposePreview?.(); const v = visible(); (v.includes(cur) ? cur : from).focus(); });
 })();

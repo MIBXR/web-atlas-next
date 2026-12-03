@@ -154,7 +154,7 @@
   }
   async function start(){
     const canvas=q('figures');
-    const results=await Promise.all([createFigures(canvas),document.fonts.ready]);
+    const results=await Promise.all([createFigures(canvas),AtlasMaterialLoading.track(document.fonts.ready)]);
     figures=results[0];
     const resize=()=>{
       const box=canvas.getBoundingClientRect(),dpr=Math.min(devicePixelRatio,2.5);
@@ -173,5 +173,5 @@
       duration,aspect:'36 / 25',state:visible,redraw,setTime,setPlaying,getTime:()=>seconds,isPlaying:()=>running,
     });
   }
-  start();
+  AtlasMaterialLoading.run(start());
 })();

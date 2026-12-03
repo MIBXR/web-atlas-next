@@ -124,7 +124,7 @@ const inspector = {
 window.__atlasInspector = inspector;
 render(currentPhase);
 
-preparePose().then(() => {
+AtlasMaterialLoading.run(preparePose(), () => {
   characterReady = true;
   render(currentPhase);
   if (playing) {

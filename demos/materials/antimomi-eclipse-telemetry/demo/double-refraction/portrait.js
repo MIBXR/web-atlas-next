@@ -80,11 +80,7 @@ const GeminiPortrait = (() => {
       gl_FragColor=vec4(rgb,a*mix(parts.x,parts.y,stone));
     }`;
   async function prepare(){
-    async function decode(url){
-      const img=new Image();img.crossOrigin='anonymous';img.src=url;await img.decode();return img;
-    }
-    const path='assets/gemini.webp';
-    const img=await (window.AtlasAssets ? AtlasAssets.load(path,decode) : decode(path));
+    const img=await AtlasMaterialLoading.image('assets/gemini.webp');
     const mask=document.createElement('canvas');mask.width=width;mask.height=height;
     const m=mask.getContext('2d');
     // The upper and lower edges stop at the fingers touching the crystal.

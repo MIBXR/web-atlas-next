@@ -1,10 +1,11 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-atlas-expects-load-ui>
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>THE CRITICAL LINE（Claude 娘）</title>
   <link rel="stylesheet" href="../../../site/runtime/demo-scrollbars.css" />
+  <link rel="stylesheet" href="../../../site/runtime/embed-loading.css" />
   <style>
     :root {
       color-scheme: light;
@@ -224,13 +225,13 @@
         <div class="pane" id="original-pane" hidden>
           <figure class="poster">
             <figcaption>原作视频 · sleepy rabbit</figcaption>
-            <video loop muted playsinline></video>
+            <div><video loop muted playsinline></video></div>
           </figure>
         </div>
         <div class="pane" id="code-pane">
           <figure class="poster">
             <figcaption>代码复刻 · Astra 6.2</figcaption>
-            <iframe></iframe>
+            <div><iframe></iframe></div>
           </figure>
         </div>
       </main>
@@ -279,6 +280,7 @@
   </template>
 
   <script type="module">
+    import { load as loadEmbed } from '../../../site/runtime/embed-loading.js';
     const works = {
       'the-critical-line': {
         title: 'THE CRITICAL LINE（Claude 娘）',
@@ -398,13 +400,8 @@
     function syncPlayback() {
       const running = playing && !dragging;
       inspector?.setPlaying(running && mode !== 'original');
-      if (running && mode !== 'code') {
-        video.play().catch(error => {
-          if (error.name !== 'AbortError' && mode !== 'code') {
-            playing = false;
-            syncPlayback();
-          }
-        });
+      if (running && mode !== 'code' && video.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA) {
+        video.play().catch(() => {});
       } else {
         video.pause();
       }
@@ -475,16 +472,17 @@
     frame.title = work.title;
     modes.hidden = !work.replica;
     renderMode();
-    frame.addEventListener('load', connectInspector);
     stage.style.setProperty('--aspect', work.aspect);
-    frame.src = work.src;
+    loadEmbed(frame, work.src, { expectsUi: true, onReady: connectInspector });
 
     if (work.replica) {
       video.addEventListener('loadedmetadata', seekVideo);
+      video.addEventListener('loadeddata', syncPlayback);
       video.addEventListener('timeupdate', readVideoTime);
       video.poster = work.poster;
-      video.src = work.video;
+      loadEmbed(video, work.video);
     }
+    document.documentElement.dataset.atlasLoadUi = 'ready';
     syncPlayback();
 
     play.addEventListener('click', () => {

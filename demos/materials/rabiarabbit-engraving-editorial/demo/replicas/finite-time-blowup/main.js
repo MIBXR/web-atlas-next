@@ -249,7 +249,7 @@ const figure = document.getElementById('figure').getContext('2d');
 const lenses = document.getElementById('lenses').getContext('2d');
 const plates = document.getElementById('plates').getContext('2d');
 const stream = document.getElementById('stream').getContext('2d');
-const image = new Image();
+let image;
 const texture = grain();
 const paperSeed = grainState;
 let slabSeed;
@@ -357,8 +357,8 @@ window.__atlasInspector = {
 };
 
 redrawGround();
-image.src = 'assets/character.png';
-image.decode().then(() => {
+AtlasMaterialLoading.run(AtlasMaterialLoading.image('assets/character.png'), character => {
+  image = character;
   ready = true;
   redrawFigure();
   render();

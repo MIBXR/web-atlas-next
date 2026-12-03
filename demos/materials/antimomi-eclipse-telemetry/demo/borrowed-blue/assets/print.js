@@ -1,5 +1,5 @@
 "use strict";
-function playRecordedPrint() {
+async function playRecordedPrint() {
     const stage = document.querySelector("main");
     const video = stage.querySelector("video");
     const params = new URLSearchParams(location.search);
@@ -13,9 +13,26 @@ function playRecordedPrint() {
         if (fixed !== null || reduced) video.currentTime = fixed === null ? 8.45 : Math.max(0,Math.min(14,Number(fixed)||0));
         else video.play().catch(()=>{video.controls=!params.has("embed")});
     },{once:true});
+    const frame = new Promise((resolve, reject) => {
+        const listen = new AbortController();
+        const {signal} = listen;
+        function check() {
+            if (video.seeking || video.readyState < HTMLMediaElement.HAVE_CURRENT_DATA) return;
+            listen.abort();
+            resolve();
+        }
+        video.addEventListener("loadeddata", check, {signal});
+        video.addEventListener("seeked", check, {signal});
+        video.addEventListener("error", () => {
+            listen.abort();
+            reject(video.error);
+        }, {signal});
+    });
+    video.preload="auto";
     video.load();
+    await AtlasMaterialLoading.track(frame);
 }
-(async function () {
+const preparePrint = (async function () {
     const stage = document.querySelector("main");
     const canvas = stage.querySelector("canvas");
     const controls = stage.querySelector(".controls");
@@ -39,7 +56,7 @@ function playRecordedPrint() {
     state.checker = false;
     state.showMesh = false;
     const gl = canvas.getContext("webgl", {alpha:true, premultipliedAlpha:true, antialias:false, depth:false, stencil:false, preserveDrawingBuffer:true});
-    if (!gl) return playRecordedPrint();
+    if (!gl) throw new Error('WebGL unavailable');
     const vertex = "attribute vec2 position; varying vec2 point; void main(){ point=position*.5+.5; gl_Position=vec4(position,0.,1.); }";
     const program = gl.createProgram();
     function shader(type, source) {
@@ -65,7 +82,7 @@ function playRecordedPrint() {
     const layerFlags = gl.getUniformLocation(program,"visible[0]");
     const meshFlag = gl.getUniformLocation(program,"showMesh");
     await Promise.all(Array.from(document.querySelectorAll("img[data-texture]"),async (img,i)=>{
-        await img.decode();
+        await AtlasMaterialLoading.image(img);
         gl.activeTexture(gl.TEXTURE0+i);
         gl.bindTexture(gl.TEXTURE_2D,gl.createTexture());
         gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);
@@ -174,4 +191,5 @@ function playRecordedPrint() {
         return canvas;
     };
     stage.dataset.ready="true";
-}()).catch(playRecordedPrint);
+}());
+AtlasMaterialLoading.run(preparePrint.catch(playRecordedPrint));

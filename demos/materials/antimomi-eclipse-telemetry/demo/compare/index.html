@@ -1,10 +1,11 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-atlas-expects-load-ui>
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>七层双态海报 · 横向对照</title>
   <link rel="stylesheet" href="../../../../../site/runtime/demo-scrollbars.css">
+  <link rel="stylesheet" href="../../../../../site/runtime/embed-loading.css">
   <style>
     :root { color-scheme:light; --bg:#f7f7f5; --surface:white; --ink:#1a1a18; --line:#cdcdca; }
     :root[data-theme="dark"] { color-scheme:dark; --bg:#141414; --surface:#202020; --ink:#f0f0ee; --line:#42423e; }
@@ -36,10 +37,11 @@
   <template id="pane">
     <section class="pane">
       <label class="choice"><span></span><select></select></label>
-      <video loop muted playsinline controls></video>
+      <div><video loop muted playsinline controls></video></div>
     </section>
   </template>
   <script type="module">
+    import { load as loadEmbed } from '../../../../../site/runtime/embed-loading.js';
     import { original, studies } from '../studies.js';
     import { syncTheme } from '../stage-theme.js';
     syncTheme();
@@ -59,12 +61,12 @@
         const id = select.value;
         video.setAttribute('aria-label', select.selectedOptions[0].textContent);
         video.poster = '../../../../../previews/materials/antimomi-eclipse-telemetry/' + id + '.jpg';
-        video.src = '../media/' + id + '.mp4';
         video.autoplay = playing;
+        loadEmbed(video, '../media/' + id + '.mp4');
       }
+      document.querySelector('.pair').append(pane);
       load();
       select.addEventListener('change', load);
-      document.querySelector('.pair').append(pane);
       return { video, work: () => works.find(work => work.id === select.value) };
     });
     function seek(timeFor) {
@@ -82,9 +84,10 @@
       position.value = 0;
       for (const { video } of panes) {
         video.currentTime = 0;
-        video.play();
+        video.play().catch(() => {});
       }
     });
+    document.documentElement.dataset.atlasLoadUi = 'ready';
   </script>
 </body>
 </html>

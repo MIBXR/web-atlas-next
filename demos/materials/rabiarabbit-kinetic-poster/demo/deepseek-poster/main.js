@@ -129,9 +129,11 @@ window.__atlasInspector = {
 };
 
 if (fixedTime === null) reduce.addEventListener('change', () => setPlaying(!reduce.matches));
-import('./rig/character.js').then(({ createFigure }) => createFigure(figure)).then(draw => {
+AtlasMaterialLoading.run(Promise.all([
+  import('./rig/character.js').then(({ createFigure }) => createFigure(figure)),
+  AtlasMaterialLoading.image(chart),
+]), ([draw]) => {
   drawFigure = draw;
   if (playing) request = requestAnimationFrame(tick);
   render();
 });
-chart.addEventListener('load', render);

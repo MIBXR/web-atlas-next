@@ -180,6 +180,8 @@
     if (!hasStaticFrame) setPlaying(!event.matches);
   });
 
-  draw();
-  if (playing) frameRequest = requestAnimationFrame(tick);
+  AtlasMaterialLoading.run(AtlasMaterialLoading.image(hero), () => {
+    draw();
+    if (playing) frameRequest = requestAnimationFrame(tick);
+  });
 })();

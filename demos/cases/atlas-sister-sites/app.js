@@ -1,3 +1,5 @@
+import { load as loadEmbed } from '../../../site/runtime/embed-loading.js';
+
 (() => {
   'use strict';
   const root = document.documentElement;
@@ -200,12 +202,13 @@
   function studiesPage(doc) {
     const study=studies[doc];
     if(!study)throw new Error('未知原件：'+doc);
-    main.innerHTML=`<div class="studies-page"><header class="studies-heading"><h1>决策原件</h1><p class="studies-intro">当时用来比较方案的研究页面，按原样保留。</p>${decision('studies')}<div class="segmented studies-tabs" aria-label="选择决策原件">${Object.entries(studies).map(([id,item])=>`<button type="button" data-study="${id}" aria-pressed="${id===doc}">${item.title}</button>`).join('')}</div><div class="studies-caption"><p>${study.description}</p><a href="../../../docs.html?file=docs/cases/atlas-sister-sites.md#${doc}" target="_top">阅读这一节</a><a href="source/${study.file}" target="_blank" rel="noreferrer">新窗口打开原件</a></div></header><iframe class="study-frame" title="${study.title}研究原件" src="source/${study.file}" loading="lazy"></iframe></div>`;
+    main.innerHTML=`<div class="studies-page"><header class="studies-heading"><h1>决策原件</h1><p class="studies-intro">当时用来比较方案的研究页面，按原样保留。</p>${decision('studies')}<div class="segmented studies-tabs" aria-label="选择决策原件">${Object.entries(studies).map(([id,item])=>`<button type="button" data-study="${id}" aria-pressed="${id===doc}">${item.title}</button>`).join('')}</div><div class="studies-caption"><p>${study.description}</p><a href="../../../docs.html?file=docs/cases/atlas-sister-sites.md#${doc}" target="_top">阅读这一节</a><a href="source/${study.file}" target="_blank" rel="noreferrer">新窗口打开原件</a></div></header><div><iframe class="study-frame" title="${study.title}研究原件" loading="lazy"></iframe></div></div>`;
     const container=document.querySelector('.studies-page');
     const heading=document.querySelector('.studies-heading');
     const observer=new ResizeObserver(()=>container.style.setProperty('--studies-heading-height',heading.getBoundingClientRect().height+'px'));
     observer.observe(heading);
-    disposePage=()=>observer.disconnect();
+    const disposeFrame=loadEmbed(container.querySelector('.study-frame'),'source/'+study.file);
+    disposePage=()=>{observer.disconnect();disposeFrame();};
   }
   function updatePage() {
     disposePage();disposePage=()=>{};

@@ -1,4 +1,5 @@
-import { loadModel, RigPlayer } from '../../../../rig-c-skill/vendor/rig-c-play@1.31.1/index.js';
+import { RigPlayer } from '../../../../rig-c-skill/vendor/rig-c-play@1.31.1/index.js';
+import { loadPosterRig } from '../../poster-rig.js';
 
 export function wireframe(ctx, frame) {
   ctx.beginPath();
@@ -47,10 +48,7 @@ export function skeleton(ctx, player, bones) {
 }
 
 export async function loadRig() {
-  const assets = await loadModel({
-    modelUrl: new URL('../assets/skeleton.model.json', import.meta.url).href,
-    regions: 'none', setsUrl: null,
-  });
+  const assets = await loadPosterRig(new URL('../assets/skeleton.model.json', import.meta.url).href);
   const player = new RigPlayer(document.createElement('div'), assets, { mode: 'canvas' });
   const stage = assets.stage;
   const renderer = player.renderer;

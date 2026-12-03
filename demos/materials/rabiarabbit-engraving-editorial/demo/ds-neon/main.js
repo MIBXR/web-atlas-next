@@ -85,7 +85,7 @@
 
   const reducedMotionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
 
-  const heroImg = new Image();
+  let heroImg;
   let heroReady = false;
   let rimLightCanvas = null;
   let copperplateCanvas = null;
@@ -1557,12 +1557,12 @@
   buildHaloTicks();
   initCanvases();
 
-  heroImg.onload = () => {
+  AtlasMaterialLoading.run(AtlasMaterialLoading.image('./assets/deepseek-hero.png'), image => {
+    heroImg = image;
     buildHeroDerivedMaps();
     heroReady = true;
     render();
     if (playing) frame = requestAnimationFrame(tick);
-  };
-  heroImg.src = "./assets/deepseek-hero.png";
+  });
   render();
 })();

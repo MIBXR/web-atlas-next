@@ -141,7 +141,7 @@ window.__atlasInspector = {
 
 printPlate.prepare(paper);
 printPlate.background(paper, state);
-window.addEventListener('load', () => {
+AtlasMaterialLoading.run(AtlasMaterialLoading.image(character), () => {
   lighting = portraitLighting(character);
   redrawOverlay();
   render();
