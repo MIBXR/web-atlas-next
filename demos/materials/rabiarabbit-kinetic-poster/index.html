@@ -275,7 +275,7 @@
   </template>
 
   <script type="module">
-    import { load as loadEmbed, syncBufferedVideo } from '../../../site/runtime/embed-loading.js';
+    import { followVideoFrames, load as loadEmbed } from '../../../site/runtime/embed-loading.js';
     if (window.parent !== window) {
       let parentRoot;
       try { parentRoot = window.parent.document.documentElement; } catch (error) {
@@ -349,23 +349,27 @@
     }
 
     function seekVideo() {
-      if (video.readyState) video.currentTime = time;
+      if (!video.readyState) return;
+      const target = Math.min(time, video.duration);
+      if (video.currentTime !== target) video.currentTime = target;
     }
 
     function seekTo(seconds) {
       updateTime(seconds);
-      if (mode !== 'original') inspector?.setTime(time);
-      if (mode !== 'code') seekVideo();
+      if (mode === 'code') inspector?.setTime(time);
+      else seekVideo();
     }
 
+    const showOriginal = () => mode === 'original' || mode === 'pair' && Boolean(inspector);
+    const shouldPlayVideo = () => playing && !dragging && showOriginal();
+
     function syncPlayback() {
-      const running = playing && !dragging;
-      inspector?.setPlaying(running && mode !== 'original');
-      if (!video.hasAttribute('src') && (mode === 'original' || mode === 'pair' && inspector)) {
-        loadEmbed(video, work.video);
+      inspector?.setPlaying(playing && !dragging && mode === 'code');
+      if (!video.hasAttribute('src') && showOriginal()) {
+        loadEmbed(video, work.video, { shouldPlay: shouldPlayVideo });
       }
       const assets = window.AtlasAssets;
-      if (running && mode !== 'code' && video.hasAttribute('src')) {
+      if (shouldPlayVideo() && video.hasAttribute('src')) {
         (assets ? assets.play(video) : video.play()).catch(() => {});
       } else if (assets) {
         assets.pause(video);
@@ -375,10 +379,11 @@
       play.textContent = playing ? '暂停' : '播放';
     }
 
-    function readVideoTime() {
-      if (mode === 'original' && playing && !dragging && video.readyState && !video.seeking) {
-        updateTime(video.currentTime % duration);
-      }
+    function showVideoFrame(seconds) {
+      if (mode === 'code' || video.seeking || video.readyState < HTMLMediaElement.HAVE_CURRENT_DATA) return;
+      const position = Math.min(seconds, duration);
+      if (mode === 'pair') inspector?.setTime(position);
+      if (!dragging) updateTime(position);
     }
 
     function renderMode() {
@@ -390,10 +395,16 @@
 
     function switchMode(nextMode) {
       if (mode === nextMode) return;
-      readVideoTime();
+      const previousMode = mode;
       mode = nextMode;
       renderMode();
-      seekTo(time);
+      if (mode === 'code') inspector?.setTime(time);
+      else if (previousMode === 'code') {
+        if (mode === 'pair' && video.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA) {
+          inspector?.setTime(Math.min(video.currentTime, duration));
+        }
+        seekVideo();
+      } else if (mode === 'pair') showVideoFrame(video.currentTime);
       syncPlayback();
     }
 
@@ -432,9 +443,7 @@
       syncChecks();
       syncPlayback();
       inspector.onTick(seconds => {
-        if (mode === 'original' || dragging || !playing) return;
-        updateTime(seconds);
-        if (mode === 'pair') syncBufferedVideo(video, time, duration);
+        if (mode === 'code' && !dragging && playing) updateTime(seconds);
       });
     }
 
@@ -443,26 +452,25 @@
     frame.title = work.title;
     modes.hidden = !work.replica;
     renderMode();
-    loadEmbed(frame, work.code, { expectsUi: true, onReady: connectInspector });
+    const codeUrl = new URL(work.code, location.href);
+    if (work.replica) codeUrl.searchParams.set('t', String(time));
+    loadEmbed(frame, codeUrl, { expectsUi: true, onReady: connectInspector });
 
     if (work.replica) {
       video.addEventListener('loadedmetadata', () => {
-        if (mode === 'original' || !playing) seekVideo();
+        if (mode !== 'code') seekVideo();
       });
-      video.addEventListener('canplay', syncPlayback);
-      video.addEventListener('timeupdate', readVideoTime);
+      followVideoFrames(video, showVideoFrame);
       video.poster = work.poster;
     }
     document.documentElement.dataset.atlasLoadUi = 'ready';
     syncPlayback();
 
     play.addEventListener('click', () => {
-      readVideoTime();
       playing = !playing;
       syncPlayback();
     });
     seek.addEventListener('pointerdown', () => {
-      readVideoTime();
       dragging = true;
       syncPlayback();
     });
