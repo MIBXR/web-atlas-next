@@ -2,8 +2,8 @@ function loadTimers(onState, onTimeout) {
   const timers = [
     setTimeout(() => onState('loading'), 200),
     setTimeout(() => onState('slow'), 8000),
-    setTimeout(onTimeout, 30000),
   ];
+  if (onTimeout) timers.push(setTimeout(onTimeout, 30000));
   return () => timers.forEach(timer => clearTimeout(timer));
 }
 
@@ -70,9 +70,23 @@ export function retryVideo(video) {
   if (!assets?.state(video)?.switching) video.load();
 }
 
+export function followVideoFrames(video, onFrame) {
+  const current = () => onFrame(video.currentTime);
+  video.addEventListener('seeked', current);
+  if (video.requestVideoFrameCallback) {
+    const present = (_, { mediaTime }) => {
+      video.requestVideoFrameCallback(present);
+      onFrame(mediaTime);
+    };
+    video.requestVideoFrameCallback(present);
+  } else {
+    video.addEventListener('timeupdate', current);
+  }
+}
+
 const active = new WeakMap();
 
-export function load(element, src, { expectsUi = false, language = 'zh', onReady } = {}) {
+export function load(element, src, { expectsUi = false, language = 'zh', onReady, shouldPlay } = {}) {
   active.get(element)?.();
   const isFrame = element instanceof HTMLIFrameElement;
   const host = element.parentElement;
@@ -89,19 +103,24 @@ export function load(element, src, { expectsUi = false, language = 'zh', onReady
   const subject = isFrame ? '预览' : '视频';
   const messages = language === 'en' ? {
     loading: 'Loading preview…', slow: 'The preview is still loading.', failed: 'Preview could not load.', timeout: 'The preview is taking too long to load.',
+    buffering: 'Buffering…', 'buffering-slow': 'Still buffering…',
   } : {
-    loading: isFrame ? '正在载入预览…' : '正在载入视频首帧…', slow: `${subject}仍在载入`, failed: `${subject}未能载入`, timeout: `${subject}载入超时`,
+    loading: isFrame ? '正在载入预览…' : shouldPlay ? '正在载入原作…' : '正在载入视频首帧…',
+    slow: `${subject}仍在载入`, failed: `${subject}未能载入`, timeout: `${subject}载入超时`,
+    buffering: '正在缓冲视频…', 'buffering-slow': '视频仍在缓冲',
   };
   host.append(overlay);
 
   function report(state) {
     const ready = state === 'ready';
-    element.inert = !ready;
+    const buffering = state === 'buffering' || state === 'buffering-slow';
+    element.inert = !ready && !buffering;
     overlay.hidden = ready;
+    overlay.toggleAttribute('data-buffering', buffering);
     if (ready) return;
     status.textContent = messages[state];
     track.hidden = state === 'failed' || state === 'timeout';
-    actions.hidden = state === 'loading';
+    actions.hidden = state === 'loading' || state === 'buffering';
   }
 
   let stop, observer;
@@ -113,13 +132,49 @@ export function load(element, src, { expectsUi = false, language = 'zh', onReady
       return;
     }
     const events = new AbortController();
-    const finish = state => { clear(); report(state); };
-    const clear = loadTimers(report, () => finish('timeout'));
-    element.addEventListener('loadeddata', () => finish('ready'), { signal: events.signal });
-    element.addEventListener('error', () => finish('failed'), { signal: events.signal });
-    stop = () => { clear(); events.abort(); };
-    if (retrying) retryVideo(element);
-    else if (window.AtlasAssets) window.AtlasAssets.attach(element, src);
+    const { signal } = events;
+    let clear, hasFrame = false;
+    const finish = state => {
+      clear?.();
+      clear = undefined;
+      if (state === 'ready') hasFrame = true;
+      report(state);
+    };
+    const wait = () => {
+      if (clear) return;
+      clear = loadTimers(state => {
+        const buffering = hasFrame && (shouldPlay?.() || element.seeking);
+        report(buffering ? (state === 'slow' ? 'buffering-slow' : 'buffering') : state);
+      });
+    };
+    const frameReady = () => {
+      if (!shouldPlay || (!element.error && !shouldPlay() && !element.seeking && element.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA)) finish('ready');
+    };
+    element.addEventListener('loadeddata', frameReady, { signal });
+    element.addEventListener('canplay', frameReady, { signal });
+    element.addEventListener('error', () => finish('failed'), { signal });
+    if (shouldPlay) {
+      const playbackWait = () => { if (!element.error && shouldPlay()) wait(); };
+      element.addEventListener('play', playbackWait, { signal });
+      element.addEventListener('waiting', playbackWait, { signal });
+      element.addEventListener('playing', () => {
+        if (!shouldPlay() || element.paused || element.error) return;
+        finish('ready');
+      }, { signal });
+      element.addEventListener('pause', frameReady, { signal });
+      element.addEventListener('seeking', () => {
+        if (!element.error && element.readyState < HTMLMediaElement.HAVE_CURRENT_DATA) wait();
+      }, { signal });
+      element.addEventListener('seeked', frameReady, { signal });
+    }
+    wait();
+    stop = () => { clear?.(); events.abort(); };
+    element.preload = 'auto';
+    const assets = window.AtlasAssets;
+    if (retrying) {
+      retryVideo(element);
+      if (shouldPlay?.()) (assets ? assets.play(element) : element.play()).catch(() => {});
+    } else if (assets) assets.attach(element, src);
     else element.src = src;
   }
 

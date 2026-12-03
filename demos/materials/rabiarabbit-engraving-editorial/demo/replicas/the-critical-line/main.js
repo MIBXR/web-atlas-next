@@ -141,6 +141,13 @@ window.__atlasInspector = {
 
 printPlate.prepare(paper);
 printPlate.background(paper, state);
+for (const engraving of [copper, wood]) {
+  engraving.addEventListener('load', () => {
+    if (!lighting) return;
+    redrawOverlay();
+    render();
+  });
+}
 AtlasMaterialLoading.run(AtlasMaterialLoading.image(character), () => {
   lighting = portraitLighting(character);
   redrawOverlay();
