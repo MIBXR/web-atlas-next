@@ -15,6 +15,10 @@
 html, body { margin: 0; }
 /* 页面只有一个滚动容器：文档本身。横向一律裁掉，不出现横向滚动条。 */
 html { scrollbar-gutter: stable; }
+/* 文档的滚动条槽已预留空间，Radix 锁定滚动时无需再补右外边距。 */
+@supports (scrollbar-gutter: stable) {
+  html:not(:has(.lab-embed)) > body[data-scroll-locked] { margin-right: 0 !important; }
+}
 #root { overflow-x: clip; }
 /* 全站细滚动条：平时很淡，和界面同色系。 */
 * { scrollbar-width: thin; scrollbar-color: color-mix(in oklab, var(--foreground) 22%, transparent) transparent; }

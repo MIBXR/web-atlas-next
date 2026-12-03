@@ -454,26 +454,19 @@ function VigilCompare({ item }: { item: L }) {
 function Gallery({ e }: { e: Entry }) {
   const { data } = useAtlas();
   const images = e.gallery as L[];
-  const [index, setIndex] = useState(0);
+  const [opening, setOpening] = useState({ index: 0, key: 0 });
   const [open, setOpen] = useState(false);
-  const [settled, setSettled] = useState(false);
   const [comparison, setComparison] = useState<L | null>(null);
   const carousel = useRef<HTMLDivElement>(null);
   const kinds = [...new Set(images.map(g => g.kind))];
-  // Dialog 缩放结束后重新测量 Carousel，使用最终画幅定位图片。
-  const galleryAnimation = { onAnimationComplete: () => {
-    if (!open || settled) return;
-    setSettled(true);
-    requestAnimationFrame(() => carousel.current?.querySelector<HTMLElement>('[role="group"]')?.focus({ preventScroll: true }));
-  } };
   return (
     <>
       <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent {...galleryAnimation} title="素材画廊" description={e.title} className="gallery-dialog" onOpenAutoFocus={event => { event.preventDefault(); carousel.current?.querySelector<HTMLElement>('[role="group"]')?.focus({ preventScroll: true }); }}>
+        <DialogContent title="素材画廊" description={e.title} className="gallery-dialog" onOpenAutoFocus={event => { event.preventDefault(); carousel.current?.querySelector<HTMLElement>('[role="group"]')?.focus({ preventScroll: true }); }}>
           <div ref={carousel} className="gallery-content">
-            <Carousel key={settled ? "ready" : "opening"} label={`${e.title}画廊`} className="gallery-carousel" index={index} onIndexChange={setIndex} slideSize="100cqw" slideLabel={(i, count) => `第 ${i + 1} 张，共 ${count} 张`}>
+            <Carousel key={opening.key} label={`${e.title}画廊`} className="gallery-carousel" defaultIndex={opening.index} onIndexChange={index => setOpening(previous => ({ ...previous, index }))} slideSize="100cqw" slideLabel={(i, count) => `第 ${i + 1} 张，共 ${count} 张`}>
               {images.map((image, i) => <figure key={image.path}>
-                <DetailImage src={image.path} alt={image.caption} label="图片" lazy active={i === index} />
+                <DetailImage src={image.path} alt={image.caption} label="图片" lazy active={i === opening.index} />
                 <figcaption>
                   <p>{image.caption}</p>
                   <div className="gallery-modal-links">
@@ -499,7 +492,7 @@ function Gallery({ e }: { e: Entry }) {
           <ul className="gallery" style={{ ["--ratio" as string]: e.galleryRatio ?? "4/3", ["--fit" as string]: e.galleryFit ?? "cover" }}>
             {images.filter(g => g.kind === k).map(g => (
               <li key={g.path}>
-                <a href={g.path} target="_blank" rel="noopener" onClick={event => { event.preventDefault(); setIndex(images.indexOf(g)); setSettled(false); setOpen(true); }}><img src={g.path} alt={g.caption} loading="lazy" /></a>
+                <a href={g.path} target="_blank" rel="noopener" onClick={event => { event.preventDefault(); setOpening(previous => ({ index: images.indexOf(g), key: previous.key + 1 })); setOpen(true); }}><img src={g.path} alt={g.caption} loading="lazy" /></a>
                 <p>{g.caption}</p>
                 <div className="gallery-actions">
                   {g.compare ? <Button variant="ghost" size="sm"  onClick={() => setComparison(g)}><Columns2 aria-hidden="true" /> 原作与复刻</Button> : null}
