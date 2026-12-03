@@ -1,6 +1,7 @@
 import { Button } from "@/registry/components/button/button";
 import { LinkButton } from "@/ui/LinkButton";
 import { useEffect, useMemo, useRef, useState } from "react";
+import type { RefObject } from "react";
 import Badge from "@/registry/components/badge/badge";
 import { Carousel } from "@/registry/components/carousel/carousel";
 import { Dialog, DialogContent } from "@/registry/components/dialog/dialog";
@@ -11,10 +12,11 @@ import { StageToolbar } from "@/ui/StageToolbar";
 import { href, navigate, useRoute, withParams } from "@/core/router";
 import { openText, TEXT_FILE } from "@/core/open-text";
 import type { Entry } from "@/core/types";
+import { retryVideo as reloadVideo } from "@/runtime/embed-loading.js";
 import { Bullets, CodeLine, DocLinks, EntryLinks, has, SourceList, useEvidenceLabel, KV, Palette, ParamTable, PromptBlock, Prose, RelatedEntries, Section, Sources } from "@/ui/blocks";
 import { DetailLayout, GalleryStage } from "@/ui/DetailPage";
 import { byId, useAtlas } from "@/ui/context";
-import { DemoFrame, useLocator, ViewportControl, type Focus, type Viewport } from "./stage";
+import { DemoFrame, StageLoadNotice, useLocator, ViewportControl, type Focus, type Viewport } from "./stage";
 
 type L = Record<string, any>;
 /** labels.json 没有收录、但页面上会直接显示的枚举值。 */
@@ -26,6 +28,55 @@ function useViewport(fallback: Viewport) {
   const v = route.params.get("view") as Viewport | null;
   const value: Viewport = v === "fit" || v === "wide" || v === "mobile" ? v : fallback;
   return [value, (next: Viewport) => navigate(withParams(route, { view: next === fallback ? null : next }), { replace: true })] as const;
+}
+
+type MediaStatus = "pending" | "loading" | "buffering" | "slow" | "failed" | "ready";
+
+function useMediaStatus(active = true) {
+  const [status, setStatus] = useState<MediaStatus>("pending");
+  useEffect(() => {
+    if (!active || (status !== "pending" && status !== "loading" && status !== "buffering")) return;
+    const timer = window.setTimeout(() => setStatus(current => {
+      if (current !== status) return current;
+      return status === "pending" ? "loading" : "slow";
+    }), status === "pending" ? 200 : 8000);
+    return () => window.clearTimeout(timer);
+  }, [active, status]);
+  return [status, setStatus] as const;
+}
+
+function MediaNotice({ status, label, onRetry }: { status: MediaStatus; label: string; onRetry: () => void }) {
+  if (status === "pending" || status === "ready" || status === "buffering") return null;
+  const message = status === "failed" ? `${label}未能载入` : status === "slow" ? `${label}仍在载入` : `正在载入${label}`;
+  return <StageLoadNotice message={message} pending={status !== "failed"} onRetry={status !== "loading" ? onRetry : undefined} />;
+}
+
+function assetRuntime() {
+  return (window as Window & { AtlasAssets?: {
+    resolve: (url: string) => string;
+    retry: (node: HTMLElement) => void;
+  } }).AtlasAssets;
+}
+
+function DetailImage({ src, alt, label, className, lazy, active = true }: {
+  src: string; alt: string; label: string; className?: string; lazy?: boolean; active?: boolean;
+}) {
+  const image = useRef<HTMLImageElement>(null);
+  const [attempt, setAttempt] = useState(0);
+  const [status, setStatus] = useMediaStatus(active);
+  const source = useMemo(() => assetRuntime()?.resolve(src) ?? src, [src, attempt]);
+  function retry() {
+    const img = image.current!;
+    const failed = img.complete && !img.naturalWidth;
+    setStatus("pending");
+    assetRuntime()?.retry(img);
+    if (!failed || (img.complete && !img.naturalWidth)) setAttempt(n => n + 1);
+  }
+  return <div className={className ? `detail-media ${className}` : "detail-media"}>
+    <img key={attempt} ref={image} src={source} alt={alt} loading={lazy ? "lazy" : undefined}
+      onLoad={() => setStatus("ready")} onError={() => setStatus("failed")} />
+    {active ? <MediaNotice status={status} label={label} onRetry={retry} /> : null}
+  </div>;
 }
 
 /* ---------- 案例 ---------- */
@@ -46,7 +97,7 @@ function CaseStage({ e }: { e: Entry }) {
         {compare ? (
           <figure className="reference-shot">
             <figcaption>原站截图{e.capturedAt ? ` · ${e.capturedAt}` : ""}</figcaption>
-            <div className="reference-scroll"><img src={e.referencePreview} alt={`${e.title} 原站截图`} /></div>
+            <DetailImage key={e.referencePreview} className="reference-scroll" src={e.referencePreview} alt={`${e.title} 原站截图`} label="原站截图" />
             {e.referencePreviewNote ? <p className="muted">{e.referencePreviewNote}</p> : null}
           </figure>
         ) : null}
@@ -290,48 +341,111 @@ function MaterialStage({ e }: { e: Entry }) {
   );
 }
 
-/** 0010-vigil 的原作视频与 WebGL 复刻对照：复刻画面的时间跟随视频 currentTime。 */
-function VigilCompare({ item }: { item: L }) {
-  const video = useRef<HTMLVideoElement>(null);
+function VigilCanvas({ pieceId, isImage, video, attempt, onRetry }: {
+  pieceId: string; isImage: boolean; video: RefObject<HTMLVideoElement | null>; attempt: number; onRetry: () => void;
+}) {
   const canvas = useRef<HTMLCanvasElement>(null);
-  const isImage = /\.(?:jpe?g|png|webp|avif|gif)$/i.test(item.compare.original);
-  const [muted, setMuted] = useState(true);
-  const [aspectRatio, setAspectRatio] = useState<number>();
+  const [status, setStatus] = useMediaStatus();
   useEffect(() => {
+    const current = canvas.current!;
     let raf = 0, alive = true;
+    let release: (() => void) | undefined;
     const base = "demos/materials/0010-vigil/demo/";
-    const load = (p: string) => import(/* @vite-ignore */ new URL(base + p, location.href).href);
+    const load = (file: string) => {
+      const url = new URL(base + file, location.href);
+      if (attempt) url.searchParams.set("retry", String(attempt));
+      return import(/* @vite-ignore */ url.href);
+    };
+    const fail = () => {
+      if (!alive) return;
+      cancelAnimationFrame(raf);
+      setStatus("failed");
+    };
+    const contextLost = () => { release = undefined; fail(); };
+    current.addEventListener("webglcontextlost", contextLost);
     Promise.all([load("renderer.js"), load("pieces.js")]).then(([r, p]) => {
-      if (!alive || !canvas.current) return;
-      const piece = p.pieces.find((x: L) => x.id === item.compare.piece);
-      if (!piece) return;
-      canvas.current.width = piece.originalWidth;
-      canvas.current.height = piece.originalHeight;
-      setAspectRatio(piece.originalWidth / piece.originalHeight);
+      if (!alive) return;
+      const piece = p.pieces.find((x: L) => x.id === pieceId);
+      if (!piece) { fail(); return; }
+      current.width = piece.originalWidth;
+      current.height = piece.originalHeight;
+      release = () => r.releaseRenderer(current);
       const still = isImage || matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const paint = () => r.renderPiece(current, piece, still ? 0 : video.current?.currentTime ?? 0);
+      paint();
+      setStatus("ready");
       const draw = () => {
-        if (!alive || !canvas.current) return;
-        r.renderPiece(canvas.current, piece, still ? 0 : video.current?.currentTime ?? 0);
+        paint();
         raf = requestAnimationFrame(draw);
       };
-      draw();
-    });
-    const c = canvas.current, v = video.current;
+      if (!still) raf = requestAnimationFrame(draw);
+    }).catch(fail);
     return () => {
       alive = false;
       cancelAnimationFrame(raf);
-      if (v) { v.pause(); v.removeAttribute("src"); v.load(); }
-      load("renderer.js").then(r => c && r.releaseRenderer(c));
+      current.removeEventListener("webglcontextlost", contextLost);
+      release?.();
     };
-  }, [item, isImage]);
+  }, [pieceId, isImage, video, attempt, setStatus]);
+  return <div className="detail-media">
+    <canvas ref={canvas} />
+    <MediaNotice status={status} label="WebGL 复刻" onRetry={onRetry} />
+  </div>;
+}
+
+/** 0010-vigil 的原作视频与 WebGL 复刻对照：复刻画面的时间跟随视频 currentTime。 */
+function VigilCompare({ item }: { item: L }) {
+  const video = useRef<HTMLVideoElement>(null);
+  const retryTime = useRef(0);
+  const original: string = item.compare.original;
+  const isImage = /\.(?:jpe?g|png|webp|avif|gif)$/i.test(original);
+  const source = useMemo(() => assetRuntime()?.resolve(original) ?? original, [original]);
+  const [muted, setMuted] = useState(true);
+  const [renderAttempt, setRenderAttempt] = useState(0);
+  const [videoStatus, setVideoStatus] = useMediaStatus(!isImage);
+  useEffect(() => {
+    const current = video.current;
+    return () => {
+      if (!current) return;
+      current.pause();
+      current.removeAttribute("src");
+      current.load();
+    };
+  }, [isImage]);
+  function retryVideo() {
+    const current = video.current!;
+    retryTime.current = current.currentTime || retryTime.current;
+    setVideoStatus("pending");
+    reloadVideo(current);
+  }
   return (
     <div className="vigil-compare">
       {!isImage && item.compare.sound ? <div className="vigil-sound">
         <Button variant="secondary" size="sm"  aria-label={muted ? "打开原作声音" : "静音"} onClick={() => setMuted(!muted)}>{muted ? <VolumeX /> : <Volume2 />}</Button>
       </div> : null}
       <div className="vigil-pair">
-        <figure><figcaption>原作</figcaption>{isImage ? <img src={item.compare.original} alt={item.caption} style={{ aspectRatio }} /> : <video ref={video} style={{ aspectRatio }} src={item.compare.original} autoPlay loop muted={muted} playsInline />}</figure>
-        <figure><figcaption>WebGL 复刻</figcaption><canvas ref={canvas} style={{ aspectRatio }} /></figure>
+        <figure>
+          <figcaption>原作</figcaption>
+          {isImage ? <DetailImage src={original} alt={item.caption} label="原作图片" /> : <div className="detail-media">
+            <video ref={video} src={source} autoPlay loop muted={muted} playsInline
+              onLoadedMetadata={event => {
+                const current = event.currentTarget;
+                if (retryTime.current && retryTime.current < current.duration) current.currentTime = retryTime.current;
+                retryTime.current = 0;
+              }}
+              onLoadedData={() => setVideoStatus("ready")}
+              onCanPlay={() => setVideoStatus("ready")}
+              onPlaying={() => setVideoStatus("ready")}
+              onWaiting={() => setVideoStatus(status => status === "ready" ? "buffering" : status)}
+              onError={() => setVideoStatus("failed")} />
+            <MediaNotice status={videoStatus} label="原作视频" onRetry={retryVideo} />
+          </div>}
+        </figure>
+        <figure>
+          <figcaption>WebGL 复刻</figcaption>
+          <VigilCanvas key={renderAttempt} pieceId={item.compare.piece} isImage={isImage} video={video}
+            attempt={renderAttempt} onRetry={() => setRenderAttempt(Date.now())} />
+        </figure>
       </div>
     </div>
   );
@@ -350,9 +464,9 @@ function Gallery({ e }: { e: Entry }) {
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent title="素材画廊" description={e.title} className="gallery-dialog" onOpenAutoFocus={event => { event.preventDefault(); carousel.current?.querySelector<HTMLElement>('[role="group"]')?.focus({ preventScroll: true }); }}>
           <div ref={carousel} className="gallery-content">
-            <Carousel key={opening.key} label={`${e.title}画廊`} className="gallery-carousel" defaultIndex={opening.index} slideSize="100cqw" slideLabel={(i, count) => `第 ${i + 1} 张，共 ${count} 张`}>
-              {images.map(image => <figure key={image.path}>
-                <img src={image.path} alt={image.caption} loading="lazy" />
+            <Carousel key={opening.key} label={`${e.title}画廊`} className="gallery-carousel" defaultIndex={opening.index} onIndexChange={index => setOpening(previous => ({ ...previous, index }))} slideSize="100cqw" slideLabel={(i, count) => `第 ${i + 1} 张，共 ${count} 张`}>
+              {images.map((image, i) => <figure key={image.path}>
+                <DetailImage src={image.path} alt={image.caption} label="图片" lazy active={i === opening.index} />
                 <figcaption>
                   <p>{image.caption}</p>
                   <div className="gallery-modal-links">

@@ -286,7 +286,7 @@ import { character } from './character.js';
   syncLayers();
   poster.classList.add('is-ready');
   render();
-  character.ready.then(() => {
+  AtlasMaterialLoading.run(character.ready, () => {
     figureReady = true;
     render();
     queueFrame();

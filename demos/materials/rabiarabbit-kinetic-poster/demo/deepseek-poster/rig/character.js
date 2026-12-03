@@ -1,4 +1,5 @@
-import {loadModel, RigPlayer} from '../../../../rig-c-skill/vendor/rig-c-play@1.31.1/index.js';
+import { RigPlayer } from '../../../../rig-c-skill/vendor/rig-c-play@1.31.1/index.js';
+import { loadPosterRig } from '../../poster-rig.js';
 
 // The 768px rig covers the 1376px source padded by 56px at the top.
 // The original poster cropped 32px on either axis before placing it at (220,159).
@@ -7,11 +8,7 @@ const left = 220 - 32 * .63;
 const top = 159 - (56 + 32) * .63;
 
 export async function createFigure(canvas) {
-  const assets = await loadModel({
-    modelUrl: new URL('../assets/skeleton.model.json', import.meta.url).href,
-    setsUrl: null,
-    regions: 'none'
-  });
+  const assets = await loadPosterRig(new URL('../assets/skeleton.model.json', import.meta.url).href);
   const player = new RigPlayer(document.createElement('div'), assets, {mode: 'canvas', seekStep: 6});
   const stage = assets.stage;
   const width = stage.width * scale, height = stage.height * scale;

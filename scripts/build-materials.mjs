@@ -124,6 +124,12 @@ export function loadMaterials({ root = defaultRoot } = {}) {
   }).sort((a, b) => a.order - b.order);
 }
 
+export function embedRuntimeFiles(html) {
+  return html.includes('site/runtime/embed-loading.css')
+    ? ['site/runtime/embed-loading.js', 'site/runtime/embed-loading.css', 'site/runtime/case-loading.css']
+    : [];
+}
+
 export function buildMaterials({ root = defaultRoot, materials, write = true } = {}) {
   materials ??= loadMaterials({ root });
   const outputs = new Map();
@@ -137,7 +143,11 @@ export function buildMaterials({ root = defaultRoot, materials, write = true } =
       new TextDecoder('utf-8', { fatal: true }).decode(bytes);
       return { path: relative, role: relative === material.research ? 'research' : relative === promptPath ? 'prompt' : isLicense(relative) ? 'license' : relative.includes('/source/') ? 'process' : relative.endsWith('/fidelity.md') ? 'fidelity' : 'context', content: bytes.toString('utf8') };
     });
-    const paths = new Set([`entries/materials/${material.id}.json`, material.preview, ...(material.demo ? ['site/runtime/demo-scrollbars.css'] : []), ...documentPaths, ...contentFiles, ...(material.gallery || []).flatMap(picture => [picture.path, picture.replicaPage?.split('?')[0]].filter(Boolean))]);
+    const runtimeFiles = material.demo ? embedRuntimeFiles(readFile(root, material.demo)) : [];
+    if (runtimeFiles.length && contentFiles.some(relative => relative.endsWith('.html') && readFile(root, relative).includes('site/runtime/material-loading.js'))) {
+      runtimeFiles.push('site/runtime/material-loading.js');
+    }
+    const paths = new Set([`entries/materials/${material.id}.json`, material.preview, ...(material.demo ? ['site/runtime/demo-scrollbars.css'] : []), ...runtimeFiles, ...documentPaths, ...contentFiles, ...(material.gallery || []).flatMap(picture => [picture.path, picture.replicaPage?.split('?')[0]].filter(Boolean))]);
     const files = [...paths].sort().map(relative => {
       const role = relative === material.preview ? 'preview' : isLicense(relative) ? 'license' : relative.includes('/source/') ? 'process' : material.sourceFiles.includes(relative) ? 'source' : relative.includes('/fonts/') ? 'font' : relative.includes('/vendor/') && !documentPaths.includes(relative) ? 'vendor' : documentPaths.includes(relative) || relative === `entries/materials/${material.id}.json` || /\.(?:md|txt|json)$/i.test(relative) ? 'context' : /\.(?:html|js|mjs|css|svg)$/i.test(relative) ? 'source' : 'asset';
       return { path: relative, role };

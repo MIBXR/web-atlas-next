@@ -394,12 +394,7 @@
     gl.uniform1i(meshUniform,Number(visible.showMesh && visible.person));
     draw(current);
   }
-  async function decode(url){
-    const img=new Image();img.crossOrigin='anonymous';img.src=url;await img.decode();return img;
-  }
-  const ready=(async()=>{
-    const path='assets/deepseek.webp';
-    const hero=await (window.AtlasAssets ? AtlasAssets.load(path,decode) : decode(path));
+  const ready=AtlasMaterialLoading.run(AtlasMaterialLoading.image('assets/deepseek.webp'),hero=>{
     texture('person',2,hero);
     texture('dayLabel',3,makeSheet(false,true));texture('deepLabel',4,makeSheet(true,true));
     texture('sphereMask',5,glassMask());redraw();
@@ -413,7 +408,7 @@
       redraw,setTime(seconds){draw(seconds);if(running)start=performance.now()-current*1000;},
       setPlaying(value){if(value)play();else pause();},getTime:()=>current,isPlaying:()=>running
     });
-  })();
+  });
   window.poster={duration,ready,seek,play,pause,resize,canvas,getTime:()=>current};
   addEventListener('keydown',e=>{if(e.code==='Space'){e.preventDefault();running?pause():play();}});
 })();

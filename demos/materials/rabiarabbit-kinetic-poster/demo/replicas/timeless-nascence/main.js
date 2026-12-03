@@ -7,7 +7,7 @@ const backdrop = backdropCanvas.getContext('2d');
 backdrop.setTransform(.5, 0, 0, .5, -ribbonRefraction.x / 2, -ribbonRefraction.y / 2);
 const poster = document.querySelector('main');
 const svgOverlay = document.querySelector('svg');
-const character = new Image();
+let character;
 const tau = Math.PI * 2;
 const points = [
   [528,112,5], [734,238,5], [983,206,6], [1115,168,5], [1162,266,6],
@@ -170,8 +170,8 @@ window.__atlasInspector = inspector;
 
 redrawPaper();
 render(currentPhase);
-character.src = 'assets/character.png';
-character.decode().then(() => {
+AtlasMaterialLoading.run(AtlasMaterialLoading.image('assets/character.png'), image => {
+  character = image;
   preparePose(character);
   characterReady = true;
   render(currentPhase);

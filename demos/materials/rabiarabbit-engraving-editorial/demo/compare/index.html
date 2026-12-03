@@ -1,10 +1,11 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-atlas-expects-load-ui>
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>八层版画风格 · 跨角色三模型对照</title>
   <link rel="stylesheet" href="../../../../../site/runtime/demo-scrollbars.css" />
+  <link rel="stylesheet" href="../../../../../site/runtime/embed-loading.css" />
   <style>
     :root {
       color-scheme: light;
@@ -192,7 +193,7 @@
           </a>
         </div>
         <div class="frame-box">
-          <iframe src="../neon/index.html" title="Gemini 4 Neon High · Gemini 娘"></iframe>
+          <iframe loading="lazy" data-src="../neon/index.html" title="Gemini 4 Neon High · Gemini 娘"></iframe>
         </div>
       </section>
 
@@ -209,7 +210,7 @@
           </a>
         </div>
         <div class="frame-box">
-          <iframe src="../astra/index.html" title="Codex GPT-6.2-Astra ultra · Gemini 娘"></iframe>
+          <iframe loading="lazy" data-src="../astra/index.html" title="Codex GPT-6.2-Astra ultra · Gemini 娘"></iframe>
         </div>
       </section>
 
@@ -226,7 +227,7 @@
           </a>
         </div>
         <div class="frame-box">
-          <iframe src="../sol-gemini/index.html" title="Codex GPT-6.2-SOL ultra · Gemini 娘"></iframe>
+          <iframe loading="lazy" data-src="../sol-gemini/index.html" title="Codex GPT-6.2-SOL ultra · Gemini 娘"></iframe>
         </div>
       </section>
 
@@ -243,7 +244,7 @@
           </a>
         </div>
         <div class="frame-box">
-          <iframe src="../ds-neon/index.html" title="Gemini 4 Neon High · DeepSeek 娘"></iframe>
+          <iframe loading="lazy" data-src="../ds-neon/index.html" title="Gemini 4 Neon High · DeepSeek 娘"></iframe>
         </div>
       </section>
 
@@ -260,7 +261,7 @@
           </a>
         </div>
         <div class="frame-box">
-          <iframe src="../ds-astra/index.html" title="Codex GPT-6.2-Astra ultra · DeepSeek 娘"></iframe>
+          <iframe loading="lazy" data-src="../ds-astra/index.html" title="Codex GPT-6.2-Astra ultra · DeepSeek 娘"></iframe>
         </div>
       </section>
 
@@ -277,13 +278,14 @@
           </a>
         </div>
         <div class="frame-box">
-          <iframe src="../sol-deepseek/index.html" title="Codex GPT-6.2-SOL ultra · DeepSeek 娘"></iframe>
+          <iframe loading="lazy" data-src="../sol-deepseek/index.html" title="Codex GPT-6.2-SOL ultra · DeepSeek 娘"></iframe>
         </div>
       </section>
     </main>
   </div>
 
-  <script>
+  <script type="module">
+    import { load as loadEmbed } from '../../../../../site/runtime/embed-loading.js';
     const root = document.documentElement;
     const buttons = document.querySelectorAll('.seg-btn');
     const panes = document.querySelectorAll('.pane');
@@ -305,8 +307,12 @@
     }
 
     if (parentRoot) new MutationObserver(syncTheme).observe(parentRoot, { attributeFilter: ['data-theme'] });
-    frames.forEach(frame => frame.addEventListener('load', syncTheme));
+    frames.forEach(frame => {
+      frame.addEventListener('load', syncTheme);
+      loadEmbed(frame, frame.dataset.src, { expectsUi: true });
+    });
     syncTheme();
+    root.dataset.atlasLoadUi = 'ready';
 
     buttons.forEach(button => button.addEventListener('click', () => {
       const scene = button.dataset.scene;

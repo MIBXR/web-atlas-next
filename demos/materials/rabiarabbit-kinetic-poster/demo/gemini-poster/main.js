@@ -414,7 +414,7 @@ if (pinned === null) {
     if (still.matches) inspector.setTime(0);
   });
 }
-initCharacter(figureCanvas).then(render => {
+AtlasMaterialLoading.run(initCharacter(figureCanvas), render => {
   renderCharacter = render;
   if (playing) requestId = requestAnimationFrame(animate);
   draw();

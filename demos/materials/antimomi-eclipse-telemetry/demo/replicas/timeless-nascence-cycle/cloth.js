@@ -103,9 +103,7 @@ function direction(angles,s,locations=stations) {
 }
 
 async function makePanel({file,plane,origin,spine,turns,roll,tilt}) {
-  const image=new Image();
-  image.src=new URL('./assets/'+file,import.meta.url).href;
-  await image.decode();
+  const image=await AtlasMaterialLoading.image(new URL('./assets/'+file,import.meta.url).href);
 
   const chain=restChain(spine), size=chain.length, length=chain.at(-1).at;
   const pitch=tilt?.map(value => [value]);

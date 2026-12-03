@@ -149,5 +149,4 @@ function startPoster() {
 fitPoster();
 window.addEventListener("resize", fitPoster);
 if (requestedTime === null) motion.addEventListener("change", () => setPlaying(!motion.matches));
-if (hero.complete && hero.naturalWidth) startPoster();
-else hero.addEventListener("load", startPoster, { once: true });
+AtlasMaterialLoading.run(AtlasMaterialLoading.image(hero), startPoster);

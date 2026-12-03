@@ -1522,14 +1522,11 @@
     onTick: fn => tickListeners.add(fn),
   };
 
-  const charImg = new Image();
-  charImg.decoding = 'sync';
-  charImg.onload = () => {
+  AtlasMaterialLoading.run(AtlasMaterialLoading.image('assets/gemini-chan.png'), charImg => {
     buildCharacterArtMaps(charImg);
     ready = true;
     renderFrame(currentPhase);
     window.__POSTER_READY__ = true;
     if (playing) rafId = requestAnimationFrame(tick);
-  };
-  charImg.src = 'assets/gemini-chan.png';
+  });
 })();

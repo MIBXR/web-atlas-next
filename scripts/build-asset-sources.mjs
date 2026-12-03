@@ -12,9 +12,13 @@ const localCharacterImages = new Set([
   'demos/materials/rabiarabbit-engraving-editorial/demo/replicas/finite-time-blowup/assets/character.png',
   'demos/materials/rabiarabbit-engraving-editorial/demo/replicas/the-critical-line/assets/character.png',
   'demos/materials/rabiarabbit-kinetic-poster/demo/deepseek-poster/assets/deepseek-float.png',
+  'demos/materials/rabiarabbit-kinetic-poster/demo/deepseek-poster/assets/skeleton.png',
   'demos/materials/rabiarabbit-kinetic-poster/demo/gemini-poster/assets/gemini-float.png',
+  'demos/materials/rabiarabbit-kinetic-poster/demo/gemini-poster/assets/skeleton.png',
   'demos/materials/rabiarabbit-kinetic-poster/demo/replicas/timeless-nascence/assets/character.png',
   'demos/materials/rabiarabbit-kinetic-poster/demo/sol-deepseek/assets/deepseek-float.png',
+  'demos/materials/rabiarabbit-kinetic-poster/demo/sol-deepseek/assets/skeleton.png',
+  'demos/materials/rabiarabbit-kinetic-poster/demo/sol-gemini/assets/skeleton.png',
 ]);
 const mediaExtensions = new Set(['.png', '.jpg', '.jpeg', '.webp', '.avif', '.gif', '.svg', '.mp4', '.webm', '.mp3', '.wav', '.ogg', '.m4a', '.aac', '.flac', '.woff', '.woff2', '.otf', '.ttf', '.glb', '.gltf', '.bin', '.blend', '.hdr', '.ply']);
 

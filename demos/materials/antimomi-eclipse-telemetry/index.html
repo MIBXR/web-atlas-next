@@ -1,10 +1,11 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-atlas-expects-load-ui>
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>TIMELESS ∞ NASCENCE · 昼 ⇄ 夜</title>
   <link rel="stylesheet" href="../../../site/runtime/demo-scrollbars.css" />
+  <link rel="stylesheet" href="../../../site/runtime/embed-loading.css" />
   <style>
     :root {
       color-scheme: light;
@@ -233,13 +234,13 @@
         <div class="pane" id="original-pane" hidden>
           <figure class="poster">
             <figcaption>原作视频 · Antimomi</figcaption>
-            <video loop muted playsinline></video>
+            <div><video loop muted playsinline></video></div>
           </figure>
         </div>
         <div class="pane" id="code-pane">
           <figure class="poster">
             <figcaption>代码复刻 · Astra 6.2</figcaption>
-            <iframe></iframe>
+            <div><iframe></iframe></div>
           </figure>
         </div>
       </main>
@@ -285,6 +286,7 @@
   </template>
 
   <script type="module">
+    import { load as loadEmbed } from '../../../site/runtime/embed-loading.js';
     import { original, studies } from './demo/studies.js';
     import { syncTheme } from './demo/stage-theme.js';
     syncTheme();
@@ -338,10 +340,8 @@
     function syncPlayback() {
       const running = playing && !dragging;
       inspector?.setPlaying(running && mode !== 'original');
-      if (running && mode !== 'code') {
-        video.play().catch(error => {
-          if (error.name !== 'AbortError' && error.name !== 'NotAllowedError') throw error;
-        });
+      if (running && mode !== 'code' && video.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA) {
+        video.play().catch(() => {});
       } else {
         video.pause();
       }
@@ -454,17 +454,15 @@
     document.querySelector('#work-title').textContent = work.title;
     frame.title = work.title;
     renderMode();
-    frame.addEventListener('load', () => {
-      frame.contentWindow.addEventListener('atlas-inspector-ready', connectInspector, { once: true });
-      connectInspector();
-    });
-    frame.src = replica ? 'demo/replicas/timeless-nascence-cycle/index.html' : 'demo/' + work.id + '/index.html?embed';
+    loadEmbed(frame, replica ? 'demo/replicas/timeless-nascence-cycle/index.html' : 'demo/' + work.id + '/index.html?embed', { expectsUi: true, onReady: connectInspector });
     if (replica) {
       video.addEventListener('loadedmetadata', seekVideo);
+      video.addEventListener('loadeddata', syncPlayback);
       video.addEventListener('timeupdate', readVideoTime);
       video.poster = '../../../previews/materials/antimomi-eclipse-telemetry/timeless-nascence-cycle.jpg';
-      video.src = 'demo/media/timeless-nascence-cycle.mp4';
+      loadEmbed(video, 'demo/media/timeless-nascence-cycle.mp4');
     }
+    document.documentElement.dataset.atlasLoadUi = 'ready';
     syncPlayback();
 
     play.addEventListener('click', () => {

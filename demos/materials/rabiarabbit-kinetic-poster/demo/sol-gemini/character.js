@@ -1,4 +1,5 @@
-import { loadModel, RigPlayer } from '../../../rig-c-skill/vendor/rig-c-play@1.31.1/index.js';
+import { RigPlayer } from '../../../rig-c-skill/vendor/rig-c-play@1.31.1/index.js';
+import { loadPosterRig } from '../poster-rig.js';
 
 const figure = document.getElementById('character');
 const canvas = figure.querySelector('canvas');
@@ -12,12 +13,8 @@ let rigBones;
 
 async function load() {
   const modelUrl = new URL('./assets/skeleton.model.json', import.meta.url).href;
-  const response = await fetch(modelUrl);
-  const [model, assets] = await Promise.all([
-    response.clone().json(),
-    loadModel({ modelUrl, fetch: () => response, regions: 'none', setsUrl: null }),
-  ]);
-  const bones = new Map(model.bones.map(bone => [bone.name, bone]));
+  const assets = await loadPosterRig(modelUrl);
+  const bones = new Map(assets.document.doc.bones.map(bone => [bone.name, bone]));
   rigBones = [...bones.values()].filter(({ name }) => !name.endsWith('_ctl')).map(bone => ({
     ...bone,
     parent: bone.parent?.endsWith('_ctl') ? bones.get(bone.parent).parent : bone.parent,

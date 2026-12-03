@@ -1,6 +1,7 @@
-import { loadModel, RigPlayer } from '../../../rig-c-skill/vendor/rig-c-play@1.31.1/index.js';
+import { RigPlayer } from '../../../rig-c-skill/vendor/rig-c-play@1.31.1/index.js';
+import { loadPosterRig } from '../poster-rig.js';
 
-export function createCharacter(canvas, onLoad) {
+export function createCharacter(canvas) {
   const ctx = canvas.getContext('2d');
   const modelUrl = new URL('./assets/skeleton.model.json', import.meta.url).href;
   const stageX = canvas.offsetLeft;
@@ -15,11 +16,8 @@ export function createCharacter(canvas, onLoad) {
   let joints;
 
   async function load() {
-    const response = await fetch(modelUrl);
-    const [{ bones }, assets] = await Promise.all([
-      response.clone().json(),
-      loadModel({ modelUrl, fetch: () => response, regions: 'none', setsUrl: null }),
-    ]);
+    const assets = await loadPosterRig(modelUrl);
+    const { bones } = assets.document.doc;
     const parents = new Map(bones.map(({ name, parent }) => [name, parent]));
     joints = bones
       .filter(({ name }) => name !== 'root' && name !== 'head_up' && !name.endsWith('_ctl'))
@@ -44,9 +42,8 @@ export function createCharacter(canvas, onLoad) {
     };
     ctx.imageSmoothingQuality = 'high';
     player.play('idle', { loop: true });
-    onLoad();
   }
-  load();
+  const ready = load();
 
   const canvasX = x => (x - viewLeft) * scale;
   const canvasY = y => (viewTop - y) * scale;
@@ -122,6 +119,7 @@ export function createCharacter(canvas, onLoad) {
   }
 
   return {
+    ready,
     pose(seconds, visible, showMesh, pulse) {
       if (!player) return null;
       if (player.time !== seconds) player.seek(seconds);

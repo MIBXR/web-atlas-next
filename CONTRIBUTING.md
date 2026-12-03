@@ -369,7 +369,7 @@ npm run check
 
 `dist/` 包含 Vite 生成的站点入口、打包后的 JS／CSS、`site/public/` 的兼容入口与图标，以及仓库的 `demos/`、`previews/`、`docs/`、`prompts/`、`entries/`、`data/`、`agent/`、`site/runtime/`、`site/icons/` 和 `asset-cache-worker.js`。
 
-GitHub 模式按工作区文件清单与大小生成 `dist/data/asset-sources.js`。映射范围为上述复制内容中至少 131072 字节（128 KiB）的媒体文件，扩展名为：图像 `.png/.jpg/.jpeg/.webp/.avif/.gif/.svg`；音视频 `.mp4/.webm/.mp3/.wav/.ogg/.m4a/.aac/.flac`；字体 `.woff/.woff2/.otf/.ttf`；三维及制作文件 `.glb/.gltf/.bin/.blend/.hdr/.ply`。映射中的文件由固定 GitHub 提交加载，其余文件随站点部署。Antimomi 双态海报和 sleepy rabbit 的动态海报、版画横幅中，代码直接加载或需要读取像素的指定人物贴图保留在站内。映射的键使用仓库内原路径，URL 形如 `https://raw.githubusercontent.com/MIBXR/web-atlas-next/<commit>/<path>`，路径各段按 URL 编码。
+GitHub 模式按工作区文件清单与大小生成 `dist/data/asset-sources.js`。映射范围为上述复制内容中至少 131072 字节（128 KiB）的媒体文件，扩展名为：图像 `.png/.jpg/.jpeg/.webp/.avif/.gif/.svg`；音视频 `.mp4/.webm/.mp3/.wav/.ogg/.m4a/.aac/.flac`；字体 `.woff/.woff2/.otf/.ttf`；三维及制作文件 `.glb/.gltf/.bin/.blend/.hdr/.ply`。映射中的文件由固定 GitHub 提交加载，其余文件随站点部署。Antimomi 双态海报和 sleepy rabbit 的动态海报、版画横幅中，指定的首帧骨骼图集和需要直接加载或读取像素的人物贴图随站点部署。映射的键使用仓库内原路径，URL 形如 `https://raw.githubusercontent.com/MIBXR/web-atlas-next/<commit>/<path>`，路径各段按 URL 编码。
 
 发布副本的 HTML／CSS 引用指向映射地址，并接入 `site/runtime/asset-runtime.js`；素材加载与回退、浏览器缓存由共享运行时处理。构建会报告部署目录的实际体积，超过 200 MB 时发出警告并继续。部署索引的 `source.commit` 与 `source.baseUrl` 使用传入的完整提交；发布使用已通过 PR 合并并推送的源提交。
 

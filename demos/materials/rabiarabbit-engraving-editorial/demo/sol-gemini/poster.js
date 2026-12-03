@@ -115,5 +115,9 @@ window.__atlasInspector = {
 reducedMotion.addEventListener('change', ({ matches }) => {
   if (matches || !fixedFrame) setPlaying(!matches);
 });
-renderFrame();
-updatePlayback();
+const figureUrl = new URL(figure.getAttribute('href'), location.href).href;
+AtlasMaterialLoading.run(AtlasMaterialLoading.image(figureUrl), image => {
+  if (image.src !== figureUrl) figure.setAttribute('href', image.src);
+  renderFrame();
+  updatePlayback();
+});

@@ -1,6 +1,11 @@
 // Web Demo 舞台：显示比例、重播、新标签页、原站对照，以及巧思在来源案例中的定位（CONTENT.md 6.1）。
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useEffectEvent, useLayoutEffect, useRef, useState } from "react";
+import type { CSSProperties, RefObject } from "react";
+import { Button } from "@/registry/components/button/button";
 import SegmentedControl from "@/registry/components/segmented-control/segmented-control";
+import { Skeleton } from "@/registry/components/skeleton/skeleton";
+import { watchFrame, type EmbedStatus } from "@/runtime/embed-loading.js";
+import { LinkButton } from "@/ui/LinkButton";
 
 export type Viewport = "fit" | "wide" | "mobile";
 const WIDTH: Record<Exclude<Viewport, "fit">, number> = { wide: 1440, mobile: 390 };
@@ -22,6 +27,7 @@ interface FrameProps {
 export function DemoFrame({ src, viewport, reloadKey, title, box, onFrame, loadingTarget, desktopFallback = false }: FrameProps) {
   const wrap = useRef<HTMLDivElement>(null);
   const frame = useRef<HTMLIFrameElement>(null);
+  const [attempt, setAttempt] = useState(0);
   const [size, setSize] = useState({ w: 0, h: 0 });
   useLayoutEffect(() => {
     const el = wrap.current!;
@@ -44,7 +50,7 @@ export function DemoFrame({ src, viewport, reloadKey, title, box, onFrame, loadi
     };
     find();
     return () => cancelAnimationFrame(raf);
-  }, [loadingTarget, src, reloadKey, size.w, onFrame]);
+  }, [loadingTarget, src, reloadKey, attempt, desktopFallback, size.w, onFrame]);
   const target = desktopFallback ? WIDTH.wide : viewport === "fit" ? size.w : WIDTH[viewport];
   const scale = size.w ? Math.min(1, size.w / target) : 1;
   const offsetX = Math.max(0, (size.w - target * scale) / 2);
@@ -53,18 +59,14 @@ export function DemoFrame({ src, viewport, reloadKey, title, box, onFrame, loadi
   return (
     <div ref={wrap} className="demo-frame" data-viewport={viewport}>
       {size.w ? (
-        <iframe
-          ref={frame}
-          key={reloadKey + src + desktopFallback}
+        <DemoPreview
+          frame={frame}
+          key={JSON.stringify([src, reloadKey, attempt, desktopFallback])}
           src={src}
           title={title}
           style={{ width: target, height, transform: `scale(${scale})`, left: offsetX }}
-          data-loading=""
-          onLoad={ev => {
-            const iframe = ev.currentTarget;
-            iframe.removeAttribute("data-loading");
-            if (!loadingTarget) onFrame?.(iframe);
-          }}
+          onFrame={loadingTarget ? undefined : onFrame}
+          onRetry={() => setAttempt(n => n + 1)}
         />
       ) : null}
       {box ? (
@@ -74,6 +76,47 @@ export function DemoFrame({ src, viewport, reloadKey, title, box, onFrame, loadi
       ) : null}
     </div>
   );
+}
+
+const demoLoadingMessages = {
+  loading: "正在载入 Demo", slow: "Demo 仍在载入", failed: "Demo 未能载入", timeout: "Demo 载入超时",
+};
+
+function DemoPreview({ frame, src, title, style, onFrame, onRetry }: {
+  frame: RefObject<HTMLIFrameElement | null>;
+  src: string;
+  title: string;
+  style: CSSProperties;
+  onFrame?: FrameProps["onFrame"];
+  onRetry: () => void;
+}) {
+  const [status, setStatus] = useState<EmbedStatus | "pending">("pending");
+  const loaded = useEffectEvent((iframe: HTMLIFrameElement) => onFrame?.(iframe));
+  useLayoutEffect(() => {
+    const iframe = frame.current!;
+    return watchFrame(iframe, src, { onState: setStatus, onLoaded: () => loaded(iframe) });
+  }, [frame, src]);
+  const showNotice = status !== "pending" && status !== "ready";
+  return <>
+    <iframe ref={frame} title={title} style={style} data-loading={status !== "ready" ? "" : undefined} inert={showNotice} />
+    {showNotice ? <StageLoadNotice
+      message={demoLoadingMessages[status]}
+      pending={status === "loading" || status === "slow"}
+      onRetry={status !== "loading" ? onRetry : undefined}
+      src={status !== "loading" ? src : undefined}
+    /> : null}
+  </>;
+}
+
+export function StageLoadNotice({ message, pending, onRetry, src }: { message: string; pending?: boolean; onRetry?: () => void; src?: string }) {
+  return <div className="demo-load-notice">
+    <p role="status">{message}</p>
+    {pending ? <div className="demo-load-placeholder" aria-hidden="true"><Skeleton lines={1} /></div> : null}
+    {onRetry || src ? <div className="demo-load-actions">
+      {onRetry ? <Button size="sm" onClick={onRetry}>重试</Button> : null}
+      {src ? <LinkButton href={src} target="_blank" rel="noopener">新标签页</LinkButton> : null}
+    </div> : null}
+  </div>;
 }
 
 export function ViewportControl({ value, onChange }: { value: Viewport; onChange: (v: Viewport) => void }) {

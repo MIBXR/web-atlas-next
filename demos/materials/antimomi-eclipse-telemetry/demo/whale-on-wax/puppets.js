@@ -1,17 +1,7 @@
 const createFigures = async (canvas) => {
   const fromDisk = location.protocol === 'file:';
-  const loadImage = src => new Promise((resolve, reject) => {
-    const image = new Image();
-    if (!fromDisk) image.crossOrigin = 'anonymous';
-    image.onload = () => resolve(image);
-    image.onerror = reject;
-    image.src = src;
-  });
   const sources = document.getElementById('print-plates').content.querySelectorAll('img');
-  const images = await Promise.all(Array.from(sources, image => {
-    const url = image.getAttribute('src');
-    return window.AtlasAssets ? AtlasAssets.load(url, loadImage) : loadImage(url);
-  }));
+  const images = await Promise.all(Array.from(sources, image => AtlasMaterialLoading.image(image.getAttribute('src'))));
   const gl = !fromDisk && canvas.getContext('webgl', {alpha:true, premultipliedAlpha:true, antialias:true});
   if (!gl) {
     const ctx = canvas.getContext('2d');

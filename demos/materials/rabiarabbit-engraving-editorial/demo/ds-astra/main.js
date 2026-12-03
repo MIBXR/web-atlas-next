@@ -202,7 +202,7 @@ reduced.addEventListener("change", () => {
   if (initialSeconds === null) setPlaying(!reduced.matches);
 });
 
-hero.decode().then(() => {
+AtlasMaterialLoading.run(AtlasMaterialLoading.image(hero), () => {
   drawLighting = createHeroLighting(hero, heroLight, fingertip.fx, fingertip.fy);
   drawEngravings(hero, document.querySelector("#copper-lens"), document.querySelector("#reverse-lens"));
   updateHero();
