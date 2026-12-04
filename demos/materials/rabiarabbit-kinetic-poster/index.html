@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="zh-CN" data-atlas-expects-load-ui>
+<html lang="zh-CN" data-atlas-load-ui="host">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -231,7 +231,7 @@
         <div class="pane" id="code-pane">
           <figure class="poster">
             <figcaption>代码复刻 · Astra 6.2</figcaption>
-            <div><iframe></iframe></div>
+            <div><iframe data-atlas-shell-host="true"></iframe></div>
           </figure>
         </div>
       </main>
@@ -275,7 +275,7 @@
   </template>
 
   <script type="module">
-    import { followVideoFrames, load as loadEmbed } from '../../../site/runtime/embed-loading.js';
+    import { followVideoFrames, loadPoster } from '../../../site/runtime/embed-loading.js';
     if (window.parent !== window) {
       let parentRoot;
       try { parentRoot = window.parent.document.documentElement; } catch (error) {
@@ -360,14 +360,10 @@
       else seekVideo();
     }
 
-    const showOriginal = () => mode === 'original' || mode === 'pair' && Boolean(inspector);
-    const shouldPlayVideo = () => playing && !dragging && showOriginal();
+    const shouldPlayVideo = () => playing && !dragging && mode !== 'code' && posterLoad.ready;
 
     function syncPlayback() {
       inspector?.setPlaying(playing && !dragging && mode === 'code');
-      if (!video.hasAttribute('src') && showOriginal()) {
-        loadEmbed(video, work.video, { shouldPlay: shouldPlayVideo });
-      }
       const assets = window.AtlasAssets;
       if (shouldPlayVideo() && video.hasAttribute('src')) {
         (assets ? assets.play(video) : video.play()).catch(() => {});
@@ -405,6 +401,7 @@
         }
         seekVideo();
       } else if (mode === 'pair') showVideoFrame(video.currentTime);
+      posterLoad.setMode(mode);
       syncPlayback();
     }
 
@@ -428,9 +425,8 @@
     }
 
     function connectInspector() {
-      if (inspector) return;
       inspector = frame.contentWindow.__atlasInspector;
-      if (!inspector) return;
+      if (!inspector) return false;
       document.querySelector('#asset-note').textContent = inspector.assetNote;
       for (const layer of inspector.layers) addRow(layerRows, layer);
       presets.querySelector('[data-preset="bitmap"]').hidden = !inspector.hasMesh;
@@ -441,10 +437,10 @@
       inspector.setState({ checker: true });
       inspector.setTime(time);
       syncChecks();
-      syncPlayback();
       inspector.onTick(seconds => {
         if (mode === 'code' && !dragging && playing) updateTime(seconds);
       });
+      return true;
     }
 
     document.title = work.title;
@@ -454,7 +450,6 @@
     renderMode();
     const codeUrl = new URL(work.code, location.href);
     if (work.replica) codeUrl.searchParams.set('t', String(time));
-    loadEmbed(frame, codeUrl, { expectsUi: true, onReady: connectInspector });
 
     if (work.replica) {
       video.addEventListener('loadedmetadata', () => {
@@ -463,8 +458,13 @@
       followVideoFrames(video, showVideoFrame);
       video.poster = work.poster;
     }
-    document.documentElement.dataset.atlasLoadUi = 'ready';
-    syncPlayback();
+    const posterLoad = loadPoster(stage, frame, video, {
+      codeUrl,
+      videoSrc: work.video,
+      onCodeReady: connectInspector,
+      onChange: syncPlayback,
+    });
+    posterLoad.setMode(mode);
 
     play.addEventListener('click', () => {
       playing = !playing;

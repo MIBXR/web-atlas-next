@@ -13,6 +13,7 @@ const HOLE_RS = 0.15, HOLE_R = 13.4 * HOLE_RS;    // a black hole's radius, and 
 const RED = [0.89, 0.3, 0.24], LANTERN = [1, 0.8, 0.52], CAIRN_STONE = [0.6, 0.58, 0.54], PALE = [0.8, 0.82, 0.9];
 const $ = id => document.getElementById(id);
 const canvas = $('c');
+const mapLoading = renderNotice($('stage'));
 const Q = new URLSearchParams(location.search);
 const FPS = Math.max(10, Math.min(120, +Q.get('fps') || 60));   // frames a second at most while something moves
 const IDLE_FPS = Math.min(FPS, 30);                              // and while only the belts turn
@@ -735,12 +736,23 @@ function syncSheets() { $('app').classList.toggle('sheet', PHONE.matches && (!$(
 function syncPiece() {
   const want = C && !$('panel').hidden && !$('v-sys').hidden && sel >= 0 ? C.sys[sel] : null;
   if (want === pieceFor) return;
-  pieceFor = want; $('pieceBox').replaceChildren();
+  const box = $('pieceBox');
+  pieceFor = want; box.replaceChildren();
   if (!want) return;
   const f = document.createElement('iframe'), q = `embed=1&pad=0&seed=${encodeURIComponent(want.code)}`;
   f.title = `Vigil 作品 ${want.code}`; f.style.aspectRatio = `1 / ${want.sc.H}`;
   f.srcdoc = pieceSrcdoc(q);
-  $('pieceBox').append(f);
+  box.style.position = 'relative';
+  box.append(f);
+  const loading = renderNotice(box);
+  loading.style.background = '#000';
+  f.addEventListener('load', function reveal() {
+    if (!f.isConnected) return;
+    const L = f.contentWindow.__lab;
+    if (!L?.R.ok) return;
+    if (L.fps) loading.remove();
+    else requestAnimationFrame(reveal);
+  }, { once: true });
 }
 function openSys(i, fly) {
   if (jumping) return;
@@ -771,6 +783,13 @@ function renderFar() {
 }
 function homeView() { if (jumping) return; showView('list'); go({ k: 'cairn' }, HOME); }
 function el(tag, props, ...kids) { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; }
+function renderNotice(slot) {
+  const notice = el('div', {}, '正在渲染画面…');
+  notice.setAttribute('role', 'status');
+  Object.assign(notice.style, { position: 'absolute', inset: 0, display: 'grid', placeItems: 'center', fontSize: '12px', pointerEvents: 'none' });
+  slot.append(notice);
+  return notice;
+}
 
 function renderFig() {
   const box = $('figDo');
@@ -1086,6 +1105,7 @@ async function begin() {
     makeLabels(); renderList(); renderFig();
     ready = true; resize(); wake();
   } catch (e) { $('where').textContent = `星图加载失败：${e.message || e}`; }
+  mapLoading.remove();
 }
 function menu(open) { $('side').classList.toggle('open', open); $('menuBtn').setAttribute('aria-expanded', String(open)); }
 $('menuBtn').onclick = e => { e.stopPropagation(); menu(!$('side').classList.contains('open')); };
@@ -1104,4 +1124,7 @@ $('mintInfo').onclick = e => { e.preventDefault(); $('navMint').click(); };
 $('chatBtn').onclick = () => $('navMint').click();
 $('spaceHome').onclick = e => { e.preventDefault(); if (ready) atHome(homeView); };
 if (gl) begin();
-else $('where').textContent = '浏览星图需要支持 WebGL2 的浏览器。';
+else {
+  mapLoading.remove();
+  $('where').textContent = '浏览星图需要支持 WebGL2 的浏览器。';
+}

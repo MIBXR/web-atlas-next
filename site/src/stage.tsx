@@ -3,7 +3,6 @@ import { useCallback, useEffect, useEffectEvent, useLayoutEffect, useRef, useSta
 import type { CSSProperties, RefObject } from "react";
 import { Button } from "@/registry/components/button/button";
 import SegmentedControl from "@/registry/components/segmented-control/segmented-control";
-import { Skeleton } from "@/registry/components/skeleton/skeleton";
 import { watchFrame, type EmbedStatus } from "@/runtime/embed-loading.js";
 import { LinkButton } from "@/ui/LinkButton";
 
@@ -79,8 +78,18 @@ export function DemoFrame({ src, viewport, reloadKey, title, box, onFrame, loadi
 }
 
 const demoLoadingMessages = {
-  loading: "正在载入 Demo", slow: "Demo 仍在载入", failed: "Demo 未能载入", timeout: "Demo 载入超时",
+  loading: "正在准备页面", slow: "页面仍在加载", failed: "页面未能加载", timeout: "页面加载超时",
 };
+
+interface DemoLoadProgress {
+  label?: string;
+  progress?: number | null;
+  detail?: string;
+  phase: "pending" | "ready" | "failed";
+  canContinue?: boolean;
+  onContinue?: () => void;
+  onRetry?: () => void;
+}
 
 function DemoPreview({ frame, src, title, style, onFrame, onRetry }: {
   frame: RefObject<HTMLIFrameElement | null>;
@@ -91,31 +100,79 @@ function DemoPreview({ frame, src, title, style, onFrame, onRetry }: {
   onRetry: () => void;
 }) {
   const [status, setStatus] = useState<EmbedStatus | "pending">("pending");
+  const [load, setLoad] = useState<DemoLoadProgress>();
+  const [mounted, setMounted] = useState(true);
+  const native = useRef(false);
+  const shown = useRef(false);
   const loaded = useEffectEvent((iframe: HTMLIFrameElement) => onFrame?.(iframe));
   useLayoutEffect(() => {
     const iframe = frame.current!;
-    return watchFrame(iframe, src, { onState: setStatus, onLoaded: () => loaded(iframe) });
+    native.current = false;
+    shown.current = false;
+    setMounted(true);
+    const options = {
+      hostManaged: true,
+      onState: (next: EmbedStatus) => {
+        if (next !== "ready") shown.current = true;
+        setStatus(next);
+      },
+      onProgress: setLoad,
+      onLoaded: () => loaded(iframe),
+      onNative: () => { native.current = true; setMounted(false); },
+    };
+    return watchFrame(iframe, src, options);
   }, [frame, src]);
-  const showNotice = status !== "pending" && status !== "ready";
+  useEffect(() => {
+    if (status !== "ready") { setMounted(true); return; }
+    if (native.current || matchMedia("(prefers-reduced-motion: reduce)").matches) { setMounted(false); return; }
+    const timer = window.setTimeout(() => setMounted(false), 240);
+    return () => window.clearTimeout(timer);
+  }, [status]);
+  const ready = status === "ready";
+  const hiddenPanel = !shown.current;
+  const failed = status === "failed" || status === "timeout";
+  const message = status === "failed" && load?.phase === "failed" && load.label ? load.label : ready ? "正在准备页面" : demoLoadingMessages[status === "pending" ? "loading" : status];
+  const detail = status === "slow" ? "资源较大或网络较慢，可重试或在新标签页打开" : status !== "pending" ? load?.detail : undefined;
   return <>
-    <iframe ref={frame} title={title} style={style} data-loading={status !== "ready" ? "" : undefined} inert={showNotice} />
-    {showNotice ? <StageLoadNotice
-      message={demoLoadingMessages[status]}
-      pending={status === "loading" || status === "slow"}
-      onRetry={status !== "loading" ? onRetry : undefined}
-      src={status !== "loading" ? src : undefined}
+    <iframe ref={frame} title={title} style={style} data-loading={!ready ? "" : undefined} inert={!ready} />
+    {mounted ? <StageLoadNotice
+      message={message}
+      detail={detail}
+      progress={load?.progress}
+      pending={!failed}
+      hiddenPanel={hiddenPanel}
+      leaving={ready}
+      onRetry={status === "slow" || failed ? load?.onRetry ?? onRetry : undefined}
+      onContinue={load?.canContinue ? load.onContinue : undefined}
+      src={status === "slow" || failed ? src : undefined}
     /> : null}
   </>;
 }
 
-export function StageLoadNotice({ message, pending, onRetry, src }: { message: string; pending?: boolean; onRetry?: () => void; src?: string }) {
-  return <div className="demo-load-notice">
-    <p role="status">{message}</p>
-    {pending ? <div className="demo-load-placeholder" aria-hidden="true"><Skeleton lines={1} /></div> : null}
-    {onRetry || src ? <div className="demo-load-actions">
-      {onRetry ? <Button size="sm" onClick={onRetry}>重试</Button> : null}
-      {src ? <LinkButton href={src} target="_blank" rel="noopener">新标签页</LinkButton> : null}
-    </div> : null}
+export function StageLoadNotice({ message, detail, progress, pending, hiddenPanel, leaving, onRetry, onContinue, src }: {
+  message: string;
+  detail?: string;
+  progress?: number | null;
+  pending?: boolean;
+  hiddenPanel?: boolean;
+  leaving?: boolean;
+  onRetry?: () => void;
+  onContinue?: () => void;
+  src?: string;
+}) {
+  return <div className="demo-load-notice" data-leaving={leaving ? "" : undefined}>
+    <div className="stage-load-panel" data-hidden={hiddenPanel ? "" : undefined}>
+      <p role="status">{message}</p>
+      <div className="stage-load-track" data-indeterminate={progress == null ? "" : undefined} aria-hidden="true" style={pending ? undefined : { visibility: "hidden" }}>
+        <i style={progress == null ? undefined : { width: `${progress * 100}%` }} />
+      </div>
+      <p className="stage-load-detail">{detail}</p>
+      {onRetry || onContinue || src ? <div className="demo-load-actions">
+        {onRetry ? <Button size="sm" onClick={onRetry}>重试</Button> : null}
+        {onContinue ? <Button size="sm" onClick={onContinue}>继续浏览</Button> : null}
+        {src ? <LinkButton href={src} target="_blank" rel="noopener">新标签页</LinkButton> : null}
+      </div> : null}
+    </div>
   </div>;
 }
 
