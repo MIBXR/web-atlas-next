@@ -4439,46 +4439,70 @@
   {
     "id": "0010-vigil",
     "order": 14,
-    "title": "Vigil · 24 件点彩生成作品",
+    "title": "Vigil · 点彩生成器与家族连画",
     "type": "image",
     "category": "组件与效果",
-    "summary": "作者长期创作的生成艺术系列 Vigil 中的 24 件近期 demo：同心带、波层、折带、阶地、鳞带和漩涡，以及星球与日食；站内画廊提供原作与按原件分辨率绘制的 WebGL 复刻对照。",
-    "install": "取 demos/materials/0010-vigil/demo/renderer.js 与 demo/pieces.js，导入 renderPiece、releaseRenderer 和 pieces。选定 piece 后设置 canvas.width = piece.originalWidth、canvas.height = piece.originalHeight，调用 renderPiece(canvas, piece, t)，CSS 控制显示尺寸。t 以秒为单位，单件周期 10 秒，四件与六件家族分别为 12.8 秒与 14.4 秒，静帧使用 t=0；结束时调用 releaseRenderer(canvas)。原作在 demos/materials/0010-vigil/demo/media/<id>.mp4 或 .jpg。",
+    "summary": "用一枚十位种子重绘 Vigil 点彩作品。在展厅按特征找画、切换光照、落石或拼接家族连画。在 Space 旋转星图，点选星系可看到同一种子的原画，沿公开星座连线飞往其他星系。画廊另收录 24 件早期 X 预览对照。",
+    "install": "用静态服务器打开 index.html 或 space/index.html。展厅支持 ?seed=gxvn7eqqm8，点击「独立网页」可带走当前作品。迁移时保留 space/、demo/exhibit.js、demo/save.js、demo/trait-labels.js、source/upstream/space/ 中的 piece.js 和星座 JSON，以及共享样式、字体、图标、家族缩略图和 site/runtime/demo-scrollbars.css 的相对路径。",
     "tags": [
       "生成艺术",
-      "平面设计",
       "点彩",
-      "同心带",
-      "星球",
-      "抽象几何",
-      "竖幅视频",
-      "0010",
+      "WebGL2",
+      "种子",
+      "版画",
+      "色板",
+      "昼夜光影",
+      "家族连画",
       "日食",
-      "行星",
-      "WebGL"
+      "0010"
     ],
     "useCases": [
-      "作为海报或作品集封面的视觉参考",
-      "网页主视觉或章节背景的整体构图参考",
-      "讨论点彩质感、低饱和配色和单点落点时的样张"
+      "按同一种子研究构图、颗粒、地色与叠色关系。",
+      "为网页作品集设计可探索的特征索引，比较固定示例与随机命中。",
+      "研究一幅横向构图如何跨越独立面板，以及不同光照下的色彩连续性。"
     ],
     "avoid": [
-      "把视频当作本库作品或开放授权素材对外发布",
-      "拆成单独的颗粒或圆环效果使用，这组画面的价值在整体构成"
+      "用录屏代替浏览器生成，或把预览图当作可自由分发的图库。",
+      "用早期 WebGL2 对照的参数推断官网种子的特征概率。"
     ],
     "constraints": [
-      "Vigil 源码未公开，渲染器由本库按视频与静帧实现。",
-      "作者未声明开放许可，本库保存这些作品供个人学习参考。"
+      "实时画面需要 WebGL2。静帧与录像的尺寸受设备图形能力限制，视频格式由浏览器编码器决定。",
+      "离线展厅按种子生成单件，家族使用展厅示例或本地生成的面板次序。已铸造作品的归属与排列须到官网查询。"
     ],
     "upstream": {
-      "url": "https://x.com/0010_888/status/2117473772710015352",
-      "verifiedAt": "2026-11-04"
+      "url": "https://0010.art/vigil/",
+      "verifiedAt": "2026-12-04"
     },
     "license": {
-      "name": "未声明开放许可",
-      "scope": "24 件原作媒体及其画面设计和音轨版权归 0010；复刻渲染器与参数由本库实现。"
+      "name": "作品未声明开放许可",
+      "scope": "0010 的展厅、生成器、Space 星图、标志、缩略图、生成画面与早期媒体供个人学习参考。星座名称及连线来自公开访客投稿。",
+      "notes": "Playfair Display、IBM Plex Mono 使用 SIL Open Font License 1.1。早期对照渲染器由本库实现。"
     },
     "sources": [
+      {
+        "title": "Vigil 官方作品页",
+        "url": "https://0010.art/vigil/",
+        "note": "展厅、完整独立生成器、特征示例和占比、色板、小时光照、六组家族与导出实现。",
+        "evidence": "source"
+      },
+      {
+        "title": "已铸造作品拼图",
+        "url": "https://0010.art/vigil/mosaic/",
+        "note": "按编号查看已铸造作品的拼图。",
+        "evidence": "source"
+      },
+      {
+        "title": "Vigil 星图",
+        "url": "https://0010.art/space/",
+        "note": "Space 的 WebGL2 星图、公开星座连线、星团间飞行与同种子作品面板。",
+        "evidence": "source"
+      },
+      {
+        "title": "Vigil 铸造页",
+        "url": "https://0010.art/vigil/mint/",
+        "note": "单件与同次铸造家族的链上关系。",
+        "evidence": "source"
+      },
       {
         "title": "Vigil · 2026-11-04",
         "url": "https://x.com/0010_888/status/2117822031890932068",
@@ -4582,10 +4606,22 @@
         "evidence": "source"
       }
     ],
-    "prompt": "以 Vigil 的完整构成为参考：在有细纹的外框内放圆角画纸，以 rings 同心带、dunes 波层、steps 折带、terraces 阶地、scallops 鳞带或 swirl 漩涡的二维 field 映射出标量 u；按 u 的 bands 分段配置底色、点密度、点半径、点色占比和细线。保留每件的大形位置、低饱和底色与局部红色强调；在 spheres 中放平涂、球面明暗或暗色半透明球，日食用黑圆和径向光晕。细线按距离解析抗锯齿，颗粒沿带场切向微移；单件周期 10 秒，四件与六件家族分别为 12.8 秒与 14.4 秒，静帧固定 t=0。家族在横向画纸上缩小排列作品，用细线连接，messenger 沿完整路径移动。漩涡以连续位移形成贯穿全幅的 S 形卷绕，波状阶地与重复阶梯按片内相位连续改变点密度、颜色和细线。站内画廊展示原作首帧，弹窗复刻固定按原件分辨率绘制，由 CSS 缩放后与原作并排显示。24 件具体参数见 demos/materials/0010-vigil/demo/pieces.js。",
+    "prompt": "使用 Vigil 的原版 WebGL2 生成器搭建种子展厅。以 31 个字符中的十次取值固定构图，将折带与边线、疏密不一的砂砾和刻线、球体与引力形变分层绘制。小时光照只改变色墨，点按作品加入落石。保留纸色背景、细纸纹、衬线正文和等宽控制标签。宽屏作品随滚动停留在左侧，900px 及以下按原作重排。点击特征先打开作者示例，再搜索同特征种子，用红字标记当前特征。用首件确定跨面板的连续构图，每幅采用自己的色墨，信使沿整条家族轨迹循环。提供静帧、短片和独立 HTML 导出，不给无声生成器添加配乐。 将同一生成器用于 Space 星图，把折带边缘、色墨和球体映射为星系的砾石带与行星。点击星系时以其种子实时绘制二维作品。用本地公开星座快照恢复连线、成员与名称，保留拖拽旋转、缩放和星团间飞行。展厅与星图在同一窗口往返，界面用中文，特征和色板保留英文原名。",
     "preview": "previews/materials/0010-vigil.jpg",
     "research": "docs/materials/0010-vigil.md",
     "sourceFiles": [
+      "demos/materials/0010-vigil/index.html",
+      "demos/materials/0010-vigil/demo/exhibit.js",
+      "demos/materials/0010-vigil/demo/save.js",
+      "demos/materials/0010-vigil/space/index.html",
+      "demos/materials/0010-vigil/space/space.js",
+      "demos/materials/0010-vigil/demo/trait-labels.js",
+      "demos/materials/0010-vigil/source/upstream/space/index.htm",
+      "demos/materials/0010-vigil/source/upstream/space/piece.js",
+      "demos/materials/0010-vigil/source/upstream/space/clusters.json",
+      "demos/materials/0010-vigil/source/upstream/space/clusters/0.json",
+      "demos/materials/0010-vigil/source/upstream/vigil/index.htm",
+      "demos/materials/0010-vigil/source/upstream/assets/style.css",
       "demos/materials/0010-vigil/demo/renderer.js",
       "demos/materials/0010-vigil/demo/pieces.js",
       "demos/materials/0010-vigil/fidelity.md",
@@ -4593,14 +4629,72 @@
       "demos/materials/0010-vigil/source/README.md"
     ],
     "fidelity": "demos/materials/0010-vigil/fidelity.md",
-    "snapshotPath": "demos/materials/0010-vigil/",
-    "snapshotEntry": "source/README.md",
     "galleryRatio": "4/5",
     "galleryFit": "contain",
     "gallery": [
       {
+        "path": "previews/materials/0010-vigil/seed-gxvn7eqqm8.jpg",
+        "caption": "破晓 · 黑砂上的阶状地平线",
+        "kind": "work",
+        "width": 1440,
+        "height": 1800,
+        "sourceUrl": "https://0010.art/vigil/",
+        "license": "0010 生成作品，未声明开放许可。",
+        "replicaPage": "demos/materials/0010-vigil/index.html?seed=gxvn7eqqm8&hour=15"
+      },
+      {
+        "path": "previews/materials/0010-vigil/seed-uv5twvydy6.jpg",
+        "caption": "日食 · 长春花蓝极光带",
+        "kind": "work",
+        "width": 1440,
+        "height": 2560,
+        "sourceUrl": "https://0010.art/vigil/",
+        "license": "0010 生成作品，未声明开放许可。",
+        "replicaPage": "demos/materials/0010-vigil/index.html?seed=uv5twvydy6&hour=15"
+      },
+      {
+        "path": "previews/materials/0010-vigil/seed-dx47bpdc9j.jpg",
+        "caption": "鎏金 · 黑漆上的帘褶",
+        "kind": "work",
+        "width": 1440,
+        "height": 1800,
+        "sourceUrl": "https://0010.art/vigil/",
+        "license": "0010 生成作品，未声明开放许可。",
+        "replicaPage": "demos/materials/0010-vigil/index.html?seed=dx47bpdc9j&hour=15"
+      },
+      {
+        "path": "previews/materials/0010-vigil/seed-dg2a3ftptm.jpg",
+        "caption": "环带 · 苔色同心构图",
+        "kind": "work",
+        "width": 1440,
+        "height": 1440,
+        "sourceUrl": "https://0010.art/vigil/",
+        "license": "0010 生成作品，未声明开放许可。",
+        "replicaPage": "demos/materials/0010-vigil/index.html?seed=dg2a3ftptm&hour=15"
+      },
+      {
+        "path": "previews/materials/0010-vigil/seed-pfgvduwdzj.jpg",
+        "caption": "鼠尾草 · 浅纸上的垂帘",
+        "kind": "work",
+        "width": 1440,
+        "height": 2560,
+        "sourceUrl": "https://0010.art/vigil/",
+        "license": "0010 生成作品，未声明开放许可。",
+        "replicaPage": "demos/materials/0010-vigil/index.html?seed=pfgvduwdzj&hour=15"
+      },
+      {
+        "path": "previews/materials/0010-vigil/family-c7f3eh54kf.jpg",
+        "caption": "四联环带 · 连续家族",
+        "kind": "work",
+        "width": 3200,
+        "height": 1000,
+        "sourceUrl": "https://0010.art/vigil/",
+        "license": "0010 生成作品，未声明开放许可。",
+        "replicaPage": "demos/materials/0010-vigil/index.html?demo=family&seed=c7f3eh54kf&hour=15"
+      },
+      {
         "path": "previews/materials/0010-vigil/eclipse-slate.jpg",
-        "caption": "石板日食",
+        "caption": "早期 X 预览 · 石板日食",
         "kind": "work",
         "sourceUrl": "https://x.com/0010_888/status/2117822031890932068",
         "license": "原作媒体及音轨版权归 0010；作者未声明开放许可。",
@@ -4611,7 +4705,7 @@
       },
       {
         "path": "previews/materials/0010-vigil/dunes-crimson.jpg",
-        "caption": "红霞波层",
+        "caption": "早期 X 预览 · 红霞波层",
         "kind": "work",
         "sourceUrl": "https://x.com/0010_888/status/2117822031890932068",
         "license": "原作媒体及音轨版权归 0010；作者未声明开放许可。",
@@ -4622,7 +4716,7 @@
       },
       {
         "path": "previews/materials/0010-vigil/black-sun-teal.jpg",
-        "caption": "青带黑日",
+        "caption": "早期 X 预览 · 青带黑日",
         "kind": "work",
         "sourceUrl": "https://x.com/0010_888/status/2117822031890932068",
         "license": "原作媒体及音轨版权归 0010；作者未声明开放许可。",
@@ -4633,7 +4727,7 @@
       },
       {
         "path": "previews/materials/0010-vigil/dunes-ember.jpg",
-        "caption": "余烬波层",
+        "caption": "早期 X 预览 · 余烬波层",
         "kind": "work",
         "sourceUrl": "https://x.com/0010_888/status/2117822031890932068",
         "license": "原作媒体及音轨版权归 0010；作者未声明开放许可。",
@@ -4644,7 +4738,7 @@
       },
       {
         "path": "previews/materials/0010-vigil/rings-pale.jpg",
-        "caption": "灰蓝同心",
+        "caption": "早期 X 预览 · 灰蓝同心",
         "kind": "work",
         "sourceUrl": "https://x.com/0010_888/status/2117473772710015352",
         "license": "原作媒体及音轨版权归 0010；作者未声明开放许可。",
@@ -4655,7 +4749,7 @@
       },
       {
         "path": "previews/materials/0010-vigil/arcs-rust.jpg",
-        "caption": "红棕弧带",
+        "caption": "早期 X 预览 · 红棕弧带",
         "kind": "work",
         "sourceUrl": "https://x.com/0010_888/status/2117473772710015352",
         "license": "原作媒体及音轨版权归 0010；作者未声明开放许可。",
@@ -4666,7 +4760,7 @@
       },
       {
         "path": "previews/materials/0010-vigil/arcs-sand.jpg",
-        "caption": "米红弧带",
+        "caption": "早期 X 预览 · 米红弧带",
         "kind": "work",
         "sourceUrl": "https://x.com/0010_888/status/2117473772710015352",
         "license": "原作媒体及音轨版权归 0010；作者未声明开放许可。",
@@ -4677,7 +4771,7 @@
       },
       {
         "path": "previews/materials/0010-vigil/arcs-night.jpg",
-        "caption": "夜色弧带",
+        "caption": "早期 X 预览 · 夜色弧带",
         "kind": "work",
         "sourceUrl": "https://x.com/0010_888/status/2117473772710015352",
         "license": "原作媒体及音轨版权归 0010；作者未声明开放许可。",
@@ -4688,7 +4782,7 @@
       },
       {
         "path": "previews/materials/0010-vigil/dunes-sand.jpg",
-        "caption": "沙丘黑日",
+        "caption": "早期 X 预览 · 沙丘黑日",
         "kind": "work",
         "sourceUrl": "https://x.com/0010_888/status/2116710716820328682",
         "license": "原作媒体及音轨版权归 0010；作者未声明开放许可。",
@@ -4699,7 +4793,7 @@
       },
       {
         "path": "previews/materials/0010-vigil/steps-blush.jpg",
-        "caption": "粉岩折带",
+        "caption": "早期 X 预览 · 粉岩折带",
         "kind": "work",
         "sourceUrl": "https://x.com/0010_888/status/2110387973661540392",
         "license": "原作媒体及音轨版权归 0010；作者未声明开放许可。",
@@ -4711,7 +4805,7 @@
       },
       {
         "path": "previews/materials/0010-vigil/rings-green-eclipse.jpg",
-        "caption": "青绿日食",
+        "caption": "早期 X 预览 · 青绿日食",
         "kind": "work",
         "sourceUrl": "https://x.com/0010_888/status/2110011467798036667",
         "license": "原作媒体及音轨版权归 0010；作者未声明开放许可。",
@@ -4723,7 +4817,7 @@
       },
       {
         "path": "previews/materials/0010-vigil/scallops-teal.jpg",
-        "caption": "青色鳞带",
+        "caption": "早期 X 预览 · 青色鳞带",
         "kind": "work",
         "sourceUrl": "https://x.com/0010_888/status/2109780990310990231",
         "license": "原作媒体及音轨版权归 0010；作者未声明开放许可。",
@@ -4735,7 +4829,7 @@
       },
       {
         "path": "previews/materials/0010-vigil/terrace-ice.jpg",
-        "caption": "冰面阶地",
+        "caption": "早期 X 预览 · 冰面阶地",
         "kind": "work",
         "sourceUrl": "https://x.com/0010_888/status/2109647202222055908",
         "license": "原作媒体及音轨版权归 0010；作者未声明开放许可。",
@@ -4747,7 +4841,7 @@
       },
       {
         "path": "previews/materials/0010-vigil/rings-olive-void.jpg",
-        "caption": "橄榄深井",
+        "caption": "早期 X 预览 · 橄榄深井",
         "kind": "work",
         "sourceUrl": "https://x.com/0010_888/status/2108918762996937076",
         "license": "原作媒体及音轨版权归 0010；作者未声明开放许可。",
@@ -4759,7 +4853,7 @@
       },
       {
         "path": "previews/materials/0010-vigil/steps-rose.jpg",
-        "caption": "玫瑰折带",
+        "caption": "早期 X 预览 · 玫瑰折带",
         "kind": "work",
         "sourceUrl": "https://x.com/0010_888/status/2108568658687705210",
         "license": "原作媒体及音轨版权归 0010；作者未声明开放许可。",
@@ -4771,7 +4865,7 @@
       },
       {
         "path": "previews/materials/0010-vigil/swirl-night.jpg",
-        "caption": "夜色漩涡",
+        "caption": "早期 X 预览 · 夜色漩涡",
         "kind": "work",
         "sourceUrl": "https://x.com/0010_888/status/2108365500560679371",
         "license": "原作媒体及音轨版权归 0010；作者未声明开放许可。",
@@ -4783,7 +4877,7 @@
       },
       {
         "path": "previews/materials/0010-vigil/steps-rust-teal.jpg",
-        "caption": "锈青折带",
+        "caption": "早期 X 预览 · 锈青折带",
         "kind": "work",
         "sourceUrl": "https://x.com/0010_888/status/2108291042994983004",
         "license": "原作媒体及音轨版权归 0010；作者未声明开放许可。",
@@ -4795,7 +4889,7 @@
       },
       {
         "path": "previews/materials/0010-vigil/dunes-navy-sun.jpg",
-        "caption": "藏青红日",
+        "caption": "早期 X 预览 · 藏青红日",
         "kind": "work",
         "sourceUrl": "https://x.com/0010_888/status/2108261200387854759",
         "license": "原作媒体及音轨版权归 0010；作者未声明开放许可。",
@@ -4807,7 +4901,7 @@
       },
       {
         "path": "previews/materials/0010-vigil/terrace-brown.jpg",
-        "caption": "棕色阶地（静帧）",
+        "caption": "早期 X 预览 · 棕色阶地（静帧）",
         "kind": "work",
         "sourceUrl": "https://x.com/0010_888/status/2104341457301844418",
         "license": "原作媒体及音轨版权归 0010；作者未声明开放许可。",
@@ -4818,7 +4912,7 @@
       },
       {
         "path": "previews/materials/0010-vigil/arcs-grey-planets.jpg",
-        "caption": "灰带行星（静帧）",
+        "caption": "早期 X 预览 · 灰带行星（静帧）",
         "kind": "work",
         "sourceUrl": "https://x.com/0010_888/status/2104341457301844418",
         "license": "原作媒体及音轨版权归 0010；作者未声明开放许可。",
@@ -4829,7 +4923,7 @@
       },
       {
         "path": "previews/materials/0010-vigil/dunes-violet-planets.jpg",
-        "caption": "紫夜行星（静帧）",
+        "caption": "早期 X 预览 · 紫夜行星（静帧）",
         "kind": "work",
         "sourceUrl": "https://x.com/0010_888/status/2104341457301844418",
         "license": "原作媒体及音轨版权归 0010；作者未声明开放许可。",
@@ -4840,7 +4934,7 @@
       },
       {
         "path": "previews/materials/0010-vigil/terrace-indigo.jpg",
-        "caption": "靛蓝阶地（静帧）",
+        "caption": "早期 X 预览 · 靛蓝阶地（静帧）",
         "kind": "work",
         "sourceUrl": "https://x.com/0010_888/status/2104341457301844418",
         "license": "原作媒体及音轨版权归 0010；作者未声明开放许可。",
@@ -4851,7 +4945,7 @@
       },
       {
         "path": "previews/materials/0010-vigil/family-four.jpg",
-        "caption": "四件家族",
+        "caption": "早期 X 预览 · 四件家族",
         "kind": "work",
         "sourceUrl": "https://x.com/0010_888/status/2116748686206419050",
         "license": "原作媒体及音轨版权归 0010；作者未声明开放许可。",
@@ -4862,7 +4956,7 @@
       },
       {
         "path": "previews/materials/0010-vigil/family-six.jpg",
-        "caption": "六件家族",
+        "caption": "早期 X 预览 · 六件家族",
         "kind": "work",
         "sourceUrl": "https://x.com/0010_888/status/2116920914122100944",
         "license": "原作媒体及音轨版权归 0010；作者未声明开放许可。",
@@ -4872,14 +4966,35 @@
         }
       }
     ],
+    "demo": "demos/materials/0010-vigil/index.html",
+    "demoNote": "展厅、四联家族和 Space 可从样例菜单直接打开。展厅的 27 张缩略图对应六组家族。Space 的每个星团有 36 个星系，点选星系可看原画。星座来自本地快照，收藏、铸造与聊天通过官网入口使用。",
+    "demos": [
+      {
+        "id": "exhibition",
+        "title": "官网完整交互展厅",
+        "summary": "随机或输入种子，点选特征、色板和时刻，轻触落石，进入家族或导出当前作品。",
+        "entrypoint": "demos/materials/0010-vigil/index.html"
+      },
+      {
+        "id": "family",
+        "title": "四联环带家族",
+        "summary": "直接打开作者的四联环带示例，可横移、逐件观看或切换信使。",
+        "entrypoint": "demos/materials/0010-vigil/index.html?demo=family&seed=c7f3eh54kf"
+      },
+      {
+        "id": "space",
+        "title": "Space 空间",
+        "summary": "拖动星图、缩放星系，点开种子对应的点彩原画，或选取星座、飞往其他星团。",
+        "entrypoint": "demos/materials/0010-vigil/space/index.html"
+      }
+    ],
     "$": {
       "preview": "previews/materials/0010-vigil.jpg",
       "research": "docs/materials/0010-vigil.md",
       "fidelity": "demos/materials/0010-vigil/fidelity.md",
       "licenses": "demos/materials/0010-vigil/LICENSES.md",
       "prompt": "prompts/materials/0010-vigil.md",
-      "agent": "agent/materials/0010-vigil.json",
-      "snapshot": "demos/materials/0010-vigil/source/README.md"
+      "agent": "agent/materials/0010-vigil.json"
     }
   },
   {

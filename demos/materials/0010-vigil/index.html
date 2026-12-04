@@ -1,0 +1,492 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vigil — 0010</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#f3efe8">
+<link rel="icon" href="source/upstream/assets/favicon.png" sizes="64x64" type="image/png">
+<link rel="icon" href="source/upstream/assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="source/upstream/assets/apple-touch-icon.png">
+<link rel="stylesheet" href="source/upstream/assets/style.css">
+<link rel="stylesheet" href="../../../site/runtime/demo-scrollbars.css">
+<style>
+.bar { display: flex; }                                 /* the site shows its bar only on its own inner views */
+[hidden] { display: none !important; }                  /* (the site's .btn and others would show them anyway) */
+button.btn { border: 0; cursor: pointer; }
+
+/* The piece beside its text, like an auction lot. The artwork has a fixed slot (sized by the script for the largest,
+   square piece), so the text never moves; the piece keeps a 28px margin inside its frame, so the slot bleeds out by 28px.
+   The text runs on into notes about the collection, so on wide screens the piece stays in view (sticky) while they scroll. */
+.vigil-view { padding-top: clamp(24px, 4vw, 56px); overflow-x: clip; }
+.vigil { display: grid; grid-template-columns: auto minmax(0, 34rem); justify-content: center; gap: clamp(28px, 5vw, 80px); align-items: start; }
+.vigil .piece { position: sticky; top: 72px; width: min(80svh, 1100px); height: min(80svh, 1100px); margin: -28px; }
+.vigil .piece iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; display: block; background: transparent; }
+.piece-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 26px; margin: 30px 0 0; }
+@media (max-width: 900px) {
+  .vigil { grid-template-columns: minmax(0, 1fr); }
+  .vigil-text { display: contents; }                   /* stacked: the intro, then the piece, then the notes */
+  .vigil-intro { order: -1; }
+  .vigil-notes { order: 1; min-width: 0; }
+  .vigil .piece { position: relative; top: auto; justify-self: center; width: calc(100% + 56px); height: min(76vh, 900px); height: min(76lvh, 900px); }
+}
+/* full screen: the real thing where the browser allows it, otherwise (iPhone) a fixed overlay */
+.vigil .piece:fullscreen, .vigil .piece.full { position: fixed; inset: 0 !important; z-index: 50; width: auto !important; height: auto !important; margin: 0; justify-self: stretch; align-self: stretch; background: #0b0b0d; }   /* stretch: centring would shrink a fixed box to nothing */
+.vigil .piece:fullscreen iframe, .vigil .piece.full iframe { left: 0 !important; top: 0 !important; width: 100% !important; height: 100% !important; }
+html:has(.piece.full) { overflow: hidden; overscroll-behavior: none; }   /* (no rubber band behind the overlay, now that swipes on the piece pan) */
+/* The viewport's height for the script, steady while a phone's browser bars slide away and back (innerHeight follows them,
+   so the piece grew and shrank as the page scrolled): stacked, the largest (bars away), so the piece is always at its
+   biggest and the page scrolls to the rest; beside the text, the smallest, so the sticky piece always fits on screen. */
+.vh-probe { position: fixed; left: 0; top: 0; width: 0; height: 100vh; height: 100svh; visibility: hidden; pointer-events: none; }
+@media (max-width: 900px) { .vh-probe { height: 100vh; height: 100lvh; } }
+.piece .close { display: none; position: absolute; top: calc(14px + env(safe-area-inset-top, 0px)); right: 14px; z-index: 2; width: 40px; height: 40px; padding: 0; border: 1px solid rgb(236 230 221 / .25); border-radius: 50%; background: rgb(11 11 13 / .55); color: #ece6dd; font: 400 20px/1 var(--mono); cursor: pointer; }
+.piece:fullscreen .close, .piece.full .close { display: grid; place-items: center; }
+/* a family as a row: the open piece in the middle, its siblings on either side as they hang, faded, all drawn live by one
+   piece (the strip, .fam) across the row's span, its ends fading out. Over it, the row: a sideways scroller (trackpad, touch,
+   or dragged with the mouse) of empty panels that snaps to a piece and tells the strip where they are. Alone, the strip
+   shows one piece, and takes clicks itself (a click drops a stone, as on a lone piece). */
+.vigil .piece iframe.fam { inset: auto; pointer-events: none; }
+.vigil .piece iframe.fam:not(.inrow) { pointer-events: auto; }
+.piece .fam.inrow { -webkit-mask: linear-gradient(90deg, transparent, #000 var(--fl), #000 calc(100% - var(--fr)), transparent); mask: linear-gradient(90deg, transparent, #000 var(--fl), #000 calc(100% - var(--fr)), transparent); }
+.piece .row { position: absolute; z-index: 1; top: 0; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; scrollbar-width: none;
+  cursor: grab; user-select: none; -webkit-user-select: none; outline-offset: -2px; }
+.piece .row::-webkit-scrollbar { display: none; }
+.piece .row.dragging { scroll-snap-type: none; cursor: grabbing; }
+.piece .row .track { position: relative; height: 100%; }
+.piece .row .panel { position: absolute; scroll-snap-align: start; }
+/* two small arrows under the piece in the middle: the piece before it and the piece after */
+.piece .steps { position: absolute; z-index: 2; display: flex; justify-content: space-between; pointer-events: none; }
+.piece .steps button { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--ink-2); cursor: pointer; pointer-events: auto; }
+.piece .steps button:hover { color: var(--ink); }
+.piece .steps button[aria-disabled="true"] { opacity: .35; color: var(--ink-2); cursor: default; }
+.piece .steps svg { display: block; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+@media (max-width: 900px) { .vigil .piece:has(> .steps:not([hidden])) { margin-bottom: 8px; } }   /* stacked: room for them above the notes */
+/* stacked, after a button in the notes has brought the piece into view: a pill at the foot of the screen that leads back */
+.back { position: fixed; left: 50%; bottom: calc(18px + env(safe-area-inset-bottom, 0px)); z-index: 20; gap: 9px; white-space: nowrap;
+  box-shadow: 0 6px 18px rgb(42 36 33 / .22); opacity: 0; visibility: hidden; transform: translate(-50%, 10px); transition: opacity .2s, transform .2s, visibility 0s .2s; }
+.back.in { opacity: 1; visibility: visible; transform: translate(-50%, 0); transition: opacity .2s, transform .2s; }
+.back svg { display: block; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+@media (min-width: 901px) { .back { display: none; } }
+@media (prefers-reduced-motion: reduce) { .back, .back.in { transition: none; } }
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="mark" viewBox="-114 -114 228 228">
+    <circle r="112" fill="#2a2421"/><circle r="105" fill="#d6d6d6"/><circle r="85" fill="#2a2421"/><circle r="13.5" fill="#d6d6d6"/>
+  </symbol>
+</svg>
+
+<header class="bar">
+  <a class="brand" href="https://0010.art/" target="_blank" rel="noopener" aria-label="0010 首页"><svg aria-hidden="true"><use href="#mark"/></svg></a>
+  <nav aria-label="作品导航">
+    <a href="https://0010.art/#buy" target="_blank" rel="noopener">可收藏作品</a>
+    <a href="https://0010.art/#works" target="_blank" rel="noopener">作品</a>
+    <a href="https://0010.art/#curtains" target="_blank" rel="noopener">Curtains</a>
+    <a href="https://0010.art/#facevalue" target="_blank" rel="noopener">Face Value</a>
+    <a href="https://0010.art/vigil/" target="_blank" rel="noopener" aria-current="page">Vigil</a>
+  </nav>
+</header>
+
+<main id="app">
+<style>
+/* The notes beside the piece: what a seed decides, with a button for each trait that shows a piece having it (the shell's
+   script finds the seed). Whatever the piece on screen has is marked in red, and the button clicked last is outlined. The
+   example seeds are the artist's favourites. */
+/* The piece's buttons are plain text, like the site's top bar: grey ink that darkens on hover, and the first ("new seed")
+   in ink with a line under it. Each one also takes clicks a little beyond its letters (::before), so the small
+   type stays easy to tap on a phone. */
+.act { position: relative; display: inline-flex; align-items: center; padding: 6px 0; border: 0; background: none; font: 400 12.5px/13px var(--mono); letter-spacing: .02em; color: var(--ink-2); text-decoration: none; white-space: nowrap; cursor: pointer; }
+.act::before { content: ""; position: absolute; inset: -8px; }
+.act:hover { color: var(--ink); }
+.act.main { color: var(--ink); }
+.act.main::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 1px; background: currentColor; }
+.act.main:hover { color: var(--accent); }
+.act[aria-busy] { cursor: progress; }
+.act:disabled, .act:disabled:hover { color: var(--ink-2); cursor: default; }
+/* "save still" and, after it, the piece's two other files (the shell writes " · video · live piece" in): one group on a
+   line of its own under the other buttons, so that neither "whole family" coming and going nor the longer label while a
+   video is recorded moves it or anything else */
+.saves { flex-basis: 100%; font: 400 12.5px/13px var(--mono); letter-spacing: .02em; color: var(--ink-2); white-space: nowrap; }
+/* Under them, a field that opens a seed again (or a saved still's name): a line to type on. Its hint is drawn over it (not a
+   placeholder, which sits on the typed text's baseline) in the buttons' type. Phones get 16 px type in the field, since iOS
+   zooms the page into a field with smaller type. */
+.keep-bar { display: flex; flex-wrap: wrap; gap: 10px 26px; margin: 20px 0 0; }
+.seed-in { position: relative; display: inline-flex; align-items: center; flex: 0 1 240px; min-width: 0; height: 30px; box-shadow: inset 0 -1px 0 var(--rule); }
+.seed-in:focus-within { box-shadow: inset 0 -1px 0 var(--ink-2); }
+.seed-in input { flex: 1; min-width: 0; height: 100%; padding: 0; border: 0; border-radius: 0; background: none; font: 400 12.5px/1 var(--mono); letter-spacing: .02em; color: var(--ink); outline: none; }
+.seed-in .hint { position: absolute; top: 0; bottom: 0; left: 0; display: flex; align-items: center; pointer-events: none; font: 400 12.5px/1 var(--mono); letter-spacing: .02em; color: var(--ink-2); }
+.seed-in input:not(:placeholder-shown) + .hint { display: none; }
+.seed-in button { height: 100%; padding: 0 0 0 10px; border: 0; background: none; font: 400 12.5px/1 var(--mono); letter-spacing: .02em; color: var(--ink-2); cursor: pointer; }
+.seed-in button:hover { color: var(--accent); }
+@media (pointer: coarse) { .seed-in input { font-size: 16px; } }
+/* Last, the three boxes among the buttons, the same size: "mint", the link to the mint page, in the site's red (a greyed
+   "minting soon" button until November 27, 2026), and beside it the way into the map of the pieces (0010.art/space),
+   a patch of night sky with a red four-point star. After them "view full mosaic", the link to the page of every
+   piece minted so far: an empty box with a hairline around it that darkens under the pointer, as the trait buttons' does. */
+.mint-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 20px 0 0; }
+.btn.mosaic { height: 30px; padding: 0 13px; border-radius: 4px; font-size: 12.5px; background: transparent; color: var(--ink); box-shadow: inset 0 0 0 1px var(--rule); }
+.btn.mosaic:hover { background: transparent; box-shadow: inset 0 0 0 1px var(--ink); }
+.btn.mint { height: 30px; padding: 0 13px; border-radius: 4px; font-size: 12.5px; background: var(--accent); color: var(--paper); }
+.btn.mint:hover { background: var(--ink); }
+.btn.space { --sky: radial-gradient(circle 1px at 14% 16%, rgb(243 239 232 / .75) 98%, transparent), radial-gradient(circle 1px at 31% 84%, rgb(243 239 232 / .45) 98%, transparent),
+  radial-gradient(circle 1px at 58% 16%, rgb(243 239 232 / .55) 98%, transparent), radial-gradient(circle 1px at 77% 86%, rgb(243 239 232 / .7) 98%, transparent),
+  radial-gradient(circle 1px at 91% 36%, rgb(243 239 232 / .4) 98%, transparent);   /* (above and below the letters, at 30 px tall) */
+  height: 30px; padding: 0 13px; gap: 8px; border-radius: 4px; font-size: 12.5px; background: var(--sky), #1e1f23; color: var(--paper); }
+.btn.space:hover { background: var(--sky), #1e1f23; box-shadow: inset 0 0 0 1px var(--accent); }
+.btn.space svg { width: 10px; height: 10px; flex: none; fill: var(--accent); }
+.vigil-text .onscreen { margin-top: 44px; }
+@media (max-width: 900px) { .vigil-text .onscreen { margin-top: 0; } }   /* stacked, the notes follow the piece */
+.vigil-text .kicker { margin: 0 0 12px; font: 400 11.5px/1.4 var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--ink-2); }
+.vigil-text .kicker b { margin-left: .5em; font-weight: 400; letter-spacing: .04em; text-transform: none; color: var(--ink); }
+.onscreen dl { display: grid; grid-template-columns: repeat(2, 7.4em minmax(0, 1fr)); gap: 3px 12px; margin: 0; font: 400 11.5px/1.55 var(--mono); }
+.onscreen dt { color: var(--ink-2); }
+.onscreen dd { margin: 0; min-width: 0; overflow-wrap: anywhere; }
+.note { margin-top: clamp(52px, 6vw, 76px); padding-top: 28px; border-top: 1px solid var(--rule); }
+.note h3 { margin: 0 0 16px; font: 400 clamp(25px, 2.3vw, 30px)/1.15 var(--serif); letter-spacing: -.012em; }
+.note p { margin: 0 0 1em; max-width: 62ch; }
+.note .glabel { margin: 24px 0 11px; font: 400 11px/1.4 var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--ink-2); }
+.note .glabel + p { margin-top: -4px; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 26px; }
+/* the rarities: a line on each, above the buttons, set closer than paragraphs so the six read as one list */
+.note .rare-line { margin-bottom: .5em; }
+.note .rare-line:last-of-type { margin-bottom: 24px; }   /* as far from the buttons as Families' text from its rows */
+.note > :last-child { margin-bottom: 0; }
+.chip { display: inline-flex; align-items: center; gap: 9px; min-height: 36px; padding: 0 15px; border: 0; border-radius: 999px; background: transparent; box-shadow: inset 0 0 0 1px var(--rule);
+  color: var(--ink); font: 400 12px/1 var(--mono); letter-spacing: .02em; cursor: pointer; }
+.chip:has(svg) { padding-left: 11px; }
+.chip svg { width: 24px; height: 16px; flex: none; overflow: visible; fill: none; stroke: currentColor; stroke-width: 1.1; stroke-linecap: round; stroke-linejoin: round; }
+.chip .n { color: var(--ink-2); font-size: 11px; }
+.chip:hover, .chip.pick { box-shadow: inset 0 0 0 1px var(--ink); }
+.chip.on { color: var(--accent); }
+[aria-busy="true"] { cursor: progress; opacity: .55; }
+.vnote { margin: -14px 0 24px; max-width: 62ch; font: 400 11.5px/1.5 var(--mono); color: var(--ink-2); }
+.dots { fill: currentColor; stroke: none; }
+.solid { fill: currentColor; }
+
+/* palettes: each swatch is a small print of the palette: its ground, with pebbles of its two light colours and its accent
+   (one seamless 40px tile of random pebbles, used as a mask over each band's colour) */
+.pals { display: grid; grid-template-columns: repeat(auto-fill, minmax(78px, 1fr)); gap: 18px 12px; margin: 0 0 8px; }
+.pal { display: grid; gap: 8px; min-width: 0; padding: 0; border: 0; background: none; color: var(--ink); text-align: left; font: 400 11.5px/1.25 var(--mono); cursor: pointer; }
+.sw { display: grid; grid-template-rows: 9fr 6fr 4fr; aspect-ratio: 4 / 5; overflow: hidden; border-radius: 2px; background: linear-gradient(var(--g1), var(--g0)); box-shadow: 0 0 0 1px rgb(42 36 33 / .1); }
+.sw i { background: var(--lt); -webkit-mask: var(--pebbles) 0 0 / 40px 40px; mask: var(--pebbles) 0 0 / 40px 40px; }
+.sw i + i { background: var(--wm); -webkit-mask-size: 52px 52px; mask-size: 52px 52px; -webkit-mask-position: 17px 9px; mask-position: 17px 9px; }
+.sw i + i + i { background: var(--ac); -webkit-mask-size: 40px 40px; mask-size: 40px 40px; -webkit-mask-position: 23px 31px; mask-position: 23px 31px; }
+.pals { --pebbles: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40'%3E%3Ccircle cx='0' cy='17.9' r='0.6'/%3E%3Ccircle cx='40' cy='17.9' r='0.6'/%3E%3Ccircle cx='1.8' cy='34.4' r='0.6'/%3E%3Ccircle cx='20.7' cy='18.7' r='0.7'/%3E%3Ccircle cx='11.3' cy='8.7' r='0.8'/%3E%3Ccircle cx='5.6' cy='15.2' r='0.8'/%3E%3Ccircle cx='33.1' cy='15.3' r='0.5'/%3E%3Ccircle cx='8.7' cy='29.4' r='0.8'/%3E%3Ccircle cx='22.2' cy='19.1' r='0.6'/%3E%3Ccircle cx='12.3' cy='31.8' r='0.5'/%3E%3Ccircle cx='7.7' cy='23' r='0.8'/%3E%3Ccircle cx='0.5' cy='15.4' r='1'/%3E%3Ccircle cx='40.5' cy='15.4' r='1'/%3E%3Ccircle cx='20.9' cy='3.9' r='0.8'/%3E%3Ccircle cx='38.4' cy='12.8' r='1'/%3E%3Ccircle cx='0.7' cy='28.7' r='0.9'/%3E%3Ccircle cx='40.7' cy='28.7' r='0.9'/%3E%3Ccircle cx='32' cy='37.9' r='0.9'/%3E%3Ccircle cx='0' cy='32' r='0.7'/%3E%3Ccircle cx='40' cy='32' r='0.7'/%3E%3Ccircle cx='10.2' cy='24.6' r='0.5'/%3E%3Ccircle cx='38.1' cy='33.3' r='0.6'/%3E%3Ccircle cx='35' cy='0.1' r='0.8'/%3E%3Ccircle cx='35' cy='40.1' r='0.8'/%3E%3Ccircle cx='38' cy='22' r='0.8'/%3E%3Ccircle cx='20.4' cy='34.1' r='0.7'/%3E%3Ccircle cx='37.1' cy='-0.1' r='0.7'/%3E%3Ccircle cx='37.1' cy='39.9' r='0.7'/%3E%3Ccircle cx='32.4' cy='20.3' r='0.6'/%3E%3Ccircle cx='1.9' cy='2.1' r='0.9'/%3E%3Ccircle cx='15.1' cy='18.9' r='0.5'/%3E%3Ccircle cx='15.2' cy='7' r='0.7'/%3E%3Ccircle cx='22' cy='37' r='0.5'/%3E%3Ccircle cx='-0.8' cy='-0.2' r='0.9'/%3E%3Ccircle cx='-0.8' cy='39.8' r='0.9'/%3E%3Ccircle cx='39.2' cy='-0.2' r='0.9'/%3E%3Ccircle cx='39.2' cy='39.8' r='0.9'/%3E%3Ccircle cx='22.6' cy='14.8' r='1'/%3E%3Ccircle cx='25.8' cy='20.1' r='0.6'/%3E%3Ccircle cx='21.3' cy='10.3' r='1.1'/%3E%3Ccircle cx='6.4' cy='38.5' r='0.8'/%3E%3Ccircle cx='11.5' cy='33.1' r='0.6'/%3E%3Ccircle cx='35.2' cy='19.3' r='0.7'/%3E%3Ccircle cx='9.2' cy='4' r='0.9'/%3E%3Ccircle cx='34.9' cy='10.5' r='0.9'/%3E%3Ccircle cx='13.6' cy='34.5' r='0.7'/%3E%3Ccircle cx='12.7' cy='25.6' r='1.1'/%3E%3Ccircle cx='19.7' cy='30.3' r='0.5'/%3E%3Ccircle cx='10.6' cy='19.9' r='0.8'/%3E%3Ccircle cx='18.4' cy='12.1' r='0.7'/%3E%3Ccircle cx='4.2' cy='22.9' r='0.6'/%3E%3Ccircle cx='7.9' cy='20.5' r='1'/%3E%3Ccircle cx='33.4' cy='29.1' r='0.6'/%3E%3Ccircle cx='36.7' cy='27.7' r='0.7'/%3E%3Ccircle cx='16.9' cy='20.5' r='0.7'/%3E%3Ccircle cx='29.7' cy='0.6' r='0.9'/%3E%3Ccircle cx='29.7' cy='40.6' r='0.9'/%3E%3Ccircle cx='19.4' cy='24.6' r='0.5'/%3E%3Ccircle cx='9.9' cy='6.7' r='0.6'/%3E%3Ccircle cx='19' cy='-0.1' r='0.9'/%3E%3Ccircle cx='19' cy='39.9' r='0.9'/%3E%3Ccircle cx='18.8' cy='7.4' r='0.7'/%3E%3Ccircle cx='24.2' cy='-0.3' r='0.6'/%3E%3Ccircle cx='24.2' cy='39.7' r='0.6'/%3E%3Ccircle cx='3.4' cy='18.6' r='1.1'/%3E%3Ccircle cx='33.3' cy='2.9' r='0.8'/%3E%3Ccircle cx='29' cy='34.3' r='0.7'/%3E%3Ccircle cx='26.4' cy='5.5' r='0.7'/%3E%3Ccircle cx='1.1' cy='22.5' r='1'/%3E%3Ccircle cx='32.3' cy='30.9' r='0.5'/%3E%3Ccircle cx='3.9' cy='28.7' r='1'/%3E%3Ccircle cx='15.1' cy='13.8' r='0.7'/%3E%3Ccircle cx='38.2' cy='35.3' r='0.6'/%3E%3Ccircle cx='23.8' cy='20.3' r='0.7'/%3E%3Ccircle cx='4.6' cy='1.6' r='1'/%3E%3Ccircle cx='16.2' cy='37' r='0.6'/%3E%3Ccircle cx='19' cy='16.9' r='0.6'/%3E%3Ccircle cx='38.5' cy='24.6' r='0.5'/%3E%3Ccircle cx='21.8' cy='24.9' r='0.8'/%3E%3Ccircle cx='4.1' cy='5.3' r='0.5'/%3E%3Ccircle cx='4.4' cy='32.6' r='0.8'/%3E%3Ccircle cx='0.7' cy='20' r='0.6'/%3E%3Ccircle cx='24.4' cy='37.8' r='0.5'/%3E%3Ccircle cx='22.8' cy='4.7' r='0.6'/%3E%3Ccircle cx='-0.7' cy='26.2' r='0.9'/%3E%3Ccircle cx='39.3' cy='26.2' r='0.9'/%3E%3Ccircle cx='26.3' cy='11.3' r='0.6'/%3E%3Ccircle cx='11.7' cy='15.5' r='0.9'/%3E%3Ccircle cx='29.3' cy='22.9' r='0.9'/%3E%3Ccircle cx='19.5' cy='32.6' r='0.6'/%3E%3Ccircle cx='18.8' cy='28' r='0.9'/%3E%3Ccircle cx='36.6' cy='9.4' r='0.6'/%3E%3Ccircle cx='26.1' cy='0.6' r='1'/%3E%3Ccircle cx='26.1' cy='40.6' r='1'/%3E%3Ccircle cx='15.7' cy='2.7' r='0.6'/%3E%3Ccircle cx='34.1' cy='26.2' r='0.6'/%3E%3Ccircle cx='4.9' cy='6.6' r='0.5'/%3E%3Ccircle cx='2.9' cy='0.3' r='0.5'/%3E%3Ccircle cx='2.9' cy='40.3' r='0.5'/%3E%3Ccircle cx='-0.5' cy='9.7' r='0.9'/%3E%3Ccircle cx='39.5' cy='9.7' r='0.9'/%3E%3Ccircle cx='16.3' cy='10.8' r='1'/%3E%3Ccircle cx='26.1' cy='3' r='0.6'/%3E%3Ccircle cx='35.3' cy='1.9' r='0.7'/%3E%3Ccircle cx='35.2' cy='31.8' r='1'/%3E%3Ccircle cx='24.5' cy='8.5' r='0.9'/%3E%3Ccircle cx='3.3' cy='39' r='0.5'/%3E%3Ccircle cx='21.9' cy='16.5' r='0.5'/%3E%3Ccircle cx='17.1' cy='24.3' r='0.9'/%3E%3Ccircle cx='28.8' cy='36.5' r='0.8'/%3E%3Ccircle cx='25.3' cy='34.2' r='1.1'/%3E%3Ccircle cx='27.3' cy='15.4' r='0.5'/%3E%3Ccircle cx='19.8' cy='37' r='0.6'/%3E%3Ccircle cx='26.7' cy='37.7' r='1'/%3E%3Ccircle cx='11.3' cy='12.2' r='0.6'/%3E%3Ccircle cx='23.7' cy='30' r='1'/%3E%3Ccircle cx='14.4' cy='28.3' r='0.6'/%3E%3Ccircle cx='35.4' cy='17.5' r='0.7'/%3E%3Ccircle cx='11' cy='30.1' r='1.1'/%3E%3Ccircle cx='18.4' cy='20' r='0.6'/%3E%3Ccircle cx='7.5' cy='7.2' r='0.9'/%3E%3Ccircle cx='7.3' cy='33' r='0.5'/%3E%3Ccircle cx='30.3' cy='21' r='0.6'/%3E%3Ccircle cx='30' cy='5.8' r='0.8'/%3E%3Ccircle cx='36.2' cy='7' r='0.6'/%3E%3Ccircle cx='35.4' cy='3.9' r='0.6'/%3E%3Ccircle cx='14.5' cy='31.6' r='0.9'/%3E%3Ccircle cx='27.8' cy='6.3' r='0.6'/%3E%3Ccircle cx='2.2' cy='26.5' r='0.8'/%3E%3Ccircle cx='34' cy='13.8' r='0.8'/%3E%3Ccircle cx='13.6' cy='8.1' r='0.8'/%3E%3Ccircle cx='39.3' cy='37.4' r='0.5'/%3E%3Ccircle cx='8.4' cy='35.6' r='0.5'/%3E%3Ccircle cx='1.4' cy='37.1' r='0.6'/%3E%3Ccircle cx='32.9' cy='8.7' r='0.8'/%3E%3Ccircle cx='8.8' cy='17' r='0.6'/%3E%3Ccircle cx='17.6' cy='35.2' r='0.9'/%3E%3Ccircle cx='31.9' cy='6.6' r='0.7'/%3E%3Ccircle cx='30.5' cy='13.9' r='0.6'/%3E%3Ccircle cx='20.3' cy='2.1' r='0.8'/%3E%3Ccircle cx='14.2' cy='21.7' r='0.7'/%3E%3Ccircle cx='6' cy='10' r='0.8'/%3E%3Ccircle cx='30.1' cy='15.9' r='0.5'/%3E%3Ccircle cx='28.4' cy='18.1' r='0.9'/%3E%3Ccircle cx='27.3' cy='10' r='0.5'/%3E%3Ccircle cx='34' cy='34' r='0.7'/%3E%3Ccircle cx='12.7' cy='0.2' r='1'/%3E%3Ccircle cx='12.7' cy='40.2' r='1'/%3E%3Ccircle cx='27.4' cy='13.5' r='0.5'/%3E%3Ccircle cx='19.3' cy='14.2' r='0.6'/%3E%3Ccircle cx='32.6' cy='35' r='0.5'/%3E%3Ccircle cx='21.9' cy='22.9' r='0.8'/%3E%3Ccircle cx='4.9' cy='19.9' r='0.5'/%3E%3Ccircle cx='2.1' cy='11.8' r='0.5'/%3E%3Ccircle cx='17.9' cy='2.7' r='0.7'/%3E%3Ccircle cx='29.1' cy='32.1' r='0.5'/%3E%3Ccircle cx='31.6' cy='10.7' r='0.6'/%3E%3Ccircle cx='28.9' cy='25.5' r='0.8'/%3E%3Ccircle cx='12.2' cy='13.5' r='0.6'/%3E%3Ccircle cx='29.8' cy='19.1' r='0.5'/%3E%3Ccircle cx='37.2' cy='31.3' r='0.6'/%3E%3Ccircle cx='24.8' cy='15.1' r='0.6'/%3E%3Ccircle cx='27.5' cy='28.8' r='0.5'/%3E%3Ccircle cx='7' cy='36.3' r='0.8'/%3E%3Ccircle cx='23.4' cy='2.4' r='0.7'/%3E%3Ccircle cx='38.3' cy='19.8' r='0.5'/%3E%3Ccircle cx='6.4' cy='29.2' r='0.6'/%3E%3Ccircle cx='2' cy='8.2' r='0.8'/%3E%3Ccircle cx='1.2' cy='4.5' r='0.5'/%3E%3Ccircle cx='8.1' cy='27.3' r='0.9'/%3E%3Ccircle cx='14.7' cy='39.2' r='0.7'/%3E%3Ccircle cx='5.9' cy='25.9' r='0.6'/%3E%3Ccircle cx='8.9' cy='-0.3' r='1'/%3E%3Ccircle cx='8.9' cy='39.7' r='1'/%3E%3Ccircle cx='3.7' cy='36.2' r='0.6'/%3E%3Ccircle cx='18.5' cy='22.2' r='1'/%3E%3Ccircle cx='17.7' cy='6' r='0.6'/%3E%3Ccircle cx='22.4' cy='34.6' r='0.5'/%3E%3Ccircle cx='26.5' cy='31.5' r='1'/%3E%3Ccircle cx='6.3' cy='31.7' r='0.5'/%3E%3Ccircle cx='13.6' cy='10.9' r='0.5'/%3E%3Ccircle cx='31.2' cy='23' r='0.6'/%3E%3Ccircle cx='12.3' cy='20.3' r='0.6'/%3E%3Ccircle cx='2.8' cy='20.8' r='0.6'/%3E%3Ccircle cx='22.2' cy='31.6' r='0.6'/%3E%3Ccircle cx='37.3' cy='14.3' r='0.5'/%3E%3Ccircle cx='5.2' cy='8.5' r='0.6'/%3E%3Ccircle cx='29.1' cy='8.5' r='1'/%3E%3Ccircle cx='32.4' cy='27.8' r='0.5'/%3E%3Ccircle cx='7.5' cy='11.6' r='0.6'/%3E%3Ccircle cx='8' cy='9.1' r='0.6'/%3E%3Ccircle cx='8.3' cy='14.6' r='0.8'/%3E%3Ccircle cx='7.8' cy='2.3' r='0.8'/%3E%3Ccircle cx='26.2' cy='17' r='0.9'/%3E%3Ccircle cx='15.4' cy='4.4' r='0.7'/%3E%3Ccircle cx='35.2' cy='15.5' r='0.6'/%3E%3Ccircle cx='23.8' cy='23.3' r='0.5'/%3E%3Ccircle cx='20.9' cy='35.8' r='0.6'/%3E%3Ccircle cx='20.1' cy='15.7' r='0.8'/%3E%3Ccircle cx='29.3' cy='28.2' r='0.8'/%3E%3Ccircle cx='34.6' cy='7.7' r='0.5'/%3E%3Ccircle cx='11.4' cy='2.6' r='0.5'/%3E%3Ccircle cx='5.9' cy='13.1' r='1'/%3E%3Ccircle cx='-0.5' cy='4.4' r='0.6'/%3E%3Ccircle cx='39.5' cy='4.4' r='0.6'/%3E%3Ccircle cx='10.3' cy='1.7' r='0.5'/%3E%3Ccircle cx='9.5' cy='37.4' r='0.5'/%3E%3Ccircle cx='-0.4' cy='6.3' r='1'/%3E%3Ccircle cx='39.6' cy='6.3' r='1'/%3E%3Ccircle cx='38.8' cy='30.7' r='0.6'/%3E%3Ccircle cx='4.1' cy='24.5' r='0.5'/%3E%3Ccircle cx='17.2' cy='17.4' r='0.5'/%3E%3Ccircle cx='17.4' cy='30.4' r='0.5'/%3E%3Ccircle cx='17.7' cy='38.8' r='0.5'/%3E%3Ccircle cx='38.3' cy='16' r='1'/%3E%3Ccircle cx='27.7' cy='22.3' r='0.5'/%3E%3Ccircle cx='35.9' cy='25' r='0.5'/%3E%3Ccircle cx='9.7' cy='35' r='0.5'/%3E%3Ccircle cx='24' cy='27.9' r='0.5'/%3E%3Ccircle cx='21.7' cy='26.8' r='0.6'/%3E%3Ccircle cx='16.6' cy='27.4' r='1'/%3E%3Ccircle cx='31.2' cy='33.3' r='0.6'/%3E%3Ccircle cx='13.4' cy='36.9' r='0.6'/%3E%3Ccircle cx='28.6' cy='2.3' r='0.5'/%3E%3Ccircle cx='29' cy='14.1' r='0.6'/%3E%3Ccircle cx='12.6' cy='22.9' r='0.7'/%3E%3Ccircle cx='19.8' cy='6' r='0.6'/%3E%3Ccircle cx='35.7' cy='36.9' r='0.5'/%3E%3Ccircle cx='16.2' cy='31.4' r='0.5'/%3E%3Ccircle cx='28.6' cy='4.6' r='0.7'/%3E%3Ccircle cx='2.6' cy='9.7' r='0.6'/%3E%3Ccircle cx='39' cy='1.8' r='0.7'/%3E%3Ccircle cx='34.5' cy='5.2' r='0.5'/%3E%3Ccircle cx='24' cy='32.4' r='0.8'/%3E%3Ccircle cx='1.8' cy='31.7' r='0.6'/%3E%3Ccircle cx='26.7' cy='25.2' r='1.1'/%3E%3Ccircle cx='21.6' cy='0.1' r='0.5'/%3E%3Ccircle cx='21.6' cy='40.1' r='0.5'/%3E%3Ccircle cx='30.6' cy='36.3' r='0.5'/%3E%3Ccircle cx='18.1' cy='26.2' r='0.5'/%3E%3Ccircle cx='11.9' cy='4.6' r='0.7'/%3E%3Ccircle cx='1.8' cy='16.8' r='0.5'/%3E%3Ccircle cx='26.2' cy='22.8' r='0.6'/%3E%3Ccircle cx='30.8' cy='26.4' r='0.5'/%3E%3Ccircle cx='17.3' cy='13.9' r='0.7'/%3E%3Ccircle cx='33.2' cy='17.8' r='0.5'/%3E%3Ccircle cx='25' cy='36.2' r='0.7'/%3E%3Ccircle cx='21.3' cy='7.3' r='0.5'/%3E%3Ccircle cx='29.3' cy='10.9' r='0.8'/%3E%3Ccircle cx='23.9' cy='6.2' r='0.6'/%3E%3Ccircle cx='32.6' cy='22.3' r='0.5'/%3E%3C/svg%3E"); }
+.pal .pn, .sib .pn { display: grid; gap: 2px; }
+.pal .n, .sib .n { color: var(--ink-2); font-size: 11px; }
+.pal:hover .sw, .pal.pick .sw, .sib:hover img, .sib.pick img { box-shadow: 0 0 0 2px var(--paper), 0 0 0 3px var(--ink); }
+.pal.on .pn > span:first-child, .sib.on .pn > span:first-child { color: var(--accent); }
+
+/* the example families: each a row of its panels, set edge to edge as they hang, so the lines can be followed across the cuts
+   (the thumbnails are the panels' artwork, inside their frames, rendered at 21:00) */
+.family { display: grid; grid-template-columns: repeat(var(--n), minmax(0, var(--w))); gap: 3px; margin: 0 0 22px; }
+.sib { display: grid; gap: 6px; min-width: 0; padding: 0; border: 0; background: none; color: var(--ink); text-align: left; font: 400 11px/1.3 var(--mono); cursor: pointer; }
+.sib img { display: block; width: 100%; height: auto; }
+/* a new family: the button, the number of its pieces, and the family on display as a row of thumbnails (the stills of the
+   row beside the text, so a piece still being rendered shows as a blank) */
+.count { display: inline-flex; align-items: center; gap: 6px; }
+.count output { min-width: 6.4em; text-align: center; font: 400 12px/1 var(--mono); letter-spacing: .02em; font-variant-numeric: tabular-nums; }
+.chip.step { justify-content: center; width: 36px; padding: 0; font-size: 14px; }
+.famview .ph { display: block; width: 100%; background: rgb(42 36 33 / .07); }
+.chip:disabled { opacity: .35; cursor: default; box-shadow: inset 0 0 0 1px var(--rule); }
+/* the messenger's switch: its knob is the messenger, red and to the right while it shows */
+.switch .n { min-width: 3ch; text-align: left; }                    /* (on and off take the same room, so the chip keeps its width) */
+.switch circle { transition: transform .2s, fill .2s, stroke .2s; }
+.switch[aria-checked="true"] circle { transform: translateX(12px); fill: var(--accent); stroke: var(--accent); }
+@media (prefers-reduced-motion: reduce) { .switch circle { transition: none; } }
+.kanji { font-family: "Hiragino Mincho ProN", "Yu Mincho", serif; }
+@media (max-width: 520px) {
+  .onscreen dl { grid-template-columns: 7.4em minmax(0, 1fr); }
+}
+</style>
+
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="f-curtain" viewBox="0 0 24 16"><path d="M5 1.5c1.3 4.3-1.3 8.7 0 13M10 1.5c1.3 4.3-1.3 8.7 0 13M15 1.5c1.3 4.3-1.3 8.7 0 13M20 1.5c1.3 4.3-1.3 8.7 0 13"/></symbol>
+  <symbol id="f-strata" viewBox="0 0 24 16"><path d="M2 2.5c6 .8 13-.8 20 0M2 6.5c6 .8 13-.8 20 0M2 10.5c6 .8 13-.8 20 0M2 14c6 .8 13-.8 20 0"/></symbol>
+  <symbol id="f-aurora" viewBox="0 0 24 16"><path d="M2 9.5c4-3.5 7 1.5 10 0s6-3.5 10 0M2 14.5c4-3.5 7 1.5 10 0s6-3.5 10 0M5 7.4V2.6M9 8.6V4.4M15 7.6V3.6M19 7.2V2.2"/></symbol>
+  <symbol id="f-rings" viewBox="0 0 24 16"><circle cx="12.6" cy="8.5" r="6.8"/><circle cx="12" cy="8.1" r="4.1"/><circle cx="11.6" cy="7.8" r="1.5"/></symbol>
+
+  <symbol id="e-staircase" viewBox="0 0 24 16"><path d="M1.5 13.5H7V8.5h5.5V3.5h10"/></symbol>
+  <symbol id="e-drift" viewBox="0 0 24 16"><path d="M1.5 12.5c6 0 6.5-8.5 11.5-8.5s5.5 5 9.5 5"/></symbol>
+  <symbol id="e-zigzag" viewBox="0 0 24 16"><path d="M1.5 12l5.2-8 5.3 8 5.2-8 5.3 8"/></symbol>
+  <symbol id="e-waves" viewBox="0 0 24 16"><path d="M1.5 8c2.6-5.3 5.2-5.3 7.8 0s5.2 5.3 7.8 0 3.9-4 5.4-2.6"/></symbol>
+  <symbol id="e-dunes" viewBox="0 0 24 16"><path d="M1.5 13c4-.4 6.5-6.5 9-9l1.6 9c4-.4 6.4-6.5 8.9-9l1.5 5"/></symbol>
+  <symbol id="e-arches" viewBox="0 0 24 16"><path d="M1.5 13a3.5 5.5 0 0 1 7 0a3.5 5.5 0 0 1 7 0a3.5 5.5 0 0 1 7 0"/></symbol>
+  <symbol id="e-drawn" viewBox="0 0 24 16"><path d="M13.6 1.7c3.4.6 5.6 3.3 5 6.6-.7 3.4-3.6 5.5-7.2 5-3.5-.6-5.9-3.1-5.3-6.5.5-3.2 3.9-5.7 7.5-5.1M11.1 5.5c1.5-.3 2.9.8 3 2.4.1 1.5-.9 2.7-2.4 2.8-1.4.1-2.6-.9-2.7-2.3 0-1.3.7-2.6 2.1-2.9"/></symbol>
+  <symbol id="e-perfect" viewBox="0 0 24 16"><circle cx="12" cy="8" r="6.3"/><circle cx="12" cy="8" r="2.8"/></symbol>
+
+  <symbol id="s-clustered" viewBox="0 0 24 16"><path d="M3 2h18M3 3.8h18M3 5.6h18M3 12.2h18M3 14h18"/></symbol>
+  <symbol id="s-even" viewBox="0 0 24 16"><path d="M3 2.2h18M3 6.1h18M3 10h18M3 13.9h18"/></symbol>
+  <symbol id="s-perspective" viewBox="0 0 24 16"><path d="M3 1.8h18M3 7.4h18M3 11.1h18M3 13.5h18M3 15h18"/></symbol>
+  <symbol id="s-rhythm" viewBox="0 0 24 16"><path d="M3 1.6h18M3 6.4h18M3 8.2h18M3 13h18M3 14.8h18"/></symbol>
+  <symbol id="s-hush" viewBox="0 0 24 16"><path d="M3 1.8h18M3 11.6h18M3 13.1h18M3 14.6h18"/></symbol>
+  <symbol id="s-irregular" viewBox="0 0 24 16"><path d="M3 1.6h18M3 3h18M3 8.4h18M3 10.2h18M3 15h18"/></symbol>
+
+  <symbol id="g-fine" viewBox="0 0 24 16"><g class="dots"><circle cx="3.25" cy="2.46" r="0.5"/><circle cx="5.86" cy="2.36" r="0.56"/><circle cx="8.41" cy="2.38" r="0.61"/><circle cx="11.02" cy="2.34" r="0.58"/><circle cx="13.66" cy="2.12" r="0.52"/><circle cx="16.1" cy="2.35" r="0.45"/><circle cx="18.59" cy="2.23" r="0.64"/><circle cx="21.15" cy="2.06" r="0.55"/><circle cx="2.46" cy="4.52" r="0.58"/><circle cx="4.79" cy="4.63" r="0.64"/><circle cx="7.19" cy="4.34" r="0.62"/><circle cx="9.67" cy="4.25" r="0.51"/><circle cx="12.21" cy="4.32" r="0.65"/><circle cx="14.78" cy="4.54" r="0.63"/><circle cx="17.03" cy="4.31" r="0.56"/><circle cx="19.75" cy="4.39" r="0.48"/><circle cx="22.45" cy="4.2" r="0.52"/><circle cx="3.42" cy="6.68" r="0.64"/><circle cx="6.01" cy="6.43" r="0.53"/><circle cx="8.39" cy="6.53" r="0.53"/><circle cx="10.92" cy="6.62" r="0.58"/><circle cx="13.37" cy="6.8" r="0.54"/><circle cx="16.18" cy="6.67" r="0.58"/><circle cx="18.51" cy="6.6" r="0.59"/><circle cx="21.22" cy="6.55" r="0.6"/><circle cx="2.13" cy="8.82" r="0.52"/><circle cx="4.67" cy="8.72" r="0.61"/><circle cx="7.44" cy="8.58" r="0.62"/><circle cx="9.54" cy="8.73" r="0.47"/><circle cx="12.04" cy="9.02" r="0.49"/><circle cx="14.82" cy="8.6" r="0.54"/><circle cx="17.3" cy="8.59" r="0.64"/><circle cx="19.94" cy="8.97" r="0.63"/><circle cx="22.45" cy="8.91" r="0.5"/><circle cx="3.26" cy="10.82" r="0.46"/><circle cx="5.75" cy="11.01" r="0.49"/><circle cx="8.62" cy="10.94" r="0.59"/><circle cx="10.87" cy="11.14" r="0.49"/><circle cx="13.44" cy="11.15" r="0.47"/><circle cx="15.99" cy="10.7" r="0.64"/><circle cx="18.57" cy="11.16" r="0.44"/><circle cx="21.2" cy="10.79" r="0.65"/><circle cx="2.28" cy="13.21" r="0.5"/><circle cx="4.61" cy="12.98" r="0.56"/><circle cx="7.03" cy="13.26" r="0.59"/><circle cx="9.86" cy="13.12" r="0.45"/><circle cx="12.06" cy="13.33" r="0.47"/><circle cx="14.84" cy="13.32" r="0.45"/><circle cx="17.44" cy="13.31" r="0.66"/><circle cx="19.98" cy="13.26" r="0.53"/><circle cx="22.12" cy="13.24" r="0.63"/></g></symbol>
+  <symbol id="g-medium" viewBox="0 0 24 16"><g class="dots"><circle cx="4.53" cy="2.61" r="0.87"/><circle cx="8.47" cy="2.84" r="0.85"/><circle cx="11.89" cy="2.96" r="0.85"/><circle cx="15.56" cy="2.75" r="0.81"/><circle cx="18.87" cy="3.14" r="1.06"/><circle cx="22.69" cy="3.06" r="1.03"/><circle cx="2.59" cy="6.03" r="0.79"/><circle cx="6.4" cy="5.97" r="0.99"/><circle cx="10.31" cy="5.92" r="0.8"/><circle cx="13.56" cy="5.7" r="0.95"/><circle cx="17.22" cy="5.98" r="0.9"/><circle cx="20.98" cy="5.84" r="0.98"/><circle cx="4.27" cy="8.92" r="0.91"/><circle cx="7.99" cy="9.22" r="0.83"/><circle cx="11.62" cy="9.18" r="0.88"/><circle cx="15.1" cy="9.26" r="1"/><circle cx="19.29" cy="9.35" r="0.96"/><circle cx="22.92" cy="8.73" r="0.98"/><circle cx="2.87" cy="12.35" r="1.03"/><circle cx="6.08" cy="11.94" r="0.77"/><circle cx="9.73" cy="11.91" r="0.75"/><circle cx="13.67" cy="12.51" r="0.8"/><circle cx="16.94" cy="11.99" r="0.96"/><circle cx="20.62" cy="12.17" r="1.06"/></g></symbol>
+  <symbol id="g-coarse" viewBox="0 0 24 16"><g class="dots"><circle cx="6.33" cy="3.86" r="1.57"/><circle cx="11.71" cy="3.62" r="1.26"/><circle cx="16.96" cy="3.98" r="1.66"/><circle cx="21.9" cy="4.08" r="1.45"/><circle cx="3.36" cy="8.14" r="1.49"/><circle cx="8.8" cy="8.02" r="1.35"/><circle cx="14.63" cy="8.45" r="1.44"/><circle cx="20.34" cy="8.02" r="1.41"/><circle cx="6.23" cy="12.65" r="1.24"/><circle cx="11.72" cy="12.73" r="1.33"/><circle cx="17.58" cy="13.1" r="1.56"/><circle cx="22" cy="13.2" r="1.5"/></g></symbol>
+  <symbol id="g-mixed" viewBox="0 0 24 16"><g class="dots"><circle cx="6.44" cy="3.23" r="1.43"/><circle cx="11.28" cy="3.03" r="1.4"/><circle cx="16.6" cy="3.15" r="1.49"/><circle cx="21.93" cy="3.21" r="1.5"/><circle cx="4.63" cy="7.91" r="0.97"/><circle cx="7.76" cy="7.69" r="0.97"/><circle cx="11.49" cy="7.61" r="0.74"/><circle cx="14.51" cy="7.93" r="0.9"/><circle cx="18.14" cy="7.97" r="0.92"/><circle cx="21.22" cy="7.54" r="0.93"/><circle cx="3.24" cy="11.57" r="0.55"/><circle cx="5.85" cy="11.48" r="0.51"/><circle cx="8.18" cy="11.55" r="0.51"/><circle cx="10.75" cy="11.31" r="0.53"/><circle cx="12.97" cy="11.36" r="0.45"/><circle cx="15.44" cy="11.29" r="0.56"/><circle cx="17.93" cy="11.34" r="0.53"/><circle cx="20.35" cy="11.25" r="0.47"/><circle cx="22.77" cy="11.2" r="0.44"/><circle cx="2.16" cy="13.3" r="0.53"/><circle cx="4.76" cy="13.36" r="0.46"/><circle cx="7.18" cy="13.57" r="0.45"/><circle cx="9.25" cy="13.54" r="0.43"/><circle cx="11.92" cy="13.52" r="0.54"/><circle cx="14.05" cy="13.42" r="0.53"/><circle cx="16.78" cy="13.51" r="0.51"/><circle cx="19.11" cy="13.57" r="0.54"/><circle cx="21.44" cy="13.33" r="0.43"/></g></symbol>
+
+  <symbol id="b-disc" viewBox="0 0 24 16"><path d="M1.5 4.5h12M1.5 11.5h12"/><circle class="solid" cx="18.5" cy="8" r="7"/></symbol>
+  <symbol id="b-hole" viewBox="0 0 24 16"><path d="M1.5 2.5c5 0 7.5 3 10.5 3s5.5-3 10.5-3M1.5 6c4.5 0 6.5 2.6 10.5 2.6S18 6 22.5 6"/><circle class="solid" cx="12" cy="15.5" r="5.5"/></symbol>
+  <symbol id="b-eclipse" viewBox="0 0 24 16"><circle class="solid" cx="12" cy="8" r="3.6"/><path d="M12 1.2v1.6M12 13.2v1.6M5.2 8h1.6M17.2 8h1.6M7.2 3.2l1.1 1.1M15.7 11.7l1.1 1.1M16.8 3.2l-1.1 1.1M8.3 11.7l-1.1 1.1"/></symbol>
+  <symbol id="b-whorl-sphere" viewBox="0 0 24 16"><path d="M15 8a2.6 2.6 0 0 1-5.2 0a3.85 3.85 0 0 1 7.7 0a5.1 5.1 0 0 1-10.2 0a6.35 6.35 0 0 1 12.7 0"/><circle cx="12.4" cy="8" r="1.1"/></symbol>
+  <symbol id="b-whorl-hole" viewBox="0 0 24 16"><path d="M15 8a2.6 2.6 0 0 1-5.2 0a3.85 3.85 0 0 1 7.7 0a5.1 5.1 0 0 1-10.2 0a6.35 6.35 0 0 1 12.7 0"/><circle class="solid" cx="12.4" cy="8" r="1.5"/></symbol>
+</svg>
+
+<div class="view vigil-view">
+  <div class="vigil">
+    <div class="piece"><button class="close" type="button" aria-label="退出全屏"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M4 4l8 8M12 4l-8 8"/></svg></button></div>
+    <div class="vigil-text">
+      <div class="vigil-intro">
+      <p class="eyebrow">2026 · 生成艺术</p>
+      <h2>Vigil</h2>
+      <div class="lede">
+        <p>Vigil 是 0010 的生成艺术系列。每个种子对应一幅画，版画般的砂砾沿层层折带流动，球体、黑洞与日食散落其间。打开作品时，浏览器当场绘制画面，色彩随你观看的时刻变化。</p>      </div>
+      <p class="piece-bar">
+        <button class="act main" type="button" data-vigil="new">随机新种子</button>
+        <button class="act" type="button" data-vigil="full">全屏查看</button>
+        <button class="act" type="button" data-vigil="row" hidden>完整家族</button>
+        <span class="saves"><button class="act" type="button" data-vigil="save">保存静帧</button><span data-vigil="more"></span></span>
+      </p>
+      <form class="keep-bar" data-vigil="open">
+        <span class="seed-in"><input name="seed" type="text" placeholder=" " aria-label="输入种子" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="go"><span class="hint" aria-hidden="true">输入种子</span><button type="submit">打开</button></span>
+      </form>
+      <p class="mint-bar"><a class="btn mint" href="https://0010.art/vigil/mint/" target="_blank" rel="noopener">官网铸造</a><a class="btn space" href="space/index.html"><svg viewBox="-1 -1 2 2" aria-hidden="true"><path d="M0-1C.12-.12.12-.12 1 0C.12.12.12.12 0 1C-.12.12-.12.12-1 0C-.12-.12-.12-.12 0-1Z"/></svg>进入 Space 空间</a><a class="btn mosaic" href="https://0010.art/vigil/mosaic/" target="_blank" rel="noopener">查看官网完整拼图</a></p>
+      </div>
+
+      <div class="vigil-notes">
+      <section class="onscreen" aria-label="当前画面">
+        <p class="kicker">当前画面<b data-v="seed"></b></p>
+        <dl data-v="traits"></dl>
+      </section>
+
+      <section class="note">
+        <h3>种子</h3>
+        <p>十位字符就是一枚种子，例如 rvtjsrtths。它决定画幅、色板、砂砾的粗细、折带如何相接，也决定每个球体和每道刻线的位置。这样的组合约有 819 万亿种。同一种子总会长成同一幅画。只要页面开着，砂砾就会继续流动。轻点画面，一颗小球便会落进砂砾里。</p>
+        <p>下方的百分比表示随机种子出现该特征的比例。红字标出当前画面具有的特征。第一次点击一项特征，会打开作者选的例作。再次点击，便会随机寻找具有相同特征的种子。</p>
+      </section>
+
+      <section class="note">
+        <h3>砂砾</h3>
+        <p class="glabel">粒径</p>
+        <div class="chips">
+          <button class="chip" type="button" data-seed="tmb6s8f5zj" data-trait="Gravel" data-value="Fine"><svg><use href="#g-fine"/></svg>Fine<span class="n">37%</span></button>
+          <button class="chip" type="button" data-seed="2fys6a55dm" data-trait="Gravel" data-value="Medium"><svg><use href="#g-medium"/></svg>Medium<span class="n">23%</span></button>
+          <button class="chip" type="button" data-seed="g8car2rxvb" data-trait="Gravel" data-value="Coarse"><svg><use href="#g-coarse"/></svg>Coarse<span class="n">17%</span></button>
+          <button class="chip" type="button" data-seed="4n26a7ba7h" data-trait="Gravel" data-value="Mixed"><svg><use href="#g-mixed"/></svg>Mixed<span class="n">23%</span></button>
+        </div>
+        <p class="glabel">切面</p>
+        <div class="chips">
+          <button class="chip" type="button" data-seed="9tcys65ku6" data-trait="Cut" data-value="Sand">Sand<span class="n">60%</span></button>
+          <button class="chip" type="button" data-seed="svwytrzjvf" data-trait="Cut" data-value="Paper">Paper<span class="n">40%</span></button>
+        </div>
+        <p class="glabel">刻线</p>
+        <div class="chips">
+          <button class="chip" type="button" data-seed="cywgf5h9nv" data-trait="Lines" data-value="Hatch">Hatch<span class="n">30%</span></button>
+          <button class="chip" type="button" data-seed="g52tdjyq6u" data-trait="Lines" data-value="Contour">Contour<span class="n">26%</span></button>
+          <button class="chip" type="button" data-seed="ftnqx3pug3" data-trait="Lines" data-value="Kanji">Kanji<span class="n">1.5%</span></button>
+        </div>
+      </section>
+
+      <section class="note">
+        <h3>折带与边缘</h3>
+        <p class="glabel">折带</p>
+        <div class="chips">
+          <button class="chip" type="button" data-seed="nuzh4jgzhz" data-trait="Folds" data-value="Curtain"><svg><use href="#f-curtain"/></svg>Curtain<span class="n">30%</span></button>
+          <button class="chip" type="button" data-seed="yceyknfws2" data-trait="Folds" data-value="Strata"><svg><use href="#f-strata"/></svg>Strata<span class="n">30%</span></button>
+          <button class="chip" type="button" data-seed="gznz9kjsuj" data-trait="Folds" data-value="Aurora"><svg><use href="#f-aurora"/></svg>Aurora<span class="n">20%</span></button>
+          <button class="chip" type="button" data-seed="dg2a3ftptm" data-trait="Folds" data-value="Rings"><svg><use href="#f-rings"/></svg>Rings<span class="n">20%</span></button>
+        </div>
+        <p class="glabel">边缘</p>
+        <div class="chips">
+          <button class="chip" type="button" data-seed="g52tdjyq6u" data-trait="Edge" data-value="Staircase"><svg><use href="#e-staircase"/></svg>Staircase<span class="n">20%</span></button>
+          <button class="chip" type="button" data-seed="922h7sgyx3" data-trait="Edge" data-value="Drift"><svg><use href="#e-drift"/></svg>Drift<span class="n">16%</span></button>
+          <button class="chip" type="button" data-seed="dwvqa9xkfg" data-trait="Edge" data-value="Zigzag"><svg><use href="#e-zigzag"/></svg>Zigzag<span class="n">13%</span></button>
+          <button class="chip" type="button" data-seed="yq2w8hweke" data-trait="Edge" data-value="Waves"><svg><use href="#e-waves"/></svg>Waves<span class="n">14%</span></button>
+          <button class="chip" type="button" data-seed="mdug6qaxhd" data-trait="Edge" data-value="Dunes"><svg><use href="#e-dunes"/></svg>Dunes<span class="n">9%</span></button>
+          <button class="chip" type="button" data-seed="fmruv62a7e" data-trait="Edge" data-value="Arches"><svg><use href="#e-arches"/></svg>Arches<span class="n">9%</span></button>
+          <button class="chip" type="button" data-seed="97wfmt2pxc" data-trait="Edge" data-value="Drawn circles"><svg><use href="#e-drawn"/></svg>Drawn circles<span class="n">12%</span></button>
+          <button class="chip" type="button" data-seed="3dzsev66xd" data-trait="Edge" data-value="Perfect circles"><svg><use href="#e-perfect"/></svg>Perfect circles<span class="n">8%</span></button>
+        </div>
+        <p class="glabel">间距</p>
+        <div class="chips">
+          <button class="chip" type="button" data-seed="9z2cg6zb2m" data-trait="Spacing" data-value="Clustered"><svg><use href="#s-clustered"/></svg>Clustered<span class="n">34%</span></button>
+          <button class="chip" type="button" data-seed="cywgf5h9nv" data-trait="Spacing" data-value="Even"><svg><use href="#s-even"/></svg>Even<span class="n">25%</span></button>
+          <button class="chip" type="button" data-seed="4yxaqtupaj" data-trait="Spacing" data-value="Perspective"><svg><use href="#s-perspective"/></svg>Perspective<span class="n">19%</span></button>
+          <button class="chip" type="button" data-seed="axrcpkdyng" data-trait="Spacing" data-value="Rhythm"><svg><use href="#s-rhythm"/></svg>Rhythm<span class="n">10%</span></button>
+          <button class="chip" type="button" data-seed="3tb2svzkta" data-trait="Spacing" data-value="Hush"><svg><use href="#s-hush"/></svg>Hush<span class="n">6%</span></button>
+          <button class="chip" type="button" data-seed="27caeqqgnz" data-trait="Spacing" data-value="Irregular"><svg><use href="#s-irregular"/></svg>Irregular<span class="n">6%</span></button>
+        </div>
+      </section>
+
+      <section class="note">
+        <h3>色板</h3>
+        <p class="glabel">火色调</p>
+        <div class="pals">
+          <button class="pal" type="button" data-seed="aajsaqrcaf" data-trait="Palette" data-value="Ember" style="--g0:#211617;--g1:#080505;--lt:#f29a55;--wm:#ffdcaa;--ac:#ff4b2b"><span class="sw"><i></i><i></i><i></i></span><span class="pn"><span>Ember</span><span class="n">10%</span></span></button>
+          <button class="pal" type="button" data-seed="gqak7dk8vg" data-trait="Palette" data-value="Cinnabar" style="--g0:#3a1210;--g1:#120504;--lt:#f0c2a6;--wm:#ff6a3d;--ac:#ffb347"><span class="sw"><i></i><i></i><i></i></span><span class="pn"><span>Cinnabar</span><span class="n">7%</span></span></button>
+          <button class="pal" type="button" data-seed="j7wu6bw22w" data-trait="Palette" data-value="Magma" style="--g0:#1c1413;--g1:#060404;--lt:#e2462f;--wm:#f5b04a;--ac:#ffe1a6"><span class="sw"><i></i><i></i><i></i></span><span class="pn"><span>Magma</span><span class="n">7%</span></span></button>
+        </div>
+        <p class="glabel">深色调</p>
+        <div class="pals">
+          <button class="pal" type="button" data-seed="4qxt8dga7e" data-trait="Palette" data-value="Lichen" style="--g0:#1c1f15;--g1:#070805;--lt:#c6c79d;--wm:#e4cf8e;--ac:#d9583a"><span class="sw"><i></i><i></i><i></i></span><span class="pn"><span>Lichen</span><span class="n">8%</span></span></button>
+          <button class="pal" type="button" data-seed="2fys6a55dm" data-trait="Palette" data-value="Black sand" style="--g0:#171c26;--g1:#06080b;--lt:#b8c2cf;--wm:#d6c6a4;--ac:#d8473d"><span class="sw"><i></i><i></i><i></i></span><span class="pn"><span>Black sand</span><span class="n">7%</span></span></button>
+          <button class="pal" type="button" data-seed="s38t5suyda" data-trait="Palette" data-value="Indigo" style="--g0:#1a2040;--g1:#070916;--lt:#c3cbea;--wm:#e3d2ae;--ac:#e2463b"><span class="sw"><i></i><i></i><i></i></span><span class="pn"><span>Indigo</span><span class="n">6%</span></span></button>
+          <button class="pal" type="button" data-seed="fgc88ta4m9" data-trait="Palette" data-value="Ink" style="--g0:#1c1b1f;--g1:#070709;--lt:#d6d0c4;--wm:#e6cfa2;--ac:#d9443b"><span class="sw"><i></i><i></i><i></i></span><span class="pn"><span>Ink</span><span class="n">6%</span></span></button>
+          <button class="pal" type="button" data-seed="kk55vqpcgm" data-trait="Palette" data-value="Abyss" style="--g0:#10252b;--g1:#03080a;--lt:#b6e0e6;--wm:#d9ece6;--ac:#e5594e"><span class="sw"><i></i><i></i><i></i></span><span class="pn"><span>Abyss</span><span class="n">5%</span></span></button>
+          <button class="pal" type="button" data-seed="u7pmywtrp7" data-trait="Palette" data-value="Dusk" style="--g0:#282040;--g1:#0a0813;--lt:#e2cedb;--wm:#efd6b3;--ac:#e2453a"><span class="sw"><i></i><i></i><i></i></span><span class="pn"><span>Dusk</span><span class="n">5%</span></span></button>
+          <button class="pal" type="button" data-seed="5s9b55w72c" data-trait="Palette" data-value="Riso" style="--g0:#1e2548;--g1:#0b0f23;--lt:#eee0c4;--wm:#e8893a;--ac:#ee3a2e"><span class="sw"><i></i><i></i><i></i></span><span class="pn"><span>Riso</span><span class="n">4%</span></span></button>
+          <button class="pal" type="button" data-seed="mb47yv8zet" data-trait="Palette" data-value="Periwinkle" style="--g0:#23242c;--g1:#0b0c10;--lt:#aaa9d6;--wm:#8197bb;--ac:#e59cb0"><span class="sw"><i></i><i></i><i></i></span><span class="pn"><span>Periwinkle</span><span class="n">3%</span></span></button>
+          <button class="pal" type="button" data-seed="4k2evsdj27" data-trait="Palette" data-value="Verdigris" style="--g0:#132320;--g1:#050b0a;--lt:#7fb79c;--wm:#dfe6d6;--ac:#e0603c"><span class="sw"><i></i><i></i><i></i></span><span class="pn"><span>Verdigris</span><span class="n">3%</span></span></button>
+          <button class="pal" type="button" data-seed="74jv4eeafn" data-trait="Palette" data-value="Rose" style="--g0:#2a2324;--g1:#100d0e;--lt:#d9a8a0;--wm:#e8d6c4;--ac:#c8343f"><span class="sw"><i></i><i></i><i></i></span><span class="pn"><span>Rose</span><span class="n">3%</span></span></button>
+        </div>
+        <p class="glabel">浅色调</p>
+        <div class="pals">
+          <button class="pal" type="button" data-seed="zrssyxxnzu" data-trait="Palette" data-value="Aizome" style="--g0:#e2e7ea;--g1:#c4ced6;--lt:#1f3552;--wm:#3e5f84;--ac:#c94f49"><span class="sw"><i></i><i></i><i></i></span><span class="pn"><span>Aizome</span><span class="n">6%</span></span></button>
+          <button class="pal" type="button" data-seed="hwpgj2p7me" data-trait="Palette" data-value="Parchment" style="--g0:#ece3d0;--g1:#cdbd9f;--lt:#2b2624;--wm:#7a4a36;--ac:#c94f49"><span class="sw"><i></i><i></i><i></i></span><span class="pn"><span>Parchment</span><span class="n">4%</span></span></button>
+          <button class="pal" type="button" data-seed="8yff3wc59d" data-trait="Palette" data-value="Coral" style="--g0:#efe6d6;--g1:#d9c7ad;--lt:#c75446;--wm:#8e3a31;--ac:#1f1d20"><span class="sw"><i></i><i></i><i></i></span><span class="pn"><span>Coral</span><span class="n">4%</span></span></button>
+          <button class="pal" type="button" data-seed="ds73r5tsvf" data-trait="Palette" data-value="Sandstone" style="--g0:#e9d6b6;--g1:#c7a57c;--lt:#5a3524;--wm:#a0482f;--ac:#1e1b1a"><span class="sw"><i></i><i></i><i></i></span><span class="pn"><span>Sandstone</span><span class="n">4%</span></span></button>
+          <button class="pal" type="button" data-seed="2rsw69h5xb" data-trait="Palette" data-value="Fog" style="--g0:#e4e6e2;--g1:#bfc5c2;--lt:#2e3338;--wm:#56616a;--ac:#d4574f"><span class="sw"><i></i><i></i><i></i></span><span class="pn"><span>Fog</span><span class="n">3%</span></span></button>
+          <button class="pal" type="button" data-seed="temdtsfatz" data-trait="Palette" data-value="Blush" style="--g0:#ecd3cb;--g1:#d8b2a8;--lt:#1f1b1d;--wm:#7a2f36;--ac:#c8343f"><span class="sw"><i></i><i></i><i></i></span><span class="pn"><span>Blush</span><span class="n">3%</span></span></button>
+          <button class="pal" type="button" data-seed="pfgvduwdzj" data-trait="Palette" data-value="Sage" style="--g0:#dccfb6;--g1:#c2b396;--lt:#4f6149;--wm:#262624;--ac:#c9533f"><span class="sw"><i></i><i></i><i></i></span><span class="pn"><span>Sage</span><span class="n">2%</span></span></button>
+        </div>
+        <p class="glabel">强调色</p>
+        <div class="chips">
+          <button class="chip" type="button" data-seed="tmb6s8f5zj" data-trait="Accents" data-value="One">One band<span class="n">43%</span></button>
+          <button class="chip" type="button" data-seed="2fys6a55dm" data-trait="Accents" data-value="Two">Two bands<span class="n">25%</span></button>
+          <button class="chip" type="button" data-seed="kktp3b4ec6" data-trait="Accents" data-value="Alternate">Alternate<span class="n">9%</span></button>
+          <button class="chip" type="button" data-seed="gznz9kjsuj" data-trait="Accents" data-value="Bokashi">Bokashi<span class="n">40%</span></button>
+        </div>
+      </section>
+
+      <section class="note">
+        <h3>球体、巨体与旋涡</h3>
+        <p class="glabel">球体</p>
+        <div class="chips">
+          <button class="chip" type="button" data-seed="9tcys65ku6" data-trait="Planets" data-value="none">None<span class="n">19%</span></button>
+          <button class="chip" type="button" data-seed="g52tdjyq6u" data-trait="Planets" data-value="Few">A few<span class="n">34%</span></button>
+          <button class="chip" type="button" data-seed="fmxb3nsqym" data-trait="Planets" data-value="Scattered">Scattered<span class="n">31%</span></button>
+          <button class="chip" type="button" data-seed="8am93aghn3" data-trait="Planets" data-value="Shoal">Shoal<span class="n">16%</span></button>
+        </div>
+        <p class="glabel">巨体与旋涡</p>
+        <div class="chips">
+          <button class="chip" type="button" data-seed="uyf4s4mjh7" data-trait="Giant" data-value="Disc"><svg><use href="#b-disc"/></svg>Disc<span class="n">10%</span></button>
+          <button class="chip" type="button" data-seed="b2jz6m8zvu" data-trait="Giant" data-value="Black hole"><svg><use href="#b-hole"/></svg>Black hole<span class="n">10%</span></button>
+          <button class="chip" type="button" data-seed="uv5twvydy6" data-trait="Giant" data-value="Eclipse"><svg><use href="#b-eclipse"/></svg>Eclipse<span class="n">8%</span></button>
+          <button class="chip" type="button" data-seed="2cs8vfgz6r" data-trait="Centre" data-value="Planet"><svg><use href="#b-whorl-sphere"/></svg>whorl, sphere<span class="n">5%</span></button>
+          <button class="chip" type="button" data-seed="6g5yyapapq" data-trait="Centre" data-value="Black hole"><svg><use href="#b-whorl-hole"/></svg>whorl, black hole<span class="n">4%</span></button>
+        </div>
+      </section>
+
+      <section class="note">
+        <h3>稀有特征</h3>
+        <p class="rare-line">Dust 将砂砾磨得极细，几乎成了粉末。</p>
+        <p class="rare-line">Boulders 将颗粒放大，形成整个系列中最粗的砾石。</p>
+        <p class="rare-line">Starfield 在砂砾之间密布白色星点。浅色纸面上，星点换成较大的墨点。</p>
+        <p class="rare-line">Sediment 将画面分成 14 至 16 条薄带，Aurora 构图中则有 10 至 12 条。</p>
+        <p class="rare-line">Gilded 在漆黑的底色上，用金色印出每一条折带。</p>
+        <p class="rare-line">Daybreak 在夜色色板中引入相配的浅纸色，一条地平线把画面分成明暗两半。</p>
+        <div class="chips">
+          <button class="chip" type="button" data-seed="4yxg8jkuey" data-trait="Rare" data-value="Dust">Dust<span class="n">2.4%</span></button>
+          <button class="chip" type="button" data-seed="nn87qmpsbn" data-trait="Rare" data-value="Boulders">Boulders<span class="n">2.3%</span></button>
+          <button class="chip" type="button" data-seed="xn28rafsjn" data-trait="Rare" data-value="Starfield">Starfield<span class="n">1.5%</span></button>
+          <button class="chip" type="button" data-seed="aggvjxd5ft" data-trait="Rare" data-value="Sediment">Sediment<span class="n">1.5%</span></button>
+          <button class="chip" type="button" data-seed="dx47bpdc9j" data-trait="Rare" data-value="Gilded">Gilded<span class="n">1.1%</span></button>
+          <button class="chip" type="button" data-seed="gxvn7eqqm8" data-trait="Rare" data-value="Daybreak">Daybreak<span class="n">1.1%</span></button>
+        </div>
+      </section>
+
+      <section class="note">
+        <h3>一天中的光照</h3>
+        <div class="chips">
+          <button class="chip" type="button" data-hour="3">深夜<span class="n">03:00</span></button>
+          <button class="chip" type="button" data-hour="6.5">黎明<span class="n">06:30</span></button>
+          <button class="chip" type="button" data-hour="15">午后<span class="n">15:00</span></button>
+          <button class="chip" type="button" data-hour="19">黄昏<span class="n">19:00</span></button>
+          <button class="chip" type="button" data-hour="now">跟随本机时钟</button>
+        </div>
+      </section>
+
+      <section class="note">
+        <h3>家族连画</h3>
+        <p>官网每个钱包最多可铸造 20 幅。单幅可以独立观看。同一钱包铸造的多幅作品组成家族，依铸造次序并排拼接。一组五幅的家族，就这样连成一幅五联长画。</p>
+        <p class="glabel">2 幅 · Curtain，Arches · 1:1</p>
+        <div class="family" data-family="2fys6a55dm" data-fn="2" style="--n:2;--w:170px">
+          <button class="sib" type="button" data-fi="0" data-seed="2fys6a55dm" aria-label="第 1 幅，共 2 幅，Black sand" title="第 1 幅，共 2 幅，Black sand"><img src="source/upstream/vigil/families/2fys6a55dm.webp" alt="" width="230" height="230"><span class="pn"><span>1</span></span></button>
+          <button class="sib" type="button" data-fi="1" data-seed="2fys6a55dm-2" aria-label="第 2 幅，共 2 幅，Aizome" title="第 2 幅，共 2 幅，Aizome"><img src="source/upstream/vigil/families/2fys6a55dm-2.webp" alt="" width="230" height="230"><span class="pn"><span>2</span></span></button>
+        </div>
+        <p class="glabel">3 幅 · Strata，Hush · 4:5</p>
+        <div class="family" data-family="w2pve3exxv" data-fn="3" style="--n:3;--w:134px">
+          <button class="sib" type="button" data-fi="0" data-seed="w2pve3exxv" aria-label="第 1 幅，共 3 幅，Sandstone" title="第 1 幅，共 3 幅，Sandstone"><img src="source/upstream/vigil/families/w2pve3exxv.webp" alt="" width="181" height="229"><span class="pn"><span>1</span></span></button>
+          <button class="sib" type="button" data-fi="1" data-seed="w2pve3exxv-2" aria-label="第 2 幅，共 3 幅，Lichen" title="第 2 幅，共 3 幅，Lichen"><img src="source/upstream/vigil/families/w2pve3exxv-2.webp" alt="" width="181" height="229"><span class="pn"><span>2</span></span></button>
+          <button class="sib" type="button" data-fi="2" data-seed="w2pve3exxv-3" aria-label="第 3 幅，共 3 幅，Cinnabar" title="第 3 幅，共 3 幅，Cinnabar"><img src="source/upstream/vigil/families/w2pve3exxv-3.webp" alt="" width="181" height="229"><span class="pn"><span>3</span></span></button>
+        </div>
+        <p class="glabel">4 幅 · Rings · 4:5</p>
+        <div class="family" data-family="c7f3eh54kf" data-fn="4" style="--n:4;--w:134px">
+          <button class="sib" type="button" data-fi="0" data-seed="c7f3eh54kf" aria-label="第 1 幅，共 4 幅，Cinnabar" title="第 1 幅，共 4 幅，Cinnabar"><img src="source/upstream/vigil/families/c7f3eh54kf.webp" alt="" width="181" height="229"><span class="pn"><span>1</span></span></button>
+          <button class="sib" type="button" data-fi="1" data-seed="c7f3eh54kf-2" aria-label="第 2 幅，共 4 幅，Indigo" title="第 2 幅，共 4 幅，Indigo"><img src="source/upstream/vigil/families/c7f3eh54kf-2.webp" alt="" width="181" height="229"><span class="pn"><span>2</span></span></button>
+          <button class="sib" type="button" data-fi="2" data-seed="c7f3eh54kf-3" aria-label="第 3 幅，共 4 幅，Sandstone" title="第 3 幅，共 4 幅，Sandstone"><img src="source/upstream/vigil/families/c7f3eh54kf-3.webp" alt="" width="181" height="229"><span class="pn"><span>3</span></span></button>
+          <button class="sib" type="button" data-fi="3" data-seed="c7f3eh54kf-4" aria-label="第 4 幅，共 4 幅，Ember" title="第 4 幅，共 4 幅，Ember"><img src="source/upstream/vigil/families/c7f3eh54kf-4.webp" alt="" width="181" height="229"><span class="pn"><span>4</span></span></button>
+        </div>
+        <p class="glabel">5 幅 · Aurora · 9:16</p>
+        <div class="family" data-family="faasz83wak" data-fn="5" style="--n:5;--w:93px">
+          <button class="sib" type="button" data-fi="0" data-seed="faasz83wak" aria-label="第 1 幅，共 5 幅，Parchment" title="第 1 幅，共 5 幅，Parchment"><img src="source/upstream/vigil/families/faasz83wak.webp" alt="" width="126" height="230"><span class="pn"><span>1</span></span></button>
+          <button class="sib" type="button" data-fi="1" data-seed="faasz83wak-2" aria-label="第 2 幅，共 5 幅，Lichen" title="第 2 幅，共 5 幅，Lichen"><img src="source/upstream/vigil/families/faasz83wak-2.webp" alt="" width="126" height="230"><span class="pn"><span>2</span></span></button>
+          <button class="sib" type="button" data-fi="2" data-seed="faasz83wak-3" aria-label="第 3 幅，共 5 幅，Verdigris" title="第 3 幅，共 5 幅，Verdigris"><img src="source/upstream/vigil/families/faasz83wak-3.webp" alt="" width="126" height="230"><span class="pn"><span>3</span></span></button>
+          <button class="sib" type="button" data-fi="3" data-seed="faasz83wak-4" aria-label="第 4 幅，共 5 幅，Cinnabar" title="第 4 幅，共 5 幅，Cinnabar"><img src="source/upstream/vigil/families/faasz83wak-4.webp" alt="" width="126" height="230"><span class="pn"><span>4</span></span></button>
+          <button class="sib" type="button" data-fi="4" data-seed="faasz83wak-5" aria-label="第 5 幅，共 5 幅，Ember" title="第 5 幅，共 5 幅，Ember"><img src="source/upstream/vigil/families/faasz83wak-5.webp" alt="" width="126" height="230"><span class="pn"><span>5</span></span></button>
+        </div>
+        <p class="glabel">6 幅 · Aurora 带旋涡 · 9:16</p>
+        <div class="family" data-family="bu9qng2u5a" data-fn="6" style="--n:6;--w:91px">
+          <button class="sib" type="button" data-fi="0" data-seed="bu9qng2u5a" aria-label="第 1 幅，共 6 幅，Riso" title="第 1 幅，共 6 幅，Riso"><img src="source/upstream/vigil/families/bu9qng2u5a.webp" alt="" width="123" height="224"><span class="pn"><span>1</span></span></button>
+          <button class="sib" type="button" data-fi="1" data-seed="bu9qng2u5a-2" aria-label="第 2 幅，共 6 幅，Ink" title="第 2 幅，共 6 幅，Ink"><img src="source/upstream/vigil/families/bu9qng2u5a-2.webp" alt="" width="123" height="224"><span class="pn"><span>2</span></span></button>
+          <button class="sib" type="button" data-fi="2" data-seed="bu9qng2u5a-3" aria-label="第 3 幅，共 6 幅，Coral" title="第 3 幅，共 6 幅，Coral"><img src="source/upstream/vigil/families/bu9qng2u5a-3.webp" alt="" width="123" height="224"><span class="pn"><span>3</span></span></button>
+          <button class="sib" type="button" data-fi="3" data-seed="bu9qng2u5a-4" aria-label="第 4 幅，共 6 幅，Lichen" title="第 4 幅，共 6 幅，Lichen"><img src="source/upstream/vigil/families/bu9qng2u5a-4.webp" alt="" width="123" height="224"><span class="pn"><span>4</span></span></button>
+          <button class="sib" type="button" data-fi="4" data-seed="bu9qng2u5a-5" aria-label="第 5 幅，共 6 幅，Parchment" title="第 5 幅，共 6 幅，Parchment"><img src="source/upstream/vigil/families/bu9qng2u5a-5.webp" alt="" width="123" height="224"><span class="pn"><span>5</span></span></button>
+          <button class="sib" type="button" data-fi="5" data-seed="bu9qng2u5a-6" aria-label="第 6 幅，共 6 幅，Blush" title="第 6 幅，共 6 幅，Blush"><img src="source/upstream/vigil/families/bu9qng2u5a-6.webp" alt="" width="123" height="224"><span class="pn"><span>6</span></span></button>
+        </div>
+        <p class="glabel">7 幅 · Rings，第 5 幅转向 · 9:16</p>
+        <div class="family" data-family="xkw9yxf6y4" data-fn="7" style="--n:7;--w:78px">
+          <button class="sib" type="button" data-fi="0" data-seed="xkw9yxf6y4" aria-label="第 1 幅，共 7 幅，Parchment" title="第 1 幅，共 7 幅，Parchment"><img src="source/upstream/vigil/families/xkw9yxf6y4.webp" alt="" width="105" height="192"><span class="pn"><span>1</span></span></button>
+          <button class="sib" type="button" data-fi="1" data-seed="xkw9yxf6y4-2" aria-label="第 2 幅，共 7 幅，Ember" title="第 2 幅，共 7 幅，Ember"><img src="source/upstream/vigil/families/xkw9yxf6y4-2.webp" alt="" width="105" height="192"><span class="pn"><span>2</span></span></button>
+          <button class="sib" type="button" data-fi="2" data-seed="xkw9yxf6y4-3" aria-label="第 3 幅，共 7 幅，Indigo" title="第 3 幅，共 7 幅，Indigo"><img src="source/upstream/vigil/families/xkw9yxf6y4-3.webp" alt="" width="105" height="192"><span class="pn"><span>3</span></span></button>
+          <button class="sib" type="button" data-fi="3" data-seed="xkw9yxf6y4-4" aria-label="第 4 幅，共 7 幅，Magma" title="第 4 幅，共 7 幅，Magma"><img src="source/upstream/vigil/families/xkw9yxf6y4-4.webp" alt="" width="105" height="192"><span class="pn"><span>4</span></span></button>
+          <button class="sib" type="button" data-fi="4" data-seed="xkw9yxf6y4-5" aria-label="第 5 幅，共 7 幅，Dusk" title="第 5 幅，共 7 幅，Dusk"><img src="source/upstream/vigil/families/xkw9yxf6y4-5.webp" alt="" width="105" height="192"><span class="pn"><span>5</span></span></button>
+          <button class="sib" type="button" data-fi="5" data-seed="xkw9yxf6y4-6" aria-label="第 6 幅，共 7 幅，Ember" title="第 6 幅，共 7 幅，Ember"><img src="source/upstream/vigil/families/xkw9yxf6y4-6.webp" alt="" width="105" height="192"><span class="pn"><span>6</span></span></button>
+          <button class="sib" type="button" data-fi="6" data-seed="xkw9yxf6y4-7" aria-label="第 7 幅，共 7 幅，Ember" title="第 7 幅，共 7 幅，Ember"><img src="source/upstream/vigil/families/xkw9yxf6y4-7.webp" alt="" width="105" height="192"><span class="pn"><span>7</span></span></button>
+        </div>
+        <p class="glabel">自选家族</p>
+        <div class="chips famnew">
+          <button class="chip" type="button" data-vigil="family" aria-pressed="false">生成新家族</button>
+          <span class="count" role="group" aria-label="家族幅数">
+            <button class="chip step" type="button" data-vigil="fewer" aria-label="减少一幅"><svg aria-hidden="true" width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M3 8h10"/></svg></button>
+            <output aria-live="polite">5 幅</output>
+            <button class="chip step" type="button" data-vigil="more" aria-label="增加一幅"><svg aria-hidden="true" width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M3 8h10M8 3v10"/></svg></button>
+          </span>
+        </div>
+        <div class="famview" hidden>
+          <p class="glabel"></p>
+          <div class="family" data-family="" data-fn="0"></div>
+        </div>
+        <div class="chips">
+          <button class="chip switch" type="button" role="switch" aria-checked="false" aria-label="Messenger" data-vigil="messenger"><svg viewBox="0 0 24 16"><rect x=".55" y="2.55" width="22.9" height="10.9" rx="5.45"/><circle cx="6" cy="8" r="2.7"/></svg>Messenger<span class="n">关</span></button>
+        </div>
+      </section>
+      </div>
+    </div>
+  </div>
+</div>
+</main>
+
+<script src="source/upstream/space/piece.js"></script>
+<script src="demo/trait-labels.js"></script>
+<script src="demo/save.js"></script>
+<script src="demo/exhibit.js"></script>
+</body>
+</html>
