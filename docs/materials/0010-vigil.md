@@ -1,55 +1,71 @@
-# Vigil：24 件点彩生成作品
+# Vigil · 点彩生成器与家族连画
 
-[结构化条目](../../entries/materials/0010-vigil.json) 提供来源、许可和站内画廊。
+打开[交互展厅](../../demos/materials/0010-vigil/index.html)，点击 「随机新种子」 换一件作品，或在 「输入种子」 输入 `gxvn7eqqm8`。这件作品的黑砂与浅纸隔着同一条阶状地平线。依次点夜间和午后的光照按钮，观察底纸、刻线与砂砾的颜色；阶梯、球体和地平线的位置保持一致。[作者展厅](https://0010.art/vigil/)
 
-## 这是什么
+## 种子怎样变成一幅画
 
-Vigil 是艺术家 0010 的长线生成艺术系列。本条目收录 2026-09-27 至 2026-11-04 的 24 件 demo：18 段单件视频、4 张静帧与 2 段家族视频，并提供本库实现的 WebGL2 复刻。
+种子的字符表是 `abcdefghjkmnpqrstuvwxyz23456789`。生成器从浏览器的 `crypto.getRandomValues` 取十个 32 位无符号整数，将每个数对 31 取余并选一个字符。十位有序字符共有 31¹⁰ = **819,628,286,980,801** 种组合，约 819.6 万亿。引擎把 `vigil:` 与种子拼接，交给 `xmur3`；连续取八个 32 位数，组成 256 位场景标识。这个数字描述字符组合数，不能据此断言每两幅画在视觉上都可区分。
 
-作者在 2026-09-27 的帖子中称，Vigil 是 Curtains（2023）的自然演进，生成种子会有运动。
+`Rand(hash, salt)` 从场景标识和用途字符串初始化四个 32 位状态，预热 15 轮后取样。主序列安排基本构图，环带、配色修正、稀有特征及观看者的落石分别使用带不同用途字符串的序列。这样，同一种子可以重新得到同样的带场和物体位置。观看时刻、流动经过的时间和后来落入的石头共同决定当前一帧。
 
-## 画面语言
+画幅先在 9:16、2:3、4:5、1:1 中按 35／25／25／15 的权重抽取。帘褶纵向展开，层理横向叠起，极光带沿起伏的下缘发亮，环带环绕略有偏移的圆心。普通极光有 4–7 层，普通帘褶与层理取 5–9 层；环带、稀有特征及家族构图有自己的调整。每层有边缘、色墨、砂砾和速度。WebGL2 先绘制地色、切口阴影、刻线与球体，再绘制流动砂砾、星点或字纹，最后合成纸纹与边框。黑洞会改变周围砾石的路径，日食在遮挡圆周围留下光晕。
 
-浅色或墨色外框包住圆角内框；底纸有细纹，带场交替使用点彩、细线与实色。点的疏密和大小改变明暗，红球、浅色球、暗色球与日食在带场上形成落点。
+画旁的 「当前画面」 列出当前作品的 22 项特征。除下表可点选的特征，还能读到画幅（Format）、明暗方式（Light）、层数（Layers）、构图（Composition）、弯折（Bend）、流势（Currents）、流向组合（Streams）、旋涡（Whorl）、星点（Stars）及流动方向（Flow）。例如明暗方式的基础权重是 Recess 65、Glow 35；流势 Calm、Braided、Turbulent 为 3:5:2，同向、逆流、交叉为 5:3:2。帘褶中的上升或下落，在同心带中对应顺时针或逆时针。家族另报本件序号与总件数。
 
-- **同心带 `rings`：** 在到圆心的距离上叠加低频扰动，圆心在画内或画外；对应 `rings-pale`、`arcs-rust`、`arcs-sand`、`arcs-night`、`rings-green-eclipse`、`rings-olive-void`、`arcs-grey-planets`。
-- **波层 `dunes`：** 水平方向的正弦叠加形成波高，再按纵向场值分层；对应 `eclipse-slate`、`dunes-crimson`、`black-sun-teal`、`dunes-ember`、`dunes-sand`、`dunes-navy-sun`、`dunes-violet-planets`。
-- **折带 `steps`：** 竖向带沿分段折线横移，折角在短距离内圆化；对应 `steps-blush`、`steps-rose`、`steps-rust-teal`。
-- **阶地 `terraces`：** 连续波状阶梯与重复折线沿对角方向展开，片内相位改变点密度与细线；对应 `terrace-ice`、`terrace-brown`、`terrace-indigo`。
-- **鳞带 `scallops`：** 纵向重复内弧，并以点的密度和细线区分相邻列；对应 `scallops-teal`。
-- **漩涡 `swirl`：** 坐标围绕圆心扭转，扭转角随半径平滑衰减，叠加横向 S 形位移，带场在中心绕成漩涡；对应 `swirl-night`。
+## 特征按钮与色板
 
-大形、框和主要球体的位置关系固定；颗粒沿带场切向移动。四张静帧固定在 `t=0`。逐件差异、运动与可测量结果见 [复刻对照](../../demos/materials/0010-vigil/fidelity.md)。
+下表抄录官网 66 枚特征按钮的显示占比。每一个百分比单独对应“随机作品有该特征”的份额，刻线和强调色等可以叠加，显示值也经过舍入。它与生成器某一步的条件权重是两种读数。红字标记当前命中的所有特征，描边标记刚点选的特征。首次点选优先用作者举例的种子；该示例已经在屏幕上、示例不命中或再次点选时，展厅按相同条件寻找新种子，每批搜索约 8 毫秒，最多约 4 秒。
 
-## 复刻怎么工作、怎么调
+| 画面部位 | 展厅显示的随机占比 |
+| --- | --- |
+| 砂砾大小 | Fine 37%、Medium 23%、Coarse 17%、Mixed 23% |
+| 切口 | Sand 60%、Paper 40% |
+| 刻线层 | Hatch 30%、Contour 26%、Kanji 1.5% |
+| 折带 | Curtain 30%、Strata 30%、Aurora 20%、Rings 20% |
+| 边缘 | Staircase 20%、Drift 16%、Zigzag 13%、Waves 14%、Dunes 9%、Arches 9%、Drawn circles 12%、Perfect circles 8% |
+| 间距 | Clustered 34%、Even 25%、Perspective 19%、Rhythm 10%、Hush 6%、Irregular 6% |
+| 火色调 | Ember 10%、Cinnabar 7%、Magma 7% |
+| 深色调 | Lichen 8%、Black sand 7%、Indigo 6%、Ink 6%、Abyss 5%、Dusk 5%、Riso 4%、Periwinkle 3%、Verdigris 3%、Rose 3% |
+| 浅色调 | Aizome 6%、Parchment 4%、Coral 4%、Sandstone 4%、Fog 3%、Blush 3%、Sage 2% |
+| 强调色 | One band 43%、Two bands 25%、Alternate 9%、Bokashi 40% |
+| 小球体 | None 19%、Few 34%、Scattered 31%、Shoal 16% |
+| 巨体与旋涡中心 | Disc 10%、Black hole 10%、Eclipse 8%、Whorl with sphere 5%、Whorl with black hole 4% |
+| 稀有特征 | Dust 2.4%、Boulders 2.3%、Starfield 1.5%、Sediment 1.5%、Gilded 1.1%、Daybreak 1.1% |
 
-`demo/renderer.js` 导出 `renderPiece(canvas, params, t)`，使用原生 WebGL2。固定种子的伪随机数生成器在 CPU 上按带场与密度拒绝采样，点实例总数上限为 60 万；参数与时刻相同，画面就相同。绘制顺序是外框、圆角内框、底纸、带场、细线、点彩与球体。
+二十套色板在卡面并列地色、明墨、暖墨与强调色。Dust 把砂砾磨成细粉，Boulders 放大颗粒。Starfield 在暗地上密布白星，在浅纸上放大墨点。Sediment 产生 14–16 条薄带，极光构图为 10–12 条。Gilded 在漆黑地上印金，Daybreak 则在适用的夜色作品里引入对应的浅纸色，让一条地平线分开昼夜。
 
-24 件作品的参数在 `demo/pieces.js`：
+## 小时光照与落石
 
-- `field` 定义二维坐标到场值 `u` 的映射。修改圆心、正弦的振幅与相位、折线节点、鳞带周期或扭转半径，调整大形；阶地的 `wave` 定义波状阶梯，`staircase` 定义重复折线的高度、圆化和倾斜。
-- `bands` 按 `u` 分段，设置 `base` 底色、`density` 点密度、`radius` 点半径范围、`colors` 与 `weights` 点色及占比、`lineSpacing` 与 `lineWidth` 细线间距和宽度。`continuousBands` 使片内密度、颜色和细线在相邻参数间连续变化。尺寸以 1080 宽为基准；细线用 `fwidth` 按距离抗锯齿，线距小于约两个设备像素时，细线淡化到平均灰度。
-- `spheres` 设置 `center`、`radius`、`color`，`mode` 可选 `flat`、`shaded`、`dark`；`eclipse` 设置日冕颜色、强度和范围，`path` 保存移动球的时间与位置。
-- `motion` 设置点沿场切向移动的速度。单件周期为 10 秒，`duration` 指定家族的 12.8 秒或 14.4 秒周期；`static` 使静帧始终固定在 `t=0`。
+`hourTint` 用一个 24 小时余弦控制昼夜，夜色在 03:00 最浓，日光在 15:00 最强。06:30 与 19:00 各有一个玫紫色过渡峰。暗地在夜间加深、砾石转冷；浅纸白天偏冷，夜间趋于灯下的暖色。用于强调的纯色保留原来的色相。四个时刻按钮可手动固定光照，再点已选时刻或 「跟随本机时钟」 恢复设备时钟。渲染循环约每 15 秒检查一下时钟，必要时从同一种子重建颜色。
 
-## 家族与 messenger
+在画内短按可落入一枚小球，周围砂砾随引力弯折。超过 350 毫秒或在设计坐标上移出短按容差的手势留给滑动。交互石最多同时保留六枚，再落入一枚会使最早的一枚淡出。手机上从特征区点击后会滚回画面，页脚浮动按钮返回刚才的特征。
 
-`family-four` 在 16:9 画纸上并排四件波层作品，`family-six` 在画纸中央排列六件环带作品。`children` 保存每件的矩形位置与独立带场参数；细线路径连接作品，红色 messenger 沿位置采样路径移动，四件与六件家族分别在 12.8 秒与 14.4 秒走完路径。家族使用同一个 WebGL2 上下文逐件绘制。
+## 一幅长画如何分给一个家族
 
-## 怎么用
+六组作者示例共 27 张缩略图，分别对应 2 至 7 件。点击任一缩略图，家族按原有次序展开，并将该件移到中央。第一件确定画幅与连续场的布局，后续面板沿横轴采样各自位置，配色按各件的种子决定。因此跨面板的带缘能够相接，增加家族件数也不会重新排列已有构图。作者展厅用首件种子及 `-2`、`-3` 等后缀标记示例面板。链上家族成员各有其种子，实际编组在官网铸造页与拼图中查询。[四联环带示例](../../demos/materials/0010-vigil/index.html?demo=family&seed=c7f3eh54kf)
 
-在[素材详情](https://web-atlas-library.mibxranime.chatgpt.site/#/materials/0010-vigil)的“作品画廊”中点击原作首帧，弹窗同时显示复刻与原作。桌面左右排列，手机上下排列。复刻画布固定为原件分辨率，CSS 控制显示尺寸；视频默认静音循环，有音轨的作品显示“声音”按钮。
+「完整家族」 显示连续横条，横向滚动、拖动、左右步进按钮或方向键可将另一件移到中央；点击中间面板或选择 「单幅画面」 可看单件。「生成新家族」 生成新家族，数量控件范围为 2–20。Messenger 是沿整条家族轨迹循环的红球，每件用时 120 秒，整圈用时随面板数增加。切到下一件时共享时钟继续走。单幅家族静帧省略信使，连续展厅中可以开关它。
 
-取用渲染器时复制 `demo/renderer.js` 与 `demo/pieces.js`，设置画布尺寸后调用：
+## 在 Space 中从星系找到原画
 
-```js
-import {renderPiece, releaseRenderer} from './renderer.js';
-import {pieces} from './pieces.js';
+从展厅点击「进入 Space 空间」，或在素材详情的样例菜单选择「Space 空间」。石冢星团是起点。拖动可以绕注视点旋转，滚动或双指捏合可缩放。点星图上的星系或右侧列表中的种子，镜头会飞近，面板会打开同一种子的点彩画。列表支持按种子、色板和折带名筛选，例如输入 `Black sand`。[打开 Space](../../demos/materials/0010-vigil/space/index.html)
 
-const piece = pieces.find(piece => piece.id === 'eclipse-slate');
-canvas.width = piece.originalWidth;
-canvas.height = piece.originalHeight;
-renderPiece(canvas, piece, 0);
-```
+一枚种子同时决定两个视图。星图从二维生成器读取每层色墨、砂砾的间距和折带的边缘，把这些形态卷成围绕中心的砾石带。画中的球体成为行星，黑洞或日食取代恒星中心。原画与星系可对照观察，例如 `gxvn7eqqm8` 的 Black sand 色板和 Strata 折带。
 
-持续播放时在 `requestAnimationFrame` 中传入秒数；与原作视频对比时使用视频的 `currentTime`。结束时取消动画帧并调用 `releaseRenderer(canvas)` 释放 WebGL 上下文。原作保存在 `demos/materials/0010-vigil/demo/media/<id>.mp4` 或 `.jpg`；帖子、文件与作品 id 见[来源表](../../demos/materials/0010-vigil/source/README.md)，权利归属见[许可索引](../../demos/materials/0010-vigil/LICENSES.md)。
+「其他星团」列出当前视角能飞往的邻居。「石冢」可带你飞回起点。300 个星团各由 36 枚种子生成，每个星座则是访客从同一星团挑出的三至七个星系。指向成员时连线变亮。打开「星座连线」可按原名选择星座、查看全貌或点选成员。星团没有投稿时，仍可探索它的全部星系。顶栏「返回 Vigil」回到本地展厅。
+
+## 导出与源码取用
+
+| 操作 | 浏览器生成的文件 |
+| --- | --- |
+| 「保存静帧」 | 单件保存 PNG，包含种子、流动时刻与小时信息；家族保存当前面板的 JPEG。目标宽度 4000 像素，设备的纹理和像素上限可能缩小成图。 |
+| 「录制视频」 | 按当前件和观看设置录制 20 秒、目标宽度 1080 像素、目标 30 fps 的短片。用浏览器支持的 MediaRecorder 编码器写 MP4 或 WebM。 |
+| 「独立网页」 | 独立 HTML，携带种子与适用的家族位置；离线打开即可连续绘制，光照随观看者的时钟。 |
+
+迁移展厅时，从 [入口 HTML](../../demos/materials/0010-vigil/index.html) 取排版、特征芯片与色板。[展厅脚本](../../demos/materials/0010-vigil/demo/exhibit.js) 负责种子、小时、家族与视口，[导出脚本](../../demos/materials/0010-vigil/demo/save.js) 负责视频和独立 HTML。展厅、Space 及导出功能共享 [piece.js](../../demos/materials/0010-vigil/source/upstream/space/piece.js)，其中的 `window.PIECE_HTML` 就是独立生成器的完整 HTML。源码中 `makeScene` 决定构图，`hourTint` 控制光照，`wideOf` 生成家族场，`dropStone` 接收点按。已取得的源码和字体许可见[来源与取材](../../demos/materials/0010-vigil/source/README.md)。
+
+## 与早期 X 预览对照
+
+画廊前六张来自完整生成器，点击「复刻页」可回到对应种子或家族，地址的 `hour=15` 同时恢复样张采用的午后光照。其余 24 件来自 2026 年 9 月 27 日至 11 月 4 日作者发布的 18 段单件视频、4 张静帧与 2 段家族视频。点「原作与复刻」可并排查看原件和本库按原画幅拟合的版本。早期作品名指向本库的构图参数；原帖没有给出与官网十字符种子的映射。
+
+早期渲染器通过 `demo/pieces.js` 的 `field`、`bands`、`spheres`、`motion` 分别控制带场、点彩、球体与运动。单件循环 10 秒，两组家族分别循环 12.8 秒、14.4 秒，四张静帧固定在零时刻。弹窗用视频的 `currentTime` 驱动复刻，结束后释放 WebGL2 上下文。逐件测量与差异见[复刻对照](../../demos/materials/0010-vigil/fidelity.md)。

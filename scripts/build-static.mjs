@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import {execFileSync} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
 import {loadMaterials} from './build-materials.mjs';
 import {buildAssetSources, contentPaths, serializeAssetSources} from './build-asset-sources.mjs';
@@ -128,6 +129,13 @@ export function prepareStatic(assetsMode = 'local', commit) {
   if (!['local', 'github'].includes(assetsMode)) throw new Error('Asset mode must be local or github.');
   if (commit !== undefined && !/^[a-f\d]{40}$/i.test(commit)) throw new Error('Supply --commit <40-digit hex>.');
   const sources = assetsMode === 'github' ? buildAssetSources(root, commit) : {assets:{}};
+  if (assetsMode === 'github') {
+    // Uncommitted media must travel with the preview because a pinned GitHub URL cannot serve those bytes.
+    const changes = execFileSync('git', ['status', '--porcelain=v1', '-z', '--untracked-files=all', '--no-renames', '--', ...contentPaths], {cwd:root, encoding:'utf8'});
+    for (const record of changes.split('\0')) {
+      if (record) delete sources.assets[record.slice(3)];
+    }
+  }
   const snapshotPaths = loadMaterials({root}).filter(material => material.snapshotPath).map(material => material.snapshotPath);
   for (const relative of contentPaths) fs.cpSync(path.join(root, relative), path.join(output, relative), {recursive:true});
   normalizeEncodedAt();
