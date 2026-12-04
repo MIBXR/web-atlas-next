@@ -1,7 +1,13 @@
 /* Resource readiness precedes the case's own opening choreography. */
 html[data-case-loading="pending"] body{overflow:hidden!important}
-html[data-case-loading="pending"] body>*{visibility:hidden!important}
+html[data-case-loading="pending"][data-atlas-load-ui] body>*{visibility:hidden!important}
 html[data-case-loading="pending"] *,html[data-case-loading="pending"] *::before,html[data-case-loading="pending"] *::after{animation-play-state:paused!important}
+html[data-case-loading="pending"] :is(#entry-loader,#loader,#loading-screen,#entry-gate),
+html[data-case-loading="pending"] :is(#entry-loader,#loader,#loading-screen,#entry-gate) *,
+html[data-case-loading="pending"] :is(#entry-loader,#loader,#loading-screen,#entry-gate) *::before,
+html[data-case-loading="pending"] :is(#entry-loader,#loader,#loading-screen,#entry-gate) *::after,
+html[data-case-loading="pending"] :is(#entry-loader,#loader,#loading-screen,#entry-gate)::before,
+html[data-case-loading="pending"] :is(#entry-loader,#loader,#loading-screen,#entry-gate)::after{animation-play-state:running!important}
 html[data-case-loading="pending"] #case-resource-loader,html[data-case-loading="pending"] #case-resource-loader *,html[data-case-loading="pending"] #entry-loader,html[data-case-loading="pending"] #entry-loader *,html[data-case-loading="pending"] #entry-gate,html[data-case-loading="pending"] #entry-gate *,html[data-case-loading="pending"] #loading-screen,html[data-case-loading="pending"] #loading-screen *,html[data-case-loading="pending"] #loader,html[data-case-loading="pending"] #loader *{visibility:visible!important}
 html[data-case-loading="pending"] #entry-gate .sound-choice{pointer-events:none}
 #case-resource-loader{position:fixed;inset:0;z-index:2147483000;display:grid;place-items:center;background:var(--case-loading-background,#f6f6f5);color:var(--case-loading-color,#242424);font:14px/1.5 system-ui,sans-serif;letter-spacing:normal;text-transform:none}
@@ -21,6 +27,8 @@ html[data-case-loading="pending"] #entry-gate .sound-choice{pointer-events:none}
 html[data-case-loading="pending"] .case-load-hint{visibility:visible!important}
 #case-resource-loader.case-load-native{inset:auto auto 24px 50%;display:block;width:auto;transform:translateX(-50%);background:#111c;color:#fff;padding:10px 14px;border-radius:4px;font:12px/1.4 system-ui,sans-serif;letter-spacing:normal;text-align:center;max-width:calc(100vw - 32px)}
 html[data-case-loading="pending"] .case-load-native,html[data-case-loading="pending"] .case-load-native *{visibility:visible!important}
-.case-load-native .case-load-label,.case-load-native .case-load-track{display:none}
+.case-load-native .case-load-label{margin-bottom:4px}
+.case-load-native .case-load-track{display:none}
+.case-load-native .case-load-count{margin-top:0}
 .case-load-native .case-load-actions{margin-top:8px}
 @media(prefers-reduced-motion:reduce){#case-resource-loader *,.case-load-hint *{transition:none!important;animation:none!important}.case-load-track--indeterminate>i{left:34%;animation:none}}

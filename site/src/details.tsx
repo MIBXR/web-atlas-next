@@ -30,12 +30,12 @@ function useViewport(fallback: Viewport) {
   return [value, (next: Viewport) => navigate(withParams(route, { view: next === fallback ? null : next }), { replace: true })] as const;
 }
 
-type MediaStatus = "pending" | "loading" | "buffering" | "slow" | "failed" | "ready";
+type MediaStatus = "pending" | "loading" | "slow" | "failed" | "ready";
 
 function useMediaStatus(active = true) {
   const [status, setStatus] = useState<MediaStatus>("pending");
   useEffect(() => {
-    if (!active || (status !== "pending" && status !== "loading" && status !== "buffering")) return;
+    if (!active || (status !== "pending" && status !== "loading")) return;
     const timer = window.setTimeout(() => setStatus(current => {
       if (current !== status) return current;
       return status === "pending" ? "loading" : "slow";
@@ -46,7 +46,7 @@ function useMediaStatus(active = true) {
 }
 
 function MediaNotice({ status, label, onRetry }: { status: MediaStatus; label: string; onRetry: () => void }) {
-  if (status === "pending" || status === "ready" || status === "buffering") return null;
+  if (status === "pending" || status === "ready") return null;
   const message = status === "failed" ? `${label}未能载入` : status === "slow" ? `${label}仍在载入` : `正在载入${label}`;
   return <StageLoadNotice message={message} pending={status !== "failed"} onRetry={status !== "loading" ? onRetry : undefined} />;
 }
@@ -58,8 +58,8 @@ function assetRuntime() {
   } }).AtlasAssets;
 }
 
-function DetailImage({ src, alt, label, className, lazy, active = true }: {
-  src: string; alt: string; label: string; className?: string; lazy?: boolean; active?: boolean;
+function DetailImage({ src, alt, label, className, lazy, active = true, onOpen }: {
+  src: string; alt: string; label: string; className?: string; lazy?: boolean; active?: boolean; onOpen?: () => void;
 }) {
   const image = useRef<HTMLImageElement>(null);
   const [attempt, setAttempt] = useState(0);
@@ -72,9 +72,10 @@ function DetailImage({ src, alt, label, className, lazy, active = true }: {
     assetRuntime()?.retry(img);
     if (!failed || (img.complete && !img.naturalWidth)) setAttempt(n => n + 1);
   }
+  const picture = <img key={attempt} ref={image} src={source} alt={alt} loading={lazy ? "lazy" : undefined}
+    data-ready={status === "ready" ? "" : undefined} onLoad={() => setStatus("ready")} onError={() => setStatus("failed")} />;
   return <div className={className ? `detail-media ${className}` : "detail-media"}>
-    <img key={attempt} ref={image} src={source} alt={alt} loading={lazy ? "lazy" : undefined}
-      onLoad={() => setStatus("ready")} onError={() => setStatus("failed")} />
+    {onOpen ? <a href={src} target="_blank" rel="noopener" onClick={event => { event.preventDefault(); onOpen(); }}>{picture}</a> : picture}
     {active ? <MediaNotice status={status} label={label} onRetry={retry} /> : null}
   </div>;
 }
@@ -341,11 +342,12 @@ function MaterialStage({ e }: { e: Entry }) {
   );
 }
 
-function VigilCanvas({ pieceId, isImage, video, attempt, onRetry }: {
-  pieceId: string; isImage: boolean; video: RefObject<HTMLVideoElement | null>; attempt: number; onRetry: () => void;
+type VigilStatus = "pending" | "failed" | "ready";
+
+function VigilCanvas({ pieceId, isImage, video, attempt, onStatus }: {
+  pieceId: string; isImage: boolean; video: RefObject<HTMLVideoElement | null>; attempt: number; onStatus: (status: VigilStatus) => void;
 }) {
   const canvas = useRef<HTMLCanvasElement>(null);
-  const [status, setStatus] = useMediaStatus();
   useEffect(() => {
     const current = canvas.current!;
     let raf = 0, alive = true;
@@ -359,7 +361,7 @@ function VigilCanvas({ pieceId, isImage, video, attempt, onRetry }: {
     const fail = () => {
       if (!alive) return;
       cancelAnimationFrame(raf);
-      setStatus("failed");
+      onStatus("failed");
     };
     const contextLost = () => { release = undefined; fail(); };
     current.addEventListener("webglcontextlost", contextLost);
@@ -373,7 +375,7 @@ function VigilCanvas({ pieceId, isImage, video, attempt, onRetry }: {
       const still = isImage || matchMedia("(prefers-reduced-motion: reduce)").matches;
       const paint = () => r.renderPiece(current, piece, still ? 0 : video.current?.currentTime ?? 0);
       paint();
-      setStatus("ready");
+      onStatus("ready");
       const draw = () => {
         paint();
         raf = requestAnimationFrame(draw);
@@ -386,23 +388,36 @@ function VigilCanvas({ pieceId, isImage, video, attempt, onRetry }: {
       current.removeEventListener("webglcontextlost", contextLost);
       release?.();
     };
-  }, [pieceId, isImage, video, attempt, setStatus]);
-  return <div className="detail-media">
-    <canvas ref={canvas} />
-    <MediaNotice status={status} label="WebGL 复刻" onRetry={onRetry} />
-  </div>;
+  }, [pieceId, isImage, video, attempt, onStatus]);
+  return <div className="detail-media"><canvas ref={canvas} /></div>;
 }
 
 /** 0010-vigil 的原作视频与 WebGL 复刻对照：复刻画面的时间跟随视频 currentTime。 */
 function VigilCompare({ item }: { item: L }) {
   const video = useRef<HTMLVideoElement>(null);
+  const image = useRef<HTMLImageElement>(null);
   const retryTime = useRef(0);
   const original: string = item.compare.original;
   const isImage = /\.(?:jpe?g|png|webp|avif|gif)$/i.test(original);
   const source = useMemo(() => assetRuntime()?.resolve(original) ?? original, [original]);
   const [muted, setMuted] = useState(true);
   const [renderAttempt, setRenderAttempt] = useState(0);
-  const [videoStatus, setVideoStatus] = useMediaStatus(!isImage);
+  const [imageAttempt, setImageAttempt] = useState(0);
+  const [originalStatus, setOriginalStatus] = useState<VigilStatus>("pending");
+  const [renderStatus, setRenderStatus] = useState<VigilStatus>("pending");
+  const [buffering, setBuffering] = useState<"waiting" | "slow" | null>(null);
+  const ready = originalStatus === "ready" && renderStatus === "ready";
+  const failed = originalStatus === "failed" || renderStatus === "failed";
+  useEffect(() => {
+    const current = video.current;
+    if (ready && current) current.play().catch(() => {});
+    return () => current?.pause();
+  }, [ready]);
+  useEffect(() => {
+    if (buffering !== "waiting") return;
+    const timer = window.setTimeout(() => setBuffering("slow"), 8000);
+    return () => window.clearTimeout(timer);
+  }, [buffering]);
   useEffect(() => {
     const current = video.current;
     return () => {
@@ -412,11 +427,29 @@ function VigilCompare({ item }: { item: L }) {
       current.load();
     };
   }, [isImage]);
-  function retryVideo() {
-    const current = video.current!;
-    retryTime.current = current.currentTime || retryTime.current;
-    setVideoStatus("pending");
-    reloadVideo(current);
+  function retry() {
+    if (renderStatus === "failed") {
+      setRenderStatus("pending");
+      setRenderAttempt(Date.now());
+    }
+    if (originalStatus === "failed") {
+      setBuffering(null);
+      setOriginalStatus("pending");
+      const current = video.current;
+      if (current) {
+        retryTime.current = current.currentTime || retryTime.current;
+        reloadVideo(current);
+      } else {
+        const img = image.current!;
+        assetRuntime()?.retry(img);
+        if (img.complete && !img.naturalWidth) setImageAttempt(n => n + 1);
+      }
+    }
+  }
+  function videoFrame(current: HTMLVideoElement) {
+    if (current.seeking || current.readyState < HTMLMediaElement.HAVE_CURRENT_DATA) return;
+    setOriginalStatus("ready");
+    setBuffering(null);
   }
   return (
     <div className="vigil-compare">
@@ -426,26 +459,38 @@ function VigilCompare({ item }: { item: L }) {
       <div className="vigil-pair">
         <figure>
           <figcaption>原作</figcaption>
-          {isImage ? <DetailImage src={original} alt={item.caption} label="原作图片" /> : <div className="detail-media">
-            <video ref={video} src={source} autoPlay loop muted={muted} playsInline
+          <div className="detail-media">
+            {isImage ? <img key={imageAttempt} ref={image} src={source} alt={item.caption}
+              onLoad={() => setOriginalStatus("ready")} onError={() => setOriginalStatus("failed")} /> :
+            <video ref={video} src={source} preload="auto" loop muted={muted} playsInline
               onLoadedMetadata={event => {
                 const current = event.currentTarget;
                 if (retryTime.current && retryTime.current < current.duration) current.currentTime = retryTime.current;
                 retryTime.current = 0;
               }}
-              onLoadedData={() => setVideoStatus("ready")}
-              onCanPlay={() => setVideoStatus("ready")}
-              onPlaying={() => setVideoStatus("ready")}
-              onWaiting={() => setVideoStatus(status => status === "ready" ? "buffering" : status)}
-              onError={() => setVideoStatus("failed")} />
-            <MediaNotice status={videoStatus} label="原作视频" onRetry={retryVideo} />
-          </div>}
+              onLoadedData={event => videoFrame(event.currentTarget)}
+              onCanPlay={event => videoFrame(event.currentTarget)}
+              onSeeked={event => videoFrame(event.currentTarget)}
+              onPlaying={() => setBuffering(null)}
+              onPause={() => setBuffering(null)}
+              onWaiting={event => { if (ready && !event.currentTarget.paused) setBuffering(state => state ?? "waiting"); }}
+              onError={() => setOriginalStatus("failed")} />}
+            {ready && buffering ? <div className="vigil-video-buffering" data-buffering="" role="status">
+              {buffering === "slow" ? "视频仍在缓冲" : "正在缓冲视频…"}
+            </div> : null}
+          </div>
         </figure>
         <figure>
           <figcaption>WebGL 复刻</figcaption>
           <VigilCanvas key={renderAttempt} pieceId={item.compare.piece} isImage={isImage} video={video}
-            attempt={renderAttempt} onRetry={() => setRenderAttempt(Date.now())} />
+            attempt={renderAttempt} onStatus={setRenderStatus} />
         </figure>
+        {!ready ? <StageLoadNotice
+          message={originalStatus === "failed" ? (isImage ? "原作图片未能载入" : "原作视频未能载入") : renderStatus === "failed" ? "WebGL 复刻未能载入" : "正在准备原作视频与复刻"}
+          pending={!failed}
+          progress={(Number(originalStatus === "ready") + Number(renderStatus === "ready")) / 2}
+          onRetry={failed ? retry : undefined}
+        /> : null}
       </div>
     </div>
   );
@@ -492,7 +537,10 @@ function Gallery({ e }: { e: Entry }) {
           <ul className="gallery" style={{ ["--ratio" as string]: e.galleryRatio ?? "4/3", ["--fit" as string]: e.galleryFit ?? "cover" }}>
             {images.filter(g => g.kind === k).map(g => (
               <li key={g.path}>
-                <a href={g.path} target="_blank" rel="noopener" onClick={event => { event.preventDefault(); setOpening(previous => ({ index: images.indexOf(g), key: previous.key + 1 })); setOpen(true); }}><img src={g.path} alt={g.caption} loading="lazy" /></a>
+                <DetailImage src={g.path} alt={g.caption} label="图片" lazy onOpen={() => {
+                  setOpening(previous => ({ index: images.indexOf(g), key: previous.key + 1 }));
+                  setOpen(true);
+                }} />
                 <p>{g.caption}</p>
                 <div className="gallery-actions">
                   {g.compare ? <Button variant="ghost" size="sm"  onClick={() => setComparison(g)}><Columns2 aria-hidden="true" /> 原作与复刻</Button> : null}

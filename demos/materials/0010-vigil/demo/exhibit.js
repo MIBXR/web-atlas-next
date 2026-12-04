@@ -4,6 +4,11 @@
 
   function show(pieceHTML) {
     const piece = $('.vigil .piece'), text = $('.vigil-text'), PAD = 28, stacked = matchMedia('(max-width: 900px)');
+    const loading = document.createElement('div');
+    loading.setAttribute('role', 'status');
+    loading.textContent = '正在渲染画面…';
+    Object.assign(loading.style, { position: 'absolute', inset: 0, zIndex: 1, display: 'grid', placeItems: 'center', fontSize: '12px', pointerEvents: 'none' });
+    piece.append(loading);
     const probe = document.createElement('div'); probe.className = 'vh-probe'; probe.setAttribute('aria-hidden', 'true'); document.body.append(probe);
     const vh = () => probe.getBoundingClientRect().height || innerHeight;   // (see .vh-probe)
     let shape = null, waiting = [];
@@ -27,6 +32,7 @@
     const withParams = q => pieceHTML.replace('<head>', `<head><script>window.__vigilParams = "${q}";<\/script><style>html #stage { touch-action: manipulation; }</style>`);
     const boot = q => {                                // the lone piece (a family's strip stays on screen until it is ready)
       shape = null; st.booting = true; searchId++; frame.style.visibility = 'hidden';   // shown once it has reported its shape, so it never jumps
+      loading.hidden = Boolean(sf);
       frame.srcdoc = withParams(q);
     };
     const query = new URLSearchParams(location.search);
@@ -392,9 +398,16 @@
       if (j !== at) goTo(j);
     });
     // Out of view (scrolled past, stacked), the piece on screen is paused: it costs nothing until it shows again.
-    let pieceSeen = true;
+    let pieceSeen = true, renderCheck = 0;
     const showing = () => st.fam ? stripLab() : lab();
-    new IntersectionObserver(([e]) => { pieceSeen = e.isIntersecting; showing()?.pause?.(!pieceSeen); }).observe(piece);
+    const reveal = () => {
+      if (loading.hidden || renderCheck || !pieceSeen) return;
+      const L = showing();
+      if (!L?.R.ok) return;
+      if (st.fam ? L.stripView : L.fps) loading.hidden = true;
+      else renderCheck = requestAnimationFrame(() => { renderCheck = 0; reveal(); });
+    };
+    new IntersectionObserver(([e]) => { pieceSeen = e.isIntersecting; showing()?.pause?.(!pieceSeen); reveal(); }).observe(piece);
 
     // A new family's thumbnails: stills of its pieces from its strip, one at a time with a breath between them (so the strip
     // keeps drawing), each as wide as two of its thumbnail's pixels; redone for a new light.
@@ -526,6 +539,7 @@
       if (st.fam) row.shape = d.H;
       fit(); mark();
       showing()?.pause?.(!pieceSeen);
+      reveal();
       waiting.splice(0).forEach(r => r());
     };
     addEventListener('message', e => {
