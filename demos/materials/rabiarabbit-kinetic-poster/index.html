@@ -275,19 +275,7 @@
   </template>
 
   <script type="module">
-    import { followVideoFrames, loadPoster } from '../../../site/runtime/embed-loading.js';
-    if (window.parent !== window) {
-      let parentRoot;
-      try { parentRoot = window.parent.document.documentElement; } catch (error) {
-        if (error.name !== 'SecurityError') throw error;
-      }
-      if (parentRoot) {
-        const syncTheme = () => { document.documentElement.dataset.theme = parentRoot.dataset.theme ?? 'light'; };
-        syncTheme();
-        new MutationObserver(syncTheme).observe(parentRoot, { attributeFilter: ['data-theme'] });
-      }
-    }
-
+    import { mountPosterShell } from '../../../site/runtime/poster-shell.js';
     const works = new Map([
       ['timeless-nascence', {
         title: 'TIMELESS NASCENCE ∞',
@@ -318,96 +306,10 @@
       }],
     ]);
     const work = works.get(new URLSearchParams(location.search).get('demo')) ?? works.get('timeless-nascence');
-    const shell = document.querySelector('.shell');
-    const stage = document.querySelector('.stage');
-    const originalPane = document.querySelector('#original-pane');
-    const codePane = document.querySelector('#code-pane');
-    const video = document.querySelector('video');
-    const frame = document.querySelector('iframe');
-    const play = document.querySelector('#play');
-    const seek = document.querySelector('#seek');
-    const readout = document.querySelector('#time');
-    const modes = document.querySelector('.modes');
-    const modeButtons = modes.querySelectorAll('button');
-    const drawer = document.querySelector('#drawer');
-    const drawerToggle = document.querySelector('#drawer-toggle');
     const presets = document.querySelector('.presets');
     const layerRows = document.querySelector('#layers');
     const debugRows = document.querySelector('#debug');
     const rowTemplate = document.querySelector('#layer-row');
-    const duration = Number(seek.max);
-    let mode = work.replica ? 'pair' : 'code';
-    let playing = !matchMedia('(prefers-reduced-motion: reduce)').matches;
-    let dragging = false;
-    let time = 0;
-    let inspector;
-
-    function updateTime(seconds) {
-      time = seconds;
-      seek.value = time;
-      readout.textContent = `${time.toFixed(2)}s / ${duration}s`;
-    }
-
-    function seekVideo() {
-      if (!video.readyState) return;
-      const target = Math.min(time, video.duration);
-      if (video.currentTime !== target) video.currentTime = target;
-    }
-
-    function seekTo(seconds) {
-      updateTime(seconds);
-      if (mode === 'code') inspector?.setTime(time);
-      else seekVideo();
-    }
-
-    const shouldPlayVideo = () => playing && !dragging && mode !== 'code' && posterLoad.ready;
-
-    function syncPlayback() {
-      inspector?.setPlaying(playing && !dragging && mode === 'code');
-      const assets = window.AtlasAssets;
-      if (shouldPlayVideo() && video.hasAttribute('src')) {
-        (assets ? assets.play(video) : video.play()).catch(error => {
-          if (error?.name !== 'NotAllowedError' || !shouldPlayVideo()) return;
-          playing = false;
-          syncPlayback();
-        });
-      } else if (assets) {
-        assets.pause(video);
-      } else {
-        video.pause();
-      }
-      play.textContent = playing ? '暂停' : '播放';
-    }
-
-    function showVideoFrame(seconds) {
-      if (mode === 'code' || video.seeking || video.readyState < HTMLMediaElement.HAVE_CURRENT_DATA) return;
-      const position = Math.min(seconds, duration);
-      if (mode === 'pair') inspector?.setTime(position);
-      if (!dragging) updateTime(position);
-    }
-
-    function renderMode() {
-      stage.dataset.mode = mode;
-      originalPane.hidden = mode === 'code';
-      codePane.hidden = mode === 'original';
-      for (const button of modeButtons) button.setAttribute('aria-pressed', button.dataset.mode === mode);
-    }
-
-    function switchMode(nextMode) {
-      if (mode === nextMode) return;
-      const previousMode = mode;
-      mode = nextMode;
-      renderMode();
-      if (mode === 'code') inspector?.setTime(time);
-      else if (previousMode === 'code') {
-        if (mode === 'pair' && video.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA) {
-          inspector?.setTime(Math.min(video.currentTime, duration));
-        }
-        seekVideo();
-      } else if (mode === 'pair') showVideoFrame(video.currentTime);
-      posterLoad.setMode(mode);
-      syncPlayback();
-    }
 
     function addRow(container, layer) {
       const row = rowTemplate.content.firstElementChild.cloneNode(true);
@@ -423,85 +325,26 @@
       container.append(row);
     }
 
-    function syncChecks() {
-      const state = inspector.getState();
-      for (const input of drawer.querySelectorAll('input')) input.checked = state[input.name];
-    }
-
-    function connectInspector() {
-      inspector = frame.contentWindow.__atlasInspector;
-      if (!inspector) return false;
-      document.querySelector('#asset-note').textContent = inspector.assetNote;
-      for (const layer of inspector.layers) addRow(layerRows, layer);
-      presets.querySelector('[data-preset="bitmap"]').hidden = !inspector.hasMesh;
-      if (inspector.hasMesh) {
-        addRow(debugRows, { id: 'showMesh', title: '叠加显示微 Live2D 三角变形网格', tag: '调试' });
-      }
-      addRow(debugRows, { id: 'checker', title: '透明棋盘格底板', tag: '调试' });
-      inspector.setState({ checker: true });
-      inspector.setTime(time);
-      syncChecks();
-      inspector.onTick(seconds => {
-        if (mode === 'code' && !dragging && playing) updateTime(seconds);
-      });
-      return true;
-    }
-
-    document.title = work.title;
-    document.querySelector('#work-title').textContent = work.title;
-    frame.title = work.title;
-    modes.hidden = !work.replica;
-    renderMode();
-    const codeUrl = new URL(work.code, location.href);
-    if (work.replica) codeUrl.searchParams.set('t', String(time));
-
-    if (work.replica) {
-      video.addEventListener('loadedmetadata', () => {
-        if (mode !== 'code') seekVideo();
-      });
-      followVideoFrames(video, showVideoFrame);
-      video.poster = work.poster;
-    }
-    const posterLoad = loadPoster(stage, frame, video, {
-      codeUrl,
+    mountPosterShell({
+      title: work.title,
+      code: work.code,
       videoSrc: work.video,
-      onCodeReady: connectInspector,
-      onChange: syncPlayback,
-    });
-    posterLoad.setMode(mode);
-
-    play.addEventListener('click', () => {
-      playing = !playing;
-      syncPlayback();
-    });
-    seek.addEventListener('pointerdown', () => {
-      dragging = true;
-      syncPlayback();
-    });
-    function finishDrag() {
-      if (!dragging) return;
-      dragging = false;
-      syncPlayback();
-    }
-    window.addEventListener('pointerup', finishDrag);
-    window.addEventListener('pointercancel', finishDrag);
-    seek.addEventListener('input', () => seekTo(seek.valueAsNumber));
-    for (const button of modeButtons) button.addEventListener('click', () => switchMode(button.dataset.mode));
-
-    drawerToggle.addEventListener('click', () => {
-      const open = drawer.hidden;
-      if (open) switchMode('code');
-      drawer.hidden = !open;
-      shell.classList.toggle('drawer-open', open);
-      drawerToggle.setAttribute('aria-pressed', open);
-    });
-    drawer.addEventListener('change', ({ target }) => inspector.setState({ [target.name]: target.checked }));
-    presets.addEventListener('click', ({ target }) => {
-      if (!inspector || !target.dataset.preset) return;
-      const preset = target.dataset.preset;
-      const patch = Object.fromEntries(inspector.layers.map(({ id, kind }) => [id, preset === 'all' || preset === kind]));
-      inspector.setState({ ...patch, showMesh: preset === 'bitmap' });
-      syncChecks();
+      poster: work.poster,
+      onInspector(inspector) {
+        layerRows.replaceChildren();
+        debugRows.replaceChildren();
+        for (const layer of inspector.layers) addRow(layerRows, layer);
+        presets.querySelector('[data-preset="bitmap"]').hidden = !inspector.hasMesh;
+        if (inspector.hasMesh) {
+          addRow(debugRows, { id: 'showMesh', title: '叠加显示微 Live2D 三角变形网格', tag: '调试' });
+        }
+        addRow(debugRows, { id: 'checker', title: '透明棋盘格底板', tag: '调试' });
+        inspector.setState({ checker: true });
+      },
+      onPreset(inspector, preset) {
+        const patch = Object.fromEntries(inspector.layers.map(({ id, kind }) => [id, preset === 'all' || preset === kind]));
+        inspector.setState({ ...patch, showMesh: preset === 'bitmap' });
+      },
     });
   </script>
 </body>

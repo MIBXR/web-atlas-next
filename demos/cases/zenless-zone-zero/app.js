@@ -132,7 +132,7 @@ $$('.m-audio-player').forEach(el => control(el, '播放背景音乐', async () =
 }));
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) { bgm.pause(); $('video', dialog)?.pause(); }
-  else if (bgmEnabled && !dialog.open) bgm.play().catch(() => setBgm(false));
+  else if (bgmEnabled && !dialog.open) bgm.play().catch(() => {});
 });
 const videoSection = component('video');
 let videoIndex = 0;

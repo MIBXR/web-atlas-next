@@ -125,9 +125,12 @@ export function loadMaterials({ root = defaultRoot } = {}) {
 }
 
 export function embedRuntimeFiles(html) {
-  return html.includes('site/runtime/embed-loading.css')
+  const usesPosterShell = html.includes('site/runtime/poster-shell.js');
+  const files = usesPosterShell || html.includes('site/runtime/embed-loading.css')
     ? ['site/runtime/embed-loading.js', 'site/runtime/embed-loading.css', 'site/runtime/case-loading.css']
     : [];
+  if (usesPosterShell) files.push('site/runtime/poster-shell.js');
+  return files;
 }
 
 export function buildMaterials({ root = defaultRoot, materials, write = true } = {}) {
@@ -144,6 +147,7 @@ export function buildMaterials({ root = defaultRoot, materials, write = true } =
       return { path: relative, role: relative === material.research ? 'research' : relative === promptPath ? 'prompt' : isLicense(relative) ? 'license' : relative.includes('/source/') ? 'process' : relative.endsWith('/fidelity.md') ? 'fidelity' : 'context', content: bytes.toString('utf8') };
     });
     const runtimeFiles = material.demo ? embedRuntimeFiles(readFile(root, material.demo)) : [];
+    if (material.id === '0010-vigil') runtimeFiles.push('site/runtime/embed-loading.js');
     if (runtimeFiles.length && contentFiles.some(relative => relative.endsWith('.html') && readFile(root, relative).includes('site/runtime/material-loading.js'))) {
       runtimeFiles.push('site/runtime/material-loading.js');
     }

@@ -1,15 +1,19 @@
-/* Cache only immutable, explicitly mapped media. HTML and application code stay fresh. */
+/* The media cache contains complete responses from the fixed-commit manifest. */
 importScripts('data/asset-sources.js');
 const manifest = globalThis.AtlasAssetSources;
-const cacheName = 'design-atlas-media-v1-' + manifest.commit;
-const prefix = 'design-atlas-media-v1-';
+const prefix = 'design-atlas-media-';
+const version = manifest.commit || 'dev';
+const cacheName = prefix + 'v2-' + version;
 const limit = 256 * 1024 * 1024;
-const allowed = new Map(Object.values(manifest.assets).map(asset => [asset.url, asset]));
+const fileLimit = 16 * 1024 * 1024;
+const video = /\.(mp4|webm|m4v|mov|m3u8)(\?|$)/i;
+const entry = /\.(?:html?|m?js)$/i;
+const allowed = new Map(Object.values(manifest.assets).map(asset => [asset.url, asset.bytes]));
 const workerRoot = new URL('.', self.location.href);
 const clientModes = new Map();
+const pendingWrites = new Map();
 let writing = Promise.resolve();
 let generation = 0;
-const pendingWrites = new Set();
 
 self.addEventListener('install', event => event.waitUntil(self.skipWaiting()));
 self.addEventListener('activate', event => event.waitUntil((async () => {
@@ -19,120 +23,177 @@ self.addEventListener('activate', event => event.waitUntil((async () => {
   await self.clients.claim();
 })()));
 
-function save(url, response) {
-  if (pendingWrites.has(url)) { response.body?.cancel().catch(() => {}); return Promise.resolve(); }
-  pendingWrites.add(url);
-  const requestedGeneration = generation;
-  writing = writing.catch(() => {}).then(async () => {
-    if (requestedGeneration !== generation) return;
-    const cache = await caches.open(cacheName);
-    if (await cache.match(url)) return;
-    const bytes = allowed.get(url).bytes;
-    const keys = await cache.keys();
-    let total = keys.reduce((sum, key) => sum + (allowed.get(key.url)?.bytes || 0), 0);
-    for (const key of keys) {
-      if (total + bytes <= limit) break;
-      await cache.delete(key);
-      total -= allowed.get(key.url)?.bytes || 0;
-    }
-    // Cache API failures (private mode, disk quota) must never fail a media request.
-    await cache.put(url, response);
-  });
-  return writing.catch(() => {}).finally(() => pendingWrites.delete(url));
-}
-
-async function ranged(response, header) {
-  const match = /^bytes=(\d*)-(\d*)$/.exec(header);
-  if (!match || (!match[1] && !match[2])) return response;
-  const blob = await response.blob();
-  const size = blob.size;
-  let start = match[1] ? Number(match[1]) : Math.max(0, size - Number(match[2]));
-  let end = match[1] && match[2] ? Math.min(size - 1, Number(match[2])) : size - 1;
-  if (start > end || start >= size) return new Response(null, {
-    status: 416, headers: {'Content-Range': `bytes */${size}`}
-  });
-  const headers = new Headers(response.headers);
-  headers.set('Content-Range', `bytes ${start}-${end}/${size}`);
-  headers.set('Content-Length', String(end - start + 1));
-  headers.set('Accept-Ranges', 'bytes');
-  return new Response(blob.slice(start, end + 1), {status:206, headers});
-}
-
-async function remote(request, url, event) {
-  const range = request.headers.get('Range');
-  if (range === null || !/\.(mp4|webm)$/i.test(url)) {
-    try {
-      const cache = await caches.open(cacheName);
-      const cached = await cache.match(url);
-      if (cached) return range === null ? cached : ranged(cached, range);
-    } catch { /* Use ordinary network loading when storage is unavailable. */ }
+function mirrorOf(url) {
+  if (allowed.has(url.href)) return url.href;
+  if (url.origin === workerRoot.origin && url.pathname.startsWith(workerRoot.pathname)) {
+    try { return manifest.assets[decodeURIComponent(url.pathname.slice(workerRoot.pathname.length))]?.url; }
+    catch { return undefined; }
   }
-  if (range !== null && request.url === url) return fetch(request);
-  const headers = range === null ? undefined : {Range: range};
-  const response = await fetch(new Request(url, {
-    mode:'cors', credentials:'omit', headers, redirect:'follow'
-  }));
-  if (range === null && response.status === 200 && response.type !== 'opaque') event.waitUntil(save(url, response.clone()));
+}
+
+function cacheable(url) {
+  const bytes = allowed.get(url);
+  return manifest.commit && bytes > 0 && bytes <= fileLimit && !video.test(url) && !entry.test(new URL(url).pathname);
+}
+
+function mutate(job) {
+  const operation = writing.then(job);
+  writing = operation.catch(() => {});
+  return operation;
+}
+
+async function complete(response, expected) {
+  const reader = response.body?.getReader();
+  if (!reader) return false;
+  let bytes = 0;
+  try {
+    while (bytes <= expected) {
+      const {done, value} = await reader.read();
+      if (done) return bytes === expected;
+      bytes += value.byteLength;
+    }
+    return false;
+  } finally {
+    void reader.cancel().catch(() => {});
+  }
+}
+
+function readable(response) {
+  return response.status === 200 && response.type !== 'opaque' && !response.headers.has('Content-Range');
+}
+
+async function save(url, response, requestedGeneration, replace = false) {
+  if (requestedGeneration !== generation || (!replace && pendingWrites.get(url) === requestedGeneration)) {
+    void response.body?.cancel().catch(() => {});
+    return;
+  }
+  pendingWrites.set(url, requestedGeneration);
+  try {
+    if (!await complete(response.clone(), allowed.get(url))) return;
+    await mutate(async () => {
+      if (requestedGeneration !== generation) return;
+      const cache = await caches.open(cacheName);
+      if (!replace && await cache.match(url)) return;
+      if (requestedGeneration !== generation) return;
+      await cache.put(url, response);
+      const keys = await cache.keys();
+      let total = keys.reduce((sum, key) => sum + (allowed.get(key.url) || 0), 0);
+      for (const key of keys) {
+        if (total <= limit) break;
+        await cache.delete(key);
+        total -= allowed.get(key.url) || 0;
+      }
+    });
+  } catch {
+    // Storage availability does not affect delivery.
+  } finally {
+    if (pendingWrites.get(url) === requestedGeneration) pendingWrites.delete(url);
+    if (!response.bodyUsed) void response.body?.cancel().catch(() => {});
+  }
+}
+
+function fetchMirror(request, url) {
+  const headers = new Headers();
+  for (const name of ['Range', 'If-Range']) {
+    if (request.headers.has(name)) headers.set(name, request.headers.get(name));
+  }
+  return fetch(url, {
+    mode:'cors', credentials:'omit', headers, cache:request.cache, signal:request.signal
+  });
+}
+
+async function remote(event, url, bypass, networkOnly, requestedGeneration) {
+  const request = event.request;
+  if (!networkOnly && !bypass) {
+    try {
+      const cached = await caches.match(url, {cacheName});
+      if (cached) return cached;
+    } catch { /* The network remains available without cache storage. */ }
+  }
+  const direct = request.url === url;
+  let response;
+  try {
+    response = direct && (networkOnly || request.mode !== 'no-cors')
+      ? await fetch(request)
+      : await fetchMirror(request, url);
+  } catch (error) {
+    if (direct && request.mode === 'no-cors' && !networkOnly) {
+      return fetch(request);
+    }
+    throw error;
+  }
+  if (!networkOnly && readable(response)) event.waitUntil(save(url, response.clone(), requestedGeneration, bypass));
   return response;
 }
 
 self.addEventListener('fetch', event => {
   const request = event.request;
-  if (request.method !== 'GET') return;
   const url = new URL(request.url);
-  const own = url.origin === workerRoot.origin && url.pathname.startsWith(workerRoot.pathname);
-  const key = own ? decodeURIComponent(url.pathname.slice(workerRoot.pathname.length)) : null;
-  const mirror = key && manifest.assets[key]?.url;
-  if (!allowed.has(request.url) && !mirror) return;
+  if (request.method !== 'GET' || request.mode === 'navigate' || request.destination === 'script' || entry.test(url.pathname)) return;
+  const mirror = mirrorOf(url);
+  if (!mirror) return;
+  const networkOnly = request.headers.has('Range') || video.test(request.url) || !cacheable(mirror);
+  if (mirror === request.url && networkOnly) return;
+  const bypass = request.cache === 'reload' || request.headers.has('x-atlas-bypass');
+  const requestedGeneration = generation;
   event.respondWith((async () => {
-    if (mirror) {
+    if (mirror !== request.url) {
       const client = event.clientId ? await self.clients.get(event.clientId) : null;
-      const forcedLocal = clientModes.get(event.clientId) === 'local' ||
+      const forcedLocal = request.mode === 'same-origin' || clientModes.get(event.clientId) === 'local' ||
         client && new URL(client.url).searchParams.get('assets') === 'local';
       try {
         const response = await fetch(request);
-        if (response.ok || forcedLocal) return response;
+        if (response.ok || response.status === 416 || forcedLocal) return response;
       } catch (error) { if (forcedLocal) throw error; }
-      // CSS images and fonts use the same local-first fallback as DOM media.
-      return remote(request, mirror, event);
     }
-    return remote(request, request.url, event);
+    return remote(event, mirror, bypass, networkOnly, requestedGeneration);
   })());
 });
 
+async function status() {
+  const keys = await (await caches.open(cacheName)).keys();
+  return {available:true, files:keys.length, bytes:keys.reduce((sum, key) => sum + (allowed.get(key.url) || 0), 0), limit};
+}
+
 self.addEventListener('message', event => {
-  if (event.data?.type === 'atlas-cache-mode') {
-    if (event.source?.id && ['auto','github','local'].includes(event.data.mode)) clientModes.set(event.source.id, event.data.mode);
+  const data = event.data;
+  if (data?.type === 'atlas-cache-mode') {
+    if (event.source?.id && ['auto','github','local'].includes(data.mode)) clientModes.set(event.source.id, data.mode);
     return;
   }
-  if (event.data?.type === 'atlas-cache-remember') {
-    const urls = Array.isArray(event.data.urls) ? [...new Set(event.data.urls)].filter(url => allowed.has(url)) : [];
+  if (data?.type === 'atlas-cache-remember') {
+    if (data.range || new Headers(data.headers).has('Range') || !Array.isArray(data.urls)) return;
     const requestedGeneration = generation;
+    const urls = [...new Set(data.urls)].filter(cacheable);
     event.waitUntil((async () => {
-      const cache = await caches.open(cacheName);
-      // These files are already in use. Explicit fetch lets a cold standalone visit
-      // retain resources whose parser requests preceded worker activation.
       for (const url of urls) {
         if (requestedGeneration !== generation) return;
-        if (pendingWrites.has(url) || await cache.match(url)) continue;
+        if (pendingWrites.get(url) === requestedGeneration || await caches.match(url, {cacheName})) continue;
+        if (requestedGeneration !== generation) return;
         try {
-          const response = await fetch(new Request(url, {mode:'cors', credentials:'omit'}));
-          if (requestedGeneration !== generation) { response.body?.cancel().catch(() => {}); return; }
-          if (response.status === 200 && response.type !== 'opaque') await save(url, response);
-        } catch { /* Cache warming is optional and never delays an opening. */ }
+          const response = await fetch(url, {mode:'cors', credentials:'omit'});
+          if (readable(response)) await save(url, response, requestedGeneration);
+          else void response.body?.cancel().catch(() => {});
+        } catch { /* Cache warming is optional. */ }
       }
     })().catch(() => {}));
     return;
   }
-  if (event.data?.type !== 'atlas-cache-status' && event.data?.type !== 'atlas-cache-clear') return;
-  event.waitUntil((async () => {
-    if (event.data.type === 'atlas-cache-clear') {
-      generation++;
-      await caches.delete(cacheName);
+  const clear = data?.type === 'atlas-cache-clear';
+  const evict = data?.type === 'atlas-cache-evict';
+  if (!clear && !evict && data?.type !== 'atlas-cache-status') return;
+  const reply = result => event.ports[0]?.postMessage(result);
+  if (clear || evict) generation++;
+  event.waitUntil(mutate(async () => {
+    if (clear) await caches.delete(cacheName);
+    if (evict && Array.isArray(data.urls)) {
+      const cache = await caches.open(cacheName);
+      for (const value of new Set(data.urls)) {
+        let url;
+        try { url = mirrorOf(new URL(value, event.source?.url || workerRoot)); } catch { continue; }
+        if (url) await cache.delete(url);
+      }
     }
-    const cache = await caches.open(cacheName);
-    const keys = await cache.keys();
-    event.ports[0]?.postMessage({available:true, files:keys.length,
-      bytes:keys.reduce((sum, key) => sum + (allowed.get(key.url)?.bytes || 0), 0), limit});
-  })().catch(() => event.ports[0]?.postMessage({available:false, files:0, bytes:0, limit})));
+    reply(await status());
+  }).catch(() => reply({available:false, files:0, bytes:0, limit})));
 });

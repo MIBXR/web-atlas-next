@@ -1,15 +1,17 @@
 (() => {
   const root = document.documentElement;
   const isHosted = Boolean(window.frameElement?.hasAttribute('data-atlas-host') || window.frameElement?.hasAttribute('data-atlas-shell-host'));
-  const retry = () => location.reload();
-  let total = 1;
-  let completed = 0;
+  const runtime = import(new URL('embed-loading.js', document.currentScript.src));
+  const events = new AbortController();
+  let total = 1, completed = 0;
   let phase = 'pending';
   let label = '正在准备页面';
-  let panel, observer;
+  let retryable = true;
+  let panel, observer, activity, publisher;
+  const settled = () => phase === 'ready' || phase === 'failed';
 
   function mount() {
-    if (!document.body) return;
+    if (!document.body || phase === 'ready') return;
     observer.disconnect();
     document.body.append(panel);
     root.dataset.atlasLoadUi = phase;
@@ -17,23 +19,22 @@
 
   function publish() {
     const progress = completed / total;
-    const detail = `${completed} / ${total} 项关键素材`;
+    const detail = completed + ' / ' + total + ' 项关键素材';
     if (isHosted) {
-      const state = { mode: 'host', phase, label, progress, completed, total, detail };
-      window.__atlasLoadState = state;
-      window.dispatchEvent(new CustomEvent('atlas-load-progress', { detail: state }));
+      publisher?.({ mode: 'host', phase, label, progress, completed, total, detail, retryable });
       return;
     }
     panel.querySelector('.case-load-label').textContent = label;
     const track = panel.querySelector('.case-load-track');
     track.classList.toggle('case-load-track--indeterminate', total === 1);
     track.setAttribute('aria-valuemax', total);
-    track.setAttribute('aria-valuenow', completed);
-    track.firstElementChild.style.width = total === 1 ? '' : `${100 * progress}%`;
+    if (total === 1) track.removeAttribute('aria-valuenow');
+    else track.setAttribute('aria-valuenow', completed);
+    track.firstElementChild.style.width = total === 1 ? '' : 100 * progress + '%';
     const count = panel.querySelector('.case-load-count');
     count.textContent = detail;
     track.hidden = count.hidden = phase === 'failed';
-    panel.querySelector('.case-load-actions').hidden = phase === 'pending' && label === '正在准备页面';
+    panel.querySelector('.case-load-actions').hidden = !retryable || phase === 'pending' || phase === 'loading';
     if (panel.isConnected) root.dataset.atlasLoadUi = phase;
   }
 
@@ -44,49 +45,84 @@
     panel.id = 'case-resource-loader';
     panel.lang = 'zh';
     panel.innerHTML = '<div class="case-load-panel"><p class="case-load-label" role="status"></p><div class="case-load-track" role="progressbar" aria-label="关键素材加载进度"><i></i></div><p class="case-load-count"></p><div class="case-load-actions" hidden><button type="button">重试</button></div></div>';
-    panel.querySelector('button').onclick = retry;
+    panel.querySelector('button').onclick = () => location.reload();
     observer = new MutationObserver(mount);
     observer.observe(root, { childList: true });
     mount();
   }
   publish();
 
-  function fail() {
-    if (phase === 'ready' || phase === 'failed') return;
-    clearTimeout(timer);
-    phase = 'failed';
-    label = '页面未能加载';
-    publish();
+  function cleanup() {
+    activity?.stop();
+    observer?.disconnect();
+    events.abort();
   }
 
-  const timer = setTimeout(() => {
-    label = '页面仍在加载';
+  function fail(message = '页面未能加载', options = {}) {
+    if (settled()) return;
+    phase = 'failed';
+    label = message;
+    retryable = options.retryable !== false;
+    cleanup();
+    if (panel && !panel.isConnected) {
+      if (document.body) mount();
+      else document.addEventListener('DOMContentLoaded', mount, { once: true });
+    }
     publish();
-  }, 20000);
+  }
 
   function onError(event) {
     const target = event.target;
     if (target === window || target instanceof HTMLScriptElement) fail();
   }
-  window.addEventListener('error', onError, true);
+  window.addEventListener('error', onError, { capture: true, signal: events.signal });
+  window.addEventListener('pagehide', event => {
+    if (!event.persisted) cleanup();
+  }, { signal: events.signal });
+  runtime.then(({ publishLoadState, watchLoadActivity }) => {
+    publisher = publishLoadState;
+    if (!settled() && !events.signal.aborted) {
+      activity = watchLoadActivity(next => {
+        phase = next;
+        label = next === 'loading' ? '正在准备页面' : '页面仍在加载';
+        publish();
+      });
+      activity.reset();
+    }
+    publish();
+  }, () => {
+    fail();
+    if (isHosted) root.dataset.atlasLoadUi = 'failed';
+  });
 
   function track(promise) {
-    total++;
-    if (phase === 'pending') publish();
+    if (!settled() && !events.signal.aborted) {
+      total++;
+      publish();
+    }
     return Promise.resolve(promise).then(result => {
-      completed++;
-      if (phase === 'pending') publish();
+      if (!settled() && !events.signal.aborted) {
+        completed++;
+        if (phase !== 'pending') {
+          phase = 'loading';
+          label = '正在准备页面';
+        }
+        activity?.progress();
+        publish();
+      }
       return result;
     });
   }
 
   function run(promise, render) {
-    const startup = Promise.resolve(promise).then(render).then(result => {
+    const startup = Promise.resolve(promise).then(result => {
+      if (!settled() && !events.signal.aborted && render) return render(result);
+      return result;
+    }).then(result => {
+      if (settled() || events.signal.aborted) return result;
       phase = 'ready';
       completed = total;
-      clearTimeout(timer);
-      observer?.disconnect();
-      window.removeEventListener('error', onError, true);
+      cleanup();
       if (isHosted) publish();
       else {
         root.dataset.atlasLoadUi = 'ready';
@@ -95,7 +131,7 @@
       window.dispatchEvent(new Event('atlas-material-ready'));
       return result;
     });
-    startup.catch(fail);
+    startup.catch(() => fail());
     return startup;
   }
 
@@ -114,5 +150,5 @@
     return track(window.AtlasAssets ? AtlasAssets.load(path, decode) : decode(path));
   }
 
-  window.AtlasMaterialLoading = { track, run, image };
+  window.AtlasMaterialLoading = { track, run, image, fail };
 })();

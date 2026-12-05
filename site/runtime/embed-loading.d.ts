@@ -1,19 +1,86 @@
-export type EmbedStatus = "loading" | "slow" | "failed" | "timeout" | "ready";
+export type EmbedStatus = "pending" | "loading" | "slow" | "stalled" | "ready" | "degraded" | "failed";
+
+export interface LoadRetry {
+  attempt: number;
+  bypassCache: boolean;
+}
+
+export interface EmbedProgress {
+  mode?: "host";
+  phase: EmbedStatus;
+  label?: string;
+  detail?: string;
+  progress?: number | null;
+  completed?: number;
+  total?: number;
+  loaded?: number;
+  attempt?: number;
+  canContinue?: boolean;
+  retryable?: boolean;
+  bypassCache?: boolean;
+  onContinue?: (options?: LoadRetry) => void;
+  onRetry?: (options: LoadRetry) => void;
+}
+
+export function publishLoadState(state: EmbedProgress): void;
+export function isTrustedSameOrigin(candidate: MessageEvent | string, expectedUrl: string): boolean;
+export function watchLoadActivity(onState: (state: "loading" | "slow" | "stalled") => void): {
+  reset(): void;
+  progress(): void;
+  stop(): void;
+};
+export function withDeadline<T>(signal: AbortSignal, ms: number, run: (signal: AbortSignal) => Promise<T>): Promise<T>;
+
+export interface FrameWatcher {
+  dispose(): void;
+  reset(nextAttempt?: number): number;
+}
 
 export function watchFrame(frame: HTMLIFrameElement, src: string, options: {
+  expectsUi?: boolean;
   hostManaged?: boolean;
+  signal?: AbortSignal;
   onState: (state: EmbedStatus) => void;
-  onProgress?: (state: {
-    label?: string;
-    progress?: number | null;
-    detail?: string;
-    phase: "pending" | "ready" | "failed";
-    canContinue?: boolean;
-    onContinue?: () => void;
-    onRetry?: () => void;
-  }) => void;
+  onProgress?: (state: EmbedProgress) => void;
   onLoaded?: () => void;
+  onReady?: () => void;
   onNative?: () => void;
+}): FrameWatcher;
+
+export function awaitMediaFirstFrame(video: HTMLVideoElement, options?: {
+  autoplay?: boolean;
+  signal?: AbortSignal;
+  hasSurface?: () => boolean;
+  onSurface?: () => void;
+}): Promise<void>;
+
+export function watchMediaBuffering(video: HTMLVideoElement, options: {
+  graceMs?: number;
+  signal?: AbortSignal;
+  onBuffering: (buffering: boolean) => void;
 }): () => void;
 
 export function retryVideo(video: HTMLVideoElement): void;
+export function followVideoFrames(video: HTMLVideoElement, onFrame: (time: number) => void, options?: {
+  signal?: AbortSignal;
+}): () => void;
+
+export function load(element: HTMLIFrameElement | HTMLVideoElement, src: string, options?: {
+  expectsUi?: boolean;
+  language?: string;
+  onReady?: () => void;
+  shouldPlay?: () => boolean;
+  signal?: AbortSignal;
+}): () => void;
+
+export function loadPoster(stage: HTMLElement, frame: HTMLIFrameElement, video: HTMLVideoElement, options: {
+  codeUrl: string | URL;
+  videoSrc: string;
+  onCodeReady: () => boolean;
+  onChange: () => void;
+  signal?: AbortSignal;
+}): {
+  readonly ready: boolean;
+  setMode(mode: "pair" | "code" | "original"): void;
+  dispose(): void;
+};

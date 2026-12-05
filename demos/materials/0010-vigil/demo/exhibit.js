@@ -1,5 +1,14 @@
 (() => {
   const $ = s => document.querySelector(s);
+  const hosted = window.frameElement?.hasAttribute('data-atlas-host') || window.frameElement?.hasAttribute('data-atlas-shell-host');
+  const material = window.AtlasMaterialLoading;
+  const publisher = hosted && !material ? import(new URL('../../../../site/runtime/embed-loading.js', document.currentScript.src)) : null;
+  const publish = state => publisher?.then(({ publishLoadState }) => publishLoadState({ mode: 'host', ...state }));
+  if (publisher) {
+    window.__atlasLoadPending = true;
+    document.documentElement.dataset.atlasLoadUi = 'host';
+    publish({ phase: 'pending' });
+  }
   show(window.PIECE_HTML);
 
   function show(pieceHTML) {
@@ -400,22 +409,48 @@
       if (j !== at) goTo(j);
     });
     // Out of view (scrolled past, stacked), the piece on screen is paused: it costs nothing until it shows again.
-    let pieceSeen = true, renderCheck = 0;
+    let pieceSeen = true, renderCheck = 0, renderActive = true, phase = 'pending';
     const showing = () => st.fam ? stripLab() : lab();
+    const cancelRenderCheck = () => { cancelAnimationFrame(renderCheck); renderCheck = 0; };
+    const pauseOffscreen = () => !pieceSeen && (!publisher || phase !== 'pending');
     const reveal = () => {
-      if (renderCheck || !pieceSeen) return;
+      if (renderCheck || !renderActive || phase === 'failed') return;
       const L = showing();
       if (!L?.R) return;
       if (L.R.ok === false) {
-        loading.textContent = '当前浏览器不支持 WebGL2，无法渲染展厅画面';
+        const label = '当前浏览器不支持 WebGL2，无法渲染展厅画面';
+        loading.textContent = label;
         loading.hidden = false;
+        phase = 'failed';
+        pieceObserver.disconnect();
+        if (material) material.fail(label, { retryable: false });
+        else publish({ phase, label, retryable: false });
         return;
       }
-      if (loading.hidden) return;
-      if (st.fam ? L.stripView : L.fps) loading.hidden = true;
+      if (pauseOffscreen() || loading.hidden) return;
+      if (st.fam ? L.stripView : L.fps) {
+        loading.hidden = true;
+        if (phase === 'pending') {
+          phase = 'ready';
+          L.pause?.(pauseOffscreen());
+          publish({ phase, progress: 1 });
+        }
+      }
       else renderCheck = requestAnimationFrame(() => { renderCheck = 0; reveal(); });
     };
-    new IntersectionObserver(([e]) => { pieceSeen = e.isIntersecting; showing()?.pause?.(!pieceSeen); reveal(); }).observe(piece);
+    const pieceObserver = new IntersectionObserver(([e]) => {
+      pieceSeen = e.isIntersecting;
+      if (pauseOffscreen()) cancelRenderCheck();
+      showing()?.pause?.(pauseOffscreen());
+      reveal();
+    });
+    pieceObserver.observe(piece);
+    addEventListener('pagehide', () => { renderActive = false; cancelRenderCheck(); pieceObserver.disconnect(); });
+    addEventListener('pageshow', e => {
+      if (!e.persisted || phase === 'failed') return;
+      renderActive = true;
+      pieceObserver.observe(piece);
+    });
 
     // A new family's thumbnails: stills of its pieces from its strip, one at a time with a breath between them (so the strip
     // keeps drawing), each as wide as two of its thumbnail's pixels; redone for a new light.
@@ -546,7 +581,7 @@
       shape = d.H; st.booting = false;
       if (st.fam) row.shape = d.H;
       fit(); mark();
-      showing()?.pause?.(!pieceSeen);
+      showing()?.pause?.(pauseOffscreen());
       reveal();
       waiting.splice(0).forEach(r => r());
     };

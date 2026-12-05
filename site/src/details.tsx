@@ -13,7 +13,7 @@ import { StageToolbar } from "@/ui/StageToolbar";
 import { href, navigate, useRoute, withParams } from "@/core/router";
 import { openText, TEXT_FILE } from "@/core/open-text";
 import type { Entry } from "@/core/types";
-import { retryVideo as reloadVideo } from "@/runtime/embed-loading.js";
+import { awaitMediaFirstFrame, retryVideo as reloadVideo, watchMediaBuffering } from "@/runtime/embed-loading.js";
 import { Bullets, CodeLine, DocLinks, EntryLinks, has, SourceList, useEvidenceLabel, KV, Palette, ParamTable, PromptBlock, Prose, RelatedEntries, Section, Sources } from "@/ui/blocks";
 import { DetailLayout, GalleryStage } from "@/ui/DetailPage";
 import { byId, useAtlas } from "@/ui/context";
@@ -425,8 +425,7 @@ function VigilCompare({ item }: { item: L }) {
   const video = useRef<HTMLVideoElement>(null);
   const image = useRef<HTMLImageElement>(null);
   const retryTime = useRef(0);
-  const bufferDelayTimer = useRef(0);
-  const metadataTimer = useRef(0);
+  const videoEvents = useRef<AbortController | null>(null);
   const original: string = item.compare.original;
   const isImage = /\.(?:jpe?g|png|webp|avif|gif)$/i.test(original);
   const source = useMemo(() => assetRuntime()?.resolve(original) ?? original, [original]);
@@ -434,6 +433,7 @@ function VigilCompare({ item }: { item: L }) {
   const [paused, setPaused] = useState(() => matchMedia("(prefers-reduced-motion: reduce)").matches);
   const [renderAttempt, setRenderAttempt] = useState(0);
   const [imageAttempt, setImageAttempt] = useState(0);
+  const [videoAttempt, setVideoAttempt] = useState(0);
   const [originalStatus, setOriginalStatus] = useState<VigilStatus | "slow">("pending");
   const [renderStatus, setRenderStatus] = useState<VigilStatus>("pending");
   const [buffering, setBuffering] = useState<"waiting" | "slow" | null>(null);
@@ -457,10 +457,10 @@ function VigilCompare({ item }: { item: L }) {
   });
   useEffect(() => {
     const current = video.current;
-    if (!ready || !current) return;
-    autoPlay(current);
-    return () => pause(current);
-  }, [ready]);
+    if (!current) return;
+    if (ready) autoPlay(current);
+    else if (failed) { pause(current); setPaused(true); }
+  }, [ready, failed]);
   useEffect(() => {
     if (isImage || originalStatus !== "pending") return;
     const timer = window.setTimeout(() => {
@@ -476,65 +476,61 @@ function VigilCompare({ item }: { item: L }) {
   useEffect(() => {
     const current = video.current;
     return () => {
-      window.clearTimeout(bufferDelayTimer.current);
-      window.clearTimeout(metadataTimer.current);
       if (!current) return;
-      current.pause();
+      pause(current);
       current.removeAttribute("src");
       current.load();
     };
   }, [isImage]);
-  function clearBuffering() {
-    window.clearTimeout(bufferDelayTimer.current);
-    bufferDelayTimer.current = 0;
-    setBuffering(null);
-  }
+  useEffect(() => {
+    const current = video.current;
+    if (isImage || !current) return;
+    const controller = new AbortController();
+    const { signal } = controller;
+    videoEvents.current = controller;
+    const restoreTime = () => {
+      if (retryTime.current && retryTime.current < current.duration) current.currentTime = retryTime.current;
+      retryTime.current = 0;
+    };
+    const fail = () => {
+      if (signal.aborted) return;
+      controller.abort();
+      setBuffering(null);
+      setOriginalStatus("failed");
+    };
+    current.addEventListener("loadedmetadata", restoreTime, { signal });
+    current.addEventListener("error", fail, { signal });
+    if (videoAttempt) reloadVideo(current);
+    if (current.readyState >= HTMLMediaElement.HAVE_METADATA) restoreTime();
+    watchMediaBuffering(current, { signal, onBuffering: waiting => setBuffering(waiting ? "waiting" : null) });
+    awaitMediaFirstFrame(current, { autoplay: false, signal }).then(() => {
+      if (!signal.aborted) setOriginalStatus("ready");
+    }, fail);
+    return () => controller.abort();
+  }, [isImage, videoAttempt]);
   function retry() {
+    const current = video.current;
+    if (current) {
+      pause(current);
+      setPaused(true);
+      setBuffering(null);
+    }
     if (renderStatus === "failed") {
       setRenderStatus("pending");
       setRenderAttempt(Date.now());
     }
     if (originalStatus === "failed" || originalStatus === "slow") {
-      clearBuffering();
-      window.clearTimeout(metadataTimer.current);
       setOriginalStatus("pending");
-      const current = video.current;
       if (current) {
+        videoEvents.current?.abort();
         retryTime.current = current.currentTime || retryTime.current;
-        reloadVideo(current);
+        setVideoAttempt(n => n + 1);
       } else {
         const img = image.current!;
         assetRuntime()?.retry(img);
         if (img.complete && !img.naturalWidth) setImageAttempt(n => n + 1);
       }
     }
-  }
-  function videoMetadata(current: HTMLVideoElement, waitForFrame = false) {
-    if ((originalStatus !== "pending" && originalStatus !== "slow") || current.error || current.readyState < HTMLMediaElement.HAVE_METADATA) return;
-    if (current.networkState === HTMLMediaElement.NETWORK_IDLE) {
-      window.clearTimeout(metadataTimer.current);
-      setOriginalStatus("ready");
-    } else if (waitForFrame && current.readyState === HTMLMediaElement.HAVE_METADATA) {
-      window.clearTimeout(metadataTimer.current);
-      metadataTimer.current = window.setTimeout(() => {
-        if (!current.error && current.readyState === HTMLMediaElement.HAVE_METADATA) setOriginalStatus("ready");
-      }, 2500);
-    }
-  }
-  function videoFrame(current: HTMLVideoElement) {
-    clearBuffering();
-    if (current.seeking || current.readyState < HTMLMediaElement.HAVE_CURRENT_DATA) return;
-    window.clearTimeout(metadataTimer.current);
-    setOriginalStatus("ready");
-  }
-  function waitForVideo(current: HTMLVideoElement) {
-    if (!ready || current.paused || buffering || bufferDelayTimer.current) return;
-    bufferDelayTimer.current = window.setTimeout(() => {
-      bufferDelayTimer.current = 0;
-      if (!current.error && !current.paused && (current.seeking || current.readyState < HTMLMediaElement.HAVE_FUTURE_DATA)) {
-        setBuffering("waiting");
-      }
-    }, 400);
   }
   return (
     <div className="vigil-compare">
@@ -544,7 +540,7 @@ function VigilCompare({ item }: { item: L }) {
           if (paused) play(current);
           else { pause(current); setPaused(true); }
         }}>{paused ? <Play aria-hidden="true" /> : <Pause aria-hidden="true" />}</Button>
-        {item.compare.sound ? <Button variant="secondary" size="sm"  aria-label={muted ? "打开原作声音" : "静音"} onClick={() => setMuted(!muted)}>{muted ? <VolumeX /> : <Volume2 />}</Button> : null}
+        {item.compare.sound ? <Button variant="secondary" size="sm" disabled={!ready} aria-label={muted ? "打开原作声音" : "静音"} onClick={() => setMuted(!muted)}>{muted ? <VolumeX /> : <Volume2 />}</Button> : null}
       </div> : null}
       <div className="vigil-pair">
         <figure>
@@ -552,25 +548,7 @@ function VigilCompare({ item }: { item: L }) {
           <div className="detail-media">
             {isImage ? <img key={imageAttempt} ref={image} src={source} alt={item.caption}
               onLoad={() => setOriginalStatus("ready")} onError={() => setOriginalStatus("failed")} /> :
-            <video ref={video} src={source} preload="auto" loop muted={muted} playsInline
-              onLoadedMetadata={event => {
-                const current = event.currentTarget;
-                if (retryTime.current && retryTime.current < current.duration) current.currentTime = retryTime.current;
-                retryTime.current = 0;
-                videoMetadata(current, true);
-              }}
-              onSuspend={event => videoMetadata(event.currentTarget)}
-              onLoadedData={event => videoFrame(event.currentTarget)}
-              onCanPlay={event => videoFrame(event.currentTarget)}
-              onSeeked={event => videoFrame(event.currentTarget)}
-              onPlaying={clearBuffering}
-              onPause={clearBuffering}
-              onWaiting={event => waitForVideo(event.currentTarget)}
-              onError={() => {
-                clearBuffering();
-                window.clearTimeout(metadataTimer.current);
-                setOriginalStatus("failed");
-              }} />}
+            <video ref={video} src={source} preload="auto" loop muted={muted} playsInline />}
             {ready && buffering ? <div className="vigil-video-buffering" data-buffering="" role="status">
               {buffering === "slow" ? "视频仍在缓冲" : "正在缓冲视频…"}
             </div> : null}
