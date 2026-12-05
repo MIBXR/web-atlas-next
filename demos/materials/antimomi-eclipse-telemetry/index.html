@@ -51,7 +51,7 @@
     .shell.drawer-open { grid-template-columns: minmax(0, 1fr) 292px; }
     .stage-col {
       display: grid;
-      grid-template-rows: minmax(0, 1fr) 40px;
+      grid-template-rows: minmax(0, 1fr) auto;
       min-width: 0;
       min-height: 0;
     }
@@ -100,6 +100,7 @@
       display: grid;
       grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
       align-items: center;
+      height: 40px;
       gap: 6px;
       padding: 0 8px;
       border-top: 1px solid var(--line);
@@ -424,7 +425,18 @@
 
     function connectInspector() {
       inspector = frame.contentWindow.__atlasInspector;
-      if (!inspector) return false;
+      if (!inspector) {
+        drawerToggle.hidden = true;
+        drawerToggle.setAttribute('aria-pressed', 'false');
+        drawer.hidden = true;
+        shell.classList.remove('drawer-open');
+        const recording = frame.contentDocument?.querySelector('video:not([hidden])');
+        if (recording) {
+          recording.controls = true;
+          play.closest('.toolbar').hidden = true;
+        }
+        return true;
+      }
       if (Number.isFinite(inspector.duration) && inspector.duration > 0) {
         duration = inspector.duration;
         seek.max = String(duration);

@@ -228,8 +228,15 @@ export function load(element, src, { expectsUi = false, language = 'zh', onReady
     const frameReady = () => {
       if (!shouldPlay || (!element.error && !shouldPlay() && !element.seeking && element.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA)) finish('ready');
     };
+    const mobile = matchMedia('(max-width: 1023px)');
+    const metadataReady = event => {
+      if (hasFrame || shouldPlay?.() || !element.paused || element.error || element.readyState < HTMLMediaElement.HAVE_METADATA) return;
+      if (element.poster || (mobile.matches && (event.type === 'suspend' || element.networkState === HTMLMediaElement.NETWORK_IDLE))) finish('ready');
+    };
     element.addEventListener('loadeddata', frameReady, { signal });
     element.addEventListener('canplay', frameReady, { signal });
+    element.addEventListener('loadedmetadata', metadataReady, { signal });
+    element.addEventListener('suspend', metadataReady, { signal });
     element.addEventListener('error', () => finish('failed'), { signal });
     if (shouldPlay) {
       const playbackWait = () => { if (!element.error && shouldPlay()) wait(); };

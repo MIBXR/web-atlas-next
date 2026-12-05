@@ -5,8 +5,9 @@
   function show(pieceHTML) {
     const piece = $('.vigil .piece'), text = $('.vigil-text'), PAD = 28, stacked = matchMedia('(max-width: 900px)');
     const loading = document.createElement('div');
+    const loadingLabel = '正在渲染画面…';
     loading.setAttribute('role', 'status');
-    loading.textContent = '正在渲染画面…';
+    loading.textContent = loadingLabel;
     Object.assign(loading.style, { position: 'absolute', inset: 0, zIndex: 1, display: 'grid', placeItems: 'center', fontSize: '12px', pointerEvents: 'none' });
     piece.append(loading);
     const probe = document.createElement('div'); probe.className = 'vh-probe'; probe.setAttribute('aria-hidden', 'true'); document.body.append(probe);
@@ -32,6 +33,7 @@
     const withParams = q => pieceHTML.replace('<head>', `<head><script>window.__vigilParams = "${q}";<\/script><style>html #stage { touch-action: manipulation; }</style>`);
     const boot = q => {                                // the lone piece (a family's strip stays on screen until it is ready)
       shape = null; st.booting = true; searchId++; frame.style.visibility = 'hidden';   // shown once it has reported its shape, so it never jumps
+      loading.textContent = loadingLabel;
       loading.hidden = Boolean(sf);
       frame.srcdoc = withParams(q);
     };
@@ -401,9 +403,15 @@
     let pieceSeen = true, renderCheck = 0;
     const showing = () => st.fam ? stripLab() : lab();
     const reveal = () => {
-      if (loading.hidden || renderCheck || !pieceSeen) return;
+      if (renderCheck || !pieceSeen) return;
       const L = showing();
-      if (!L?.R.ok) return;
+      if (!L?.R) return;
+      if (L.R.ok === false) {
+        loading.textContent = '当前浏览器不支持 WebGL2，无法渲染展厅画面';
+        loading.hidden = false;
+        return;
+      }
+      if (loading.hidden) return;
       if (st.fam ? L.stripView : L.fps) loading.hidden = true;
       else renderCheck = requestAnimationFrame(() => { renderCheck = 0; reveal(); });
     };
