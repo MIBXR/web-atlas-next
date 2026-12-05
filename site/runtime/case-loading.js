@@ -91,30 +91,43 @@
    throw error;
   }
  }
- function firstFrame(video,signal,refresh){
+ function firstFrame(video,signal,refresh,idleTimeoutMs=0){
   if(video.error||video.networkState===HTMLMediaElement.NETWORK_NO_SOURCE||refresh)loading.retryVideo(video);
   video.preload='auto';
   if(video.networkState===HTMLMediaElement.NETWORK_EMPTY&&!assetRuntime()?.state?.(video)?.switching)video.load();
+  let taskController,timer,abort;
+  if(idleTimeoutMs>0){
+   taskController=new AbortController();
+   const reset=()=>{clearTimeout(timer);timer=setTimeout(()=>taskController.abort(new DOMException('视频首帧等待超时','TimeoutError')),idleTimeoutMs);};
+   abort=()=>{clearTimeout(timer);taskController.abort(signal.reason);};
+   if(signal.aborted)abort();
+   else{
+    signal.addEventListener('abort',abort,{once:true});
+    for(const event of ['progress','loadedmetadata','loadeddata','canplay','seeked'])video.addEventListener(event,reset,{signal:taskController.signal});
+    reset();
+   }
+  }
+  const cleanup=()=>{if(!taskController)return;clearTimeout(timer);signal.removeEventListener('abort',abort);taskController.abort();};
   return new Promise((ready,fail)=>{
    const frame=loading.awaitMediaFirstFrame(video,{
     autoplay:autoplay.includes(video)&&!reduced(),
-    signal,
+    signal:taskController?taskController.signal:signal,
     hasSurface:()=>video.controls||Boolean(config.native),
     onSurface:()=>queueMicrotask(()=>ready({presented})),
    });
-   const presented=frame.then(()=>{ready();return true;},error=>{fail(error);return false;});
+   const presented=frame.then(()=>{cleanup();ready();return true;},error=>{cleanup();fail(error);return false;});
   });
  }
  function visible(el){const style=getComputedStyle(el);return style.display!=='none'&&el.getClientRects().length>0;}
  function urls(value){return [...String(value).matchAll(/url\(\s*["']?([^"')]+)["']?\s*\)/g)].map(m=>m[1]);}
- function collect(scope,{fonts=false,video=true,includeHidden=false}={}){
-  const jobs=[];const add=(key,run)=>{if(!jobs.some(x=>x.key===key))jobs.push({key,run});};
+ function collect(scope,{fonts=false,video=true,includeHidden=false,videoTimeoutMs=0}={}){
+  const jobs=[];const add=(key,run,timeout=false)=>{if(!jobs.some(x=>x.key===key))jobs.push({key,run,timeout});};
   const nodes=[scope,...scope.querySelectorAll('*')];
   for(const node of nodes){
    if(node instanceof HTMLImageElement){if(!includeHidden&&!visible(node))continue;node.loading='eager';node.fetchPriority=fonts?'high':'low';const src=node.currentSrc||node.src;if(src)add('image:'+src,(signal,bypass)=>image(src,signal,bypass));}
    if(node instanceof HTMLVideoElement){
     if((includeHidden||visible(node))&&node.poster)add('image:'+node.poster,(signal,bypass)=>image(node.poster,signal,bypass));
-    if(video&&(includeHidden||visible(node))&&(node.currentSrc||node.src||node.querySelector('source[src]')))add('video:'+(node.id||node.currentSrc||node.src),(signal,_,refresh)=>firstFrame(node,signal,refresh));
+    if(video&&(includeHidden||visible(node))&&(node.currentSrc||node.src||node.querySelector('source[src]')))add('video:'+(node.id||node.currentSrc||node.src),(signal,_,refresh)=>firstFrame(node,signal,refresh,videoTimeoutMs),videoTimeoutMs>0);
    }
    if(!includeHidden&&!visible(node))continue;
    for(const pseudo of [null,'::before','::after']){const style=getComputedStyle(node,pseudo);for(const field of ['backgroundImage','maskImage','webkitMaskImage'])for(const src of urls(style[field]))if(!src.startsWith('data:'))add('image:'+src,(signal,bypass)=>image(src,signal,bypass));}
@@ -138,12 +151,12 @@
   const failed=new Map(failures.map(item=>[item.key,item]));
   const total=jobs.length;
   onProgress?.(0,total);
-  return jobs.map(async ({key,run})=>{
+  return jobs.map(async ({key,run,timeout=false})=>{
    let entry=cache.get(key);
    const refresh=failed.has(key);
-   if(refresh||!entry||(!entry.ready&&entry.signal.aborted)){
+   if(refresh||!entry||(!entry.ready&&(entry.signal.aborted||(timeout&&!entry.timeout)))){
     const bypass=failed.get(key)?.error?.reason==='decode';
-    entry={signal,promise:Promise.resolve().then(()=>{
+    entry={signal,timeout,promise:Promise.resolve().then(()=>{
      if(signal.aborted)throw signal.reason;
      return run(signal,bypass,refresh);
     })};
@@ -176,7 +189,7 @@
   if(options.retry)await evictFailures(failures);
   if(signal.aborted)return [];
   assetRuntime()?.prepare?.(scope);
-  const jobs=uniqueJobs([...collect(scope,{video:options.video!==false,includeHidden:true}),...extraJobs(scope)]);
+  const jobs=uniqueJobs([...collect(scope,{video:options.video!==false,includeHidden:true,videoTimeoutMs:options.videoTimeoutMs??15000}),...extraJobs(scope)]);
   const timer=setTimeout(()=>{if(options.hint&&!signal.aborted)showHint('正在载入下一章节的素材…');},250);
   const result=await Promise.all(runJobs(jobs,signal,null,failures));
   clearTimeout(timer);

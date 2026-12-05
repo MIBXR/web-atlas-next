@@ -217,7 +217,9 @@ export function watchFrame(frame, src, { expectsUi = false, hostManaged = false,
   frame.setAttribute('data-atlas-attempt', String(attempt));
   if (hostManaged) frame.setAttribute('data-atlas-host', 'true');
   window.addEventListener('message', event => {
-    if (event.source !== frame.contentWindow || !isTrustedSameOrigin(event, url.href) || frame.contentDocument !== doc) return;
+    if (event.source !== frame.contentWindow || !isTrustedSameOrigin(event, url.href)) return;
+    if (frame.contentDocument && frame.contentDocument !== doc) inspect(false);
+    if (frame.contentDocument !== doc) return;
     const packet = doc?.defaultView?.__atlasLoadPacket;
     const data = event.data;
     if (data?.v === 1 && data.session === session && data.attempt === attempt && packet?.seq === data.seq) progress(packet);
@@ -225,6 +227,12 @@ export function watchFrame(frame, src, { expectsUi = false, hostManaged = false,
   frame.addEventListener('load', () => {
     cancelAnimationFrame(poll);
     inspect(true);
+    if (!managed && !['ready', 'degraded', 'failed', 'stalled'].includes(status)) poll = requestAnimationFrame(probe);
+  }, { signal: events.signal });
+  window.addEventListener('pageshow', event => {
+    if (!event.persisted) return;
+    cancelAnimationFrame(poll);
+    inspect(false);
     if (!managed && !['ready', 'degraded', 'failed', 'stalled'].includes(status)) poll = requestAnimationFrame(probe);
   }, { signal: events.signal });
   frame.addEventListener('error', () => settle('failed'), { signal: events.signal });

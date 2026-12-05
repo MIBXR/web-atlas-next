@@ -95,11 +95,26 @@
   const say = (n) => `${n} ${n === 1 ? 'issue' : 'issues'}`;
   // every pair is fetched ahead, so a tab never swaps to a page still on its way (a failed fetch retries once)
   const ready = {};
-  const fetchPair = (p) => ready[p.id] || (ready[p.id] = Promise.all(['bare', 'hallmark'].map((k) => new Promise((res) => {
-    const im = new Image(); let tries = 0;
-    const go = () => { im.src = `assets/cmp/${p.id}-${k}-full.webp${tries ? '?r=' + tries : ''}`; };
-    im.onload = () => res(im.src); im.onerror = () => (tries++ < 1 ? setTimeout(go, 400) : res(null)); go();
-  }))));
+  const fetchPair = (p) => {
+    if (ready[p.id]) return ready[p.id];
+    const task = Promise.all(['bare', 'hallmark'].map((k) => new Promise((res) => {
+      const im = new Image(); let tries = 0;
+      const rel = `assets/cmp/${p.id}-${k}-full.webp`;
+      const src = window.AtlasAssets?.resolve(rel) ?? rel;
+      const go = () => {
+        if (!tries) { im.src = src; return; }
+        const url = new URL(src, document.baseURI);
+        url.searchParams.set('r', String(tries));
+        im.src = url.href;
+      };
+      im.onload = () => res(im.src); im.onerror = () => (tries++ < 1 ? setTimeout(go, 400) : res(null)); go();
+    }))).then((srcs) => {
+      if (srcs.some(src => !src) && ready[p.id] === task) delete ready[p.id];
+      return srcs;
+    });
+    ready[p.id] = task;
+    return task;
+  };
   const warm = () => D.forEach(fetchPair);
   if ('requestIdleCallback' in window) requestIdleCallback(warm, { timeout: 3000 }); else setTimeout(warm, 1500);
   HM.tabs(document.querySelector('[data-cmp-tabs]'), (n) => {
