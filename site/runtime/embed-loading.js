@@ -1,7 +1,7 @@
-function loadTimers(onState) {
+function loadTimers(onState, { delay = 150, slow = 12000 } = {}) {
   const timers = [
-    setTimeout(() => onState('loading'), 150),
-    setTimeout(() => onState('slow'), 8000),
+    setTimeout(() => onState('loading'), delay),
+    setTimeout(() => onState('slow'), slow),
   ];
   return () => timers.forEach(timer => clearTimeout(timer));
 }
@@ -29,8 +29,11 @@ export function watchFrame(frame, src, { expectsUi = false, hostManaged = false,
   function restartTimers() {
     clearTimeout(slowTimer);
     clearTimeout(timeoutTimer);
-    slowTimer = setTimeout(() => report('slow'), 8000);
-    timeoutTimer = setTimeout(() => settle('timeout'), 30000);
+    slowTimer = setTimeout(() => report('slow'), 12000);
+    timeoutTimer = setTimeout(() => {
+      stopTimers();
+      report('timeout');
+    }, 90000);
   }
 
   function settle(state) {
@@ -83,7 +86,10 @@ export function watchFrame(frame, src, { expectsUi = false, hostManaged = false,
     if (hostManaged && (ownUi === 'host' || win?.__atlasLoadState?.mode === 'host')) {
       if (watchedDocument !== doc) {
         watchedDocument = doc;
-        win.addEventListener('atlas-load-progress', event => progress(event.detail), { signal });
+        lastProgress = undefined;
+        win.addEventListener('atlas-load-progress', event => {
+          if (frame.contentDocument === doc) progress(event.detail);
+        }, { signal });
         progress(win.__atlasLoadState);
       }
       cancelAnimationFrame(poll);
@@ -128,7 +134,7 @@ export function watchFrame(frame, src, { expectsUi = false, hostManaged = false,
 
 export function retryVideo(video) {
   const assets = window.AtlasAssets;
-  assets?.retry(video);
+  assets?.retry(video, true);
   if (!assets?.state(video)?.switching) video.load();
 }
 
@@ -205,9 +211,11 @@ export function load(element, src, { expectsUi = false, language = 'zh', onReady
     const wait = () => {
       if (clear) return;
       clear = loadTimers(state => {
-        const buffering = hasFrame && (shouldPlay?.() || element.seeking);
-        report(buffering ? (state === 'slow' ? 'buffering-slow' : 'buffering') : state);
-      });
+        if (!hasFrame) report(state);
+        else if (!element.error && (element.seeking || element.readyState < HTMLMediaElement.HAVE_FUTURE_DATA)) {
+          report(state === 'slow' ? 'buffering-slow' : 'buffering');
+        }
+      }, { delay: hasFrame ? 400 : 150 });
     };
     const frameReady = () => {
       if (!shouldPlay || (!element.error && !shouldPlay() && !element.seeking && element.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA)) finish('ready');
@@ -284,7 +292,7 @@ export function loadPoster(stage, frame, video, { codeUrl, videoSrc, onCodeReady
   video.parentElement.classList.add('atlas-embed-host');
   video.parentElement.append(buffer);
 
-  let mode, state, codeState, stopCode, timeoutTimer, bufferTimer;
+  let mode, state, codeState, stopCode, timeoutTimer, bufferDelayTimer, bufferTimer, metadataTimer;
   let codeReady = false, codeFailed = false, videoReady = false, videoFailed = false;
 
   function refresh() {
@@ -304,7 +312,7 @@ export function loadPoster(stage, frame, video, { codeUrl, videoSrc, onCodeReady
     if (overlay) {
       clearTimeout(timeoutTimer);
       showNotice(label, phase);
-      if (phase === 'pending') timeoutTimer = setTimeout(() => showNotice('页面加载超时', 'failed'), 30000);
+      if (phase === 'pending') timeoutTimer = setTimeout(() => showNotice('页面加载超时', 'failed'), 90000);
     }
     if (phase !== 'ready') clearBuffer();
     if (phaseChanged) onChange();
@@ -326,7 +334,7 @@ export function loadPoster(stage, frame, video, { codeUrl, videoSrc, onCodeReady
       hostManaged: true,
       expectsUi: true,
       onState(status) {
-        if (status !== 'failed' || codeReady || codeFailed) return;
+        if ((status !== 'failed' && status !== 'timeout') || codeReady || codeFailed) return;
         codeFailed = true;
         refresh();
       },
@@ -340,40 +348,70 @@ export function loadPoster(stage, frame, video, { codeUrl, videoSrc, onCodeReady
   }
 
   function retry() {
+    clearTimeout(metadataTimer);
     state = undefined;
     if (mode !== 'original' && !codeReady) startCode();
     if (mode !== 'code' && (!videoReady || videoFailed)) {
       videoReady = videoFailed = false;
       retryVideo(video);
     }
+    if (mode !== 'code' && video.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA) videoFrame();
     refresh();
   }
 
   function clearBuffer() {
+    clearTimeout(bufferDelayTimer);
+    bufferDelayTimer = undefined;
     clearTimeout(bufferTimer);
     buffer.hidden = true;
   }
 
   function startBuffer() {
-    if (state?.phase !== 'ready' || mode === 'code' || !buffer.hidden) return;
-    bufferLabel.textContent = '正在缓冲视频…';
-    buffer.hidden = false;
-    bufferTimer = setTimeout(() => { bufferLabel.textContent = '视频仍在缓冲'; }, 8000);
+    if (state?.phase !== 'ready' || mode === 'code' || bufferDelayTimer || !buffer.hidden) return;
+    bufferDelayTimer = setTimeout(() => {
+      bufferDelayTimer = undefined;
+      if (state?.phase !== 'ready' || mode === 'code' || video.error ||
+          (!video.seeking && (video.paused || video.readyState >= HTMLMediaElement.HAVE_FUTURE_DATA))) return;
+      bufferLabel.textContent = '正在缓冲视频…';
+      buffer.hidden = false;
+      bufferTimer = setTimeout(() => { bufferLabel.textContent = '视频仍在缓冲'; }, 12000);
+    }, 400);
+  }
+
+  function markVideoReady() {
+    clearTimeout(metadataTimer);
+    if (videoReady && !videoFailed) return;
+    videoReady = true;
+    videoFailed = false;
+    refresh();
+  }
+
+  function videoMetadata(event) {
+    if (videoReady || video.error || video.readyState < HTMLMediaElement.HAVE_METADATA) return;
+    if (!event || video.networkState === HTMLMediaElement.NETWORK_IDLE) {
+      markVideoReady();
+    } else if (event.type === 'loadedmetadata') {
+      clearTimeout(metadataTimer);
+      metadataTimer = setTimeout(videoMetadata, 2500);
+    }
   }
 
   function videoFrame() {
     if (video.seeking || video.readyState < HTMLMediaElement.HAVE_CURRENT_DATA) return;
-    if (!videoReady || videoFailed) {
-      videoReady = true;
-      videoFailed = false;
-      refresh();
-    }
+    markVideoReady();
     clearBuffer();
   }
 
   for (const event of ['loadeddata', 'canplay', 'playing', 'seeked']) video.addEventListener(event, videoFrame);
+  video.addEventListener('loadedmetadata', videoMetadata);
+  video.addEventListener('suspend', videoMetadata);
   video.addEventListener('waiting', () => { if (!video.paused || video.seeking) startBuffer(); });
-  video.addEventListener('seeking', startBuffer);
+  video.addEventListener('seeking', () => {
+    if (!video.error && video.readyState < HTMLMediaElement.HAVE_CURRENT_DATA) startBuffer();
+  });
+  video.addEventListener('timeupdate', () => {
+    if ((bufferDelayTimer || !buffer.hidden) && !video.seeking && video.readyState >= HTMLMediaElement.HAVE_FUTURE_DATA) clearBuffer();
+  });
   video.addEventListener('pause', () => { if (!video.seeking) clearBuffer(); });
   video.addEventListener('error', () => { videoFailed = true; refresh(); });
 
@@ -388,6 +426,7 @@ export function loadPoster(stage, frame, video, { codeUrl, videoSrc, onCodeReady
         video.preload = 'auto';
         if (window.AtlasAssets) window.AtlasAssets.attach(video, videoSrc);
         else video.src = videoSrc;
+        if (video.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA) videoFrame();
       }
       refresh();
     },

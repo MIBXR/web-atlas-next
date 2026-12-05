@@ -43,18 +43,52 @@
  let panel,label,count,bar,retry,proceed,native,activeAttempt=0,started=false,hint,hintTimer,panelTimer,waitingToStart=false,scriptFailed=false;
  const deferred=()=>{let complete;return {promise:new Promise(resolve=>complete=resolve),complete:value=>complete(value)};};let scriptWait=deferred();
  const autoplay=[];
- function timeout(promise,ms=20000){return new Promise((yes,no)=>{const timer=setTimeout(()=>no(new Error('等待资源超时')),ms);Promise.resolve(promise).then(value=>{clearTimeout(timer);yes(value);},error=>{clearTimeout(timer);no(error);});});}
+ function timeout(promise,ms=60000){return new Promise((yes,no)=>{const timer=setTimeout(()=>no(new Error('等待资源超时')),ms);Promise.resolve(promise).then(value=>{clearTimeout(timer);yes(value);},error=>{clearTimeout(timer);no(error);});});}
  function fetchAsset(url){return assetRuntime()?.fetch?.(url)||fetch(resolve(url));}
  function image(url){const load=actual=>new Promise((yes,no)=>{const img=new Image;img.onload=()=>img.decode?img.decode().then(yes,no):yes();img.onerror=()=>no(new Error('图片未能载入'));img.src=actual;if(img.complete&&img.naturalWidth)img.onload();});return assetRuntime()?.load?assetRuntime().load(url,load):load(resolve(url));}
- function firstFrame(video){if(video.error||video.networkState===3)video.load();if(video.readyState>=2&&!video.seeking)return Promise.resolve();return new Promise((yes,no)=>{const done=()=>{if(video.readyState<2||video.seeking)return;clean();yes();},fail=()=>{clean();no(new Error('视频首帧未能载入'));},clean=()=>{clearTimeout(timer);video.removeEventListener('loadeddata',done);video.removeEventListener('seeked',done);video.removeEventListener('error',fail);},timer=setTimeout(fail,19000);video.addEventListener('loadeddata',done);video.addEventListener('seeked',done);video.addEventListener('error',fail,{once:true});video.preload='auto';if(video.networkState===0)video.load();done();});}
+ function firstFrame(video,refresh=false){
+  const {HAVE_METADATA,HAVE_CURRENT_DATA,NETWORK_EMPTY,NETWORK_IDLE,NETWORK_NO_SOURCE}=HTMLMediaElement;
+  const reload=video.error||video.networkState===NETWORK_NO_SOURCE||(refresh&&video.readyState<HAVE_CURRENT_DATA);
+  if(!reload&&video.readyState>=HAVE_CURRENT_DATA&&!video.seeking)return Promise.resolve();
+  return new Promise((yes,no)=>{
+   let metadataTimer;
+   const frameEvents=['loadeddata','canplay','seeked'];
+   const metadataEvents=['loadedmetadata','suspend'];
+   const ready=()=>{clean();yes();};
+   const frame=()=>{if(video.readyState>=HAVE_CURRENT_DATA&&!video.seeking&&!video.error)ready();};
+   const metadata=()=>{
+    if(video.readyState<HAVE_METADATA||video.error)return;
+    if(video.networkState===NETWORK_IDLE){ready();return;}
+    if(video.readyState===HAVE_METADATA&&metadataTimer===undefined)metadataTimer=setTimeout(()=>{
+     if(video.readyState===HAVE_METADATA&&!video.error)ready();
+    },2500);
+   };
+   const fail=()=>{clean();no(new Error('视频首帧未能载入'));};
+   const clean=()=>{
+    clearTimeout(timer);
+    clearTimeout(metadataTimer);
+    for(const event of frameEvents)video.removeEventListener(event,frame);
+    for(const event of metadataEvents)video.removeEventListener(event,metadata);
+    video.removeEventListener('error',fail);
+   };
+   const timer=setTimeout(fail,55000);
+   for(const event of frameEvents)video.addEventListener(event,frame);
+   for(const event of metadataEvents)video.addEventListener(event,metadata);
+   video.addEventListener('error',fail,{once:true});
+   video.preload='auto';
+   if(reload||video.networkState===NETWORK_EMPTY)video.load();
+   if(video.readyState>=HAVE_CURRENT_DATA)frame();
+   else metadata();
+  });
+ }
  function visible(el){const style=getComputedStyle(el);return style.display!=='none'&&el.getClientRects().length>0;}
  function urls(value){return [...String(value).matchAll(/url\(\s*["']?([^"')]+)["']?\s*\)/g)].map(m=>m[1]);}
- function collect(scope,{fonts=false,video=true,includeHidden=false}={}){
+ function collect(scope,{fonts=false,video=true,includeHidden=false,refresh=false}={}){
   const jobs=[];const add=(key,run)=>{if(!jobs.some(x=>x.key===key))jobs.push({key,run});};
   const nodes=[scope,...scope.querySelectorAll('*')];
   for(const node of nodes){
    if(node instanceof HTMLImageElement){if(!includeHidden&&!visible(node))continue;node.loading='eager';node.fetchPriority=fonts?'high':'low';const src=node.currentSrc||node.src;if(src)add('image:'+src,()=>image(src));}
-   if(node instanceof HTMLVideoElement){if((includeHidden||visible(node))&&node.poster)add('image:'+node.poster,()=>image(node.poster));if(video&&(includeHidden||visible(node))&&(node.currentSrc||node.src||node.querySelector('source[src]')))add('video:'+(node.id||node.currentSrc||node.src),()=>firstFrame(node));}
+   if(node instanceof HTMLVideoElement){if((includeHidden||visible(node))&&node.poster)add('image:'+node.poster,()=>image(node.poster));if(video&&(includeHidden||visible(node))&&(node.currentSrc||node.src||node.querySelector('source[src]')))add('video:'+(node.id||node.currentSrc||node.src),()=>firstFrame(node,refresh));}
    if(!includeHidden&&!visible(node))continue;
    for(const pseudo of [null,'::before','::after']){const style=getComputedStyle(node,pseudo);for(const field of ['backgroundImage','maskImage','webkitMaskImage'])for(const src of urls(style[field]))if(!src.startsWith('data:'))add('image:'+src,()=>image(src));}
   }
@@ -65,7 +99,7 @@
  async function runJobs(jobs,onProgress,refresh=false){let done=0;const total=jobs.length;onProgress?.(0,total);return Promise.all(jobs.map(async job=>{try{if(refresh)cache.delete(job.key);if(!cache.has(job.key))cache.set(job.key,timeout(job.run()));await cache.get(job.key);return {key:job.key,ok:true};}catch(error){cache.delete(job.key);return {key:job.key,ok:false,message:error.message};}finally{onProgress?.(++done,total);}}));}
  function rememberReady(results,scope=document){const urls=results.filter(item=>item.ok&&item.key.startsWith('image:')).map(item=>resolve(item.key.slice(6)));const videos=scope.matches?.('video')?[scope]:[...scope.querySelectorAll('video')];videos.filter(video=>video.readyState>=2&&video.currentSrc).forEach(video=>urls.push(video.currentSrc));if(assetRuntime()?.mode==='github')for(const [path,entry] of Object.entries(window.AtlasAssetSources?.assets||{}))if(path.startsWith('demos/cases/'+id+'/')&&/\.(woff2?|ttf|otf)$/i.test(path))urls.push(resolve(typeof entry==='string'?entry:entry.url));try{window.AtlasAssetCache?.remember?.([...new Set(urls)])?.catch(()=>{});}catch{}}
  function showHint(message,failed=false,again){if(!hint){hint=document.createElement('div');hint.className='case-load-hint';hint.setAttribute('role','status');document.body.append(hint);}clearTimeout(hintTimer);hint.hidden=false;hint.textContent=message;if(again){const b=document.createElement('button');b.textContent='重试';b.onclick=again;hint.append(b);}if(failed)hintTimer=setTimeout(()=>hint.hidden=true,8000);}
- async function prepare(scope,options={}){if(typeof scope==='string')scope=document.querySelector(scope);if(!scope)return [];try{if(options.retry)await assetRuntime()?.retry?.(scope);await assetRuntime()?.prepare?.(scope);}catch{}const jobs=[...collect(scope,{video:options.video!==false,includeHidden:true}),...extraJobs(scope)];const loading=setTimeout(()=>{if(options.hint)showHint('正在载入下一章节的素材…');},250);const result=await runJobs(jobs,null,options.retry);rememberReady(result,scope);clearTimeout(loading);const failures=result.filter(r=>!r.ok);if(options.hint){if(failures.length)showHint('部分素材未载入，可继续浏览或重试。',true,()=>prepare(scope,{...options,retry:true}));else if(hint)hint.hidden=true;}scope.dataset.assetsReady=failures.length?'partial':'ready';return result;}
+ async function prepare(scope,options={}){if(typeof scope==='string')scope=document.querySelector(scope);if(!scope)return [];try{if(options.retry)await assetRuntime()?.retry?.(scope);await assetRuntime()?.prepare?.(scope);}catch{}const jobs=[...collect(scope,{video:options.video!==false,includeHidden:true,refresh:Boolean(options.retry)}),...extraJobs(scope)];const loading=setTimeout(()=>{if(options.hint)showHint('正在载入下一章节的素材…');},250);const result=await runJobs(jobs,null,options.retry);rememberReady(result,scope);clearTimeout(loading);const failures=result.filter(r=>!r.ok);if(options.hint){if(failures.length)showHint('部分素材未载入，可继续浏览或重试。',true,()=>prepare(scope,{...options,retry:true}));else if(hint)hint.hidden=true;}scope.dataset.assetsReady=failures.length?'partial':'ready';return result;}
  function makePanel(){native=config.native&&document.querySelector(config.native);if(native)native.hidden=false;panel=document.createElement('div');panel.id='case-resource-loader';panel.hidden=true;if(native)panel.className='case-load-native';panel.setAttribute('role','status');panel.setAttribute('aria-live','polite');panel.innerHTML='<div class="case-load-panel"><p class="case-load-label"></p><div class="case-load-track" aria-hidden="true"><i></i></div><p class="case-load-count"></p><div class="case-load-actions"><button class="case-load-retry" hidden>重试</button><button class="case-load-continue">继续浏览</button></div></div>';document.body.append(panel);label=panel.querySelector('.case-load-label');count=panel.querySelector('.case-load-count');bar=panel.querySelector('i');retry=panel.querySelector('.case-load-retry');proceed=panel.querySelector('.case-load-continue');retry.onclick=()=>attempt(true);proceed.onclick=()=>start(true);if(native?.id==='entry-gate')native.inert=true;
   const bodyStyle=getComputedStyle(document.body),rootStyle=getComputedStyle(html),solid=color=>color&&color!=='transparent'&&color!=='rgba(0, 0, 0, 0)';const palette={'persona-kinetic':['#d40012','#fff'],'genshin-world':['#142e45','#fff'],'blue-archive':['#e4f5ff','#17324f']};const colors=palette[id]||[solid(bodyStyle.backgroundColor)?bodyStyle.backgroundColor:solid(rootStyle.backgroundColor)?rootStyle.backgroundColor:'#f6f6f5',bodyStyle.color||'#242424'];html.style.setProperty('--case-loading-background',colors[0]);html.style.setProperty('--case-loading-color',colors[1]);
  }
@@ -125,11 +159,11 @@
   report('pending');
   clearTimeout(panelTimer);
   if(!hostManaged&&panel.hidden)panelTimer=setTimeout(()=>{panel.hidden=false;if(native)retry.hidden=false;},native?8000:150);
-  try{await timeout(assetRuntime()?.ready||Promise.resolve());await timeout(window.AtlasAssetCache?.ready||Promise.resolve(),8500);if(refresh)await assetRuntime()?.retry?.(document);await assetRuntime()?.prepare?.(document);}catch{}
+  try{await timeout(assetRuntime()?.ready||Promise.resolve());await timeout(window.AtlasAssetCache?.ready||Promise.resolve(),8500);if(refresh)await assetRuntime()?.retry?.(document,true);await assetRuntime()?.prepare?.(document);}catch{}
   if(attemptId!==activeAttempt)return;
   const roots=[...document.querySelectorAll(config.roots)],hash=document.querySelector(location.hash&&/^#[\w-]+$/.test(location.hash)?location.hash:'__no_target__');if(hash&&hash.matches('section,.world'))roots.push(hash);
   const jobs=roots.flatMap(root=>collect(root,{fonts:true,video:false,includeHidden:root===hash||id==='arknights-world'&&root.id==='index'||id==='zelda-world'&&root.matches('.world')}));if(hash)jobs.push(...extraJobs(hash));(config.images||[]).forEach(url=>jobs.push({key:'image:'+url,run:()=>image(url)}));
-  let selectors=config.videos;if(id==='notion-editorial'&&innerWidth<=700)selectors=null;if(id==='arknights-world'&&hash&&hash.id!=='index')selectors='#'+hash.id+' video';if(id==='zelda-world'&&hash?.matches('.world'))selectors='#'+hash.id+' video';if(selectors)document.querySelectorAll(selectors).forEach(video=>{if(visible(video)||['arknights-world','zelda-world'].includes(id))jobs.push({key:'video:'+(video.id||video.currentSrc||video.src),run:()=>firstFrame(video)});});
+  let selectors=config.videos;if(id==='notion-editorial'&&innerWidth<=700)selectors=null;if(id==='arknights-world'&&hash&&hash.id!=='index')selectors='#'+hash.id+' video';if(id==='zelda-world'&&hash?.matches('.world'))selectors='#'+hash.id+' video';if(selectors)document.querySelectorAll(selectors).forEach(video=>{if(visible(video)||['arknights-world','zelda-world'].includes(id))jobs.push({key:'video:'+(video.id||video.currentSrc||video.src),run:()=>firstFrame(video,refresh)});});
   for(const marker of document.querySelectorAll('script[type="application/x-case-script"]')){const source=marker.dataset.src||marker.getAttribute('src');if(source)jobs.push({key:'script:'+source,run:async()=>{const response=await fetchAsset(source);if(!response.ok)throw new Error('交互脚本未能载入');scriptBodies.set(source,await response.text());}});}
   const unique=[...new Map(jobs.map(job=>[job.key,job])).values()];
   const all=runJobs(unique,(done,total)=>{if(attemptId===activeAttempt)progress(done,total);},refresh),slot=scriptWait;

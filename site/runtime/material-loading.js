@@ -19,7 +19,7 @@
     const progress = completed / total;
     const detail = `${completed} / ${total} 项关键素材`;
     if (isHosted) {
-      const state = { mode: 'host', phase, label, progress, completed, total, detail, onRetry: retry };
+      const state = { mode: 'host', phase, label, progress, completed, total, detail };
       window.__atlasLoadState = state;
       window.dispatchEvent(new CustomEvent('atlas-load-progress', { detail: state }));
       return;

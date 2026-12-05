@@ -246,7 +246,7 @@
     document.dispatchEvent(new CustomEvent('atlas-assets-mode', { detail: { mode } }));
     return mode;
   }
-  function retry(scope = document) {
+  function retry(scope = document, force = false) {
     localFailures.clear(); mirrorFailures.clear();
     const elements = scope.matches?.('img,video,audio,source,[style]') ? [scope] : [];
     if (scope.querySelectorAll) elements.push(...scope.querySelectorAll('img,video,audio,source,[style]'));
@@ -254,8 +254,10 @@
       const state = records.get(el); if (!state) continue;
       state.attempted.clear();
       if (el.hasAttribute('style')) { state.attrs.delete('style'); css(el); }
-      const failed = isMedia(el) ? !!el.error || el.networkState === 3 : isImage(el) && el.complete && !el.naturalWidth;
-      if (!failed || !state.original) continue;
+      const needsRetry = isMedia(el)
+        ? el.error || el.networkState === HTMLMediaElement.NETWORK_NO_SOURCE || (force && el.readyState < HTMLMediaElement.HAVE_CURRENT_DATA)
+        : isImage(el) && (el.complete ? !el.naturalWidth : force);
+      if (!needsRetry || !state.original) continue;
       const target = resolve(state.original);
       if (isMedia(el)) changeMedia(el, state, target, snapshot(el, state));
       else { state.attrs.set('src', target); el.src = target; }
