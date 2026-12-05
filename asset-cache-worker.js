@@ -58,30 +58,21 @@ async function ranged(response, header) {
   return new Response(blob.slice(start, end + 1), {status:206, headers});
 }
 
-const filling = new Set();
-
 async function remote(request, url, event) {
-  try {
-    const cache = await caches.open(cacheName);
-    const cached = await cache.match(url);
-    if (cached) return request.headers.has('Range')
-      ? ranged(cached, request.headers.get('Range')) : cached;
-  } catch { /* Use ordinary network loading when storage is unavailable. */ }
   const range = request.headers.get('Range');
-  // Cold range requests stream the network 206 so media stays seekable; the complete file is fetched once in the background for the cache.
-  if (range && !filling.has(url)) {
-    filling.add(url);
-    event.waitUntil((async () => {
-      const response = await fetch(new Request(url, {mode:'cors', credentials:'omit', redirect:'follow'}));
-      if (response.status === 200 && response.type !== 'opaque') await save(url, response);
-    })().finally(() => filling.delete(url)));
+  if (range === null || !/\.(mp4|webm)$/i.test(url)) {
+    try {
+      const cache = await caches.open(cacheName);
+      const cached = await cache.match(url);
+      if (cached) return range === null ? cached : ranged(cached, range);
+    } catch { /* Use ordinary network loading when storage is unavailable. */ }
   }
-  const headers = new Headers();
-  if (range) headers.set('Range', range);
+  if (range !== null && request.url === url) return fetch(request);
+  const headers = range === null ? undefined : {Range: range};
   const response = await fetch(new Request(url, {
     mode:'cors', credentials:'omit', headers, redirect:'follow'
   }));
-  if (!range && response.status === 200 && response.type !== 'opaque') event.waitUntil(save(url, response.clone()));
+  if (range === null && response.status === 200 && response.type !== 'opaque') event.waitUntil(save(url, response.clone()));
   return response;
 }
 
