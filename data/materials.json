@@ -17542,5 +17542,212 @@
       "agent": "agent/materials/rig-c-skill.json",
       "snapshot": "demos/materials/rig-c-skill/SKILL.md"
     }
+  },
+  {
+    "id": "dots-engine",
+    "order": 27,
+    "title": "Dots Engine · React 点阵加载器与动效引擎",
+    "type": "component-library",
+    "category": "组件与效果",
+    "summary": "收录 Dots Engine 点阵引擎源码、四种渲染器（Canvas / SVG / DOM / WebGL）与 238 个示例的本地交互复刻，覆盖 34 种内置图案、7 种点阵布局与 9 种点形，面向 React 与 AI 界面提供声明式加载、进度、结果反馈与规则模拟动效。",
+    "tags": [
+      "点阵",
+      "加载器",
+      "React",
+      "Canvas",
+      "WebGL",
+      "SVG",
+      "shadcn",
+      "状态反馈",
+      "微动效",
+      "AI 界面"
+    ],
+    "demo": "demos/materials/dots-engine/index.html",
+    "fidelity": "demos/materials/dots-engine/fidelity.md",
+    "preview": "previews/materials/dots-engine.png",
+    "research": "docs/materials/dots-engine.md",
+    "demoNote": "左侧复刻官网 Examples 交互页，默认展示全部 238 个点阵示例，支持浅深主题切换、按 6 个分类实时筛选与一键复制 shadcn 安装命令；上方下拉菜单与页面内的 6 个分类标签双向对应。",
+    "install": "npx shadcn@latest add https://dotsengine.dev/r/dot-matrix.json",
+    "upstream": {
+      "url": "https://dotsengine.dev/",
+      "version": "2026-12-01",
+      "verifiedAt": "2026-12-06"
+    },
+    "license": {
+      "name": "MIT License with Commons Clause",
+      "url": "https://dotsengine.dev/license",
+      "scope": "覆盖 Dots Engine 注册表中的 dot-matrix 核心引擎、SVG / DOM / WebGL 渲染器及全部 238 个示例组件代码；可免费用于任意个人或商业应用与网站并自由修改，禁止将组件或引擎本身作为套件、模板、组件库或构建器对外转售。",
+      "notes": "作者为 Dobroslav Radosavljevič；本地化字体许可见 demos/materials/dots-engine/LICENSES.md。"
+    },
+    "workflow": [
+      "先在左侧 Examples 交互页按 Loaders、Progress、Results、Effects、Simulations 浏览 238 个组合，确定适合当前界面的图案、点阵布局与点形。",
+      "通过 shadcn CLI 安装核心引擎（dot-matrix）或直接安装单个示例组件，将源码复制到项目组件目录中按需修改。",
+      "根据页面负载选择渲染器：默认 Canvas 适合多数界面；主线程繁忙时切 DOM 渲染器，需要渐变光晕用 SVG，同屏大网格或多加载器并存时用 WebGL。",
+      "通过 pattern、lattice、value、look 与 color 等声明式属性将点阵与加载中、进度推进、完成（check）或失败（cross）状态自然衔接。"
+    ],
+    "useCases": [
+      "AI 对话、思考中、流式生成与工具调用等等待态的克制点阵加载指示",
+      "上传进度、音频电平与任务完成度等由数值驱动的进度条、环形进度与声波反馈",
+      "操作完成（check）与异常报错（cross）等从加载态平滑过渡的一次性结果提示",
+      "极简科技感产品的英雄区背景、状态栏环境动效与轻量级规则模拟装饰"
+    ],
+    "avoid": [
+      "需要高分辨率写实插画或复杂矢量品牌图形的主视觉场景",
+      "将 Dots Engine 组件源码本身二次打包为付费 UI 套件、模板市场商品或组件库出售（受 Commons Clause 限制）"
+    ],
+    "constraints": [
+      "以 2026-12-06 采集的官方 shadcn 注册表与 Examples 页面为快照基准，离线运行核心引擎与全部 238 个示例。",
+      "左侧交互卡片仅复刻官网 Examples 主体界面，刻意省去整站导航栏与页脚，对照细节与差异见 fidelity.md。",
+      "自定义 JSON 场景对象需定义在 React 组件外部，避免每次渲染重建对象导致引擎重复烘焙动画轨道。",
+      "Simulations 类图案（life、sand、flock、reaction）以及 plasma、ripple 默认使用最高 13 行点阵以保证辨识度，其余图案默认最高 9 行。"
+    ],
+    "sources": [
+      {
+        "title": "Dots Engine 官网",
+        "url": "https://dotsengine.dev/",
+        "note": "项目定位、核心特性、安装入口与作者署名信息。",
+        "evidence": "source"
+      },
+      {
+        "title": "Dots Engine Examples 交互页",
+        "url": "https://dotsengine.dev/examples",
+        "note": "238 个点阵示例、6 个分类标签与卡片交互的本地复刻对照基准。",
+        "evidence": "observed"
+      },
+      {
+        "title": "Dots Engine 官方文档 · 内置图案",
+        "url": "https://dotsengine.dev/docs/patterns",
+        "note": "34 种内置图案的分类、循环周期、value 驱动规则与点阵密度说明。",
+        "evidence": "source"
+      },
+      {
+        "title": "Dots Engine 注册表索引",
+        "url": "https://dotsengine.dev/r/registry.json",
+        "note": "4 个核心/渲染器项与 238 个示例项的官方 shadcn 注册表清单。",
+        "evidence": "source"
+      },
+      {
+        "title": "Dots Engine 许可说明",
+        "url": "https://dotsengine.dev/license",
+        "note": "MIT License with Commons Clause 授权范围、商用允许项与禁止转售条款。",
+        "evidence": "source"
+      }
+    ],
+    "sourceFiles": [
+      "demos/materials/dots-engine/index.html",
+      "demos/materials/dots-engine/demo/demo.js",
+      "demos/materials/dots-engine/demo/demo.css",
+      "demos/materials/dots-engine/demo/examples-data.js",
+      "demos/materials/dots-engine/vendor/dots-engine/registry.json",
+      "demos/materials/dots-engine/vendor/dots-engine/src/dot-matrix/dot-matrix.tsx",
+      "demos/materials/dots-engine/vendor/dots-engine/dist/dot-matrix.js",
+      "demos/materials/dots-engine/source/README.md",
+      "demos/materials/dots-engine/LICENSES.md"
+    ],
+    "demos": [
+      {
+        "id": "all",
+        "title": "All · 全部示例",
+        "component": "238 个示例 · 34 种图案 × 7 种布局",
+        "summary": "展示官网 Examples 页全部 238 个点阵组合，涵盖加载器、进度、结果、效果与规则模拟五大类，支持页内浅深主题切换与一键复制安装命令。",
+        "entrypoint": "demos/materials/dots-engine/index.html?demo=all",
+        "parameters": [
+          {
+            "name": "图案与布局",
+            "value": "34 patterns × 7 layouts = 238 examples",
+            "note": "7 种点阵布局：square、circle、rounded、ring、capsule、bar、hex。"
+          },
+          {
+            "name": "点形与渲染器",
+            "value": "9 dot shapes · 4 renderers",
+            "note": "9 种点形（round、ring、star、triangle、square、dash、plus、diamond、pixel）；支持 Canvas（默认）、SVG、DOM 与 WebGL。"
+          }
+        ]
+      },
+      {
+        "id": "loaders",
+        "title": "Loaders · 加载器",
+        "component": "91 个示例 · 13 种循环加载图案",
+        "summary": "面向未知时长等待场景的循环加载动画，包含 orbit、spinner、pulse、breathe、scan、radar、spiral、bounce、equalizer、typing、snake、helix 与 heartbeat。",
+        "entrypoint": "demos/materials/dots-engine/index.html?demo=loaders",
+        "parameters": [
+          {
+            "name": "内置图案",
+            "value": "13 种（loop 1.1s–2.4s）",
+            "note": "默认图案为 orbit（1.4s）；均可在任意 7 种布局上运行。"
+          },
+          {
+            "name": "默认网格密度",
+            "value": "最高 9 行点阵",
+            "note": "可通过 look.grid 调整单边点阵数量。"
+          }
+        ]
+      },
+      {
+        "id": "progress",
+        "title": "Progress · 进度指示",
+        "component": "28 个示例 · 4 种数值与填充图案",
+        "summary": "用于表达明确进度或实时电平的指示图案：progress、progressRing 与 voice 读取 0–1 的 value 属性，fill 以流动液面循环展示充注与排空。",
+        "entrypoint": "demos/materials/dots-engine/index.html?demo=progress",
+        "parameters": [
+          {
+            "name": "value 步进",
+            "value": "0–1（33 步 / 9 步）",
+            "note": "progress 与 progressRing 为 33 步，voice 为 9 步声波电平；fill 不读取 value，按循环播放。"
+          }
+        ]
+      },
+      {
+        "id": "results",
+        "title": "Results · 结果状态",
+        "component": "14 个示例 · 2 种单次结果反馈",
+        "summary": "任务结束时播放一次并停留在末帧的状态标记，包含描绘对勾并微亮的 check（无障碍读作 Done）与双笔交叉后轻震的 cross（读作 Something went wrong）。",
+        "entrypoint": "demos/materials/dots-engine/index.html?demo=results",
+        "parameters": [
+          {
+            "name": "播放模式",
+            "value": "单次播放并保持末帧",
+            "note": "适合与加载器通过声明式状态切换衔接，完成加载到结果的平滑变形。"
+          }
+        ]
+      },
+      {
+        "id": "effects",
+        "title": "Effects · 环境效果",
+        "component": "77 个示例 · 11 种氛围与通道动效",
+        "summary": "适用于背景、英雄区或状态条的环境动效，包含 wave、rain、sparkle、plasma、metaballs、forms、ripple、marquee 以及分别展示 scale / angle / tint 通道的 swell、confetti 与 spectrum。",
+        "entrypoint": "demos/materials/dots-engine/index.html?demo=effects",
+        "parameters": [
+          {
+            "name": "循环周期",
+            "value": "1.6s–4.8s",
+            "note": "spectrum 为唯一使用 look.colors 多色调色板的内置图案；plasma 与 ripple 默认最高 13 行点阵。"
+          }
+        ]
+      },
+      {
+        "id": "simulations",
+        "title": "Simulations · 规则模拟",
+        "component": "28 个示例 · 4 种棋盘元胞模拟",
+        "summary": "基于规则逐步演化的整盘点阵模拟，包含康威生命游戏（life）、落沙堆积（sand）、六鸟群聚（flock）与 Gray-Scott 反应扩散（reaction）。",
+        "entrypoint": "demos/materials/dots-engine/index.html?demo=simulations",
+        "parameters": [
+          {
+            "name": "推荐密度",
+            "value": "默认最高 13 行点阵（4.0s–5.0s）",
+            "note": "较大网格下细节更清晰，可配合 look.grid=13 或更大尺寸展示。"
+          }
+        ]
+      }
+    ],
+    "prompt": "使用 Dots Engine（dot-matrix 核心组件与声明式 props）在 React 项目中实现克制的点阵加载器、进度指示或状态反馈。先通过 shadcn CLI 安装 https://dotsengine.dev/r/dot-matrix.json（或按需安装单个示例），按场景在 34 种内置图案（Loaders / Progress / Results / Effects / Simulations）、7 种布局（square / circle / rounded / ring / capsule / bar / hex）与 9 种点形中挑选组合；进度类图案传入 0–1 的 value，结果类使用 check / cross 实现加载态到结果态的平滑过渡。常规界面使用默认 Canvas 渲染器，主线程繁忙切 DOM、需要渐变光晕用 SVG、大量并发点阵用 WebGL；自定义场景对象定义在组件外部避免重复烘焙。遵守 MIT License with Commons Clause（允许用于任意免费或商业应用，不将组件本身打包转售）。",
+    "$": {
+      "preview": "previews/materials/dots-engine.png",
+      "research": "docs/materials/dots-engine.md",
+      "fidelity": "demos/materials/dots-engine/fidelity.md",
+      "licenses": "demos/materials/dots-engine/LICENSES.md",
+      "prompt": "prompts/materials/dots-engine.md",
+      "agent": "agent/materials/dots-engine.json"
+    }
   }
 ]

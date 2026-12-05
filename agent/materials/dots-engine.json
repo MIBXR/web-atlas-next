@@ -1,0 +1,1416 @@
+{
+  "schemaVersion": 1,
+  "id": "dots-engine",
+  "material": {
+    "id": "dots-engine",
+    "order": 27,
+    "title": "Dots Engine · React 点阵加载器与动效引擎",
+    "type": "component-library",
+    "category": "组件与效果",
+    "summary": "收录 Dots Engine 点阵引擎源码、四种渲染器（Canvas / SVG / DOM / WebGL）与 238 个示例的本地交互复刻，覆盖 34 种内置图案、7 种点阵布局与 9 种点形，面向 React 与 AI 界面提供声明式加载、进度、结果反馈与规则模拟动效。",
+    "tags": [
+      "点阵",
+      "加载器",
+      "React",
+      "Canvas",
+      "WebGL",
+      "SVG",
+      "shadcn",
+      "状态反馈",
+      "微动效",
+      "AI 界面"
+    ],
+    "demo": "demos/materials/dots-engine/index.html",
+    "fidelity": "demos/materials/dots-engine/fidelity.md",
+    "preview": "previews/materials/dots-engine.png",
+    "research": "docs/materials/dots-engine.md",
+    "demoNote": "左侧复刻官网 Examples 交互页，默认展示全部 238 个点阵示例，支持浅深主题切换、按 6 个分类实时筛选与一键复制 shadcn 安装命令；上方下拉菜单与页面内的 6 个分类标签双向对应。",
+    "install": "npx shadcn@latest add https://dotsengine.dev/r/dot-matrix.json",
+    "upstream": {
+      "url": "https://dotsengine.dev/",
+      "version": "2026-12-01",
+      "verifiedAt": "2026-12-06"
+    },
+    "license": {
+      "name": "MIT License with Commons Clause",
+      "url": "https://dotsengine.dev/license",
+      "scope": "覆盖 Dots Engine 注册表中的 dot-matrix 核心引擎、SVG / DOM / WebGL 渲染器及全部 238 个示例组件代码；可免费用于任意个人或商业应用与网站并自由修改，禁止将组件或引擎本身作为套件、模板、组件库或构建器对外转售。",
+      "notes": "作者为 Dobroslav Radosavljevič；本地化字体许可见 demos/materials/dots-engine/LICENSES.md。"
+    },
+    "workflow": [
+      "先在左侧 Examples 交互页按 Loaders、Progress、Results、Effects、Simulations 浏览 238 个组合，确定适合当前界面的图案、点阵布局与点形。",
+      "通过 shadcn CLI 安装核心引擎（dot-matrix）或直接安装单个示例组件，将源码复制到项目组件目录中按需修改。",
+      "根据页面负载选择渲染器：默认 Canvas 适合多数界面；主线程繁忙时切 DOM 渲染器，需要渐变光晕用 SVG，同屏大网格或多加载器并存时用 WebGL。",
+      "通过 pattern、lattice、value、look 与 color 等声明式属性将点阵与加载中、进度推进、完成（check）或失败（cross）状态自然衔接。"
+    ],
+    "useCases": [
+      "AI 对话、思考中、流式生成与工具调用等等待态的克制点阵加载指示",
+      "上传进度、音频电平与任务完成度等由数值驱动的进度条、环形进度与声波反馈",
+      "操作完成（check）与异常报错（cross）等从加载态平滑过渡的一次性结果提示",
+      "极简科技感产品的英雄区背景、状态栏环境动效与轻量级规则模拟装饰"
+    ],
+    "avoid": [
+      "需要高分辨率写实插画或复杂矢量品牌图形的主视觉场景",
+      "将 Dots Engine 组件源码本身二次打包为付费 UI 套件、模板市场商品或组件库出售（受 Commons Clause 限制）"
+    ],
+    "constraints": [
+      "以 2026-12-06 采集的官方 shadcn 注册表与 Examples 页面为快照基准，离线运行核心引擎与全部 238 个示例。",
+      "左侧交互卡片仅复刻官网 Examples 主体界面，刻意省去整站导航栏与页脚，对照细节与差异见 fidelity.md。",
+      "自定义 JSON 场景对象需定义在 React 组件外部，避免每次渲染重建对象导致引擎重复烘焙动画轨道。",
+      "Simulations 类图案（life、sand、flock、reaction）以及 plasma、ripple 默认使用最高 13 行点阵以保证辨识度，其余图案默认最高 9 行。"
+    ],
+    "sources": [
+      {
+        "title": "Dots Engine 官网",
+        "url": "https://dotsengine.dev/",
+        "note": "项目定位、核心特性、安装入口与作者署名信息。",
+        "evidence": "source"
+      },
+      {
+        "title": "Dots Engine Examples 交互页",
+        "url": "https://dotsengine.dev/examples",
+        "note": "238 个点阵示例、6 个分类标签与卡片交互的本地复刻对照基准。",
+        "evidence": "observed"
+      },
+      {
+        "title": "Dots Engine 官方文档 · 内置图案",
+        "url": "https://dotsengine.dev/docs/patterns",
+        "note": "34 种内置图案的分类、循环周期、value 驱动规则与点阵密度说明。",
+        "evidence": "source"
+      },
+      {
+        "title": "Dots Engine 注册表索引",
+        "url": "https://dotsengine.dev/r/registry.json",
+        "note": "4 个核心/渲染器项与 238 个示例项的官方 shadcn 注册表清单。",
+        "evidence": "source"
+      },
+      {
+        "title": "Dots Engine 许可说明",
+        "url": "https://dotsengine.dev/license",
+        "note": "MIT License with Commons Clause 授权范围、商用允许项与禁止转售条款。",
+        "evidence": "source"
+      }
+    ],
+    "sourceFiles": [
+      "demos/materials/dots-engine/index.html",
+      "demos/materials/dots-engine/demo/demo.js",
+      "demos/materials/dots-engine/demo/demo.css",
+      "demos/materials/dots-engine/demo/examples-data.js",
+      "demos/materials/dots-engine/vendor/dots-engine/registry.json",
+      "demos/materials/dots-engine/vendor/dots-engine/src/dot-matrix/dot-matrix.tsx",
+      "demos/materials/dots-engine/vendor/dots-engine/dist/dot-matrix.js",
+      "demos/materials/dots-engine/source/README.md",
+      "demos/materials/dots-engine/LICENSES.md"
+    ],
+    "demos": [
+      {
+        "id": "all",
+        "title": "All · 全部示例",
+        "component": "238 个示例 · 34 种图案 × 7 种布局",
+        "summary": "展示官网 Examples 页全部 238 个点阵组合，涵盖加载器、进度、结果、效果与规则模拟五大类，支持页内浅深主题切换与一键复制安装命令。",
+        "entrypoint": "demos/materials/dots-engine/index.html?demo=all",
+        "parameters": [
+          {
+            "name": "图案与布局",
+            "value": "34 patterns × 7 layouts = 238 examples",
+            "note": "7 种点阵布局：square、circle、rounded、ring、capsule、bar、hex。"
+          },
+          {
+            "name": "点形与渲染器",
+            "value": "9 dot shapes · 4 renderers",
+            "note": "9 种点形（round、ring、star、triangle、square、dash、plus、diamond、pixel）；支持 Canvas（默认）、SVG、DOM 与 WebGL。"
+          }
+        ]
+      },
+      {
+        "id": "loaders",
+        "title": "Loaders · 加载器",
+        "component": "91 个示例 · 13 种循环加载图案",
+        "summary": "面向未知时长等待场景的循环加载动画，包含 orbit、spinner、pulse、breathe、scan、radar、spiral、bounce、equalizer、typing、snake、helix 与 heartbeat。",
+        "entrypoint": "demos/materials/dots-engine/index.html?demo=loaders",
+        "parameters": [
+          {
+            "name": "内置图案",
+            "value": "13 种（loop 1.1s–2.4s）",
+            "note": "默认图案为 orbit（1.4s）；均可在任意 7 种布局上运行。"
+          },
+          {
+            "name": "默认网格密度",
+            "value": "最高 9 行点阵",
+            "note": "可通过 look.grid 调整单边点阵数量。"
+          }
+        ]
+      },
+      {
+        "id": "progress",
+        "title": "Progress · 进度指示",
+        "component": "28 个示例 · 4 种数值与填充图案",
+        "summary": "用于表达明确进度或实时电平的指示图案：progress、progressRing 与 voice 读取 0–1 的 value 属性，fill 以流动液面循环展示充注与排空。",
+        "entrypoint": "demos/materials/dots-engine/index.html?demo=progress",
+        "parameters": [
+          {
+            "name": "value 步进",
+            "value": "0–1（33 步 / 9 步）",
+            "note": "progress 与 progressRing 为 33 步，voice 为 9 步声波电平；fill 不读取 value，按循环播放。"
+          }
+        ]
+      },
+      {
+        "id": "results",
+        "title": "Results · 结果状态",
+        "component": "14 个示例 · 2 种单次结果反馈",
+        "summary": "任务结束时播放一次并停留在末帧的状态标记，包含描绘对勾并微亮的 check（无障碍读作 Done）与双笔交叉后轻震的 cross（读作 Something went wrong）。",
+        "entrypoint": "demos/materials/dots-engine/index.html?demo=results",
+        "parameters": [
+          {
+            "name": "播放模式",
+            "value": "单次播放并保持末帧",
+            "note": "适合与加载器通过声明式状态切换衔接，完成加载到结果的平滑变形。"
+          }
+        ]
+      },
+      {
+        "id": "effects",
+        "title": "Effects · 环境效果",
+        "component": "77 个示例 · 11 种氛围与通道动效",
+        "summary": "适用于背景、英雄区或状态条的环境动效，包含 wave、rain、sparkle、plasma、metaballs、forms、ripple、marquee 以及分别展示 scale / angle / tint 通道的 swell、confetti 与 spectrum。",
+        "entrypoint": "demos/materials/dots-engine/index.html?demo=effects",
+        "parameters": [
+          {
+            "name": "循环周期",
+            "value": "1.6s–4.8s",
+            "note": "spectrum 为唯一使用 look.colors 多色调色板的内置图案；plasma 与 ripple 默认最高 13 行点阵。"
+          }
+        ]
+      },
+      {
+        "id": "simulations",
+        "title": "Simulations · 规则模拟",
+        "component": "28 个示例 · 4 种棋盘元胞模拟",
+        "summary": "基于规则逐步演化的整盘点阵模拟，包含康威生命游戏（life）、落沙堆积（sand）、六鸟群聚（flock）与 Gray-Scott 反应扩散（reaction）。",
+        "entrypoint": "demos/materials/dots-engine/index.html?demo=simulations",
+        "parameters": [
+          {
+            "name": "推荐密度",
+            "value": "默认最高 13 行点阵（4.0s–5.0s）",
+            "note": "较大网格下细节更清晰，可配合 look.grid=13 或更大尺寸展示。"
+          }
+        ]
+      }
+    ],
+    "prompt": "使用 Dots Engine（dot-matrix 核心组件与声明式 props）在 React 项目中实现克制的点阵加载器、进度指示或状态反馈。先通过 shadcn CLI 安装 https://dotsengine.dev/r/dot-matrix.json（或按需安装单个示例），按场景在 34 种内置图案（Loaders / Progress / Results / Effects / Simulations）、7 种布局（square / circle / rounded / ring / capsule / bar / hex）与 9 种点形中挑选组合；进度类图案传入 0–1 的 value，结果类使用 check / cross 实现加载态到结果态的平滑过渡。常规界面使用默认 Canvas 渲染器，主线程繁忙切 DOM、需要渐变光晕用 SVG、大量并发点阵用 WebGL；自定义场景对象定义在组件外部避免重复烘焙。遵守 MIT License with Commons Clause（允许用于任意免费或商业应用，不将组件本身打包转售）。"
+  },
+  "documents": [
+    {
+      "path": "docs/materials/dots-engine.md",
+      "role": "research",
+      "content": "# Dots Engine · React 点阵加载器与动效引擎\n\nDots Engine 由 Dobroslav Radosavljevič 制作，是一套面向 React 与 AI 界面的点阵加载器与微动效引擎。所有效果共享同一个 `<DotMatrix />` 核心组件，通过 `pattern`、`lattice`、`look`、`color` 与 `value` 等声明式属性组合出 **34 种内置图案 × 7 种点阵布局 = 238 个开箱即用示例**，并支持 9 种点形与 4 种渲染器（Canvas / SVG / DOM / WebGL）。\n\n本库归档了 2026-12-06 采集的官方注册表源码，并在本地复刻官网的 Examples 交互页供离线浏览与筛选。[打开 Examples 交互页](../../demos/materials/dots-engine/index.html)。\n\n## 安装与基础用法\n\nDots Engine 采用 shadcn CLI 分发，安装后会直接把可读、可改的组件源码写入项目目录，不锁定黑盒依赖：\n\n```bash\n# 安装核心引擎（含默认 Canvas 渲染器与全部 34 种内置图案）\nnpx shadcn@latest add https://dotsengine.dev/r/dot-matrix.json\n\n# 或直接安装任意单个预设示例（共 238 个）\nnpx shadcn@latest add https://dotsengine.dev/r/orbit-circle.json\n```\n\n在 React 组件中直接声明所需图案、布局与尺寸：\n\n```tsx\nimport { DotMatrix } from \"@/components/ui/dot-matrix/dot-matrix\";\n\nexport function ThinkingIndicator() {\n  return (\n    <DotMatrix\n      pattern=\"orbit\"\n      lattice=\"circle\"\n      size={24}\n      aria-label=\"Loading\"\n    />\n  );\n}\n```\n\n对于需要反馈明确进度的场景，传入 `0–1` 的 `value` 即可驱动点阵实时变化：\n\n```tsx\n<DotMatrix pattern=\"progress\" lattice=\"bar\" value={uploaded / total} />\n<DotMatrix pattern=\"voice\" lattice=\"capsule\" value={micLevel} />\n```\n\n## 五大图案分类与 6 项视图\n\n官网 Examples 页顶部提供 6 个分类视图（`All` 以及 5 个图案类别），与本库详情页顶部的样例下拉菜单一一对应：\n\n| 分类 | 样例入口 | 图案数 | 示例数 | 适用场景与内置图案 |\n| --- | --- | --- | --- | --- |\n| All | [全部示例](../../demos/materials/dots-engine/index.html?demo=all) | 34 | 238 | 一次性浏览全部 34 种图案在 7 种布局上的组合。 |\n| Loaders | [加载器](../../demos/materials/dots-engine/index.html?demo=loaders) | 13 | 91 | 未知时长的等待态循环：`orbit`、`spinner`、`pulse`、`breathe`、`scan`、`radar`、`spiral`、`bounce`、`equalizer`、`typing`、`snake`、`helix`、`heartbeat`。 |\n| Progress | [进度指示](../../demos/materials/dots-engine/index.html?demo=progress) | 4 | 28 | 数值与液面进度：`progress`、`progressRing`、`voice`（读取 `0–1` 的 `value`）与循环充排的 `fill`。 |\n| Results | [结果状态](../../demos/materials/dots-engine/index.html?demo=results) | 2 | 14 | 单次播放并停留在末帧的结果提示：`check`（完成）与 `cross`（出错）。 |\n| Effects | [环境效果](../../demos/materials/dots-engine/index.html?demo=effects) | 11 | 77 | 背景与状态条氛围动效：`wave`、`rain`、`sparkle`、`plasma`、`metaballs`、`forms`、`ripple`、`marquee`、`swell`、`confetti`、`spectrum`。 |\n| Simulations | [规则模拟](../../demos/materials/dots-engine/index.html?demo=simulations) | 4 | 28 | 整盘规则演化模拟：`life`（生命游戏）、`sand`（落沙）、`flock`（群聚）、`reaction`（反应扩散）。 |\n\n## 布局、点形与渲染器\n\n- **7 种布局（`lattice`）**：`square`、`circle`、`rounded`、`ring`、`capsule`、`bar`、`hex`。\n- **9 种点形（`look.dot`）**：`round`、`ring`、`star`、`triangle`、`square`、`dash`、`plus`、`diamond`、`pixel`。\n- **4 种渲染器**：\n  - **Canvas（默认，`dot-matrix`）**：轻量通用，适合大多数界面与卡片列表。\n  - **DOM（`dot-matrix-dom`）**：基于 Web Animations API，主线程繁忙时仍可保持平滑。\n  - **SVG（`dot-matrix-svg`）**：支持矢量缩放与渐变光晕效果。\n  - **WebGL（`dot-matrix-webgl`）**：适合大尺寸高密度点阵或同屏同时运行大量加载器的页面。\n\n## 复用内置场景与自定义\n\n所有内置图案均以声明式场景对象保存在 `DOT_MATRIX_PATTERNS` 中，可在模块顶层拷贝并覆写周期或参数（切勿在组件渲染函数内新建对象，否则会触发重复烘焙）：\n\n```tsx\nimport { DOT_MATRIX_PATTERNS } from \"@/components/ui/dot-matrix/dot-matrix-patterns\";\nimport type { ScenePattern } from \"@/components/ui/dot-matrix/dot-matrix-scene\";\n\nconst slowRadar: ScenePattern = { ...DOT_MATRIX_PATTERNS.radar, duration: 4000 };\n\nexport function RadarStatus() {\n  return <DotMatrix pattern={slowRadar} lattice=\"circle\" />;\n}\n```\n\n## 归档与复刻说明\n\n- 本库归档了官方注册表的核心引擎与四种渲染器源码，离线构建说明见 [source/README.md](../../demos/materials/dots-engine/source/README.md)。\n- 左侧 Examples 界面与官网 `https://dotsengine.dev/examples` 的逐项对照与删减记录见 [fidelity.md](../../demos/materials/dots-engine/fidelity.md)。\n- 许可条款（MIT License with Commons Clause）与本地字体许可见 [LICENSES.md](../../demos/materials/dots-engine/LICENSES.md)。\n"
+    },
+    {
+      "path": "prompts/materials/dots-engine.md",
+      "role": "prompt",
+      "content": "# Dots Engine · React 点阵加载器与动效引擎 · 复用 Prompt\n\n[结构化条目](../../entries/materials/dots-engine.json)\n\n使用 Dots Engine（dot-matrix 核心组件与声明式 props）在 React 项目中实现克制的点阵加载器、进度指示或状态反馈。先通过 shadcn CLI 安装 https://dotsengine.dev/r/dot-matrix.json（或按需安装单个示例），按场景在 34 种内置图案（Loaders / Progress / Results / Effects / Simulations）、7 种布局（square / circle / rounded / ring / capsule / bar / hex）与 9 种点形中挑选组合；进度类图案传入 0–1 的 value，结果类使用 check / cross 实现加载态到结果态的平滑过渡。常规界面使用默认 Canvas 渲染器，主线程繁忙切 DOM、需要渐变光晕用 SVG、大量并发点阵用 WebGL；自定义场景对象定义在组件外部避免重复烘焙。遵守 MIT License with Commons Clause（允许用于任意免费或商业应用，不将组件本身打包转售）。\n\n## 制作约束\n\n- 以 2026-12-06 采集的官方 shadcn 注册表与 Examples 页面为快照基准，离线运行核心引擎与全部 238 个示例。\n- 左侧交互卡片仅复刻官网 Examples 主体界面，刻意省去整站导航栏与页脚，对照细节与差异见 fidelity.md。\n- 自定义 JSON 场景对象需定义在 React 组件外部，避免每次渲染重建对象导致引擎重复烘焙动画轨道。\n- Simulations 类图案（life、sand、flock、reaction）以及 plasma、ripple 默认使用最高 13 行点阵以保证辨识度，其余图案默认最高 9 行。\n"
+    },
+    {
+      "path": "demos/materials/dots-engine/LICENSES.md",
+      "role": "license",
+      "content": "# Dots Engine 许可索引\n\n| 资源 | 作者 | 许可 |\n| --- | --- | --- |\n| Dots Engine 核心引擎、Canvas / SVG / DOM / WebGL 渲染器及 238 个示例 | Dobroslav Radosavljevič | [MIT License with Commons Clause](https://dotsengine.dev/license)，2026-12-01 生效 |\n| `@ui-sdk/core`、`@ui-sdk/react` 0.1.0-beta.23 | Vercel, Inc. | [Apache License 2.0](vendor/dots-engine/licenses/Apache-2.0-UI-SDK.txt) |\n| React、React DOM 19.3.1 与 Scheduler 0.28.0 | Meta Platforms, Inc. and affiliates | [MIT License](vendor/dots-engine/licenses/MIT-React.txt) |\n| `fonts/geist-latin.woff2`、`fonts/geist-mono-latin.woff2` | The Geist Project Authors | [SIL Open Font License 1.1](fonts/OFL.txt) |\n\nDots Engine 允许在个人及商用应用和网站中使用、复制和修改注册表组件，也允许把组件放入公开仓库。Commons Clause 限制出售组件本身，以及出售价值主要来自这些组件的套件、模板、组件库或构建器。上游额外许可允许为含有这些组件的最终产品及相关客户服务收费，并豁免在组件副本中保留许可声明的要求。完整条件见[官方许可](https://dotsengine.dev/license)。\n"
+    },
+    {
+      "path": "demos/materials/dots-engine/fidelity.md",
+      "role": "fidelity",
+      "content": "# Dots Engine Examples 对照\n\n对照基准为 2026-12-06 采集的 [官网 Examples](https://dotsengine.dev/examples)，以及 Web Atlas 提交 `038b4a2` 上的素材详情页。使用无头 Edge 的独立临时配置，禁用扩展、隐藏滚动条、默认浅色、DPR 1。桌面视口为 1440 × 900，手机视口为 390 × 844。\n\n| 模块 | 官网 | 本地 |\n| --- | --- | --- |\n| 标题和副标 | 居中排列。桌面标题 34px，手机 26px，副标 18px。 | 保留英文原文，左对齐。桌面标题 48px，手机 32px，副标 16px。 |\n| 分类和统计 | 桌面左侧为带图标的圆角分段控件，右侧为统计；手机控件横向滚动，统计另起一行。 | 选中项用下划线标记，手机标签换行。六项示例数均与官网实测相同，依次为 238、91、28、14、77、28。 |\n| 示例网格 | 桌面 4 列，首卡 298 × 272px；手机 1 列，首卡 358 × 272px。卡片外壳圆角约 26px，画面区高 176px。 | 对应视口为 4 列和 1 列，首卡分别为 301 × 261px 和 358 × 235px。4px 圆角卡片内使用带分隔线的画面区，分别高 156px 和 130px。760px 独立视口为 2 列。三个视口均无页面级横向溢出。 |\n| 配色和字体 | 浅色背景为 `oklch(99.1% .0013 106)`，深色为 `oklch(14.5% 0 0)`。标题和正文用 Geist，统计和命令用 Geist Mono。 | 沿用官网浅深配色变量，调整卡片表面色的用法。两种字体从本地 WOFF2 加载，默认浅色，主题按钮位于标题区。 |\n| 点阵与首帧 | 官网用 WebGL 渲染，按滚动位置挂载行。 | 238 个配置取自官方注册表和 Examples 页，使用同一引擎的 Canvas 渲染器。视口附近挂载并播放，离开时暂停。桌面、手机和中等宽度首屏均观察到已绘制的点阵。 |\n| 卡片操作 | 安装命令单行截断，卡片提供复制按钮，Playground 在新标签页打开。 | 命令可换行显示，复制和 Playground 为各自的图标按钮。示例链接沿用 `/playground?example=<slug>`。 |\n| 全站外壳 | 有全站导航与页脚。 | 素材舞台只展示 Examples 主体。 |\n\n官网许可覆盖注册表源码，官网界面由[服务条款](https://dotsengine.dev/terms-of-service)另行约定。本地画廊保留原作示例、配色和交互，使用独立的标题、筛选控件与卡片样式。\n\n\n## 本地交互核验\n\n- 在独立 Demo 中逐段滚动，238 张卡片均绘出 Canvas 首帧，安装命令与 Playground 链接均对应各自的注册表项。阻止 HTTPS 请求后仍能浏览所有示例，本地运行未发起外部资源请求。\n- 在 `#/materials/dots-engine` 切换顶部下拉菜单的 6 项，iframe 内的选中标签、卡片数和统计同步更新。点击 iframe 内的 Results 后，站点菜单也切到对应样例。桌面嵌入实测宽 650px，390px 手机页面的嵌入实测宽 356px，均无横向溢出。\n- 独立页使用 `?demo=` 优先、`?kind=` 兼容的规则。混合大小写参数、非法值回退、点击切换后刷新均通过。主题按钮可在浅深色间切换，复制后按钮显示勾选反馈，剪贴板内容与安装命令一致。\n- 可见卡片逐帧更新，滚离视口后停止重绘。启用减少动态效果时保留静止点阵。站内详情和独立 Demo 核验期间无控制台错误、页面异常或 404。\n\n"
+    },
+    {
+      "path": "demos/materials/dots-engine/fonts/OFL.txt",
+      "role": "license",
+      "content": "Copyright 2026 The Geist Project Authors (https://github.com/vercel/geist-font)\n\nThis Font Software is licensed under the SIL Open Font License, Version 1.1.\nThis license is copied below, and is also available with a FAQ at:\nhttps://openfontlicense.org\n\n\n-----------------------------------------------------------\nSIL OPEN FONT LICENSE Version 1.1 - 26 February 2007\n-----------------------------------------------------------\n\nPREAMBLE\nThe goals of the Open Font License (OFL) are to stimulate worldwide\ndevelopment of collaborative font projects, to support the font creation\nefforts of academic and linguistic communities, and to provide a free and\nopen framework in which fonts may be shared and improved in partnership\nwith others.\n\nThe OFL allows the licensed fonts to be used, studied, modified and\nredistributed freely as long as they are not sold by themselves. The\nfonts, including any derivative works, can be bundled, embedded, \nredistributed and/or sold with any software provided that any reserved\nnames are not used by derivative works. The fonts and derivatives,\nhowever, cannot be released under any other type of license. The\nrequirement for fonts to remain under this license does not apply\nto any document created using the fonts or their derivatives.\n\nDEFINITIONS\n\"Font Software\" refers to the set of files released by the Copyright\nHolder(s) under this license and clearly marked as such. This may\ninclude source files, build scripts and documentation.\n\n\"Reserved Font Name\" refers to any names specified as such after the\ncopyright statement(s).\n\n\"Original Version\" refers to the collection of Font Software components as\ndistributed by the Copyright Holder(s).\n\n\"Modified Version\" refers to any derivative made by adding to, deleting,\nor substituting -- in part or in whole -- any of the components of the\nOriginal Version, by changing formats or by porting the Font Software to a\nnew environment.\n\n\"Author\" refers to any designer, engineer, programmer, technical\nwriter or other person who contributed to the Font Software.\n\nPERMISSION & CONDITIONS\nPermission is hereby granted, free of charge, to any person obtaining\na copy of the Font Software, to use, study, copy, merge, embed, modify,\nredistribute, and sell modified and unmodified copies of the Font\nSoftware, subject to the following conditions:\n\n1) Neither the Font Software nor any of its individual components,\nin Original or Modified Versions, may be sold by itself.\n\n2) Original or Modified Versions of the Font Software may be bundled,\nredistributed and/or sold with any software, provided that each copy\ncontains the above copyright notice and this license. These can be\nincluded either as stand-alone text files, human-readable headers or\nin the appropriate machine-readable metadata fields within text or\nbinary files as long as those fields can be easily viewed by the user.\n\n3) No Modified Version of the Font Software may use the Reserved Font\nName(s) unless explicit written permission is granted by the corresponding\nCopyright Holder. This restriction only applies to the primary font name as\npresented to the users.\n\n4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font\nSoftware shall not be used to promote, endorse or advertise any\nModified Version, except to acknowledge the contribution(s) of the\nCopyright Holder(s) and the Author(s) or with their explicit written\npermission.\n\n5) The Font Software, modified or unmodified, in part or in whole,\nmust be distributed entirely under this license, and must not be\ndistributed under any other license. The requirement for fonts to\nremain under this license does not apply to any document created\nusing the Font Software.\n\nTERMINATION\nThis license becomes null and void if any of the above conditions are\nnot met.\n\nDISCLAIMER\nTHE FONT SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND,\nEXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF\nMERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT\nOF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE\nCOPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,\nINCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL\nDAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING\nFROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM\nOTHER DEALINGS IN THE FONT SOFTWARE.\n"
+    },
+    {
+      "path": "demos/materials/dots-engine/source/README.md",
+      "role": "process",
+      "content": "# Dots Engine 源码与离线构建\n\n采集日期为 2026-12-06。[官方注册表索引](https://dotsengine.dev/r/registry.json)包含 4 个核心与渲染器条目，以及 238 个示例条目。每项源码来自 `https://dotsengine.dev/r/<name>.json` 的 `files[].content`。\n\n| 路径 | 内容 |\n| --- | --- |\n| `../vendor/dots-engine/registry.json` | 官方 242 项索引快照 |\n| `../vendor/dots-engine/src/dot-matrix/` | React 组件、Canvas 渲染器、图案、布局、点形与烘焙 worker |\n| `../vendor/dots-engine/src/dot-matrix-{svg,dom,webgl}/` | 官方 SVG、DOM 与 WebGL 渲染器 |\n| `../vendor/dots-engine/src/<slug>/<slug>.tsx` | 各 layout 与 pattern 组合的官方示例组件 |\n| `../demo/examples-data.js` | 注册表顺序与标题、示例源码的渲染参数、[Examples 页面](https://dotsengine.dev/examples)的分类和预览参数 |\n| `../vendor/dots-engine/dist/dot-matrix.js` | 浏览器 ESM，包含上游 Canvas 组件、UI SDK 与 React 运行时 |\n| `../vendor/dots-engine/dist/dot-matrix-bake-worker.js` | 浏览器 ESM worker，由引擎按需加载 |\n\nDemo 通过 HTTP 加载这两个本地 ESM 文件。卡片沿用官网的预览尺寸，`bar` 与 `capsule` 为 44px，其余布局为 72px。网格密度由引擎按内置图案与尺寸计算。Geist 字体子集来自官网的 [Geist Latin](https://dotsengine.dev/assets/geist-latin-wght-normal-BgDaEnEv.woff2) 与 [Geist Mono Latin](https://dotsengine.dev/assets/geist-mono-latin-wght-normal-XN7g48iV.woff2)。许可见[许可索引](../LICENSES.md)。\n\n## 重建浏览器 ESM\n\n在已安装仓库依赖的根目录运行以下 PowerShell 命令。Vite 使用仓库锁定的版本，组件运行时依赖安装到系统临时目录。\n\n```powershell\n$env:DOTS_ENGINE_DEPENDENCIES = Join-Path ([IO.Path]::GetTempPath()) 'web-atlas-dots-engine-build'\nnpm.cmd install --prefix $env:DOTS_ENGINE_DEPENDENCIES --no-package-lock --no-save @ui-sdk/core@0.1.0-beta.23 @ui-sdk/react@0.1.0-beta.23 react@19.3.1 react-dom@19.3.1 scheduler@0.28.0\n\n@'\nimport { writeFile } from 'node:fs/promises';\nimport { createRequire } from 'node:module';\nimport { resolve } from 'node:path';\nimport { build } from 'vite';\n\nconst vendor = resolve('demos/materials/dots-engine/vendor/dots-engine');\nconst entry = resolve(process.env.DOTS_ENGINE_DEPENDENCIES, 'entry.mjs');\nconst requirePackage = createRequire(entry);\nconst dependencies = ['@ui-sdk/core', '@ui-sdk/react/primitive', 'react/jsx-runtime', 'react-dom/client', 'react-dom', 'react'];\nconst alias = dependencies.map(name => ({\n  find: new RegExp(`^${name}$`),\n  replacement: requirePackage.resolve(name),\n}));\nconst component = resolve(vendor, 'src/dot-matrix/dot-matrix.tsx').replaceAll('\\\\', '/');\nawait writeFile(entry, `\n  export { DotMatrix } from ${JSON.stringify(component)};\n  export { createElement } from 'react';\n  export { createRoot } from 'react-dom/client';\n`);\nawait build({\n  configFile: false,\n  base: './',\n  define: { 'process.env.NODE_ENV': '\"production\"' },\n  oxc: { jsx: { runtime: 'automatic' } },\n  resolve: { alias },\n  worker: { format: 'es', rolldownOptions: { output: { entryFileNames: '[name].js' } } },\n  build: {\n    lib: { entry, formats: ['es'], fileName: () => 'dot-matrix.js' },\n    outDir: resolve(vendor, 'dist'),\n    minify: true,\n  },\n});\n'@ | node --input-type=module\n```\n"
+    }
+  ],
+  "files": [
+    {
+      "path": "demos/materials/dots-engine/LICENSES.md",
+      "role": "license"
+    },
+    {
+      "path": "demos/materials/dots-engine/demo/demo.css",
+      "role": "source"
+    },
+    {
+      "path": "demos/materials/dots-engine/demo/demo.js",
+      "role": "source"
+    },
+    {
+      "path": "demos/materials/dots-engine/demo/examples-data.js",
+      "role": "source"
+    },
+    {
+      "path": "demos/materials/dots-engine/fidelity.md",
+      "role": "context"
+    },
+    {
+      "path": "demos/materials/dots-engine/fonts/OFL.txt",
+      "role": "license"
+    },
+    {
+      "path": "demos/materials/dots-engine/fonts/geist-latin.woff2",
+      "role": "font"
+    },
+    {
+      "path": "demos/materials/dots-engine/fonts/geist-mono-latin.woff2",
+      "role": "font"
+    },
+    {
+      "path": "demos/materials/dots-engine/index.html",
+      "role": "source"
+    },
+    {
+      "path": "demos/materials/dots-engine/source/README.md",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/dots-engine/vendor/dots-engine/.gitignore",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/dots-engine/vendor/dots-engine/dist/dot-matrix-bake-worker.js",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/dots-engine/vendor/dots-engine/dist/dot-matrix.js",
+      "role": "source"
+    },
+    {
+      "path": "demos/materials/dots-engine/vendor/dots-engine/licenses/Apache-2.0-UI-SDK.txt",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/dots-engine/vendor/dots-engine/licenses/MIT-React.txt",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/dots-engine/vendor/dots-engine/registry.json",
+      "role": "source"
+    },
+    {
+      "path": "demos/materials/dots-engine/vendor/dots-engine/src/bounce-bar/bounce-bar.tsx",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/dots-engine/vendor/dots-engine/src/bounce-capsule/bounce-capsule.tsx",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/dots-engine/vendor/dots-engine/src/bounce-circle/bounce-circle.tsx",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/dots-engine/vendor/dots-engine/src/bounce-hex/bounce-hex.tsx",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/dots-engine/vendor/dots-engine/src/bounce-ring/bounce-ring.tsx",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/dots-engine/vendor/dots-engine/src/bounce-rounded/bounce-rounded.tsx",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/dots-engine/vendor/dots-engine/src/bounce-square/bounce-square.tsx",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/dots-engine/vendor/dots-engine/src/breathe-bar/breathe-bar.tsx",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/dots-engine/vendor/dots-engine/src/breathe-capsule/breathe-capsule.tsx",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/dots-engine/vendor/dots-engine/src/breathe-circle/breathe-circle.tsx",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/dots-engine/vendor/dots-engine/src/breathe-hex/breathe-hex.tsx",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/dots-engine/vendor/dots-engine/src/breathe-ring/breathe-ring.tsx",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/dots-engine/vendor/dots-engine/src/breathe-rounded/breathe-rounded.tsx",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/dots-engine/vendor/dots-engine/src/breathe-square/breathe-square.tsx",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/dots-engine/vendor/dots-engine/src/check-bar/check-bar.tsx",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/dots-engine/vendor/dots-engine/src/check-capsule/check-capsule.tsx",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/dots-engine/vendor/dots-engine/src/check-circle/check-circle.tsx",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/dots-engine/vendor/dots-engine/src/check-hex/check-hex.tsx",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/dots-engine/vendor/dots-engine/src/check-ring/check-ring.tsx",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/dots-engine/vendor/dots-engine/src/check-rounded/check-rounded.tsx",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/dots-engine/vendor/dots-engine/src/check-square/check-square.tsx",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/dots-engine/vendor/dots-engine/src/confetti-bar/confetti-bar.tsx",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/dots-engine/vendor/dots-engine/src/confetti-capsule/confetti-capsule.tsx",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/dots-engine/vendor/dots-engine/src/confetti-circle/confetti-circle.tsx",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/dots-engine/vendor/dots-engine/src/confetti-hex/confetti-hex.tsx",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/dots-engine/vendor/dots-engine/src/confetti-ring/confetti-ring.tsx",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/dots-engine/vendor/dots-engine/src/confetti-rounded/confetti-rounded.tsx",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/dots-engine/vendor/dots-engine/src/confetti-square/confetti-square.tsx",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/dots-engine/vendor/dots-engine/src/cross-bar/cross-bar.tsx",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/dots-engine/vendor/dots-engine/src/cross-capsule/cross-capsule.tsx",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/dots-engine/vendor/dots-engine/src/cross-circle/cross-circle.tsx",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/dots-engine/vendor/dots-engine/src/cross-hex/cross-hex.tsx",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/dots-engine/vendor/dots-engine/src/cross-ring/cross-ring.tsx",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/dots-engine/vendor/dots-engine/src/cross-rounded/cross-rounded.tsx",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/dots-engine/vendor/dots-engine/src/cross-square/cross-square.tsx",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/dots-engine/vendor/dots-engine/src/dot-matrix-dom/dot-matrix-dom.ts",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/dots-engine/vendor/dots-engine/src/dot-matrix-svg/dot-matrix-svg.ts",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/dots-engine/vendor/dots-engine/src/dot-matrix-webgl/dot-matrix-gl.ts",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/dots-engine/vendor/dots-engine/src/dot-matrix-webgl/dot-matrix-shader.ts",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/dots-engine/vendor/dots-engine/src/dot-matrix-webgl/dot-matrix-webgl.ts",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/dots-engine/vendor/dots-engine/src/dot-matrix/dot-matrix-bake-pool.ts",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/dots-engine/vendor/dots-engine/src/dot-matrix/dot-matrix-bake-worker.ts",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/dots-engine/vendor/dots-engine/src/dot-matrix/dot-matrix-canvas.ts",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/dots-engine/vendor/dots-engine/src/dot-matrix/dot-matrix-clock.ts",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/dots-engine/vendor/dots-engine/src/dot-matrix/dot-matrix-compile.ts",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/dots-engine/vendor/dots-engine/src/dot-matrix/dot-matrix-cover.ts",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/dots-engine/vendor/dots-engine/src/dot-matrix/dot-matrix-dots.ts",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/dots-engine/vendor/dots-engine/src/dot-matrix/dot-matrix-ease.ts",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/dots-engine/vendor/dots-engine/src/dot-matrix/dot-matrix-field.ts",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/dots-engine/vendor/dots-engine/src/dot-matrix/dot-matrix-font.ts",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/dots-engine/vendor/dots-engine/src/dot-matrix/dot-matrix-image.ts",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/dots-engine/vendor/dots-engine/src/dot-matrix/dot-matrix-json.ts",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/dots-engine/vendor/dots-engine/src/dot-matrix/dot-matrix-lattice.ts",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/dots-engine/vendor/dots-engine/src/dot-matrix/dot-matrix-look.ts",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/dots-engine/vendor/dots-engine/src/dot-matrix/dot-matrix-messages.ts",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/dots-engine/vendor/dots-engine/src/dot-matrix/dot-matrix-morph.ts",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/dots-engine/vendor/dots-engine/src/dot-matrix/dot-matrix-paint.ts",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/dots-engine/vendor/dots-engine/src/dot-matrix/dot-matrix-patterns.ts",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/dots-engine/vendor/dots-engine/src/dot-matrix/dot-matrix-preset.ts",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/dots-engine/vendor/dots-engine/src/dot-matrix/dot-matrix-primitive.ts",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/dots-engine/vendor/dots-engine/src/dot-matrix/dot-matrix-renderer.ts",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/dots-engine/vendor/dots-engine/src/dot-matrix/dot-matrix-scene.ts",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/dots-engine/vendor/dots-engine/src/dot-matrix/dot-matrix-sdf.ts",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/dots-engine/vendor/dots-engine/src/dot-matrix/dot-matrix-simulate.ts",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/dots-engine/vendor/dots-engine/src/dot-matrix/dot-matrix-theme.ts",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/dots-engine/vendor/dots-engine/src/dot-matrix/dot-matrix-track.ts",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/dots-engine/vendor/dots-engine/src/dot-matrix/dot-matrix-view.ts",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/dots-engine/vendor/dots-engine/src/dot-matrix/dot-matrix.tsx",
+      "role": "source"
+    },
+    {
+      "path": "demos/materials/dots-engine/vendor/dots-engine/src/equalizer-bar/equalizer-bar.tsx",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/dots-engine/vendor/dots-engine/src/equalizer-capsule/equalizer-capsule.tsx",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/dots-engine/vendor/dots-engine/src/equalizer-circle/equalizer-circle.tsx",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/dots-engine/vendor/dots-engine/src/equalizer-hex/equalizer-hex.tsx",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/dots-engine/vendor/dots-engine/src/equalizer-ring/equalizer-ring.tsx",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/dots-engine/vendor/dots-engine/src/equalizer-rounded/equalizer-rounded.tsx",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/dots-engine/vendor/dots-engine/src/equalizer-square/equalizer-square.tsx",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/dots-engine/vendor/dots-engine/src/fill-bar/fill-bar.tsx",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/dots-engine/vendor/dots-engine/src/fill-capsule/fill-capsule.tsx",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/dots-engine/vendor/dots-engine/src/fill-circle/fill-circle.tsx",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/dots-engine/vendor/dots-engine/src/fill-hex/fill-hex.tsx",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/dots-engine/vendor/dots-engine/src/fill-ring/fill-ring.tsx",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/dots-engine/vendor/dots-engine/src/fill-rounded/fill-rounded.tsx",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/dots-engine/vendor/dots-engine/src/fill-square/fill-square.tsx",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/dots-engine/vendor/dots-engine/src/flock-bar/flock-bar.tsx",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/dots-engine/vendor/dots-engine/src/flock-capsule/flock-capsule.tsx",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/dots-engine/vendor/dots-engine/src/flock-circle/flock-circle.tsx",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/dots-engine/vendor/dots-engine/src/flock-hex/flock-hex.tsx",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/dots-engine/vendor/dots-engine/src/flock-ring/flock-ring.tsx",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/dots-engine/vendor/dots-engine/src/flock-rounded/flock-rounded.tsx",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/dots-engine/vendor/dots-engine/src/flock-square/flock-square.tsx",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/dots-engine/vendor/dots-engine/src/forms-bar/forms-bar.tsx",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/dots-engine/vendor/dots-engine/src/forms-capsule/forms-capsule.tsx",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/dots-engine/vendor/dots-engine/src/forms-circle/forms-circle.tsx",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/dots-engine/vendor/dots-engine/src/forms-hex/forms-hex.tsx",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/dots-engine/vendor/dots-engine/src/forms-ring/forms-ring.tsx",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/dots-engine/vendor/dots-engine/src/forms-rounded/forms-rounded.tsx",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/dots-engine/vendor/dots-engine/src/forms-square/forms-square.tsx",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/dots-engine/vendor/dots-engine/src/heartbeat-bar/heartbeat-bar.tsx",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/dots-engine/vendor/dots-engine/src/heartbeat-capsule/heartbeat-capsule.tsx",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/dots-engine/vendor/dots-engine/src/heartbeat-circle/heartbeat-circle.tsx",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/dots-engine/vendor/dots-engine/src/heartbeat-hex/heartbeat-hex.tsx",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/dots-engine/vendor/dots-engine/src/heartbeat-ring/heartbeat-ring.tsx",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/dots-engine/vendor/dots-engine/src/heartbeat-rounded/heartbeat-rounded.tsx",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/dots-engine/vendor/dots-engine/src/heartbeat-square/heartbeat-square.tsx",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/dots-engine/vendor/dots-engine/src/helix-bar/helix-bar.tsx",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/dots-engine/vendor/dots-engine/src/helix-capsule/helix-capsule.tsx",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/dots-engine/vendor/dots-engine/src/helix-circle/helix-circle.tsx",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/dots-engine/vendor/dots-engine/src/helix-hex/helix-hex.tsx",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/dots-engine/vendor/dots-engine/src/helix-ring/helix-ring.tsx",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/dots-engine/vendor/dots-engine/src/helix-rounded/helix-rounded.tsx",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/dots-engine/vendor/dots-engine/src/helix-square/helix-square.tsx",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/dots-engine/vendor/dots-engine/src/life-bar/life-bar.tsx",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/dots-engine/vendor/dots-engine/src/life-capsule/life-capsule.tsx",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/dots-engine/vendor/dots-engine/src/life-circle/life-circle.tsx",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/dots-engine/vendor/dots-engine/src/life-hex/life-hex.tsx",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/dots-engine/vendor/dots-engine/src/life-ring/life-ring.tsx",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/dots-engine/vendor/dots-engine/src/life-rounded/life-rounded.tsx",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/dots-engine/vendor/dots-engine/src/life-square/life-square.tsx",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/dots-engine/vendor/dots-engine/src/marquee-bar/marquee-bar.tsx",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/dots-engine/vendor/dots-engine/src/marquee-capsule/marquee-capsule.tsx",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/dots-engine/vendor/dots-engine/src/marquee-circle/marquee-circle.tsx",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/dots-engine/vendor/dots-engine/src/marquee-hex/marquee-hex.tsx",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/dots-engine/vendor/dots-engine/src/marquee-ring/marquee-ring.tsx",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/dots-engine/vendor/dots-engine/src/marquee-rounded/marquee-rounded.tsx",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/dots-engine/vendor/dots-engine/src/marquee-square/marquee-square.tsx",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/dots-engine/vendor/dots-engine/src/metaballs-bar/metaballs-bar.tsx",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/dots-engine/vendor/dots-engine/src/metaballs-capsule/metaballs-capsule.tsx",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/dots-engine/vendor/dots-engine/src/metaballs-circle/metaballs-circle.tsx",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/dots-engine/vendor/dots-engine/src/metaballs-hex/metaballs-hex.tsx",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/dots-engine/vendor/dots-engine/src/metaballs-ring/metaballs-ring.tsx",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/dots-engine/vendor/dots-engine/src/metaballs-rounded/metaballs-rounded.tsx",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/dots-engine/vendor/dots-engine/src/metaballs-square/metaballs-square.tsx",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/dots-engine/vendor/dots-engine/src/orbit-bar/orbit-bar.tsx",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/dots-engine/vendor/dots-engine/src/orbit-capsule/orbit-capsule.tsx",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/dots-engine/vendor/dots-engine/src/orbit-circle/orbit-circle.tsx",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/dots-engine/vendor/dots-engine/src/orbit-hex/orbit-hex.tsx",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/dots-engine/vendor/dots-engine/src/orbit-ring/orbit-ring.tsx",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/dots-engine/vendor/dots-engine/src/orbit-rounded/orbit-rounded.tsx",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/dots-engine/vendor/dots-engine/src/orbit-square/orbit-square.tsx",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/dots-engine/vendor/dots-engine/src/plasma-bar/plasma-bar.tsx",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/dots-engine/vendor/dots-engine/src/plasma-capsule/plasma-capsule.tsx",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/dots-engine/vendor/dots-engine/src/plasma-circle/plasma-circle.tsx",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/dots-engine/vendor/dots-engine/src/plasma-hex/plasma-hex.tsx",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/dots-engine/vendor/dots-engine/src/plasma-ring/plasma-ring.tsx",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/dots-engine/vendor/dots-engine/src/plasma-rounded/plasma-rounded.tsx",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/dots-engine/vendor/dots-engine/src/plasma-square/plasma-square.tsx",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/dots-engine/vendor/dots-engine/src/progress-bar/progress-bar.tsx",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/dots-engine/vendor/dots-engine/src/progress-capsule/progress-capsule.tsx",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/dots-engine/vendor/dots-engine/src/progress-circle/progress-circle.tsx",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/dots-engine/vendor/dots-engine/src/progress-hex/progress-hex.tsx",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/dots-engine/vendor/dots-engine/src/progress-ring-bar/progress-ring-bar.tsx",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/dots-engine/vendor/dots-engine/src/progress-ring-capsule/progress-ring-capsule.tsx",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/dots-engine/vendor/dots-engine/src/progress-ring-circle/progress-ring-circle.tsx",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/dots-engine/vendor/dots-engine/src/progress-ring-hex/progress-ring-hex.tsx",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/dots-engine/vendor/dots-engine/src/progress-ring-ring/progress-ring-ring.tsx",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/dots-engine/vendor/dots-engine/src/progress-ring-rounded/progress-ring-rounded.tsx",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/dots-engine/vendor/dots-engine/src/progress-ring-square/progress-ring-square.tsx",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/dots-engine/vendor/dots-engine/src/progress-ring/progress-ring.tsx",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/dots-engine/vendor/dots-engine/src/progress-rounded/progress-rounded.tsx",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/dots-engine/vendor/dots-engine/src/progress-square/progress-square.tsx",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/dots-engine/vendor/dots-engine/src/pulse-bar/pulse-bar.tsx",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/dots-engine/vendor/dots-engine/src/pulse-capsule/pulse-capsule.tsx",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/dots-engine/vendor/dots-engine/src/pulse-circle/pulse-circle.tsx",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/dots-engine/vendor/dots-engine/src/pulse-hex/pulse-hex.tsx",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/dots-engine/vendor/dots-engine/src/pulse-ring/pulse-ring.tsx",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/dots-engine/vendor/dots-engine/src/pulse-rounded/pulse-rounded.tsx",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/dots-engine/vendor/dots-engine/src/pulse-square/pulse-square.tsx",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/dots-engine/vendor/dots-engine/src/radar-bar/radar-bar.tsx",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/dots-engine/vendor/dots-engine/src/radar-capsule/radar-capsule.tsx",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/dots-engine/vendor/dots-engine/src/radar-circle/radar-circle.tsx",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/dots-engine/vendor/dots-engine/src/radar-hex/radar-hex.tsx",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/dots-engine/vendor/dots-engine/src/radar-ring/radar-ring.tsx",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/dots-engine/vendor/dots-engine/src/radar-rounded/radar-rounded.tsx",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/dots-engine/vendor/dots-engine/src/radar-square/radar-square.tsx",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/dots-engine/vendor/dots-engine/src/rain-bar/rain-bar.tsx",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/dots-engine/vendor/dots-engine/src/rain-capsule/rain-capsule.tsx",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/dots-engine/vendor/dots-engine/src/rain-circle/rain-circle.tsx",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/dots-engine/vendor/dots-engine/src/rain-hex/rain-hex.tsx",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/dots-engine/vendor/dots-engine/src/rain-ring/rain-ring.tsx",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/dots-engine/vendor/dots-engine/src/rain-rounded/rain-rounded.tsx",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/dots-engine/vendor/dots-engine/src/rain-square/rain-square.tsx",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/dots-engine/vendor/dots-engine/src/reaction-bar/reaction-bar.tsx",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/dots-engine/vendor/dots-engine/src/reaction-capsule/reaction-capsule.tsx",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/dots-engine/vendor/dots-engine/src/reaction-circle/reaction-circle.tsx",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/dots-engine/vendor/dots-engine/src/reaction-hex/reaction-hex.tsx",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/dots-engine/vendor/dots-engine/src/reaction-ring/reaction-ring.tsx",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/dots-engine/vendor/dots-engine/src/reaction-rounded/reaction-rounded.tsx",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/dots-engine/vendor/dots-engine/src/reaction-square/reaction-square.tsx",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/dots-engine/vendor/dots-engine/src/ripple-bar/ripple-bar.tsx",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/dots-engine/vendor/dots-engine/src/ripple-capsule/ripple-capsule.tsx",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/dots-engine/vendor/dots-engine/src/ripple-circle/ripple-circle.tsx",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/dots-engine/vendor/dots-engine/src/ripple-hex/ripple-hex.tsx",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/dots-engine/vendor/dots-engine/src/ripple-ring/ripple-ring.tsx",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/dots-engine/vendor/dots-engine/src/ripple-rounded/ripple-rounded.tsx",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/dots-engine/vendor/dots-engine/src/ripple-square/ripple-square.tsx",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/dots-engine/vendor/dots-engine/src/sand-bar/sand-bar.tsx",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/dots-engine/vendor/dots-engine/src/sand-capsule/sand-capsule.tsx",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/dots-engine/vendor/dots-engine/src/sand-circle/sand-circle.tsx",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/dots-engine/vendor/dots-engine/src/sand-hex/sand-hex.tsx",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/dots-engine/vendor/dots-engine/src/sand-ring/sand-ring.tsx",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/dots-engine/vendor/dots-engine/src/sand-rounded/sand-rounded.tsx",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/dots-engine/vendor/dots-engine/src/sand-square/sand-square.tsx",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/dots-engine/vendor/dots-engine/src/scan-bar/scan-bar.tsx",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/dots-engine/vendor/dots-engine/src/scan-capsule/scan-capsule.tsx",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/dots-engine/vendor/dots-engine/src/scan-circle/scan-circle.tsx",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/dots-engine/vendor/dots-engine/src/scan-hex/scan-hex.tsx",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/dots-engine/vendor/dots-engine/src/scan-ring/scan-ring.tsx",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/dots-engine/vendor/dots-engine/src/scan-rounded/scan-rounded.tsx",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/dots-engine/vendor/dots-engine/src/scan-square/scan-square.tsx",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/dots-engine/vendor/dots-engine/src/snake-bar/snake-bar.tsx",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/dots-engine/vendor/dots-engine/src/snake-capsule/snake-capsule.tsx",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/dots-engine/vendor/dots-engine/src/snake-circle/snake-circle.tsx",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/dots-engine/vendor/dots-engine/src/snake-hex/snake-hex.tsx",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/dots-engine/vendor/dots-engine/src/snake-ring/snake-ring.tsx",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/dots-engine/vendor/dots-engine/src/snake-rounded/snake-rounded.tsx",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/dots-engine/vendor/dots-engine/src/snake-square/snake-square.tsx",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/dots-engine/vendor/dots-engine/src/sparkle-bar/sparkle-bar.tsx",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/dots-engine/vendor/dots-engine/src/sparkle-capsule/sparkle-capsule.tsx",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/dots-engine/vendor/dots-engine/src/sparkle-circle/sparkle-circle.tsx",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/dots-engine/vendor/dots-engine/src/sparkle-hex/sparkle-hex.tsx",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/dots-engine/vendor/dots-engine/src/sparkle-ring/sparkle-ring.tsx",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/dots-engine/vendor/dots-engine/src/sparkle-rounded/sparkle-rounded.tsx",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/dots-engine/vendor/dots-engine/src/sparkle-square/sparkle-square.tsx",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/dots-engine/vendor/dots-engine/src/spectrum-bar/spectrum-bar.tsx",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/dots-engine/vendor/dots-engine/src/spectrum-capsule/spectrum-capsule.tsx",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/dots-engine/vendor/dots-engine/src/spectrum-circle/spectrum-circle.tsx",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/dots-engine/vendor/dots-engine/src/spectrum-hex/spectrum-hex.tsx",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/dots-engine/vendor/dots-engine/src/spectrum-ring/spectrum-ring.tsx",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/dots-engine/vendor/dots-engine/src/spectrum-rounded/spectrum-rounded.tsx",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/dots-engine/vendor/dots-engine/src/spectrum-square/spectrum-square.tsx",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/dots-engine/vendor/dots-engine/src/spinner-bar/spinner-bar.tsx",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/dots-engine/vendor/dots-engine/src/spinner-capsule/spinner-capsule.tsx",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/dots-engine/vendor/dots-engine/src/spinner-circle/spinner-circle.tsx",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/dots-engine/vendor/dots-engine/src/spinner-hex/spinner-hex.tsx",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/dots-engine/vendor/dots-engine/src/spinner-ring/spinner-ring.tsx",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/dots-engine/vendor/dots-engine/src/spinner-rounded/spinner-rounded.tsx",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/dots-engine/vendor/dots-engine/src/spinner-square/spinner-square.tsx",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/dots-engine/vendor/dots-engine/src/spiral-bar/spiral-bar.tsx",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/dots-engine/vendor/dots-engine/src/spiral-capsule/spiral-capsule.tsx",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/dots-engine/vendor/dots-engine/src/spiral-circle/spiral-circle.tsx",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/dots-engine/vendor/dots-engine/src/spiral-hex/spiral-hex.tsx",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/dots-engine/vendor/dots-engine/src/spiral-ring/spiral-ring.tsx",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/dots-engine/vendor/dots-engine/src/spiral-rounded/spiral-rounded.tsx",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/dots-engine/vendor/dots-engine/src/spiral-square/spiral-square.tsx",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/dots-engine/vendor/dots-engine/src/swell-bar/swell-bar.tsx",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/dots-engine/vendor/dots-engine/src/swell-capsule/swell-capsule.tsx",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/dots-engine/vendor/dots-engine/src/swell-circle/swell-circle.tsx",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/dots-engine/vendor/dots-engine/src/swell-hex/swell-hex.tsx",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/dots-engine/vendor/dots-engine/src/swell-ring/swell-ring.tsx",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/dots-engine/vendor/dots-engine/src/swell-rounded/swell-rounded.tsx",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/dots-engine/vendor/dots-engine/src/swell-square/swell-square.tsx",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/dots-engine/vendor/dots-engine/src/typing-bar/typing-bar.tsx",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/dots-engine/vendor/dots-engine/src/typing-capsule/typing-capsule.tsx",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/dots-engine/vendor/dots-engine/src/typing-circle/typing-circle.tsx",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/dots-engine/vendor/dots-engine/src/typing-hex/typing-hex.tsx",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/dots-engine/vendor/dots-engine/src/typing-ring/typing-ring.tsx",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/dots-engine/vendor/dots-engine/src/typing-rounded/typing-rounded.tsx",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/dots-engine/vendor/dots-engine/src/typing-square/typing-square.tsx",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/dots-engine/vendor/dots-engine/src/voice-bar/voice-bar.tsx",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/dots-engine/vendor/dots-engine/src/voice-capsule/voice-capsule.tsx",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/dots-engine/vendor/dots-engine/src/voice-circle/voice-circle.tsx",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/dots-engine/vendor/dots-engine/src/voice-hex/voice-hex.tsx",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/dots-engine/vendor/dots-engine/src/voice-ring/voice-ring.tsx",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/dots-engine/vendor/dots-engine/src/voice-rounded/voice-rounded.tsx",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/dots-engine/vendor/dots-engine/src/voice-square/voice-square.tsx",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/dots-engine/vendor/dots-engine/src/wave-bar/wave-bar.tsx",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/dots-engine/vendor/dots-engine/src/wave-capsule/wave-capsule.tsx",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/dots-engine/vendor/dots-engine/src/wave-circle/wave-circle.tsx",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/dots-engine/vendor/dots-engine/src/wave-hex/wave-hex.tsx",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/dots-engine/vendor/dots-engine/src/wave-ring/wave-ring.tsx",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/dots-engine/vendor/dots-engine/src/wave-rounded/wave-rounded.tsx",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/dots-engine/vendor/dots-engine/src/wave-square/wave-square.tsx",
+      "role": "vendor"
+    },
+    {
+      "path": "docs/materials/dots-engine.md",
+      "role": "context"
+    },
+    {
+      "path": "entries/materials/dots-engine.json",
+      "role": "context"
+    },
+    {
+      "path": "previews/materials/dots-engine.png",
+      "role": "preview"
+    },
+    {
+      "path": "prompts/materials/dots-engine.md",
+      "role": "context"
+    },
+    {
+      "path": "site/runtime/demo-scrollbars.css",
+      "role": "source"
+    }
+  ],
+  "sourceFiles": [
+    "demos/materials/dots-engine/index.html",
+    "demos/materials/dots-engine/demo/demo.js",
+    "demos/materials/dots-engine/demo/demo.css",
+    "demos/materials/dots-engine/demo/examples-data.js",
+    "demos/materials/dots-engine/vendor/dots-engine/registry.json",
+    "demos/materials/dots-engine/vendor/dots-engine/src/dot-matrix/dot-matrix.tsx",
+    "demos/materials/dots-engine/vendor/dots-engine/dist/dot-matrix.js",
+    "demos/materials/dots-engine/source/README.md",
+    "demos/materials/dots-engine/LICENSES.md"
+  ]
+}
