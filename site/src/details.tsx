@@ -1,7 +1,8 @@
 import { Button } from "@/registry/components/button/button";
 import { LinkButton } from "@/ui/LinkButton";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useEffectEvent, useMemo, useRef, useState } from "react";
 import type { RefObject } from "react";
+import { Pause, Play } from "lucide-react";
 import Badge from "@/registry/components/badge/badge";
 import { Carousel } from "@/registry/components/carousel/carousel";
 import { Dialog, DialogContent } from "@/registry/components/dialog/dialog";
@@ -55,6 +56,7 @@ function assetRuntime() {
   return (window as Window & { AtlasAssets?: {
     resolve: (url: string) => string;
     retry: (node: HTMLElement) => void;
+    pause: (video: HTMLVideoElement) => void;
   } }).AtlasAssets;
 }
 
@@ -63,8 +65,19 @@ function DetailImage({ src, alt, label, className, lazy, active = true, onOpen }
 }) {
   const image = useRef<HTMLImageElement>(null);
   const [attempt, setAttempt] = useState(0);
-  const [status, setStatus] = useMediaStatus(active);
+  const [nearViewport, setNearViewport] = useState(false);
+  const [status, setStatus] = useMediaStatus(active && (!lazy || nearViewport));
   const source = useMemo(() => assetRuntime()?.resolve(src) ?? src, [src, attempt]);
+  useEffect(() => {
+    if (!lazy || nearViewport) return;
+    const observer = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) return;
+      setNearViewport(true);
+      observer.disconnect();
+    }, { rootMargin: "120px" });
+    observer.observe(image.current!);
+    return () => observer.disconnect();
+  }, [attempt, lazy, nearViewport]);
   function retry() {
     const img = image.current!;
     const failed = img.complete && !img.naturalWidth;
@@ -350,7 +363,9 @@ function VigilCanvas({ pieceId, isImage, video, attempt, onStatus }: {
   const canvas = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
     const current = canvas.current!;
-    let raf = 0, alive = true;
+    const original = isImage ? null : video.current;
+    const events = new AbortController();
+    let frame = 0, alive = true;
     let release: (() => void) | undefined;
     const base = "demos/materials/0010-vigil/demo/";
     const load = (file: string) => {
@@ -358,9 +373,13 @@ function VigilCanvas({ pieceId, isImage, video, attempt, onStatus }: {
       if (attempt) url.searchParams.set("retry", String(attempt));
       return import(/* @vite-ignore */ url.href);
     };
+    const stopDrawing = () => {
+      events.abort();
+      if (frame) original?.cancelVideoFrameCallback(frame);
+    };
     const fail = () => {
       if (!alive) return;
-      cancelAnimationFrame(raf);
+      stopDrawing();
       onStatus("failed");
     };
     const contextLost = () => { release = undefined; fail(); };
@@ -372,19 +391,29 @@ function VigilCanvas({ pieceId, isImage, video, attempt, onStatus }: {
       current.width = piece.originalWidth;
       current.height = piece.originalHeight;
       release = () => r.releaseRenderer(current);
-      const still = isImage || matchMedia("(prefers-reduced-motion: reduce)").matches;
-      const paint = () => r.renderPiece(current, piece, still ? 0 : video.current?.currentTime ?? 0);
-      paint();
+      const paint = (time: number) => r.renderPiece(current, piece, time);
+      const paintCurrent = () => paint(original?.currentTime ?? 0);
+      paintCurrent();
       onStatus("ready");
-      const draw = () => {
-        paint();
-        raf = requestAnimationFrame(draw);
-      };
-      if (!still) raf = requestAnimationFrame(draw);
+      if (!original) return;
+      const { signal } = events;
+      original.addEventListener("seeked", paintCurrent, { signal });
+      original.addEventListener("loadeddata", paintCurrent, { signal });
+      if (original.requestVideoFrameCallback) {
+        const draw: VideoFrameRequestCallback = (_, { mediaTime }) => {
+          if (!original.paused) paint(mediaTime);
+          frame = original.requestVideoFrameCallback(draw);
+        };
+        frame = original.requestVideoFrameCallback(draw);
+      } else {
+        original.addEventListener("timeupdate", () => {
+          if (!original.paused) paintCurrent();
+        }, { signal });
+      }
     }).catch(fail);
     return () => {
       alive = false;
-      cancelAnimationFrame(raf);
+      stopDrawing();
       current.removeEventListener("webglcontextlost", contextLost);
       release?.();
     };
@@ -392,7 +421,6 @@ function VigilCanvas({ pieceId, isImage, video, attempt, onStatus }: {
   return <div className="detail-media"><canvas ref={canvas} /></div>;
 }
 
-/** 0010-vigil 的原作视频与 WebGL 复刻对照：复刻画面的时间跟随视频 currentTime。 */
 function VigilCompare({ item }: { item: L }) {
   const video = useRef<HTMLVideoElement>(null);
   const image = useRef<HTMLImageElement>(null);
@@ -403,18 +431,43 @@ function VigilCompare({ item }: { item: L }) {
   const isImage = /\.(?:jpe?g|png|webp|avif|gif)$/i.test(original);
   const source = useMemo(() => assetRuntime()?.resolve(original) ?? original, [original]);
   const [muted, setMuted] = useState(true);
+  const [paused, setPaused] = useState(() => matchMedia("(prefers-reduced-motion: reduce)").matches);
   const [renderAttempt, setRenderAttempt] = useState(0);
   const [imageAttempt, setImageAttempt] = useState(0);
-  const [originalStatus, setOriginalStatus] = useState<VigilStatus>("pending");
+  const [originalStatus, setOriginalStatus] = useState<VigilStatus | "slow">("pending");
   const [renderStatus, setRenderStatus] = useState<VigilStatus>("pending");
   const [buffering, setBuffering] = useState<"waiting" | "slow" | null>(null);
   const ready = originalStatus === "ready" && renderStatus === "ready";
   const failed = originalStatus === "failed" || renderStatus === "failed";
+  function pause(current: HTMLVideoElement) {
+    const assets = assetRuntime();
+    if (assets) assets.pause(current);
+    else current.pause();
+  }
+  function play(current: HTMLVideoElement) {
+    setPaused(false);
+    current.play().catch(() => {
+      if (!current.paused) return;
+      pause(current);
+      setPaused(true);
+    });
+  }
+  const autoPlay = useEffectEvent((current: HTMLVideoElement) => {
+    if (!paused) play(current);
+  });
   useEffect(() => {
     const current = video.current;
-    if (ready && current) current.play().catch(() => {});
-    return () => current?.pause();
+    if (!ready || !current) return;
+    autoPlay(current);
+    return () => pause(current);
   }, [ready]);
+  useEffect(() => {
+    if (isImage || originalStatus !== "pending") return;
+    const timer = window.setTimeout(() => {
+      setOriginalStatus(status => status === "pending" ? "slow" : status);
+    }, 30000);
+    return () => window.clearTimeout(timer);
+  }, [isImage, originalStatus]);
   useEffect(() => {
     if (buffering !== "waiting") return;
     const timer = window.setTimeout(() => setBuffering("slow"), 12000);
@@ -441,7 +494,7 @@ function VigilCompare({ item }: { item: L }) {
       setRenderStatus("pending");
       setRenderAttempt(Date.now());
     }
-    if (originalStatus === "failed") {
+    if (originalStatus === "failed" || originalStatus === "slow") {
       clearBuffering();
       window.clearTimeout(metadataTimer.current);
       setOriginalStatus("pending");
@@ -457,7 +510,7 @@ function VigilCompare({ item }: { item: L }) {
     }
   }
   function videoMetadata(current: HTMLVideoElement, waitForFrame = false) {
-    if (originalStatus !== "pending" || current.error || current.readyState < HTMLMediaElement.HAVE_METADATA) return;
+    if ((originalStatus !== "pending" && originalStatus !== "slow") || current.error || current.readyState < HTMLMediaElement.HAVE_METADATA) return;
     if (current.networkState === HTMLMediaElement.NETWORK_IDLE) {
       window.clearTimeout(metadataTimer.current);
       setOriginalStatus("ready");
@@ -485,8 +538,13 @@ function VigilCompare({ item }: { item: L }) {
   }
   return (
     <div className="vigil-compare">
-      {!isImage && item.compare.sound ? <div className="vigil-sound">
-        <Button variant="secondary" size="sm"  aria-label={muted ? "打开原作声音" : "静音"} onClick={() => setMuted(!muted)}>{muted ? <VolumeX /> : <Volume2 />}</Button>
+      {!isImage ? <div className="vigil-sound" style={{ gap: "var(--space-2)" }}>
+        <Button variant="secondary" size="sm" disabled={!ready} aria-label={paused ? "播放原作与复刻" : "暂停原作与复刻"} onClick={() => {
+          const current = video.current!;
+          if (paused) play(current);
+          else { pause(current); setPaused(true); }
+        }}>{paused ? <Play aria-hidden="true" /> : <Pause aria-hidden="true" />}</Button>
+        {item.compare.sound ? <Button variant="secondary" size="sm"  aria-label={muted ? "打开原作声音" : "静音"} onClick={() => setMuted(!muted)}>{muted ? <VolumeX /> : <Volume2 />}</Button> : null}
       </div> : null}
       <div className="vigil-pair">
         <figure>
@@ -527,7 +585,7 @@ function VigilCompare({ item }: { item: L }) {
           message={originalStatus === "failed" ? (isImage ? "原作图片未能载入" : "原作视频未能载入") : renderStatus === "failed" ? "WebGL 复刻未能载入" : "正在准备原作视频与复刻"}
           pending={!failed}
           progress={(Number(originalStatus === "ready") + Number(renderStatus === "ready")) / 2}
-          onRetry={failed ? retry : undefined}
+          onRetry={failed || originalStatus === "slow" ? retry : undefined}
         /> : null}
       </div>
     </div>

@@ -77,6 +77,14 @@ export function watchFrame(frame, src, { expectsUi = false, hostManaged = false,
     const root = doc.documentElement;
     const ownUi = root?.getAttribute('data-atlas-load-ui');
     const win = doc.defaultView;
+    if (!win?.CaseLoading && (loaded || ownUi === 'native')) {
+      const scripts = doc.querySelectorAll('script[type="application/x-case-script"]');
+      if (loaded && Array.from(scripts).some(script => !script.dataset.executed)) {
+        settle('failed');
+        return;
+      }
+      if (ownUi === 'native' && (scripts.length || doc.readyState === 'loading')) return;
+    }
     if (hostManaged && ownUi === 'native') {
       onNative?.();
       settle('ready');

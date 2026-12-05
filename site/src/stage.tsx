@@ -223,7 +223,9 @@ function waitVisible(doc: Document, selector: string, alive: () => boolean): Pro
   });
 }
 
-async function prepare(win: Window, doc: Document, focus: Focus, alive: () => boolean) {
+type CaseWindow = Window & { CaseLoading?: { ready: Promise<unknown>; state: string } };
+
+async function prepare(win: CaseWindow, doc: Document, focus: Focus, alive: () => boolean) {
   for (const step of focus.prepare ?? []) {
     if (!alive()) return;
     if (step.maxWidth != null && win.innerWidth > step.maxWidth) continue;
@@ -237,7 +239,11 @@ async function prepare(win: Window, doc: Document, focus: Focus, alive: () => bo
     if (step.video) {
       const v = doc.querySelector<HTMLVideoElement>(step.video);
       if (v && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
-        while (alive() && (v.readyState < 2 || v.seeking)) await new Promise(r => setTimeout(r, 100));
+        const deadline = performance.now() + 5000;
+        while (alive() && (v.readyState < HTMLMediaElement.HAVE_CURRENT_DATA || v.seeking)) {
+          if (v.error || v.networkState === HTMLMediaElement.NETWORK_NO_SOURCE || win.CaseLoading?.state === "continued" || performance.now() >= deadline) break;
+          await new Promise(r => setTimeout(r, 100));
+        }
       }
     }
     if (step.click) doc.querySelector<HTMLElement>(step.click)?.click();
@@ -289,7 +295,7 @@ export function useLocator(focus: Focus | null, viewport: Viewport) {
     const id = ++run.current;
     const alive = () => run.current === id && iframe.isConnected;
     setBox(null);
-    const win = iframe.contentWindow as (Window & { CaseLoading?: { ready: Promise<unknown> } }) | null;
+    const win = iframe.contentWindow as CaseWindow | null;
     const doc = iframe.contentDocument;
     if (!win || !doc) return;
     const canRestoreDesktop = !desktopFallback && viewport !== "mobile" && focus.phase !== "loading";

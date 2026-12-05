@@ -54,6 +54,7 @@
    let metadataTimer;
    const frameEvents=['loadeddata','canplay','seeked'];
    const metadataEvents=['loadedmetadata','suspend'];
+   const sources=[...video.querySelectorAll(':scope > source')];
    const ready=()=>{clean();yes();};
    const frame=()=>{if(video.readyState>=HAVE_CURRENT_DATA&&!video.seeking&&!video.error)ready();};
    const metadata=()=>{
@@ -64,17 +65,20 @@
     },2500);
    };
    const fail=()=>{clean();no(new Error('视频首帧未能载入'));};
+   const sourceError=event=>{if(event.currentTarget===sources.at(-1)&&!assetRuntime()?.state?.(video)?.switching)fail();};
    const clean=()=>{
     clearTimeout(timer);
     clearTimeout(metadataTimer);
     for(const event of frameEvents)video.removeEventListener(event,frame);
     for(const event of metadataEvents)video.removeEventListener(event,metadata);
     video.removeEventListener('error',fail);
+    for(const source of sources)source.removeEventListener('error',sourceError);
    };
    const timer=setTimeout(fail,55000);
    for(const event of frameEvents)video.addEventListener(event,frame);
    for(const event of metadataEvents)video.addEventListener(event,metadata);
    video.addEventListener('error',fail,{once:true});
+   for(const source of sources)source.addEventListener('error',sourceError);
    video.preload='auto';
    if(reload||video.networkState===NETWORK_EMPTY)video.load();
    if(video.readyState>=HAVE_CURRENT_DATA)frame();
@@ -159,7 +163,7 @@
   report('pending');
   clearTimeout(panelTimer);
   if(!hostManaged&&panel.hidden)panelTimer=setTimeout(()=>{panel.hidden=false;if(native)retry.hidden=false;},native?8000:150);
-  try{await timeout(assetRuntime()?.ready||Promise.resolve());await timeout(window.AtlasAssetCache?.ready||Promise.resolve(),8500);if(refresh)await assetRuntime()?.retry?.(document,true);await assetRuntime()?.prepare?.(document);}catch{}
+  try{await timeout(assetRuntime()?.ready||Promise.resolve());if(refresh)await assetRuntime()?.retry?.(document,true);await assetRuntime()?.prepare?.(document);}catch{}
   if(attemptId!==activeAttempt)return;
   const roots=[...document.querySelectorAll(config.roots)],hash=document.querySelector(location.hash&&/^#[\w-]+$/.test(location.hash)?location.hash:'__no_target__');if(hash&&hash.matches('section,.world'))roots.push(hash);
   const jobs=roots.flatMap(root=>collect(root,{fonts:true,video:false,includeHidden:root===hash||id==='arknights-world'&&root.id==='index'||id==='zelda-world'&&root.matches('.world')}));if(hash)jobs.push(...extraJobs(hash));(config.images||[]).forEach(url=>jobs.push({key:'image:'+url,run:()=>image(url)}));
