@@ -4,17 +4,39 @@ const mediaQuery=matchMedia('(prefers-reduced-motion: reduce)');
 function motionReduced(){return motionOverride||mediaQuery.matches;}
 const bgm=document.querySelector('#bgm'),sound=document.querySelector('#sound'),voiceAudio=document.querySelector('#voice-audio'),voiceButton=document.querySelector('#voice'),status=document.querySelector('#audio-status'),video=document.querySelector('#home-video'),motion=document.querySelector('#motion');
 let paused=motionReduced(),homeVisible=false,audioFade=null,audioFadeResolve=null;
-function motionState(){if(paused||document.hidden||!homeVisible)video.pause();else video.play().catch(()=>{status.textContent='点击播放画面以启动静音PV'});motion.textContent=paused?'▷ 播放动态':'Ⅱ 暂停动态';motion.setAttribute('aria-pressed',String(paused));}
+function motionState(){if(paused||document.hidden||!homeVisible)video.pause();else video.play().catch(()=>{if(!document.hidden&&!resumeBlocked)status.textContent='点击播放画面以启动静音PV'});motion.textContent=paused?'▷ 播放动态':'Ⅱ 暂停动态';motion.setAttribute('aria-pressed',String(paused));}
 function cancelBgmFade(){if(audioFade!==null)cancelAnimationFrame(audioFade);audioFade=null;if(audioFadeResolve){audioFadeResolve(false);audioFadeResolve=null;}}
 function fadeBgm(to,duration){cancelBgmFade();const from=bgm.volume,start=performance.now();bgm.dataset.fade=to?'in':'out';bgm.dataset.fadeDuration=String(duration);return new Promise(resolve=>{audioFadeResolve=resolve;function step(now){const p=Math.max(0,Math.min((now-start)/duration,1));bgm.volume=Math.max(0,Math.min(from+(to-from)*p,1));bgm.dataset.volume=bgm.volume.toFixed(3);bgm.dataset.fadeProgress=p.toFixed(3);if(p<1)audioFade=requestAnimationFrame(step);else{audioFade=null;audioFadeResolve=null;bgm.dataset.fade='idle';resolve(true);}}audioFade=requestAnimationFrame(step);});}
-let audioDesired=false,audioSerial=0;
-sound.addEventListener('click',async()=>{const serial=++audioSerial;audioDesired=!audioDesired;if(!audioDesired){sound.setAttribute('aria-pressed','false');sound.setAttribute('aria-label','播放官网背景音乐');status.textContent='SOUND OFF';await fadeBgm(0,300);if(serial===audioSerial&&!audioDesired)bgm.pause();return;}try{if(bgm.paused)bgm.volume=0;await bgm.play();if(serial!==audioSerial)return;sound.setAttribute('aria-pressed','true');sound.setAttribute('aria-label','关闭官网背景音乐');status.textContent='原站 BGM · 未见公开曲名';fadeBgm(1,600);}catch{audioDesired=false;status.textContent='BGM 播放失败，请再次点击';sound.setAttribute('aria-pressed','false');}});
+let audioDesired=false,audioSerial=0,pausedByVisibility=false,resumeBlocked=false;
+async function startBgm(fromVisibility=false){
+  const serial=++audioSerial;
+  resumeBlocked=false;
+  try{
+    if(bgm.paused)bgm.volume=0;
+    await bgm.play();
+    if(serial!==audioSerial)return;
+    bgmState();status.textContent='原站 BGM · 未见公开曲名';fadeBgm(1,600);
+  }catch{
+    if(serial!==audioSerial)return;
+    resumeBlocked=true;
+    status.textContent=fromVisibility?'点击声音按钮恢复音频':'BGM 播放失败，请再次点击';
+    bgmState();
+  }
+}
+sound.addEventListener('click',async()=>{
+  if(!audioDesired||resumeBlocked){audioDesired=true;startBgm();return;}
+  const serial=++audioSerial;
+  audioDesired=false;
+  sound.setAttribute('aria-pressed','false');sound.setAttribute('aria-label','播放官网背景音乐');status.textContent='SOUND OFF';
+  await fadeBgm(0,300);
+  if(serial===audioSerial&&!audioDesired)bgm.pause();
+});
 function bgmState(){const playing=!bgm.paused&&!bgm.ended;sound.setAttribute('aria-pressed',String(playing));sound.setAttribute('aria-label',playing?'关闭官网背景音乐':'播放官网背景音乐');}
 ['play','pause','ended'].forEach(e=>bgm.addEventListener(e,bgmState));bgmState();
 
 const operators=[{cn:'凯尔希',en:"KAL'TSIT",art:'kaltsit',actor:'日笠阳子',voice:'kaltsit-voice.wav',bio:'罗德岛最高管理者之一，阿米娅的直接辅导者。罗德岛医疗部门的总负责人。作为罗德岛的老成员，凯尔希医生是在阿米娅背后最稳固的援护者。'},{cn:'阿米娅',en:'AMIYA',art:'amiya',actor:'黑泽朋世',voice:'amiya-voice.mp3',bio:'罗德岛公开的领袖，在组织与伙伴们的帮助下，努力为感染者寻求新的道路。此处为档案的简短学习摘要。'},{cn:'陈',en:"CH'EN",art:'chen',actor:'石上静香',voice:'chen-voice.mp3',bio:'龙门近卫局特别督察组的精英干员，以严谨的态度与出众的作战能力守护龙门。此处为角色背景的简短学习摘要。'}];let selected=0,elite=1;const choices=[...document.querySelectorAll('[data-operator]')],elites=[...document.querySelectorAll('[data-elite]')];
 function renderOperator(){voiceAudio.pause();let o=operators[selected];document.querySelector('#name-en').textContent=o.en;document.querySelector('#outline-name').textContent=o.en;document.querySelector('#name-cn').textContent=o.cn;document.querySelector('#actor').textContent=o.actor;document.querySelector('#bio').textContent=o.bio;document.querySelector('#ghost-art').src='assets/'+o.art+'.png';const fig=document.querySelector('#operator-art');fig.src='assets/'+o.art+(elite===2?'-e2':'')+'.png';fig.alt=o.cn+'精英'+elite+'立绘';const f=selected===0?(elite===1?[.5078125,.2734375,-.390625,-.05859375,1.3]:[.52734375,.66015625,-.4375,-.369140625,1.3]):selected===1?(elite===1?[.4921875,.421875,-.3671875,-.203125,1.3]:[.5078125,.498046875,-.408203125,-.30859375,1.5]):(elite===1?[.6875,.154296875,-.3671875,-.10546875,1.3]:[.5078125,.498046875,-.408203125,-.30859375,1.5]);fig.style.transformOrigin=(f[0]*100)+'% '+(f[1]*100)+'%';fig.style.transform='translate('+(f[2]*100)+'%,'+(f[3]*100)+'%) scale('+f[4]+')';choices.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===selected)));elites.forEach(b=>b.setAttribute('aria-pressed',String(Number(b.dataset.elite)===elite)));voiceButton.disabled=!o.voice;voiceButton.setAttribute('aria-label',o.voice?'播放'+o.cn+'官方日语语音':o.cn+'语音未单独下载');voiceButton.textContent='▷';operatorEntrance();}
-choices.forEach((b,i)=>{b.addEventListener('click',()=>{selected=i;renderOperator()});b.addEventListener('keydown',e=>{if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();selected=(selected+(e.key==='ArrowRight'?1:2))%3;renderOperator();choices[selected].focus()}})});elites.forEach(b=>b.addEventListener('click',()=>{elite=Number(b.dataset.elite);renderOperator()}));voiceButton.addEventListener('click',async()=>{if(!voiceAudio.paused){voiceAudio.pause();voiceButton.textContent='▷';return}let o=operators[selected];if(!o.voice)return;voiceAudio.src='assets/'+o.voice;try{await voiceAudio.play();voiceButton.textContent='Ⅱ';status.textContent=o.cn+' / 官网日语角色语音（非 BGM）'}catch{status.textContent='角色语音播放失败，请重新点击'}});function voiceState(){const o=operators[selected],playing=!voiceAudio.paused&&!voiceAudio.ended;voiceButton.textContent=playing?'Ⅱ':'▷';voiceButton.setAttribute('aria-label',o.voice?(playing?'暂停':'播放')+o.cn+'官方日语语音':o.cn+'语音未单独下载');}['play','pause','ended'].forEach(e=>voiceAudio.addEventListener(e,voiceState));
+choices.forEach((b,i)=>{b.addEventListener('click',()=>{selected=i;renderOperator()});b.addEventListener('keydown',e=>{if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();selected=(selected+(e.key==='ArrowRight'?1:2))%3;renderOperator();choices[selected].focus()}})});elites.forEach(b=>b.addEventListener('click',()=>{elite=Number(b.dataset.elite);renderOperator()}));voiceButton.addEventListener('click',async()=>{if(!voiceAudio.paused){voiceAudio.pause();voiceButton.textContent='▷';return}let o=operators[selected];if(!o.voice)return;voiceAudio.src='assets/'+o.voice;try{await voiceAudio.play();if(document.hidden)return;voiceButton.textContent='Ⅱ';status.textContent=o.cn+' / 官网日语角色语音（非 BGM）'}catch{if(!document.hidden)status.textContent='角色语音播放失败，请重新点击'}});function voiceState(){const o=operators[selected],playing=!voiceAudio.paused&&!voiceAudio.ended;voiceButton.textContent=playing?'Ⅱ':'▷';voiceButton.setAttribute('aria-label',o.voice?(playing?'暂停':'播放')+o.cn+'官方日语语音':o.cn+'语音未单独下载');}['play','pause','ended'].forEach(e=>voiceAudio.addEventListener(e,voiceState));
 
 let operatorAnimations=[];
 function operatorEntrance(){operatorAnimations.forEach(a=>a.cancel());if(motionReduced())return;const elements=[document.querySelector('.operator-sprite'),...document.querySelectorAll('.profile>.section-label,.operator-name,.voice,.bio,.operators')];operatorAnimations=elements.map((el,i)=>el.animate([{transform:'translateY(28px)',opacity:0},{transform:'translateY(0)',opacity:1}],{duration:500,delay:i*200,easing:'cubic-bezier(.22,1,.36,1)',fill:'backwards'}));}
@@ -49,7 +71,17 @@ window.addEventListener('resize',()=>{particleField.resize();if(chapterState.act
 const newsItems=[['公告','2026 // 10 / 07','[明日方舟]10月09日06:00版本更新停机维护公告','6242'],['活动','2026 // 10 / 03','[活动预告]SideStory「昨日海」限时活动即将开启','5101'],['公告','2026 // 09 / 29','[明日方舟]09月29日16:00闪断更新公告','8577']];document.querySelectorAll('[data-news]').forEach(button=>button.addEventListener('click',()=>renderNews(button.dataset.news)));
 function renderNews(category){document.querySelectorAll('[data-news]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.news===category)));const items=category==='最新'?newsItems:newsItems.filter(n=>n[0]===category);document.querySelector('#news-list').innerHTML=items.length?items.map(([cat,date,title,id])=>'<a href="https://ak.hypergryph.com/news/'+id+'" target="_blank" rel="noopener"><b>'+cat+'</b><small>'+date+'</small>'+title+'</a>').join(''):'<a href="https://ak.hypergryph.com/news" target="_blank" rel="noopener">查看官方新闻目录 ↗︎</a>';}
 renderNews('最新');motion.addEventListener('click',()=>{paused=!paused;motionState();particleField.setPaused(paused);});
-mediaQuery.addEventListener('change',()=>{if(motionReduced()){paused=true;operatorAnimations.forEach(a=>a.cancel());worldAnimations.forEach(a=>a.cancel());}particleField.setPaused(paused);motionState();});document.addEventListener('visibilitychange',()=>{if(document.hidden){cancelBgmFade();audioDesired=false;audioSerial++;bgm.pause();voiceAudio.pause();status.textContent='页面离开前台 · 音频已暂停';}particleField.setActive(chapterState.active===3);motionState();});
+mediaQuery.addEventListener('change',()=>{if(motionReduced()){paused=true;operatorAnimations.forEach(a=>a.cancel());worldAnimations.forEach(a=>a.cancel());}particleField.setPaused(paused);motionState();});
+document.addEventListener('visibilitychange',()=>{
+  if(document.hidden){
+    pausedByVisibility=audioDesired;audioSerial++;cancelBgmFade();bgm.pause();voiceAudio.pause();
+    status.textContent='页面离开前台 · 音频已暂停';
+  }else if(pausedByVisibility){
+    pausedByVisibility=false;
+    if(audioDesired)startBgm(true);
+  }
+  particleField.setActive(chapterState.active===3);motionState();
+});
 renderOperator();
 async function boot(){const initial=chapters.findIndex(s=>s.id===location.hash.slice(1));chapterState.target=initial>=0?initial:0;reportState();const loader=document.querySelector('#entry-loader'),bar=document.querySelector('#loading-bar'),percent=document.querySelector('#loading-percent');let loaded=0,progress=window.CaseLoading?100:0,target=window.CaseLoading?100:0,start=window.CaseLoading?.startedAt||performance.now();const sources=['assets/background.jpg','assets/bg2.png','assets/common_mask.png','assets/home-poster.jpg','assets/rhodes-island.png'];const tasks=window.CaseLoading?[window.CaseLoading.ready]:sources.map(src=>new Promise(resolve=>{let image=window.AtlasAssets?window.AtlasAssets.attach(new Image):new Image;image.onload=image.onerror=()=>{loaded++;target=loaded/sources.length*100;resolve();};if(window.AtlasAssets)window.AtlasAssets.attach(image,src);else image.src=src;}));function draw(now){progress+=(target-progress)*.13;const value=Math.floor(progress);bar.style.width=value+'%';percent.textContent=value;if(value<99)requestAnimationFrame(draw);}requestAnimationFrame(draw);await Promise.all(tasks);await new Promise(resolve=>setTimeout(resolve,Math.max(0,1300-(performance.now()-start))));progress=target=100;bar.style.width='100%';percent.textContent='100';await new Promise(resolve=>setTimeout(resolve,300));chapterState.booted=true;stableChapter(chapterState.target);loader.setAttribute('aria-hidden','true');particleField.setPaused(paused);document.body.dataset.loaded='true';}
 boot();

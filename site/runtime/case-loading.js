@@ -29,155 +29,407 @@
  // A first hover can immediately enter Work or Codex; decode every mode before that opening.
  if(id==='chatgpt-platform')config.images=[...new Set([...config.images,...config.sections['#showcase']])];
  if(id==='blue-archive'&&location.pathname.endsWith('/character.html'))config={roots:'header,#characters',images:['assets/shiroko.png','assets/school-abydos-card.png','assets/character-background.png','assets/character-background-mobile.png','assets/student-card.png'],sections:{'#characters':['assets/hoshino.png','assets/serika.png','assets/nonomi.png']}};
- const startedAt=performance.now(),html=document.documentElement,cache=new Map(),scriptBodies=new Map();
+
+ const startedAt=performance.now(),html=document.documentElement,cache=new Map();
  const isHosted=Boolean(window.frameElement?.hasAttribute('data-atlas-host'));
  const hostManaged=isHosted&&!config.native;
  if(config.native)html.dataset.atlasLoadUi='native';
  else if(hostManaged)html.dataset.atlasLoadUi='host';
  html.dataset.caseLoading='pending';html.dataset.caseId=id;
+ const runtime=import(new URL('embed-loading.js',document.currentScript.src));
  let resolveReady;const ready=new Promise(resolve=>resolveReady=resolve);
  const api=window.CaseLoading={id,startedAt,ready,prepare,config,state:'pending',completed:0,total:0,failures:[]};
  const assetRuntime=()=>window.AtlasAssets||window.AssetRuntime||window.CaseAssets;
  const resolve=url=>assetRuntime()?.resolve?.(url)||url;
  const reduced=()=>matchMedia('(prefers-reduced-motion: reduce)').matches||new URLSearchParams(location.search).get('motion')==='reduce';
- let panel,label,count,bar,retry,proceed,native,activeAttempt=0,started=false,hint,hintTimer,panelTimer,waitingToStart=false,scriptFailed=false;
- const deferred=()=>{let complete;return {promise:new Promise(resolve=>complete=resolve),complete:value=>complete(value)};};let scriptWait=deferred();
- const autoplay=[];
- function timeout(promise,ms=60000){return new Promise((yes,no)=>{const timer=setTimeout(()=>no(new Error('等待资源超时')),ms);Promise.resolve(promise).then(value=>{clearTimeout(timer);yes(value);},error=>{clearTimeout(timer);no(error);});});}
- function fetchAsset(url){return assetRuntime()?.fetch?.(url)||fetch(resolve(url));}
- function image(url){const load=actual=>new Promise((yes,no)=>{const img=new Image;img.onload=()=>img.decode?img.decode().then(yes,no):yes();img.onerror=()=>no(new Error('图片未能载入'));img.src=actual;if(img.complete&&img.naturalWidth)img.onload();});return assetRuntime()?.load?assetRuntime().load(url,load):load(resolve(url));}
- function firstFrame(video,refresh=false){
-  const {HAVE_METADATA,HAVE_CURRENT_DATA,NETWORK_EMPTY,NETWORK_IDLE,NETWORK_NO_SOURCE}=HTMLMediaElement;
-  const reload=video.error||video.networkState===NETWORK_NO_SOURCE||(refresh&&video.readyState<HAVE_CURRENT_DATA);
-  if(!reload&&video.readyState>=HAVE_CURRENT_DATA&&!video.seeking)return Promise.resolve();
-  return new Promise((yes,no)=>{
-   let metadataTimer;
-   const frameEvents=['loadeddata','canplay','seeked'];
-   const metadataEvents=['loadedmetadata','suspend'];
-   const sources=[...video.querySelectorAll(':scope > source')];
-   const ready=()=>{clean();yes();};
-   const frame=()=>{if(video.readyState>=HAVE_CURRENT_DATA&&!video.seeking&&!video.error)ready();};
-   const metadata=()=>{
-    if(video.readyState<HAVE_METADATA||video.error)return;
-    if(video.networkState===NETWORK_IDLE){ready();return;}
-    if(video.readyState===HAVE_METADATA&&metadataTimer===undefined)metadataTimer=setTimeout(()=>{
-     if(video.readyState===HAVE_METADATA&&!video.error)ready();
-    },2500);
-   };
-   const fail=()=>{clean();no(new Error('视频首帧未能载入'));};
-   const sourceError=event=>{if(event.currentTarget===sources.at(-1)&&!assetRuntime()?.state?.(video)?.switching)fail();};
-   const clean=()=>{
-    clearTimeout(timer);
-    clearTimeout(metadataTimer);
-    for(const event of frameEvents)video.removeEventListener(event,frame);
-    for(const event of metadataEvents)video.removeEventListener(event,metadata);
-    video.removeEventListener('error',fail);
-    for(const source of sources)source.removeEventListener('error',sourceError);
-   };
-   const timer=setTimeout(fail,55000);
-   for(const event of frameEvents)video.addEventListener(event,frame);
-   for(const event of metadataEvents)video.addEventListener(event,metadata);
-   video.addEventListener('error',fail,{once:true});
-   for(const source of sources)source.addEventListener('error',sourceError);
-   video.preload='auto';
-   if(reload||video.networkState===NETWORK_EMPTY)video.load();
-   if(video.readyState>=HAVE_CURRENT_DATA)frame();
-   else metadata();
+ const autoplay=[],sectionFailures=new WeakMap(),lifetime=new AbortController();
+ let panel,label,count,bar,retry,proceed,native,activeAttempt,started=false,hint,hintTimer,panelTimer,loading;
+ const live=context=>context===activeAttempt&&!context.signal.aborted;
+ function fetchAsset(url,options){return assetRuntime()?.fetch?.(url,options)||fetch(resolve(url),options);}
+ async function readAsset(url,signal,bypass,read){
+  return loading.withDeadline(signal,60000,async deadline=>{
+   const response=await fetchAsset(url,{signal:deadline,cache:bypass?'reload':'default'});
+   if(!response.ok)throw new Error('资源未能载入');
+   return read(response);
+  });
+ }
+ function decodeImage(url,signal){
+  return new Promise((resolve,reject)=>{
+   if(signal.aborted)return reject(signal.reason);
+   const img=new Image;
+   const abort=()=>{img.removeAttribute('src');reject(signal.reason);};
+   signal.addEventListener('abort',abort,{once:true});
+   img.src=url;
+   img.decode().then(resolve,cause=>reject(Object.assign(new Error('图片未能载入',{cause}),{reason:'decode'})))
+     .finally(()=>signal.removeEventListener('abort',abort));
+  });
+ }
+ async function image(url,signal,bypass){
+  const failedUrls=new Set();
+  const load=actual=>loading.withDeadline(signal,60000,async deadline=>{
+   let blobUrl;
+   try{
+    if(bypass){
+     const response=await fetch(actual,{signal:deadline,cache:'reload'});
+     if(!response.ok)throw new Error('图片未能载入');
+     blobUrl=URL.createObjectURL(await response.blob());
+    }
+    await decodeImage(blobUrl||actual,deadline);
+   }catch(error){
+    if(error.reason==='decode')failedUrls.add(new URL(actual,location.href).href);
+    throw error;
+   }finally{
+    if(blobUrl)URL.revokeObjectURL(blobUrl);
+   }
+  });
+  try{
+   const assets=assetRuntime();
+   if(assets?.load)await assets.load(url,load,location.href,signal);
+   else await load(resolve(url));
+  }catch(error){
+   if(failedUrls.size&&error.name!=='AbortError')throw Object.assign(new Error('图片未能载入',{cause:error}),{reason:'decode',urls:[...failedUrls]});
+   throw error;
+  }
+ }
+ function firstFrame(video,signal,refresh){
+  if(video.error||video.networkState===HTMLMediaElement.NETWORK_NO_SOURCE||refresh)loading.retryVideo(video);
+  video.preload='auto';
+  if(video.networkState===HTMLMediaElement.NETWORK_EMPTY&&!assetRuntime()?.state?.(video)?.switching)video.load();
+  return new Promise((ready,fail)=>{
+   const frame=loading.awaitMediaFirstFrame(video,{
+    autoplay:autoplay.includes(video)&&!reduced(),
+    signal,
+    hasSurface:()=>video.controls||Boolean(config.native),
+    onSurface:()=>queueMicrotask(()=>ready({presented})),
+   });
+   const presented=frame.then(()=>{ready();return true;},error=>{fail(error);return false;});
   });
  }
  function visible(el){const style=getComputedStyle(el);return style.display!=='none'&&el.getClientRects().length>0;}
  function urls(value){return [...String(value).matchAll(/url\(\s*["']?([^"')]+)["']?\s*\)/g)].map(m=>m[1]);}
- function collect(scope,{fonts=false,video=true,includeHidden=false,refresh=false}={}){
+ function collect(scope,{fonts=false,video=true,includeHidden=false}={}){
   const jobs=[];const add=(key,run)=>{if(!jobs.some(x=>x.key===key))jobs.push({key,run});};
   const nodes=[scope,...scope.querySelectorAll('*')];
   for(const node of nodes){
-   if(node instanceof HTMLImageElement){if(!includeHidden&&!visible(node))continue;node.loading='eager';node.fetchPriority=fonts?'high':'low';const src=node.currentSrc||node.src;if(src)add('image:'+src,()=>image(src));}
-   if(node instanceof HTMLVideoElement){if((includeHidden||visible(node))&&node.poster)add('image:'+node.poster,()=>image(node.poster));if(video&&(includeHidden||visible(node))&&(node.currentSrc||node.src||node.querySelector('source[src]')))add('video:'+(node.id||node.currentSrc||node.src),()=>firstFrame(node,refresh));}
+   if(node instanceof HTMLImageElement){if(!includeHidden&&!visible(node))continue;node.loading='eager';node.fetchPriority=fonts?'high':'low';const src=node.currentSrc||node.src;if(src)add('image:'+src,(signal,bypass)=>image(src,signal,bypass));}
+   if(node instanceof HTMLVideoElement){
+    if((includeHidden||visible(node))&&node.poster)add('image:'+node.poster,(signal,bypass)=>image(node.poster,signal,bypass));
+    if(video&&(includeHidden||visible(node))&&(node.currentSrc||node.src||node.querySelector('source[src]')))add('video:'+(node.id||node.currentSrc||node.src),(signal,_,refresh)=>firstFrame(node,signal,refresh));
+   }
    if(!includeHidden&&!visible(node))continue;
-   for(const pseudo of [null,'::before','::after']){const style=getComputedStyle(node,pseudo);for(const field of ['backgroundImage','maskImage','webkitMaskImage'])for(const src of urls(style[field]))if(!src.startsWith('data:'))add('image:'+src,()=>image(src));}
+   for(const pseudo of [null,'::before','::after']){const style=getComputedStyle(node,pseudo);for(const field of ['backgroundImage','maskImage','webkitMaskImage'])for(const src of urls(style[field]))if(!src.startsWith('data:'))add('image:'+src,(signal,bypass)=>image(src,signal,bypass));}
   }
   if(fonts&&document.fonts){const samples=[scope,...scope.querySelectorAll('h1,h2,button,nav,.verb,.section-indicator,.icon,[class*="logo"]')].filter(el=>includeHidden||visible(el)).slice(0,64);for(const el of samples){const s=getComputedStyle(el),font=s.fontStyle+' '+s.fontWeight+' '+s.fontSize+' '+s.fontFamily;add('font:'+font,()=>document.fonts.load(font,el.textContent?.trim().slice(0,64)||'Aa一'));}}
   return jobs;
  }
- function extraJobs(scope){const jobs=[];for(const [selector,assets] of Object.entries(config.sections||{}))if(scope.matches(selector)||scope.querySelector(selector))assets.forEach(url=>jobs.push({key:'image:'+url,run:()=>image(url)}));for(const [selector,assets] of Object.entries(config.files||{}))if(scope.matches(selector)||scope.querySelector(selector))assets.forEach(url=>jobs.push({key:'file:'+url,run:()=>fetchAsset(url).then(r=>{if(!r.ok)throw new Error('资源未能载入');return r.arrayBuffer();})}));return jobs;}
- async function runJobs(jobs,onProgress,refresh=false){let done=0;const total=jobs.length;onProgress?.(0,total);return Promise.all(jobs.map(async job=>{try{if(refresh)cache.delete(job.key);if(!cache.has(job.key))cache.set(job.key,timeout(job.run()));await cache.get(job.key);return {key:job.key,ok:true};}catch(error){cache.delete(job.key);return {key:job.key,ok:false,message:error.message};}finally{onProgress?.(++done,total);}}));}
- function rememberReady(results,scope=document){const urls=results.filter(item=>item.ok&&item.key.startsWith('image:')).map(item=>resolve(item.key.slice(6)));const videos=scope.matches?.('video')?[scope]:[...scope.querySelectorAll('video')];videos.filter(video=>video.readyState>=2&&video.currentSrc).forEach(video=>urls.push(video.currentSrc));if(assetRuntime()?.mode==='github')for(const [path,entry] of Object.entries(window.AtlasAssetSources?.assets||{}))if(path.startsWith('demos/cases/'+id+'/')&&/\.(woff2?|ttf|otf)$/i.test(path))urls.push(resolve(typeof entry==='string'?entry:entry.url));try{window.AtlasAssetCache?.remember?.([...new Set(urls)])?.catch(()=>{});}catch{}}
+ function extraJobs(scope){
+  const jobs=[];
+  for(const [selector,assets] of Object.entries(config.sections||{}))if(scope.matches(selector)||scope.querySelector(selector))assets.forEach(url=>jobs.push({key:'image:'+url,run:(signal,bypass)=>image(url,signal,bypass)}));
+  for(const [selector,assets] of Object.entries(config.files||{}))if(scope.matches(selector)||scope.querySelector(selector))assets.forEach(url=>jobs.push({key:'file:'+url,run:(signal,bypass)=>readAsset(url,signal,bypass,r=>r.arrayBuffer())}));
+  return jobs;
+ }
+ function uniqueJobs(jobs){return [...new Map(jobs.map(job=>[job.key,job])).values()];}
+ async function evictFailures(failures){
+  const urls=[...new Set(failures.flatMap(item=>item.error?.urls||[]))];
+  if(urls.length)await window.AtlasAssetCache?.evict?.(urls);
+ }
+ function runJobs(jobs,signal,onProgress,failures=[]){
+  let done=0;
+  const failed=new Map(failures.map(item=>[item.key,item]));
+  const total=jobs.length;
+  onProgress?.(0,total);
+  return jobs.map(async ({key,run})=>{
+   let entry=cache.get(key);
+   const refresh=failed.has(key);
+   if(refresh||!entry||(!entry.ready&&entry.signal.aborted)){
+    const bypass=failed.get(key)?.error?.reason==='decode';
+    entry={signal,promise:Promise.resolve().then(()=>{
+     if(signal.aborted)throw signal.reason;
+     return run(signal,bypass,refresh);
+    })};
+    cache.set(key,entry);
+   }
+   try{
+    const value=await entry.promise;
+    if(!entry.signal.aborted&&!value?.presented)entry.ready=true;
+    return {key,ok:true,value};
+   }catch(error){
+    if(cache.get(key)===entry)cache.delete(key);
+    return {key,ok:false,error};
+   }finally{
+    if(!signal.aborted)onProgress?.(++done,total);
+   }
+  });
+ }
+ function rememberReady(results){
+  const urls=results.filter(item=>item.ok&&item.key.startsWith('image:')).map(item=>resolve(item.key.slice(6)));
+  if(assetRuntime()?.mode==='github')for(const [path,entry] of Object.entries(window.AtlasAssetSources?.assets||{}))if(path.startsWith('demos/cases/'+id+'/')&&/\.(woff2?|ttf|otf)$/i.test(path))urls.push(resolve(typeof entry==='string'?entry:entry.url));
+  window.AtlasAssetCache?.remember?.([...new Set(urls)]);
+ }
  function showHint(message,failed=false,again){if(!hint){hint=document.createElement('div');hint.className='case-load-hint';hint.setAttribute('role','status');document.body.append(hint);}clearTimeout(hintTimer);hint.hidden=false;hint.textContent=message;if(again){const b=document.createElement('button');b.textContent='重试';b.onclick=again;hint.append(b);}if(failed)hintTimer=setTimeout(()=>hint.hidden=true,8000);}
- async function prepare(scope,options={}){if(typeof scope==='string')scope=document.querySelector(scope);if(!scope)return [];try{if(options.retry)await assetRuntime()?.retry?.(scope);await assetRuntime()?.prepare?.(scope);}catch{}const jobs=[...collect(scope,{video:options.video!==false,includeHidden:true,refresh:Boolean(options.retry)}),...extraJobs(scope)];const loading=setTimeout(()=>{if(options.hint)showHint('正在载入下一章节的素材…');},250);const result=await runJobs(jobs,null,options.retry);rememberReady(result,scope);clearTimeout(loading);const failures=result.filter(r=>!r.ok);if(options.hint){if(failures.length)showHint('部分素材未载入，可继续浏览或重试。',true,()=>prepare(scope,{...options,retry:true}));else if(hint)hint.hidden=true;}scope.dataset.assetsReady=failures.length?'partial':'ready';return result;}
- function makePanel(){native=config.native&&document.querySelector(config.native);if(native)native.hidden=false;panel=document.createElement('div');panel.id='case-resource-loader';panel.hidden=true;if(native)panel.className='case-load-native';panel.setAttribute('role','status');panel.setAttribute('aria-live','polite');panel.innerHTML='<div class="case-load-panel"><p class="case-load-label"></p><div class="case-load-track" aria-hidden="true"><i></i></div><p class="case-load-count"></p><div class="case-load-actions"><button class="case-load-retry" hidden>重试</button><button class="case-load-continue">继续浏览</button></div></div>';document.body.append(panel);label=panel.querySelector('.case-load-label');count=panel.querySelector('.case-load-count');bar=panel.querySelector('i');retry=panel.querySelector('.case-load-retry');proceed=panel.querySelector('.case-load-continue');retry.onclick=()=>attempt(true);proceed.onclick=()=>start(true);if(native?.id==='entry-gate')native.inert=true;
+ async function prepare(scope,options={}){
+  if(typeof scope==='string')scope=document.querySelector(scope);
+  if(!scope)return [];
+  loading??=await runtime;
+  const signal=lifetime.signal;
+  const failures=options.retry?sectionFailures.get(scope)||[]:[];
+  if(options.retry)await evictFailures(failures);
+  if(signal.aborted)return [];
+  assetRuntime()?.prepare?.(scope);
+  const jobs=uniqueJobs([...collect(scope,{video:options.video!==false,includeHidden:true}),...extraJobs(scope)]);
+  const timer=setTimeout(()=>{if(options.hint&&!signal.aborted)showHint('正在载入下一章节的素材…');},250);
+  const result=await Promise.all(runJobs(jobs,signal,null,failures));
+  clearTimeout(timer);
+  if(signal.aborted)return [];
+  if(options.retry)assetRuntime()?.retry?.(scope);
+  rememberReady(result);
+  const failed=result.filter(r=>!r.ok);
+  sectionFailures.set(scope,failed);
+  if(options.hint){if(failed.length)showHint('部分素材未载入，可继续浏览或重试。',true,()=>prepare(scope,{...options,retry:true}));else if(hint)hint.hidden=true;}
+  scope.dataset.assetsReady=failed.length?'partial':'ready';
+  return result;
+ }
+ function makePanel(){native=config.native&&document.querySelector(config.native);if(native)native.hidden=false;panel=document.createElement('div');panel.id='case-resource-loader';panel.hidden=true;if(native)panel.className='case-load-native';panel.setAttribute('role','status');panel.setAttribute('aria-live','polite');panel.innerHTML='<div class="case-load-panel"><p class="case-load-label"></p><div class="case-load-track" aria-hidden="true"><i></i></div><p class="case-load-count"></p><div class="case-load-actions"><button class="case-load-retry" hidden>重试</button><button class="case-load-continue">继续浏览</button></div></div>';document.body.append(panel);label=panel.querySelector('.case-load-label');count=panel.querySelector('.case-load-count');bar=panel.querySelector('i');retry=panel.querySelector('.case-load-retry');proceed=panel.querySelector('.case-load-continue');retry.onclick=()=>activeAttempt?.scriptError?location.reload():attempt({refresh:true});proceed.onclick=()=>continueBrowsing(activeAttempt);if(native?.id==='entry-gate')native.inert=true;
   const bodyStyle=getComputedStyle(document.body),rootStyle=getComputedStyle(html),solid=color=>color&&color!=='transparent'&&color!=='rgba(0, 0, 0, 0)';const palette={'persona-kinetic':['#d40012','#fff'],'genshin-world':['#142e45','#fff'],'blue-archive':['#e4f5ff','#17324f']};const colors=palette[id]||[solid(bodyStyle.backgroundColor)?bodyStyle.backgroundColor:solid(rootStyle.backgroundColor)?rootStyle.backgroundColor:'#f6f6f5',bodyStyle.color||'#242424'];html.style.setProperty('--case-loading-background',colors[0]);html.style.setProperty('--case-loading-color',colors[1]);
  }
- function report(phase,message='正在准备页面',detail=api.total?api.completed+' / '+api.total+' 项关键素材':''){
+ function report(context,phase,message='正在准备页面',detail=api.total?api.completed+' / '+api.total+' 项关键素材':''){
+  if(!live(context)||context.phase==='failed')return;
+  context.phase=phase;
   const {completed,total}=api,progress=total?completed/total:null;
-  const canContinue=phase!=='ready'&&!scriptFailed&&!waitingToStart;
+  const settled=phase==='ready'||phase==='degraded';
+  const canContinue=!settled&&!context.scriptFailed&&!context.starting;
   if(hostManaged){
-   const state={mode:'host',phase,label:message,completed,total,progress,detail,canContinue,onContinue:()=>start(true),onRetry:()=>attempt(true)};
-   window.__atlasLoadState=state;
-   window.dispatchEvent(new CustomEvent('atlas-load-progress',{detail:state}));
+   const state={
+    mode:'host',phase,label:message,completed,total,progress,detail,canContinue,attempt:context.id,
+    bypassCache:api.failures.some(item=>item.error?.reason==='decode'),
+    onContinue:options=>continueBrowsing(context,options),
+    onRetry:context.scriptError?undefined:options=>attempt({...options,refresh:true}),
+   };
+   loading.publishLoadState(state);
    return;
   }
   label.textContent=message;count.textContent=detail;
   bar.parentElement.classList.toggle('case-load-track--indeterminate',progress===null);
   bar.style.width=progress===null?'':progress*100+'%';
   panel.dataset.completed=completed;panel.dataset.total=total;
-  retry.hidden=phase!=='failed'&&(!native||panel.hidden);
+  retry.hidden=phase!=='failed'&&phase!=='stalled'&&(!native||panel.hidden);
   proceed.hidden=!canContinue;
-  if(phase==='failed'){clearTimeout(panelTimer);panel.hidden=false;}
-  if(phase==='ready')panel.hidden=true;
+  if(phase==='failed'||phase==='stalled'){clearTimeout(panelTimer);panel.hidden=false;}
+  if(settled)panel.hidden=true;
  }
- function progress(done,total){
+ function progress(context,done,total){
+  if(!live(context)||started||context.phase==='failed')return;
+  if(done>api.completed||total!==api.total)context.activity.progress();
   api.completed=done;api.total=total;
   if(id==='arknights-world'){
    const percentage=Math.floor(total?done/total*100:100);
    document.querySelector('#loading-percent').textContent=percentage;
    document.querySelector('#loading-bar').style.width=percentage+'%';
   }
-  report('pending');
+  report(context,context.starting?'loading':'pending');
  }
- function failure(){
-  api.state='failed';
-  if(!hostManaged)panel.dataset.failed=String(api.failures.length);
-  report('failed',scriptFailed?'交互脚本尚未就绪':'部分素材未能载入',scriptFailed?'请重试或刷新页面':api.failures.length+' 项未就绪，可重试或继续浏览');
+ function failure(context,phase='failed'){
+  if(!live(context))return;
+  context.activity.stop();
+  api.state=phase;
+  if(panel)panel.dataset.failed=String(api.failures.length);
+  report(context,phase,context.scriptFailed?'交互脚本尚未就绪':'部分素材未能载入',context.scriptFailed?'请重试或刷新页面':api.failures.length+' 项未就绪，可重试或继续浏览');
  }
- async function start(continued=false){
-  if(started||waitingToStart)return;
-  waitingToStart=true;
-  if(continued)report('pending');
-  const slot=scriptWait,scripts=await slot.promise;
-  if(slot!==scriptWait)return;
-  waitingToStart=false;
-  if(scripts.some(item=>!item.ok)){scriptFailed=true;failure();return;}
-  started=true;activeAttempt++;clearTimeout(panelTimer);api.state=continued?'continued':'ready';api.readyAt=performance.now();html.dataset.caseLoading='ready';if(native?.id==='entry-gate')native.inert=false;resolveReady({continued,failures:api.failures});
-  // All script bytes are fetched before this point; execution remains in original order.
-  const markers=[...document.querySelectorAll('script[type="application/x-case-script"]')];
-  for(const marker of markers){const source=marker.dataset.src||marker.getAttribute('src');const script=document.createElement('script');if(marker.dataset.scriptType==='module')script.type='module';script.textContent=(source?scriptBodies.get(source):marker.textContent)+'\n//# sourceURL='+new URL(source||('case-inline-'+id),location.href).href;try{document.body.append(script);marker.dataset.executed='true';}catch(error){console.warn('Case startup unavailable',error.message);}}
-  for(const video of autoplay)if(id!=='arknights-world'&&!reduced()&&!document.hidden&&visible(video)){video.setAttribute('autoplay','');video.play().catch(()=>{});}
-  document.dispatchEvent(new CustomEvent('case:ready',{detail:{id,continued}}));observeSections();report('ready');
+ async function executeScripts(context,scripts){
+  const bodies=new Map(scripts.map(result=>[result.key.slice(7),result.value]));
+  for(const marker of document.querySelectorAll('script[type="application/x-case-script"]')){
+   if(!live(context))return;
+   const source=marker.dataset.src||marker.getAttribute('src');
+   const script=document.createElement('script');
+   script.textContent=(source?bodies.get(source):marker.textContent)+'\n//# sourceURL='+new URL(source||('case-inline-'+id),location.href).href;
+   if(marker.dataset.scriptType==='module'){
+    if(source){
+     await import(new URL(source,location.href).href);
+    }else{
+     const blobUrl=URL.createObjectURL(new Blob([script.textContent],{type:'text/javascript'}));
+     script.type='module';
+     script.textContent='';
+     script.src=blobUrl;
+     try{
+      await new Promise((resolve,reject)=>{
+       const {signal}=context;
+       const events=new AbortController();
+       const finish=(error)=>{
+        events.abort();
+        signal.removeEventListener('abort',abort);
+        if(error)reject(error);else resolve();
+       };
+       const abort=()=>{script.remove();finish(signal.reason);};
+       const error=event=>finish(event.error||new Error('交互脚本未能载入'));
+       script.addEventListener('load',()=>finish(),{once:true,signal:events.signal});
+       script.addEventListener('error',error,{once:true,signal:events.signal});
+       window.addEventListener('error',error,{once:true,signal:events.signal});
+       signal.addEventListener('abort',abort,{once:true});
+       document.body.append(script);
+      });
+     }finally{
+      URL.revokeObjectURL(blobUrl);
+     }
+    }
+   }else{
+    let error;
+    const onError=event=>{error=event.error||new Error('交互脚本未能载入');};
+    window.addEventListener('error',onError);
+    try{document.body.append(script);}finally{window.removeEventListener('error',onError);}
+    if(error)throw error;
+   }
+   if(live(context))marker.dataset.executed='true';
+  }
  }
- async function attempt(refresh=false){
-  if(refresh)scriptWait=deferred();
-  scriptFailed=false;waitingToStart=false;
-  const attemptId=++activeAttempt;
-  api.state='pending';api.completed=0;api.total=0;api.failures=[];
-  delete panel.dataset.failed;
-  report('pending');
+ function createAttempt(id){
+  activeAttempt?.controller.abort();
+  activeAttempt?.activity.stop();
+  const controller=new AbortController();
+  const context={id,controller,signal:controller.signal,phase:'pending'};
+  context.activity=loading.watchLoadActivity(phase=>{
+   if(phase==='stalled')report(context,phase,'页面加载超时','暂未收到新进展，可继续等待或重试。');
+   else if(hostManaged)report(context,phase);
+  });
+  activeAttempt=context;
+  context.activity.reset();
+  return context;
+ }
+ function continueBrowsing(context,options){
+  if(!live(context)||started||context.starting||context.scriptFailed||!context.scripts)return;
+  if(context.phase==='failed'){
+   const {scripts}=context;
+   context=createAttempt(options?.attempt??context.id+1);
+   context.scripts=scripts;
+  }
+  void start(context,true);
+ }
+ async function start(context,continued=false){
+  if(!live(context)||started||context.starting)return;
+  context.starting=true;
+  report(context,'loading');
+  const scripts=await context.scripts;
+  if(!live(context))return;
+  context.starting=false;
+  if(scripts.some(item=>!item.ok)){
+   context.scriptFailed=true;
+   api.failures=scripts.filter(item=>!item.ok);
+   failure(context,scripts.some(item=>item.error?.name!=='TimeoutError')?'failed':'stalled');
+   return;
+  }
+  context.starting=true;
+  try{
+   await executeScripts(context,scripts);
+  }catch(error){
+   if(!live(context))return;
+   context.scriptFailed=context.scriptError=true;
+   api.failures=[{key:'script:',ok:false,error}];
+   failure(context);
+   return;
+  }
+  if(!live(context))return;
+  started=true;
+  context.activity.stop();
   clearTimeout(panelTimer);
-  if(!hostManaged&&panel.hidden)panelTimer=setTimeout(()=>{panel.hidden=false;if(native)retry.hidden=false;},native?8000:150);
-  try{await timeout(assetRuntime()?.ready||Promise.resolve());if(refresh)await assetRuntime()?.retry?.(document,true);await assetRuntime()?.prepare?.(document);}catch{}
-  if(attemptId!==activeAttempt)return;
-  const roots=[...document.querySelectorAll(config.roots)],hash=document.querySelector(location.hash&&/^#[\w-]+$/.test(location.hash)?location.hash:'__no_target__');if(hash&&hash.matches('section,.world'))roots.push(hash);
-  const jobs=roots.flatMap(root=>collect(root,{fonts:true,video:false,includeHidden:root===hash||id==='arknights-world'&&root.id==='index'||id==='zelda-world'&&root.matches('.world')}));if(hash)jobs.push(...extraJobs(hash));(config.images||[]).forEach(url=>jobs.push({key:'image:'+url,run:()=>image(url)}));
-  let selectors=config.videos;if(id==='notion-editorial'&&innerWidth<=700)selectors=null;if(id==='arknights-world'&&hash&&hash.id!=='index')selectors='#'+hash.id+' video';if(id==='zelda-world'&&hash?.matches('.world'))selectors='#'+hash.id+' video';if(selectors)document.querySelectorAll(selectors).forEach(video=>{if(visible(video)||['arknights-world','zelda-world'].includes(id))jobs.push({key:'video:'+(video.id||video.currentSrc||video.src),run:()=>firstFrame(video,refresh)});});
-  for(const marker of document.querySelectorAll('script[type="application/x-case-script"]')){const source=marker.dataset.src||marker.getAttribute('src');if(source)jobs.push({key:'script:'+source,run:async()=>{const response=await fetchAsset(source);if(!response.ok)throw new Error('交互脚本未能载入');scriptBodies.set(source,await response.text());}});}
-  const unique=[...new Map(jobs.map(job=>[job.key,job])).values()];
-  const all=runJobs(unique,(done,total)=>{if(attemptId===activeAttempt)progress(done,total);},refresh),slot=scriptWait;
-  runJobs(unique.filter(job=>job.key.startsWith('script:'))).then(slot.complete);
-  const result=await all;rememberReady(result);
-  if(attemptId!==activeAttempt)return;
-  api.failures=result.filter(item=>!item.ok);
-  if(api.failures.length){scriptFailed=api.failures.some(item=>item.key.startsWith('script:'));failure();}else start();
+  api.state=continued?'continued':'ready';
+  api.readyAt=performance.now();
+  html.dataset.caseLoading='ready';
+  if(native?.id==='entry-gate')native.inert=false;
+  resolveReady({continued,failures:api.failures});
+  for(const video of autoplay)if(id!=='arknights-world'&&!reduced()&&visible(video)){video.setAttribute('autoplay','');video.play().catch(()=>{});}
+  document.dispatchEvent(new CustomEvent('case:ready',{detail:{id,continued}}));
+  observeSections();
+  report(context,context.allReady?'ready':'degraded');
  }
- function observeSections(){const sections=['arknights-world','zelda-world'].includes(id)?[]:[...document.querySelectorAll('main section')];if(sections.length){const observer=new IntersectionObserver(rows=>{for(const row of rows)if(row.isIntersecting){prepare(row.target);observer.unobserve(row.target);}},{rootMargin:'700px 0px'});sections.forEach(section=>observer.observe(section));}document.addEventListener('pointerover',event=>{const link=event.target.closest('a[href^="#"]');if(link&&/^#[\w-]+$/.test(link.hash))prepare(link.hash);},{passive:true});document.addEventListener('focusin',event=>{const link=event.target.closest('a[href^="#"]');if(link&&/^#[\w-]+$/.test(link.hash))prepare(link.hash);});}
- async function boot(){if(id==='google-material'){let theme;try{theme=localStorage.getItem('material-study-theme');}catch{}html.dataset.theme=theme==='dark'||theme!=='light'&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';}document.querySelectorAll('video').forEach(video=>{if(video.hasAttribute('autoplay'))autoplay.push(video);video.pause();video.removeAttribute('autoplay');if(video.readyState>=1&&video.currentTime>0)try{video.currentTime=0;}catch{}});makePanel();attempt();}
+ async function attempt({refresh=false,attempt:nextAttempt,bypassCache}={}){
+  if(started||activeAttempt?.scriptError||lifetime.signal.aborted)return;
+  const previous=activeAttempt;
+  const failures=refresh?api.failures:[];
+  const context=createAttempt(nextAttempt??(previous?.id??0)+1);
+  const {signal}=context;
+  api.state='pending';api.completed=0;api.total=0;api.failures=[];
+  if(panel)delete panel.dataset.failed;
+  report(context,'pending');
+  clearTimeout(panelTimer);
+  if(panel?.hidden)panelTimer=setTimeout(()=>{panel.hidden=false;if(native)retry.hidden=false;},native?8000:150);
+  if(refresh){
+   if(bypassCache!==false)await evictFailures(failures);
+   if(!live(context))return;
+  }
+  assetRuntime()?.prepare?.(document);
+  if(!live(context))return;
+  const roots=[...document.querySelectorAll(config.roots)],hash=document.querySelector(location.hash&&/^#[\w-]+$/.test(location.hash)?location.hash:'__no_target__');if(hash&&hash.matches('section,.world'))roots.push(hash);
+  const jobs=roots.flatMap(root=>collect(root,{fonts:true,video:false,includeHidden:root===hash||id==='arknights-world'&&root.id==='index'||id==='zelda-world'&&root.matches('.world')}));
+  if(hash)jobs.push(...extraJobs(hash));
+  (config.images||[]).forEach(url=>jobs.push({key:'image:'+url,run:(signal,bypass)=>image(url,signal,bypass)}));
+  let selectors=config.videos;if(id==='notion-editorial'&&innerWidth<=700)selectors=null;if(id==='arknights-world'&&hash&&hash.id!=='index')selectors='#'+hash.id+' video';if(id==='zelda-world'&&hash?.matches('.world'))selectors='#'+hash.id+' video';
+  if(selectors)document.querySelectorAll(selectors).forEach(video=>{if(visible(video)||['arknights-world','zelda-world'].includes(id))jobs.push({key:'video:'+(video.id||video.currentSrc||video.src),run:(signal,_,refresh)=>firstFrame(video,signal,refresh)});});
+  for(const marker of document.querySelectorAll('script[type="application/x-case-script"]')){
+   const source=marker.dataset.src||marker.getAttribute('src');
+   if(source)jobs.push({key:'script:'+source,run:(signal,bypass)=>readAsset(source,signal,bypass,r=>r.text())});
+  }
+  const unique=uniqueJobs(jobs);
+  const pending=runJobs(unique,signal,(done,total)=>progress(context,done,total),failures);
+  context.scripts=Promise.all(pending.filter((_,i)=>unique[i].key.startsWith('script:')));
+  const scripts=await context.scripts;
+  if(!live(context))return;
+  if(scripts.some(item=>!item.ok)){
+   context.scriptFailed=true;
+   api.failures=scripts.filter(item=>!item.ok);
+   failure(context,scripts.some(item=>item.error?.name!=='TimeoutError')?'failed':'stalled');
+   return;
+  }
+  const result=await Promise.all(pending);
+  if(!live(context)||context.phase==='failed')return;
+  if(refresh)assetRuntime()?.retry?.(document);
+  rememberReady(result);
+  api.failures=result.filter(item=>!item.ok);
+  const surfaces=result.flatMap(item=>item.value?.presented?[item.value.presented]:[]);
+  context.allReady=!api.failures.length&&!surfaces.length;
+  if(started){
+   if(context.allReady)report(context,'ready');
+  }else if(!api.failures.length){
+   void start(context);
+  }else if(!context.starting){
+   failure(context,api.failures.some(item=>item.error?.name!=='TimeoutError')?'failed':'stalled');
+  }
+  if(!api.failures.length&&surfaces.length&&(await Promise.all(surfaces)).every(Boolean)&&live(context)){
+   context.allReady=true;
+   if(started)report(context,'ready');
+  }
+ }
+ function observeSections(){
+  const sections=['arknights-world','zelda-world'].includes(id)?[]:[...document.querySelectorAll('main section')];
+  const {signal}=lifetime;
+  if(sections.length){
+   const observer=new IntersectionObserver(rows=>{for(const row of rows)if(row.isIntersecting){prepare(row.target);observer.unobserve(row.target);}},{rootMargin:'700px 0px'});
+   sections.forEach(section=>observer.observe(section));
+   signal.addEventListener('abort',()=>observer.disconnect(),{once:true});
+  }
+  const preload=event=>{const link=event.target.closest('a[href^="#"]');if(link&&/^#[\w-]+$/.test(link.hash))prepare(link.hash);};
+  document.addEventListener('pointerover',preload,{passive:true,signal});
+  document.addEventListener('focusin',preload,{signal});
+ }
+ async function boot(){
+  if(id==='google-material'){let theme;try{theme=localStorage.getItem('material-study-theme');}catch{}html.dataset.theme=theme==='dark'||theme!=='light'&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';}
+  document.querySelectorAll('video').forEach(video=>{if(video.hasAttribute('autoplay'))autoplay.push(video);video.pause();video.removeAttribute('autoplay');if(video.readyState>=1&&video.currentTime>0)try{video.currentTime=0;}catch{}});
+  if(!hostManaged)makePanel();
+  try{loading=await runtime;}
+  catch{
+   api.state='failed';
+   if(hostManaged){html.dataset.atlasLoadUi='failed';return;}
+   label.textContent='交互脚本尚未就绪';count.textContent='请重试或刷新页面';
+   panel.hidden=retry.hidden=false;proceed.hidden=true;retry.onclick=()=>location.reload();
+   return;
+  }
+  attempt({attempt:Number(window.frameElement?.getAttribute('data-atlas-attempt'))||1});
+ }
+ window.addEventListener('pagehide',event=>{
+  if(event.persisted)return;
+  lifetime.abort();
+  activeAttempt?.controller.abort();
+  activeAttempt?.activity.stop();
+  clearTimeout(panelTimer);
+  clearTimeout(hintTimer);
+ });
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot,{once:true});else boot();
 })();

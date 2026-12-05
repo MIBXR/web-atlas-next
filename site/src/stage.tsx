@@ -3,7 +3,7 @@ import { useCallback, useEffect, useEffectEvent, useLayoutEffect, useRef, useSta
 import type { CSSProperties, RefObject } from "react";
 import { Button } from "@/registry/components/button/button";
 import SegmentedControl from "@/registry/components/segmented-control/segmented-control";
-import { watchFrame, type EmbedStatus } from "@/runtime/embed-loading.js";
+import { watchFrame, type EmbedProgress, type EmbedStatus, type FrameWatcher } from "@/runtime/embed-loading.js";
 import { LinkButton } from "@/ui/LinkButton";
 
 export type Viewport = "fit" | "wide" | "mobile";
@@ -20,10 +20,11 @@ interface FrameProps {
   onFrame?: (iframe: HTMLIFrameElement) => void;
   loadingTarget?: string;
   desktopFallback?: boolean;
+  expectsUi?: boolean;
 }
 
 /** 等比缩小到可用宽度；iframe 高度取可用高度除以缩放系数，保留子文档自己的滚动。 */
-export function DemoFrame({ src, viewport, reloadKey, title, box, onFrame, loadingTarget, desktopFallback = false }: FrameProps) {
+export function DemoFrame({ src, viewport, reloadKey, title, box, onFrame, loadingTarget, desktopFallback = false, expectsUi }: FrameProps) {
   const wrap = useRef<HTMLDivElement>(null);
   const frame = useRef<HTMLIFrameElement>(null);
   const [attempt, setAttempt] = useState(0);
@@ -66,6 +67,7 @@ export function DemoFrame({ src, viewport, reloadKey, title, box, onFrame, loadi
           style={{ width: target, height, transform: `scale(${scale})`, left: offsetX }}
           onFrame={loadingTarget ? undefined : onFrame}
           onRetry={() => setAttempt(n => n + 1)}
+          expectsUi={expectsUi}
         />
       ) : null}
       {box ? (
@@ -78,30 +80,24 @@ export function DemoFrame({ src, viewport, reloadKey, title, box, onFrame, loadi
 }
 
 const demoLoadingMessages = {
-  loading: "正在准备页面", slow: "正在准备页面", failed: "页面未能加载", timeout: "页面加载超时",
+  pending: "正在准备页面", loading: "正在准备页面", slow: "正在准备页面",
+  ready: "正在准备页面", degraded: "正在准备页面", failed: "页面未能加载", stalled: "页面加载超时",
 };
 
-interface DemoLoadProgress {
-  label?: string;
-  progress?: number | null;
-  detail?: string;
-  phase: "pending" | "ready" | "failed";
-  canContinue?: boolean;
-  onContinue?: () => void;
-  onRetry?: () => void;
-}
-
-function DemoPreview({ frame, src, title, style, onFrame, onRetry }: {
+function DemoPreview({ frame, src, title, style, onFrame, onRetry, expectsUi }: {
   frame: RefObject<HTMLIFrameElement | null>;
   src: string;
   title: string;
   style: CSSProperties;
   onFrame?: FrameProps["onFrame"];
   onRetry: () => void;
+  expectsUi?: boolean;
 }) {
-  const [status, setStatus] = useState<EmbedStatus | "pending">("pending");
-  const [load, setLoad] = useState<DemoLoadProgress>();
+  const [status, setStatus] = useState<EmbedStatus>("pending");
+  const [load, setLoad] = useState<EmbedProgress>();
   const [mounted, setMounted] = useState(true);
+  const watcher = useRef<FrameWatcher>(null);
+  const softRetries = useRef(0);
   const native = useRef(false);
   const shown = useRef(false);
   const loaded = useEffectEvent((iframe: HTMLIFrameElement) => onFrame?.(iframe));
@@ -110,38 +106,62 @@ function DemoPreview({ frame, src, title, style, onFrame, onRetry }: {
     native.current = false;
     shown.current = false;
     setMounted(true);
-    const options = {
+    const control = watchFrame(iframe, src, {
+      expectsUi,
       hostManaged: true,
       onState: (next: EmbedStatus) => {
-        if (next !== "ready") shown.current = true;
+        if (next === "pending") {
+          native.current = false;
+          shown.current = false;
+          setLoad(undefined);
+        } else if (next === "ready" || next === "degraded") {
+          softRetries.current = 0;
+        } else {
+          shown.current = true;
+        }
         setStatus(next);
       },
       onProgress: setLoad,
       onLoaded: () => loaded(iframe),
       onNative: () => { native.current = true; setMounted(false); },
-    };
-    return watchFrame(iframe, src, options);
-  }, [frame, src]);
+    });
+    watcher.current = control;
+    return control.dispose;
+  }, [frame, src, expectsUi]);
+  const ready = status === "ready" || status === "degraded";
   useEffect(() => {
-    if (status !== "ready") { setMounted(true); return; }
+    if (!ready) { setMounted(true); return; }
     if (native.current || matchMedia("(prefers-reduced-motion: reduce)").matches) { setMounted(false); return; }
     const timer = window.setTimeout(() => setMounted(false), 240);
     return () => window.clearTimeout(timer);
-  }, [status]);
-  const ready = status === "ready";
+  }, [ready]);
   const hiddenPanel = !shown.current;
-  const failed = status === "failed" || status === "timeout";
+  const failed = status === "failed" || status === "stalled";
   const retry = () => {
-    if (status === "timeout" || !load?.onRetry) {
+    const control = watcher.current;
+    if (!control || !load?.onRetry || status === "stalled" || softRetries.current >= 2) {
+      control?.dispose();
       onRetry();
       return;
     }
-    setStatus("loading");
+    softRetries.current += 1;
+    const attempt = control.reset();
     setLoad(undefined);
-    load.onRetry();
+    load.onRetry({ attempt, bypassCache: load.bypassCache === true });
   };
-  const message = status === "failed" && load?.phase === "failed" && load.label ? load.label : ready ? "正在准备页面" : demoLoadingMessages[status === "pending" ? "loading" : status];
-  const detail = status === "pending" ? undefined : status === "slow" && !load?.detail ? "资源较大，正在继续载入…" : load?.detail;
+  const continueBrowsing = () => {
+    if (!load?.onContinue) return;
+    if (status === "failed" && watcher.current) {
+      const attempt = watcher.current.reset();
+      setLoad(undefined);
+      load.onContinue({ attempt, bypassCache: false });
+    } else {
+      load.onContinue();
+    }
+  };
+  const message = status === "failed" && load?.phase === "failed" && load.label ? load.label : demoLoadingMessages[status];
+  const detail = status === "pending" ? undefined : load?.detail ||
+    (status === "slow" ? "资源较大，正在继续载入…" : status === "stalled" ? "暂未收到新进展，可继续等待或重试。" : undefined);
   return <>
     <iframe ref={frame} title={title} style={style} data-loading={!ready ? "" : undefined} inert={!ready} />
     {mounted ? <StageLoadNotice
@@ -151,8 +171,8 @@ function DemoPreview({ frame, src, title, style, onFrame, onRetry }: {
       pending={!failed}
       hiddenPanel={hiddenPanel}
       leaving={ready}
-      onRetry={failed ? retry : undefined}
-      onContinue={load?.canContinue ? load.onContinue : undefined}
+      onRetry={failed && load?.retryable !== false ? retry : undefined}
+      onContinue={load?.canContinue ? continueBrowsing : undefined}
       src={failed ? src : undefined}
     /> : null}
   </>;
@@ -171,8 +191,8 @@ export function StageLoadNotice({ message, detail, progress, pending, hiddenPane
 }) {
   return <div className="demo-load-notice" data-leaving={leaving ? "" : undefined}>
     <div className="stage-load-panel" data-hidden={hiddenPanel ? "" : undefined}>
-      <p role="status">{message}</p>
-      <div className="stage-load-track" data-indeterminate={progress == null ? "" : undefined} aria-hidden="true" style={pending ? undefined : { visibility: "hidden" }}>
+      <p role={pending ? undefined : "alert"}>{message}</p>
+      <div className="stage-load-track" data-indeterminate={progress == null ? "" : undefined} role="progressbar" aria-label="页面加载进度" aria-valuenow={progress == null ? undefined : Math.round(progress * 100)} style={pending ? undefined : { visibility: "hidden" }}>
         <i style={progress == null ? undefined : { width: `${progress * 100}%` }} />
       </div>
       <p className="stage-load-detail">{detail}</p>
@@ -203,49 +223,86 @@ export interface Focus {
   prepare?: { key?: string; scroll?: string; images?: string; video?: string; click?: string; input?: string; value?: string; waitFor?: string; minWidth?: number; maxWidth?: number }[];
 }
 
-const raf2 = (win: Window) => new Promise<void>(r => win.requestAnimationFrame(() => win.requestAnimationFrame(() => r())));
+function raf2(win: Window, signal: AbortSignal) {
+  return new Promise<void>(resolve => {
+    if (signal.aborted) return resolve();
+    let raf = win.requestAnimationFrame(() => { raf = win.requestAnimationFrame(finish); });
+    function finish() {
+      win.cancelAnimationFrame(raf);
+      signal.removeEventListener("abort", finish);
+      resolve();
+    }
+    signal.addEventListener("abort", finish, { once: true });
+  });
+}
 
 function visible(doc: Document, selector: string): Element | null {
   for (const el of doc.querySelectorAll(selector)) if (el.getClientRects().length > 0) return el;
   return null;
 }
 
-function waitVisible(doc: Document, selector: string, alive: () => boolean): Promise<Element | null> {
+function waitVisible(doc: Document, selector: string, signal: AbortSignal): Promise<Element | null> {
   return new Promise(resolve => {
+    if (signal.aborted) return resolve(null);
     const found = visible(doc, selector);
     if (found) return resolve(found);
     const mo = new MutationObserver(() => {
-      if (!alive()) { mo.disconnect(); return resolve(null); }
       const el = visible(doc, selector);
-      if (el) { mo.disconnect(); resolve(el); }
+      if (el) finish(el);
     });
+    const stop = () => finish(null);
+    const timeout = window.setTimeout(stop, 12000);
+    function finish(el: Element | null) {
+      mo.disconnect();
+      window.clearTimeout(timeout);
+      signal.removeEventListener("abort", stop);
+      resolve(el);
+    }
+    signal.addEventListener("abort", stop, { once: true });
     mo.observe(doc, { subtree: true, childList: true, attributes: true });
   });
 }
 
 type CaseWindow = Window & { CaseLoading?: { ready: Promise<unknown>; state: string } };
 
-async function prepare(win: CaseWindow, doc: Document, focus: Focus, alive: () => boolean) {
+function untilAborted(promise: Promise<unknown> | undefined, signal: AbortSignal) {
+  return new Promise<void>(resolve => {
+    if (signal.aborted) return resolve();
+    function finish() {
+      signal.removeEventListener("abort", finish);
+      resolve();
+    }
+    signal.addEventListener("abort", finish, { once: true });
+    Promise.resolve(promise).then(finish, finish);
+  });
+}
+
+async function prepare(win: CaseWindow, doc: Document, focus: Focus, signal: AbortSignal) {
   for (const step of focus.prepare ?? []) {
-    if (!alive()) return;
+    if (signal.aborted) return;
     if (step.maxWidth != null && win.innerWidth > step.maxWidth) continue;
     if (step.minWidth != null && win.innerWidth < step.minWidth) continue;
     if (step.key) win.dispatchEvent(new KeyboardEvent("keydown", { key: step.key, bubbles: true }));
-    if (step.scroll) { const el = await waitVisible(doc, step.scroll, alive); if (el) centerInView(win, el); }
+    if (step.scroll) {
+      const el = await waitVisible(doc, step.scroll, signal);
+      if (signal.aborted) return;
+      if (el) centerInView(win, el);
+    }
     if (step.images) {
       const imgs = [...doc.querySelectorAll<HTMLImageElement>(`${step.images} img`)].filter(i => i.clientWidth > 0);
-      await Promise.all(imgs.map(i => (i.complete ? Promise.resolve() : new Promise(r => { i.addEventListener("load", r, { once: true }); i.addEventListener("error", r, { once: true }); })).then(() => i.decode?.().catch(() => {}))));
+      await untilAborted(Promise.all(imgs.map(i => i.decode().catch(() => {}))), signal);
     }
     if (step.video) {
       const v = doc.querySelector<HTMLVideoElement>(step.video);
       if (v && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
         const deadline = performance.now() + 5000;
-        while (alive() && (v.readyState < HTMLMediaElement.HAVE_CURRENT_DATA || v.seeking)) {
+        while (!signal.aborted && (v.readyState < HTMLMediaElement.HAVE_CURRENT_DATA || v.seeking)) {
           if (v.error || v.networkState === HTMLMediaElement.NETWORK_NO_SOURCE || win.CaseLoading?.state === "continued" || performance.now() >= deadline) break;
           await new Promise(r => setTimeout(r, 100));
         }
       }
     }
+    if (signal.aborted) return;
     if (step.click) doc.querySelector<HTMLElement>(step.click)?.click();
     if (step.input) {
       const el = doc.querySelector<HTMLInputElement>(step.input);
@@ -255,8 +312,8 @@ async function prepare(win: CaseWindow, doc: Document, focus: Focus, alive: () =
         el.dispatchEvent(new Event("change", { bubbles: true }));
       }
     }
-    if (step.waitFor) await waitVisible(doc, step.waitFor, alive);
-    await raf2(win);
+    if (step.waitFor) await waitVisible(doc, step.waitFor, signal);
+    await raf2(win, signal);
   }
 }
 
@@ -285,19 +342,23 @@ export function useLocator(focus: Focus | null, viewport: Viewport) {
   const [box, setBox] = useState<Box | null>(null);
   const [fallback, setFallback] = useState<Focus | null>(null);
   const desktopFallback = focus !== null && fallback === focus && viewport !== "mobile";
-  const run = useRef(0);
+  const run = useRef<AbortController>(null);
   const frame = useRef<HTMLIFrameElement | null>(null);
   const target = useRef<Element | null>(null);
 
   const locate = useCallback(async (initial: boolean) => {
     const iframe = frame.current;
     if (!iframe || !focus) return;
-    const id = ++run.current;
-    const alive = () => run.current === id && iframe.isConnected;
+    run.current?.abort();
+    const controller = new AbortController();
+    run.current = controller;
+    const { signal } = controller;
     setBox(null);
     const win = iframe.contentWindow as CaseWindow | null;
     const doc = iframe.contentDocument;
     if (!win || !doc) return;
+    const alive = () => !signal.aborted && iframe.isConnected && iframe.contentDocument === doc;
+    win.addEventListener("pagehide", () => controller.abort(), { once: true, signal });
     const canRestoreDesktop = !desktopFallback && viewport !== "mobile" && focus.phase !== "loading";
     const pathname = (url: URL) => url.pathname.replace(/\/index\.html$/, "/").replace(/\.html$/, "");
     const current = new URL(doc.URL), source = new URL(iframe.src);
@@ -309,25 +370,27 @@ export function useLocator(focus: Focus | null, viewport: Viewport) {
     let el = !initial && target.current?.isConnected && target.current.getClientRects().length ? target.current : null;
     if (!el) {
       if (focus.phase !== "loading") {
-        await doc.fonts?.ready;
-        await win.CaseLoading?.ready.catch(() => {});
+        await untilAborted(doc.fonts?.ready, signal);
+        await untilAborted(win.CaseLoading?.ready, signal);
       }
-      await prepare(win, doc, focus, alive);
+      if (!alive()) return;
+      await prepare(win, doc, focus, signal);
       if (!alive()) return;
       if (canRestoreDesktop && viewport === "fit" && !visible(doc, focus.target) && doc.querySelector(focus.target)) {
         setFallback(focus);
         return;
       }
-      el = await waitVisible(doc, focus.target, alive);
+      el = await waitVisible(doc, focus.target, signal);
     }
     if (!el || !alive()) return;
     target.current = el;
-    await raf2(win);
+    await raf2(win, signal);
+    if (!alive()) return;
     centerInView(win, el);
     if (initial && focus.replay) {
       const nodes = [...doc.querySelectorAll<HTMLElement>(focus.replay)];
       nodes.forEach(n => { n.style.animationName = "none"; });
-      await raf2(win);
+      await raf2(win, signal);
       nodes.forEach(n => n.style.removeProperty("animation-name"));
     }
     }
@@ -344,7 +407,7 @@ export function useLocator(focus: Focus | null, viewport: Viewport) {
     tick();
   }, [focus, viewport, desktopFallback]);
 
-  useEffect(() => () => { run.current++; }, [focus]);
+  useLayoutEffect(() => () => { run.current?.abort(); }, [locate]);
 
   const onFrame = useCallback((iframe: HTMLIFrameElement) => {
     frame.current = iframe;

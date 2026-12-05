@@ -1232,10 +1232,12 @@ function createFilm({
         video.src = window.AtlasAssets.resolve(src);
       })),
     generation = 0,
-    loading = false;
+    loading = false,
+    resumeStart = false;
   function skip() {
     generation++;
     loading = false;
+    resumeStart = false;
     video.pause();
     finish();
   }
@@ -1256,43 +1258,42 @@ function createFilm({
       createClone();
     }
     cancelAnimationFrame(soundFrame);
-    video.currentTime = 0;
+    if (!resumeStart) video.currentTime = 0;
     video.muted = muted;
     video.volume = 0.85;
-    let r = await video.play().then(
-      () => true,
-      () => false,
-    );
-    if (
-      (r ||
-        t() ||
-        ((video.muted = true),
-        (r = await video.play().then(
-          () => true,
-          () => false,
-        ))),
-      !t())
-    ) {
-      if (((loading = false), !r)) return finish();
-      scrollTo({
-        top: 0,
-        behavior: 'instant',
-      });
-      pinnedCta.className = `${cta.className} hf-film-pin`;
-      pinnedCta.innerHTML = cta.innerHTML;
-      pinnedCta.setAttribute('href', cta.getAttribute('href') ?? '');
-      pinnedCta.setAttribute('aria-hidden', 'true');
-      pinnedCta.tabIndex = -1;
-      resize();
-      cancelAnimationFrame(idleFrame);
-      idleFrame = 0;
-      bubble.style.opacity = '0';
-      bubble.style.pointerEvents = 'none';
-      setRunning(true);
-      lockPage(true);
-      if (!filmFrame) {
-        filmFrame = requestAnimationFrame(tick);
-      }
+    try {
+      await video.play();
+    } catch (error) {
+      if (t()) return;
+      loading = false;
+      if (error.name === 'NotAllowedError') {
+        resumeStart = true;
+        video.pause();
+        onChange();
+      } else if (error.name !== 'AbortError') finish();
+      return;
+    }
+    if (t()) return;
+    loading = false;
+    resumeStart = false;
+    scrollTo({
+      top: 0,
+      behavior: 'instant',
+    });
+    pinnedCta.className = `${cta.className} hf-film-pin`;
+    pinnedCta.innerHTML = cta.innerHTML;
+    pinnedCta.setAttribute('href', cta.getAttribute('href') ?? '');
+    pinnedCta.setAttribute('aria-hidden', 'true');
+    pinnedCta.tabIndex = -1;
+    resize();
+    cancelAnimationFrame(idleFrame);
+    idleFrame = 0;
+    bubble.style.opacity = '0';
+    bubble.style.pointerEvents = 'none';
+    setRunning(true);
+    lockPage(true);
+    if (!filmFrame) {
+      filmFrame = requestAnimationFrame(tick);
     }
   }
   listen(window, 'resize', () => {
