@@ -235,11 +235,11 @@ import('./ribbon.js')
   });
 window.addEventListener(
   'pagehide',
-  () => {
+  (event) => {
+    if (event.persisted) return;
     stopGround();
     stopShowcase();
     stopFilm();
     stopRibbon?.();
   },
-  { once: true },
 );

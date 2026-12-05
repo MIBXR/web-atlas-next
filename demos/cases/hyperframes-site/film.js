@@ -1205,35 +1205,55 @@ function createFilm({
     }
   }
   let readyPromise = null,
-    load = () =>
-      (readyPromise ??= new Promise((e, t) => {
-        listen(
-          video,
-          'canplaythrough',
-          () => {
-            duration = video.duration || duration;
-            e();
-          },
-          {
-            once: true,
-          },
-        );
-        listen(
-          video,
-          'error',
-          () => {
-            readyPromise = null;
-            t(video.error);
-          },
-          {
-            once: true,
-          },
-        );
-        video.src = window.AtlasAssets.resolve(src);
-      })),
     generation = 0,
     loading = false,
     resumeStart = false;
+  function load() {
+    const resolved = window.AtlasAssets ? window.AtlasAssets.resolve(src) : src;
+    if (readyPromise) return readyPromise;
+    if (
+      video.src === new URL(resolved, document.baseURI).href &&
+      !video.error &&
+      video.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA &&
+      video.videoWidth > 0
+    ) {
+      duration = video.duration || duration;
+      return Promise.resolve();
+    }
+    return (readyPromise = new Promise((resolve, reject) => {
+      const attempt = new AbortController();
+      const options = { signal: attempt.signal };
+      let timeout;
+      function cleanup() {
+        clearTimeout(timeout);
+        attempt.abort();
+        readyPromise = null;
+      }
+      function fail(error) {
+        cleanup();
+        reject(error);
+      }
+      function resetTimeout() {
+        clearTimeout(timeout);
+        timeout = setTimeout(() => fail(new DOMException('', 'TimeoutError')), 15000);
+      }
+      function onReady() {
+        resetTimeout();
+        if (video.error || video.readyState < HTMLMediaElement.HAVE_CURRENT_DATA) return;
+        duration = video.duration || duration;
+        cleanup();
+        resolve();
+      }
+      abort.signal.addEventListener('abort', () => fail(abort.signal.reason), options);
+      video.addEventListener('error', () => fail(video.error), options);
+      video.addEventListener('progress', resetTimeout, options);
+      video.addEventListener('loadedmetadata', resetTimeout, options);
+      video.addEventListener('loadeddata', onReady, options);
+      video.addEventListener('canplay', onReady, options);
+      resetTimeout();
+      video.src = resolved;
+    }));
+  }
   function skip() {
     generation++;
     loading = false;

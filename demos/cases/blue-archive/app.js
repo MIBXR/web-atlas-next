@@ -13,13 +13,24 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')closeMenu();});
 function initHome(){
   const video=document.querySelector('#background-video'),button=document.querySelector('#motion-toggle');if(!video)return;
   let visible=true;
+  let resumeOnShow=false;
   function state(){const playing=!video.paused&&!video.ended;button.setAttribute('aria-pressed',String(playing));button.textContent=playing?'Ⅱ 背景映像を停止':'▶︎ 背景映像を再生';}
   const homeFrameReady=()=>{video.currentTime=Math.min(.1,video.duration||.1);if(!motionReduced()&&visible&&!document.hidden)video.play().catch(state);};video.addEventListener('loadedmetadata',homeFrameReady);if(video.readyState>=1)homeFrameReady();
   ['play','pause','ended'].forEach(event=>video.addEventListener(event,state));
-  button.addEventListener('click',()=>{if(video.paused)video.play().catch(()=>{button.textContent='再生できません · もう一度';button.setAttribute('aria-pressed','false');});else video.pause();});
-  matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change',e=>{if(e.matches)video.pause();});
-  new IntersectionObserver(entries=>{visible=entries[0].intersectionRatio>=.15;if(!visible)video.pause();},{threshold:.15}).observe(document.querySelector('#home'));
-  document.addEventListener('visibilitychange',()=>{if(document.hidden)video.pause();});addEventListener('pagehide',()=>video.pause());state();
+  button.addEventListener('click',()=>{if(video.paused)video.play().catch(()=>{button.textContent='再生できません · もう一度';button.setAttribute('aria-pressed','false');});else{resumeOnShow=false;video.pause();}});
+  matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change',e=>{if(e.matches){resumeOnShow=false;video.pause();}});
+  new IntersectionObserver(entries=>{visible=entries[0].intersectionRatio>=.15;if(!visible){resumeOnShow=false;video.pause();}},{threshold:.15}).observe(document.querySelector('#home'));
+  document.addEventListener('visibilitychange',()=>{if(document.hidden){if(!video.paused&&!video.ended)resumeOnShow=true;video.pause();}});
+  addEventListener('pagehide',()=>{
+    if(!video.paused&&!video.ended)resumeOnShow=true;
+    video.pause();
+  });
+  addEventListener('pageshow',event=>{
+    if(!event.persisted||!resumeOnShow)return;
+    resumeOnShow=false;
+    if(!motionReduced()&&visible&&!document.hidden)video.play().catch(state);
+  });
+  state();
 }
 
 function initCharacters(){
