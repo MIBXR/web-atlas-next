@@ -61,7 +61,7 @@
   const isImage = el => el?.tagName === 'IMG';
   function record(el) {
     if (records.has(el)) return records.get(el);
-    const state = { original: null, attrs: new Map(), originalAttrs: new Map(), attempted: new Set(), wantPlay: isMedia(el) && !el.paused, time: isMedia(el) ? el.currentTime || 0 : 0, generation: 0, revision: 0, pending: null, playback: null };
+    const state = { original: null, attrs: new Map(), originalAttrs: new Map(), attempted: new Set(), wantPlay: isMedia(el) && !el.paused, time: isMedia(el) ? el.currentTime || 0 : 0, generation: 0, revision: 0, pending: null, playback: null, playToken: 0 };
     records.set(el, state);
     el.addEventListener('error', onError, true);
     if (isMedia(el)) {
@@ -166,7 +166,8 @@
     const src = el.getAttribute('src') || el.currentSrc || el.querySelector('source[src]')?.getAttribute('src');
     if (!state.original && src) changeOriginal(state, local(src), true);
     const {generation, original} = state;
-    const current = () => generation === state.generation && original === state.original;
+    const token = state.playToken;
+    const current = () => generation === state.generation && original === state.original && token === state.playToken;
     state.wantPlay = true;
     if (state.playback) return state.playback;
     const playback = (async () => {
@@ -189,7 +190,13 @@
     state.playback = playback;
     return playback;
   }
-  function pause(el) { record(el).wantPlay = false; el.pause(); }
+  function pause(el) {
+    const state = record(el);
+    state.playToken++;
+    state.wantPlay = false;
+    state.playback = null;
+    el.pause();
+  }
   async function load(url, loader, base = location.href, signal) {
     let candidate = resolve(url, base); const tried = new Set();
     while (candidate && !tried.has(new URL(candidate, base).href)) {
