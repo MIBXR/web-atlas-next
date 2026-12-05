@@ -338,7 +338,7 @@ function MaterialStage({ e }: { e: Entry }) {
           <div className="demo-picker">
             <Button variant="secondary" size="md" aria-label="上一个样例" disabled={i <= 0} onClick={() => go(demos[i - 1])}><ChevronLeft /></Button>
             <div className="picker picker-demo">
-              <Combobox label={`样例（${i + 1}/${demos.length}）`} placeholder="搜索样例" value={cur?.id ?? ""} onValueChange={v => go(demos.find(d => d.id === v))} options={demos.map(d => ({ value: d.id, label: d.group ? `${d.group} · ${d.title}` : d.title, keywords: [d.component ?? "", d.id] }))} />
+              <Combobox label={`样例（${i + 1}/${demos.length}）`} placeholder="搜索样例" clearable={false} value={cur?.id ?? ""} onValueChange={v => go(demos.find(d => d.id === v))} options={demos.map(d => ({ value: d.id, label: d.group ? `${d.group} · ${d.title}` : d.title, keywords: [d.component ?? "", d.id] }))} />
             </div>
             <span className="picker-count muted">{i + 1}/{demos.length}</span>
             <Button variant="secondary" size="md" aria-label="下一个样例" disabled={i >= demos.length - 1} onClick={() => go(demos[i + 1])}><ChevronRight /></Button>
