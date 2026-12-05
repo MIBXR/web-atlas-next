@@ -9,7 +9,21 @@ function statusText(){viewStatus.textContent=view==='interactive'?'静态原帧 
 function setClock(time){clock.textContent='原作 '+format(time);}
 function showInteractive(){request++;clearTimeout(loadTimer);video.pause();view='interactive';terminal.dataset.view=view;status.hidden=true;failed=false;frame.src='assets/'+scene+'-frame.png';frame.alt=scenes[scene].alt;scrub.max=String(scenes[scene].duration);scrub.value=String(scenes[scene].still-scenes[scene].start);setClock(scenes[scene].still);statusText();document.querySelector('#array-toggle').hidden=scene!=='archive';}
 function chooseScene(name){if(!scenes[name])return;scene=name;terminal.dataset.scene=name;terminal.classList.remove('array-hidden');document.querySelector('#array-toggle').setAttribute('aria-pressed','true');document.querySelector('#array-toggle').textContent='阵列：显示';document.querySelectorAll('[data-scene]').forEach(b=>{if(b.tagName==='BUTTON')b.setAttribute('aria-pressed',String(b.dataset.scene===scene));});plate.style.setProperty('--plate-x','0px');plate.style.setProperty('--plate-y','0px');showInteractive();}
-function requestFilm(position=0,autoplay=true){const token=++request;clearTimeout(loadTimer);video.pause();view='film';terminal.dataset.view=view;terminal.classList.remove('array-hidden');document.querySelector('#array-toggle').hidden=true;failed=false;status.hidden=false;statusCopy.textContent='正在准备 '+scenes[scene].title+' 原作片段';document.querySelector('#retry-media').hidden=true;const source='assets/'+scene+'.mp4';const begin=()=>{if(token!==request)return;video.currentTime=Math.min(position,scenes[scene].duration);status.hidden=true;clearTimeout(loadTimer);if(autoplay)video.play().then(statusText).catch(()=>{video.pause();statusText();});else statusText();};const sameSource=video.dataset.source===source;video.dataset.source=source;if(sameSource&&video.readyState>=2)begin();else{if(window.AtlasAssets)window.AtlasAssets.attach(video,source);else video.src=source;video.poster='assets/'+scene+'-frame.png';video.addEventListener('loadeddata',begin,{once:true});video.load();}loadTimer=setTimeout(()=>{if(token!==request||video.readyState>=2)return;failed=true;statusCopy.textContent='片段暂未就绪；可以重试或保留原帧阅读。';document.querySelector('#retry-media').hidden=false;},15000);statusText();}
+function filmReady(){if(view!=='film')return;clearTimeout(loadTimer);failed=false;status.hidden=true;statusText();}
+function requestFilm(position=0,autoplay=true){
+ const token=++request,source='assets/'+scene+'.mp4';
+ const sameSource=video.dataset.source===source,reload=sameSource&&(failed||video.error);
+ clearTimeout(loadTimer);video.pause();view='film';terminal.dataset.view=view;terminal.classList.remove('array-hidden');document.querySelector('#array-toggle').hidden=true;failed=false;status.hidden=false;statusCopy.textContent='正在准备 '+scenes[scene].title+' 原作片段';document.querySelector('#retry-media').hidden=true;
+ video.preload='auto';
+ if(!sameSource||reload){video.dataset.source=source;video.poster='assets/'+scene+'-frame.png';if(window.AtlasAssets)window.AtlasAssets.attach(video,source);else video.src=source;}
+ if(reload)video.load();
+ video.currentTime=Math.min(position,scenes[scene].duration);
+ if(video.readyState>=HTMLMediaElement.HAVE_CURRENT_DATA)filmReady();
+ else loadTimer=setTimeout(()=>{if(token!==request||video.readyState>=HTMLMediaElement.HAVE_CURRENT_DATA)return;failed=true;statusCopy.textContent='片段暂未就绪；可以重试或保留原帧阅读。';document.querySelector('#retry-media').hidden=false;},15000);
+ if(autoplay)video.play().then(statusText).catch(()=>{if(token===request)statusText();});
+ statusText();
+}
+video.addEventListener('loadeddata',filmReady);video.addEventListener('playing',filmReady);
 video.addEventListener('error',()=>{if(view!=='film')return;clearTimeout(loadTimer);failed=true;status.hidden=false;statusCopy.textContent='片段加载失败；原帧与全部阅读入口仍可使用。';document.querySelector('#retry-media').hidden=false;statusText();});
 video.addEventListener('timeupdate',()=>{if(view!=='film')return;scrub.value=String(video.currentTime);setClock(scenes[scene].start+video.currentTime);});video.addEventListener('play',statusText);video.addEventListener('pause',statusText);
 video.addEventListener('ended',()=>{if(continuous&&!reduced){const next=order.indexOf(scene)+1;if(next<order.length){chooseScene(order[next]);requestFilm(0,true);return;}continuous=false;document.querySelector('#play-all').setAttribute('aria-pressed','false');}statusText();});

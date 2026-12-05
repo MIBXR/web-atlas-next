@@ -1,12 +1,10 @@
 (() => {
   'use strict';
   const base = new URL('../../', document.currentScript.src);
-  let registration;
   const ready = (!('serviceWorker' in navigator) || !window.isSecureContext)
     ? Promise.resolve(false)
     : navigator.serviceWorker.register(new URL('asset-cache-worker.js', base), {scope:base.pathname, updateViaCache:'none'})
-      .then(async result => {
-        registration = result;
+      .then(async () => {
         const active = await Promise.race([navigator.serviceWorker.ready,
           new Promise(resolve => setTimeout(() => resolve(null), 4000))]);
         if (!active) return false;
@@ -21,8 +19,8 @@
         });
       }).catch(() => false);
   async function request(type) {
-    if (!await ready) return {available:false, files:0, bytes:0};
-    const worker = navigator.serviceWorker.controller || registration?.active;
+    await ready;
+    const worker = navigator.serviceWorker?.controller;
     if (!worker) return {available:false, files:0, bytes:0};
     return new Promise(resolve => {
       const channel = new MessageChannel();
@@ -33,8 +31,8 @@
   }
   window.AtlasAssetCache = Object.freeze({ready,
     status:() => request('atlas-cache-status'), clear:() => request('atlas-cache-clear'),
-    remember:urls => ready.then(available => {
-      if (available) navigator.serviceWorker.controller?.postMessage({type:'atlas-cache-remember', urls});
+    remember:urls => ready.then(() => {
+      navigator.serviceWorker?.controller?.postMessage({type:'atlas-cache-remember', urls});
     })});
   function shareMode() {
     const mode = window.AtlasAssets?.mode;

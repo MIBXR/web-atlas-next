@@ -366,7 +366,11 @@
       inspector?.setPlaying(playing && !dragging && mode === 'code');
       const assets = window.AtlasAssets;
       if (shouldPlayVideo() && video.hasAttribute('src')) {
-        (assets ? assets.play(video) : video.play()).catch(() => {});
+        (assets ? assets.play(video) : video.play()).catch(error => {
+          if (error?.name !== 'NotAllowedError' || !shouldPlayVideo()) return;
+          playing = false;
+          syncPlayback();
+        });
       } else if (assets) {
         assets.pause(video);
       } else {

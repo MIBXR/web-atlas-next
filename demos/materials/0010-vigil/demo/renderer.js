@@ -249,8 +249,8 @@ function context(canvas) {
   if (contexts.has(canvas)) return contexts.get(canvas);
   const gl = canvas.getContext('webgl2', {alpha:false, antialias:true, preserveDrawingBuffer:true});
   if (!gl) throw new Error('此设备需要支持 WebGL2。');
-  gl.getExtension('OES_texture_float_linear');
-  const state = {gl, cache:new Map(), paper:makeProgram(gl, quadVertex, paperFragment), points:makeProgram(gl, pointVertex, pointFragment), sphere:makeProgram(gl, sphereVertex, sphereFragment), family:makeProgram(gl, familyVertex, familyFragment)};
+  const floatLinear = Boolean(gl.getExtension('OES_texture_float_linear'));
+  const state = {gl, floatLinear, cache:new Map(), paper:makeProgram(gl, quadVertex, paperFragment), points:makeProgram(gl, pointVertex, pointFragment), sphere:makeProgram(gl, sphereVertex, sphereFragment), family:makeProgram(gl, familyVertex, familyFragment)};
   state.pathBuffer = gl.createBuffer();
   state.quad = gl.createBuffer();
   gl.bindBuffer(gl.ARRAY_BUFFER, state.quad);
@@ -268,12 +268,13 @@ function quad(state, program) {
   gl.vertexAttribPointer(location, 2, gl.FLOAT, false, 0, 0);
 }
 
-function texture(gl, width, height, data, internal, format) {
+function texture({gl, floatLinear}, width, height, data, internal, format) {
   const result = gl.createTexture();
   gl.bindTexture(gl.TEXTURE_2D, result);
   gl.texImage2D(gl.TEXTURE_2D, 0, internal, width, height, 0, format, gl.FLOAT, data);
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+  const filter = floatLinear ? gl.LINEAR : gl.NEAREST;
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, filter);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, filter);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
   return result;
@@ -286,7 +287,7 @@ function prepare(state, params, limit) {
   const fw = detailed ? 1080 : 360, fh = Math.ceil(height / (detailed ? 1 : 3));
   const values = new Float32Array(fw * fh);
   for (let y = 0; y < fh; y++) for (let x = 0; x < fw; x++) values[y * fw + x] = field((x + .5) / fw * width, (y + .5) / fh * height, params);
-  const fieldTexture = texture(gl, fw, fh, values, gl.R32F, gl.RED);
+  const fieldTexture = texture(state, fw, fh, values, gl.R32F, gl.RED);
   const palette = new Float32Array(bands.length * 12);
   let phase = .5;
   bands.forEach((band, i) => {
@@ -296,7 +297,7 @@ function prepare(state, params, limit) {
     palette[(bands.length * 2 + i) * 4 + 1] = band.lineAxis || 0;
     phase = band.lineSpacing ? phase + 12 / band.lineSpacing : .5;
   });
-  const bandTexture = texture(gl, bands.length, 3, palette, gl.RGBA32F, gl.RGBA);
+  const bandTexture = texture(state, bands.length, 3, palette, gl.RGBA32F, gl.RGBA);
   const rng = random(params.seed), instances = [];
   const step = Math.max(params.sampleStep || 2.5, Math.sqrt(width * height / limit));
   for (let y = params.inset; y < height - params.inset; y += step) {

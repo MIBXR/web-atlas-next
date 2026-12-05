@@ -51,7 +51,7 @@
     .shell.drawer-open { grid-template-columns: minmax(0, 1fr) 292px; }
     .stage-col {
       display: grid;
-      grid-template-rows: minmax(0, 1fr) 40px;
+      grid-template-rows: minmax(0, 1fr) auto;
       min-width: 0;
       min-height: 0;
     }
@@ -100,6 +100,7 @@
       display: grid;
       grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
       align-items: center;
+      height: 40px;
       gap: 6px;
       padding: 0 8px;
       border-top: 1px solid var(--line);
@@ -345,7 +346,11 @@
       inspector?.setPlaying(playing && !dragging && mode === 'code');
       const assets = window.AtlasAssets;
       if (shouldPlayVideo() && video.hasAttribute('src')) {
-        (assets ? assets.play(video) : video.play()).catch(() => {});
+        (assets ? assets.play(video) : video.play()).catch(error => {
+          if (error?.name !== 'NotAllowedError' || !shouldPlayVideo()) return;
+          playing = false;
+          syncPlayback();
+        });
       } else if (assets) {
         assets.pause(video);
       } else {
@@ -420,7 +425,18 @@
 
     function connectInspector() {
       inspector = frame.contentWindow.__atlasInspector;
-      if (!inspector) return false;
+      if (!inspector) {
+        drawerToggle.hidden = true;
+        drawerToggle.setAttribute('aria-pressed', 'false');
+        drawer.hidden = true;
+        shell.classList.remove('drawer-open');
+        const recording = frame.contentDocument?.querySelector('video:not([hidden])');
+        if (recording) {
+          recording.controls = true;
+          play.closest('.toolbar').hidden = true;
+        }
+        return true;
+      }
       if (Number.isFinite(inspector.duration) && inspector.duration > 0) {
         duration = inspector.duration;
         seek.max = String(duration);

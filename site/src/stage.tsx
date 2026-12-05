@@ -78,7 +78,7 @@ export function DemoFrame({ src, viewport, reloadKey, title, box, onFrame, loadi
 }
 
 const demoLoadingMessages = {
-  loading: "正在准备页面", slow: "页面仍在加载", failed: "页面未能加载", timeout: "页面加载超时",
+  loading: "正在准备页面", slow: "正在准备页面", failed: "页面未能加载", timeout: "页面加载超时",
 };
 
 interface DemoLoadProgress {
@@ -131,8 +131,17 @@ function DemoPreview({ frame, src, title, style, onFrame, onRetry }: {
   const ready = status === "ready";
   const hiddenPanel = !shown.current;
   const failed = status === "failed" || status === "timeout";
+  const retry = () => {
+    if (status === "timeout" || !load?.onRetry) {
+      onRetry();
+      return;
+    }
+    setStatus("loading");
+    setLoad(undefined);
+    load.onRetry();
+  };
   const message = status === "failed" && load?.phase === "failed" && load.label ? load.label : ready ? "正在准备页面" : demoLoadingMessages[status === "pending" ? "loading" : status];
-  const detail = status === "slow" ? "资源较大或网络较慢，可重试或在新标签页打开" : status !== "pending" ? load?.detail : undefined;
+  const detail = status === "pending" ? undefined : status === "slow" && !load?.detail ? "资源较大，正在继续载入…" : load?.detail;
   return <>
     <iframe ref={frame} title={title} style={style} data-loading={!ready ? "" : undefined} inert={!ready} />
     {mounted ? <StageLoadNotice
@@ -142,9 +151,9 @@ function DemoPreview({ frame, src, title, style, onFrame, onRetry }: {
       pending={!failed}
       hiddenPanel={hiddenPanel}
       leaving={ready}
-      onRetry={status === "slow" || failed ? load?.onRetry ?? onRetry : undefined}
+      onRetry={failed ? retry : undefined}
       onContinue={load?.canContinue ? load.onContinue : undefined}
-      src={status === "slow" || failed ? src : undefined}
+      src={failed ? src : undefined}
     /> : null}
   </>;
 }
@@ -214,7 +223,9 @@ function waitVisible(doc: Document, selector: string, alive: () => boolean): Pro
   });
 }
 
-async function prepare(win: Window, doc: Document, focus: Focus, alive: () => boolean) {
+type CaseWindow = Window & { CaseLoading?: { ready: Promise<unknown>; state: string } };
+
+async function prepare(win: CaseWindow, doc: Document, focus: Focus, alive: () => boolean) {
   for (const step of focus.prepare ?? []) {
     if (!alive()) return;
     if (step.maxWidth != null && win.innerWidth > step.maxWidth) continue;
@@ -228,7 +239,11 @@ async function prepare(win: Window, doc: Document, focus: Focus, alive: () => bo
     if (step.video) {
       const v = doc.querySelector<HTMLVideoElement>(step.video);
       if (v && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
-        while (alive() && (v.readyState < 2 || v.seeking)) await new Promise(r => setTimeout(r, 100));
+        const deadline = performance.now() + 5000;
+        while (alive() && (v.readyState < HTMLMediaElement.HAVE_CURRENT_DATA || v.seeking)) {
+          if (v.error || v.networkState === HTMLMediaElement.NETWORK_NO_SOURCE || win.CaseLoading?.state === "continued" || performance.now() >= deadline) break;
+          await new Promise(r => setTimeout(r, 100));
+        }
       }
     }
     if (step.click) doc.querySelector<HTMLElement>(step.click)?.click();
@@ -280,7 +295,7 @@ export function useLocator(focus: Focus | null, viewport: Viewport) {
     const id = ++run.current;
     const alive = () => run.current === id && iframe.isConnected;
     setBox(null);
-    const win = iframe.contentWindow as (Window & { CaseLoading?: { ready: Promise<unknown> } }) | null;
+    const win = iframe.contentWindow as CaseWindow | null;
     const doc = iframe.contentDocument;
     if (!win || !doc) return;
     const canRestoreDesktop = !desktopFallback && viewport !== "mobile" && focus.phase !== "loading";

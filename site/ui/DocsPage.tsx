@@ -5,7 +5,6 @@ import { motionTokens } from "@/lib/motion-tokens";
 import { Button } from "@/registry/components/button/button";
 import { Drawer, DrawerContent } from "@/registry/components/drawer/drawer";
 import type { RefObject } from "react";
-import { Accordion } from "@/registry/components/accordion/accordion";
 import { SearchField } from "@/registry/components/search-field/search-field";
 import { ScrollArea } from "@/registry/components/scroll-area/scroll-area";
 import { Skeleton } from "@/registry/components/skeleton/skeleton";
@@ -82,6 +81,7 @@ function Article({ path, anchor, query, onShown }: { path: string; anchor: strin
   const repositoryUrl = repositoryDocumentUrl(path, anchor);
   const [state, setState] = useState<({ path: string } & ReturnType<typeof renderMarkdown>) | { path: string; error: string } | null>(null);
   const [active, setActive] = useState<string>();
+  const docBarRef = useRef<HTMLDivElement>(null);
   const tocViewport = useRef<HTMLDivElement>(null);
   const positioned = useRef<string | null>(null);
   const [docsOpen, setDocsOpen] = useState(false);
@@ -131,9 +131,9 @@ function Article({ path, anchor, query, onShown }: { path: string; anchor: strin
     const update = () => {
       raf = 0;
       const style = getComputedStyle(document.documentElement);
-      const line = (parseFloat(style.getPropertyValue("--sticky-top")) || 0) + (parseFloat(style.getPropertyValue("--doc-bar-h")) || 0) + 24;
+      const line = (parseFloat(style.getPropertyValue("--sticky-top")) || 0) + (docBarRef.current?.offsetHeight ?? 0) + 16;
       let cur = nodes[0];
-      for (const n of nodes) if (n.getBoundingClientRect().top <= line) cur = n;
+      for (const n of nodes) if (Math.round(n.getBoundingClientRect().top) <= line) cur = n;
       if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2) cur = nodes[nodes.length - 1];
       setActive(cur?.id);
     };
@@ -150,8 +150,8 @@ function Article({ path, anchor, query, onShown }: { path: string; anchor: strin
   return (
     <div className="doc-reader">
       <article className="doc-article">
-        <div className="doc-bar">
-          <Button variant="secondary" size="sm" aria-label="文档目录" title="文档目录" onClick={() => setDocsOpen(true)}><FolderTree /></Button>
+        <div ref={docBarRef} className="doc-bar">
+          <Button variant="secondary" size="sm" className="doc-bar-dir" aria-label="文档目录" title="文档目录" onClick={() => setDocsOpen(true)}><FolderTree /></Button>
           <span className="doc-bar-title" title={path}>{info?.title || state.title || path.split("/").at(-1)?.replace(/\.md$/i, "")}</span>
           {state.toc.length > 1 ? <Button variant="secondary" size="sm" className="doc-bar-toc" aria-label={`本节目录：${currentText}`} onClick={() => setTocOpen(true)}><ListTree /><span>{currentText}</span><ChevronDown /></Button> : null}
           <LinkButton variant="ghost" size="sm" href={path} target="_blank" rel="noopener" aria-label="原文" title="原文" onClick={openText}><ExternalLink /></LinkButton>
@@ -173,9 +173,6 @@ function Article({ path, anchor, query, onShown }: { path: string; anchor: strin
           <span className="doc-path"><FileText aria-hidden="true" /> {path}{info ? ` · ${info.group}` : ""}</span>
           <LinkButton variant="ghost" size="sm" href={path} target="_blank" rel="noopener" onClick={openText}>原文 <ExternalLink aria-hidden="true" /></LinkButton>
         </div>
-        {state.toc.length > 1 ? (
-          <div className="toc-inline"><Accordion key={path} defaultOpen={-1} items={[{ title: `章节目录（${state.toc.length}）`, content: <Toc toc={state.toc} path={path} active={active} onPick={onPick} /> }]} /></div>
-        ) : null}
         <div className="markdown" onClick={event => {
           const anchor = (event.target as Element).closest<HTMLAnchorElement>("a");
           if (!anchor || anchor.hasAttribute("download") || anchor.getAttribute("href")?.startsWith("#/")) return;
@@ -199,20 +196,22 @@ export function DocsPage() {
   const lastPath = useRef(path);
   useEffect(() => { if (path) lastPath.current = path; }, [path]);
   return (
-    <div className="page docs-page" data-reading={path ? "" : undefined}>
-      <header className="page-head"><div><h1>文档</h1></div></header>
-      <div className="docs-layout">
-      <aside ref={directoryColumn} className="doc-sidebar">
-        <div className="search-wrap"><SearchField label="搜索文档标题与路径" placeholder="搜索文档" value={query} onValueChange={v => navigate(withParams(route, { dq: v }), { replace: true })} /></div>
-        <ScrollArea orientation="vertical" className="doc-dir-scroll" label="文档目录" fade={0} viewportRef={directoryViewport}><Directory key={path ? "reading" : "directory"} current={shownPath ?? lastPath.current ?? undefined} query={query} viewportRef={directoryViewport} /></ScrollArea>
-      </aside>
-      <div className="doc-main">
-        {path ? <Article path={path} anchor={route.params.get("h")} query={query} onShown={setShownPath} /> : (
-          <div className="doc-welcome">
-            <EmptyState title="选择一份文档" description="从目录选择使用指南、设计研究或素材用法。" />
+    <div className="page docs-layout">
+      <div className="docs-page" data-reading={path ? "" : undefined}>
+        <header className="page-head"><div><h1>文档</h1></div></header>
+        <div className="docs-grid">
+          <aside ref={directoryColumn} className="doc-sidebar">
+            <div className="search-wrap"><SearchField label="搜索文档标题与路径" placeholder="搜索文档" value={query} onValueChange={v => navigate(withParams(route, { dq: v }), { replace: true })} /></div>
+            <ScrollArea orientation="vertical" className="doc-dir-scroll" label="文档目录" fade={0} viewportRef={directoryViewport}><Directory key={path ? "reading" : "directory"} current={shownPath ?? lastPath.current ?? undefined} query={query} viewportRef={directoryViewport} /></ScrollArea>
+          </aside>
+          <div className="doc-main">
+            {path ? <Article path={path} anchor={route.params.get("h")} query={query} onShown={setShownPath} /> : (
+              <div className="doc-welcome">
+                <EmptyState title="选择一份文档" description="从目录选择使用指南、设计研究或素材用法。" />
+              </div>
+            )}
           </div>
-        )}
-      </div>
+        </div>
       </div>
     </div>
   );
