@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "repository": "https://github.com/MIBXR/web-atlas-next",
-  "materialCount": 27,
+  "materialCount": 28,
   "materials": [
     {
       "id": "shaders",
@@ -1098,6 +1098,47 @@
         "demo": "demos/materials/dots-engine/index.html",
         "entry": "entries/materials/dots-engine.json",
         "preview": "previews/materials/dots-engine.png"
+      }
+    },
+    {
+      "id": "liquid-glass",
+      "title": "Liquid Glass UI · 社区开源弹簧玻璃 React 控件库",
+      "type": "component-library",
+      "category": "组件与效果",
+      "summary": "收录社区开发者 Bilal Abdullah Gürşen 开源的弹簧玻璃 React 控件库（v3.1.4）全套源码与可交互官网文档复刻，涵盖 20 个基于 WebGL2 实时折射与弹簧物理的控件与动效。注意：该项目并非苹果官方的 Liquid Glass，也非对苹果官方组件库的完整复刻，而是社区独立实现的带弹簧特性玻璃控件，具有自身的设计与交互特点。",
+      "tags": [
+        "React",
+        "WebGL2",
+        "弹簧物理",
+        "玻璃拟态",
+        "实时折射",
+        "shadcn",
+        "UI SDK",
+        "Tailwind CSS",
+        "微动效",
+        "组件库"
+      ],
+      "useCases": [
+        "在 React 19 + Tailwind CSS v4 项目中快速引入带弹簧物理与真实背景折射的玻璃交互控件",
+        "需要源码所有权、可直接拷贝修改且在无 WebGL2 / 减少动态时平滑退化为纯 CSS 的控件方案",
+        "参考单 WebGL2 上下文 DOM 快照折射、液滴融合、拉伸颈部菜单、页面聚拢与波浪转场等交互机制"
+      ],
+      "avoid": [
+        "将其误称或误用为苹果官方的 Liquid Glass SDK 或苹果原生组件库的 1:1 复刻",
+        "在非 React 项目中只复制样式，或随意改动 engine.ts 内的着色器常量与弹簧参数而破坏玻璃折射质感",
+        "在控件背后叠加大量 CSS 滤镜、渐变遮罩或无 CORS 的跨域图片并期望 DOM 快照完整折射"
+      ],
+      "constraints": [
+        "固定归档上游 240f035e（v3.1.4，2026-12-06）全部 20 个组件/函数、52 个示例与公开官网页面；明确标注其为社区独立开源实现，非苹果官方 Liquid Glass。",
+        "上游要求 React 19、Tailwind CSS v4 与 @/ 路径别名；带交互行为的组件依赖 @ui-sdk/core@0.1.0-beta.13 与 @ui-sdk/react@0.1.0-beta.13（两者需锁定同一版本）。",
+        "source/upstream/ 保留上游原样字节，仅通过构建期适配层接入 embed-theme.js、本地离线 Markdown 与字体，并按任务约定移除首页顶部的 Save Children 滚动条及统计脚本。",
+        "实时折射依赖 WebGL2；不支持 WebGL2 或开启 prefers-reduced-motion 时退化为可读纯 CSS 外观且停止弹簧运动。"
+      ],
+      "paths": {
+        "bundle": "agent/materials/liquid-glass.json",
+        "demo": "demos/materials/liquid-glass/index.html",
+        "entry": "entries/materials/liquid-glass.json",
+        "preview": "previews/materials/liquid-glass.png"
       }
     }
   ]
