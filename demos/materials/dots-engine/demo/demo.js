@@ -124,7 +124,15 @@ reducedMotion.addEventListener('change', () => {
   for (const card of nearby) paint(card, true);
 });
 
+let currentKind = 'all';
+
+function validKind(raw) {
+  const normalized = String(raw ?? '').trim().toLowerCase();
+  return radios.some(radio => radio.value === normalized) ? normalized : null;
+}
+
 function renderKind(kind) {
+  currentKind = kind;
   const visible = kind === 'all' ? cards : cards.filter(card => card.kind === kind);
   for (const radio of radios) radio.checked = radio.value === kind;
   const patterns = new Set(visible.map(card => card.pattern)).size;
@@ -138,29 +146,30 @@ function renderKind(kind) {
   for (const card of visible) observer.observe(card.preview);
 }
 
-function updateUrl(kind) {
+function updateStandaloneUrl(kind) {
   const url = new URL(location.href);
   url.searchParams.set('demo', kind);
   history.replaceState(history.state, '', url);
-
-  if (!window.frameElement) return;
-  const host = window.parent;
-  const [path, query] = host.location.hash.split('?');
-  if (path !== '#/materials/dots-engine') return;
-  const params = new URLSearchParams(query);
-  if (params.get('demo') === kind) return;
-  const oldURL = host.location.href;
-  params.set('demo', kind);
-  host.history.replaceState(host.history.state, '', `${path}?${params}`);
-  host.dispatchEvent(new host.HashChangeEvent('hashchange', { oldURL, newURL: host.location.href }));
 }
 
 const query = new URLSearchParams(location.search);
-const requestedKind = (query.get('demo') ?? query.get('kind') ?? 'all').toLowerCase();
-renderKind(radios.some(radio => radio.value === requestedKind) ? requestedKind : 'all');
+const initialKind = validKind(query.get('demo') ?? query.get('kind')) ?? 'all';
+renderKind(initialKind);
+
+const demoConn = window.AtlasEmbedDemo?.connect({
+  read: () => ({ id: currentKind, href: `index.html?demo=${encodeURIComponent(currentKind)}` }),
+  select(target) {
+    const next = validKind(target.query?.demo ?? target.query?.kind ?? target.id);
+    if (!next) return false;
+    renderKind(next);
+    return true;
+  },
+});
 
 filters.addEventListener('change', event => {
-  const kind = event.target.value;
+  const kind = validKind(event.target.value);
+  if (!kind) return;
   renderKind(kind);
-  updateUrl(kind);
+  if (demoConn) demoConn.changed();
+  else updateStandaloneUrl(kind);
 });

@@ -10,8 +10,12 @@ if (!window.AtlasEmbedTheme) {
   themeMedia.addEventListener('change', applyFallback);
 }
 const tabs = [...document.querySelectorAll('[data-demo]')];
+const isFallback = query.get('fallback') === '1';
+let activeDemo = tabs.find(tab => tab.dataset.demo === query.get('demo'))?.dataset.demo || tabs[0].dataset.demo;
+let demoConn = null;
 function selectDemo(id) {
   const selected = tabs.find(tab => tab.dataset.demo === id) || tabs[0];
+  activeDemo = selected.dataset.demo;
   tabs.forEach(tab => {
     const active = tab === selected;
     tab.setAttribute('aria-selected', active);
@@ -19,6 +23,7 @@ function selectDemo(id) {
     $(tab.dataset.demo).hidden = !active;
   });
   requestAnimationFrame(() => document.querySelectorAll(`${'#' + selected.dataset.demo} wired-card, ${'#' + selected.dataset.demo} wired-progress, ${'#' + selected.dataset.demo} wired-slider`).forEach(element => element.requestUpdate?.()));
+  demoConn?.changed();
 }
 tabs.forEach((tab,index) => {
   tab.addEventListener('click', () => selectDemo(tab.dataset.demo));
@@ -29,14 +34,23 @@ tabs.forEach((tab,index) => {
     tabs[next].focus(); selectDemo(tabs[next].dataset.demo);
   });
 });
-selectDemo(query.get('demo'));
+selectDemo(activeDemo);
+demoConn = window.AtlasEmbedDemo?.connect({
+  read: () => ({ id: activeDemo, href: isFallback ? `index.html?demo=${encodeURIComponent(activeDemo)}&fallback=1` : `index.html?demo=${encodeURIComponent(activeDemo)}` }),
+  select: isFallback ? undefined : (target) => {
+    const req = target.query?.demo ?? target.id;
+    if (!tabs.some(tab => tab.dataset.demo === req)) return false;
+    selectDemo(req);
+    return true;
+  },
+}) ?? null;
 async function start() {
   try {
-    if (query.get('fallback') === '1') throw new Error('preview-fallback');
+    if (isFallback) throw new Error('preview-fallback');
     await import('../vendor/wired-elements@2.1.2/wired-elements-2.1.2.js');
     $('fallback').hidden = true;
     $('examples').hidden = false;
-    selectDemo(query.get('demo'));
+    selectDemo(activeDemo);
     await Promise.all([...document.querySelectorAll('wired-card,wired-checkbox,wired-slider,wired-toggle,wired-progress,wired-button')].map(element => element.updateComplete));
     const tasks = [...document.querySelectorAll('[data-task]')];
     function updateTasks() {

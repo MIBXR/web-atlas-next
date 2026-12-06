@@ -21,7 +21,7 @@
     piece.append(loading);
     const probe = document.createElement('div'); probe.className = 'vh-probe'; probe.setAttribute('aria-hidden', 'true'); document.body.append(probe);
     const vh = () => probe.getBoundingClientRect().height || innerHeight;   // (see .vh-probe)
-    let shape = null, waiting = [];
+    let shape = null, waiting = [], demoConn = null;
     // What the frame shows: its seed and traits (as the piece reports them), a pinned hour (null: the viewer's clock), and the
     // place in the notes' example family, if any ({ id, n, i, shift, keep }, shift moving the messenger's clock). pick: the trait
     // whose button the viewer clicked last ('Trait:Value'), until another piece takes over; beforeFam: the seed shown before
@@ -34,17 +34,26 @@
     // its geometry, whether it is moving; thumbs: stills of a new family's pieces ({ url, light }).
     const row = { on: false, fam: null, panels: [], thumbs: [], shape: null, aw: 0, step: 0, xc: 0, top: 0, ah: 0, moving: false, drag: null, dragged: false, single: null, endT: 0, aim: null };
     let sf = null, sfNext = null;                      // the strip on screen, and one opening to take its place
-    const frame = document.createElement('iframe');
+    let frame = document.createElement('iframe');
     frame.title = 'Vigil 实时点彩作品';
+    frame.style.visibility = 'hidden';
     piece.append(frame);
     // (the piece's stage takes no pans, touch-action: none, so a swipe that began on it never scrolled the page; here it
     // lets them through to the page: a tap still drops a stone, a swipe scrolls and cancels it, and no double-tap zoom)
     const withParams = q => pieceHTML.replace('<head>', `<head><script>window.__vigilParams = "${q}";<\/script><style>html #stage { touch-action: manipulation; }</style>`);
+    const swapFrame = html => {
+      const next = document.createElement('iframe');
+      next.title = 'Vigil 实时点彩作品';
+      next.style.visibility = 'hidden';
+      if (html !== null) next.srcdoc = html;
+      frame.replaceWith(next);
+      frame = next;
+    };
     const boot = q => {                                // the lone piece (a family's strip stays on screen until it is ready)
-      shape = null; st.booting = true; searchId++; frame.style.visibility = 'hidden';   // shown once it has reported its shape, so it never jumps
+      shape = null; st.booting = true; searchId++;     // shown once it has reported its shape, so it never jumps
       loading.textContent = loadingLabel;
       loading.hidden = Boolean(sf);
-      frame.srcdoc = withParams(q);
+      swapFrame(withParams(q));
     };
     const query = new URLSearchParams(location.search);
     const initialSeed = (query.get('seed') || '').toLowerCase();
@@ -235,7 +244,7 @@
     const takeStrip = () => {                          // the new strip has reported: it takes the place of what was on screen
       if (sf) sf.remove();
       sf = sfNext; sfNext = null;
-      if (frame.srcdoc) { frame.removeAttribute('srcdoc'); frame.src = 'about:blank'; }   // (the lone piece is let go, its renderer with it)
+      if (frame.srcdoc) swapFrame(null);               // (the lone piece is let go, its renderer with it, without pushing history)
       frame.style.visibility = 'hidden';
       clearRow(); buildRow();
       if (row.on) { strip.hidden = false; steps.hidden = false; }
@@ -537,6 +546,7 @@
         const dt = document.createElement('dt'), dd = document.createElement('dd');
         dt.textContent = vigilTraitLabels[k] || k; dd.textContent = v; return [dt, dd];
       }));
+      demoConn?.changed();
     };
     const fit = () => {
       let SW, SH;                                      // the slot, the piece's margin included
@@ -740,6 +750,43 @@
       const first = seed || 'c7f3eh54kf';
       const example = text.querySelector(`.family[data-family="${first}"]`);
       openFamily(first, example ? Number(example.dataset.fn) : 4, 0, !example);
+    }
+    const readDemoState = () => {
+      const params = new URLSearchParams();
+      if (st.fam) {
+        params.set('demo', 'family');
+        if (st.fam.id) params.set('seed', st.fam.id);
+      }
+      if (st.hour !== null) params.set('hour', String(st.hour));
+      const href = params.size ? `index.html?${params}` : 'index.html';
+      return { id: st.fam ? 'family' : 'exhibition', href };
+    };
+    demoConn = window.AtlasEmbedDemo?.connect({
+      read: readDemoState,
+      syncEmbeddedUrl: false,
+      syncStandaloneUrl: false,
+      async select(target) {
+        const nextId = target.id || target.query?.demo || 'exhibition';
+        if (nextId === 'family') {
+          const requestedSeed = (target.query?.seed || '').toLowerCase();
+          const first = /^[abcdefghjkmnpqrstuvwxyz2-9]{10}$/.test(requestedSeed) ? requestedSeed : 'c7f3eh54kf';
+          const example = text.querySelector(`.family[data-family="${first}"]`);
+          openFamily(first, example ? Number(example.dataset.fn) : 4, 0, !example);
+          return true;
+        }
+        if (nextId === 'exhibition') {
+          if (st.fam) await leaveFamily();
+          return true;
+        }
+        return false;
+      },
+    }) ?? null;
+    if (window.AtlasEmbedDemo?.hosted) {
+      $('.btn.space')?.addEventListener('click', event => {
+        if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+        event.preventDefault();
+        location.replace(event.currentTarget.href);
+      });
     }
     document.addEventListener('fullscreenchange', fit);
     $('.piece .close').addEventListener('click', () => { if (document.fullscreenElement) document.exitFullscreen(); overlay(false); });

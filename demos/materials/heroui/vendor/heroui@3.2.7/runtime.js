@@ -1,7 +1,7 @@
-import { n as e, r as t, t as n } from "./jsx-runtime-C1t0izHF.js";
-import { t as r } from "./react-dom-Dipvgcxr.js";
+import { i as e, n as t, r as n, t as r } from "./jsx-runtime-C1t0izHF.js";
+import { t as i } from "./react-dom-Dipvgcxr.js";
 // node_modules/scheduler/cjs/scheduler.production.js
-var i = /* @__PURE__ */ t(((e) => {
+var a = /* @__PURE__ */ n(((e) => {
 	function t(e, t) {
 		var n = e.length;
 		e.push(t);
@@ -200,10 +200,10 @@ var i = /* @__PURE__ */ t(((e) => {
 			}
 		};
 	};
-})), a = /* @__PURE__ */ t(((e, t) => {
-	t.exports = i();
-})), o = /* @__PURE__ */ t(((t) => {
-	var n = a(), i = e(), o = r();
+})), o = /* @__PURE__ */ n(((e, t) => {
+	t.exports = a();
+})), s = /* @__PURE__ */ n(((e) => {
+	var n = o(), r = t(), a = i();
 	function s(e) {
 		var t = "https://react.dev/errors/" + e;
 		if (1 < arguments.length) {
@@ -407,7 +407,7 @@ var i = /* @__PURE__ */ t(((e) => {
 		}
 		return null;
 	}
-	var Oe = Array.isArray, S = i.__CLIENT_INTERNALS_DO_NOT_USE_OR_WARN_USERS_THEY_CANNOT_UPGRADE, C = o.__DOM_INTERNALS_DO_NOT_USE_OR_WARN_USERS_THEY_CANNOT_UPGRADE, ke = {
+	var Oe = Array.isArray, S = r.__CLIENT_INTERNALS_DO_NOT_USE_OR_WARN_USERS_THEY_CANNOT_UPGRADE, C = a.__DOM_INTERNALS_DO_NOT_USE_OR_WARN_USERS_THEY_CANNOT_UPGRADE, ke = {
 		pending: !1,
 		data: null,
 		method: null,
@@ -8567,7 +8567,7 @@ var i = /* @__PURE__ */ t(((e) => {
 			Ah.splice(n, 0, e), n === 0 && Fh(e);
 		}
 	};
-	var Kh = i.version;
+	var Kh = r.version;
 	if (Kh !== "19.3.1") throw Error(s(527, Kh, "19.3.1"));
 	C.findDOMNode = function(e) {
 		var t = e._reactInternals;
@@ -8587,12 +8587,12 @@ var i = /* @__PURE__ */ t(((e) => {
 			ct = Jh.inject(qh), lt = Jh;
 		} catch {}
 	}
-	t.createRoot = function(e, t) {
+	e.createRoot = function(e, t) {
 		if (!c(e)) throw Error(s(299));
 		var n = !1, r = "", i = Ac, a = jc, o = Mc;
 		return t != null && (!0 === t.unstable_strictMode && (n = !0), t.identifierPrefix !== void 0 && (r = t.identifierPrefix), t.onUncaughtError !== void 0 && (i = t.onUncaughtError), t.onCaughtError !== void 0 && (a = t.onCaughtError), t.onRecoverableError !== void 0 && (o = t.onRecoverableError)), t = lh(e, 1, !1, null, null, n, r, null, i, a, o, Uh), e[Lt] = t.current, Wf(e), new Wh(t);
 	};
-})), s = (/* @__PURE__ */ t(((e, t) => {
+})), c = /* @__PURE__ */ n(((e, t) => {
 	function n() {
 		if (typeof __REACT_DEVTOOLS_GLOBAL_HOOK__ < "u" && typeof __REACT_DEVTOOLS_GLOBAL_HOOK__.checkDCE == "function") try {
 			__REACT_DEVTOOLS_GLOBAL_HOOK__.checkDCE(n);
@@ -8600,8 +8600,8 @@ var i = /* @__PURE__ */ t(((e) => {
 			console.error(e);
 		}
 	}
-	n(), t.exports = o();
-})))(), c = [
+	n(), t.exports = s();
+})), l = /* @__PURE__ */ e(t(), 1), u = c(), d = [
 	{
 		id: "card",
 		title: "Card",
@@ -9040,18 +9040,55 @@ var i = /* @__PURE__ */ t(((e) => {
 		url: "https://heroui.com/en/docs/react/components/typography",
 		load: () => import("./default-DPoNpSA4.js").then((e) => e.Default)
 	}
-], l = n(), u = new URLSearchParams(location.search).get("demo"), d = c.find((e) => e.id === u) ?? c[0];
-document.title = d.title, d.load().then((e) => {
-	(0, s.createRoot)(document.getElementById("root")).render(/* @__PURE__ */ (0, l.jsxs)(l.Fragment, { children: [/* @__PURE__ */ (0, l.jsxs)("header", {
+], f = r();
+function p(e) {
+	if (e) return d.find((t) => t.id === e);
+}
+var m = p(new URLSearchParams(location.search).get("demo")) ?? d[0], h = m, g = 0, _ = null, v = null;
+async function y(e, t) {
+	let n = ++g, r = await e.load();
+	if (t?.aborted || n !== g) return !1;
+	h = e, document.title = e.title, window.scrollTo({
+		top: 0,
+		behavior: "instant"
+	});
+	let i = {
+		sample: e,
+		Sample: r
+	};
+	return v = i, _?.(i), await new Promise((e) => setTimeout(e, 0)), !t?.aborted && n === g;
+}
+function b() {
+	let [e, t] = (0, l.useState)(() => v);
+	if ((0, l.useEffect)(() => (_ = t, v && t(v), () => {
+		_ === t && (_ = null);
+	}), []), !e) return /* @__PURE__ */ (0, f.jsx)("p", {
+		className: "atlas-loading",
+		children: "正在加载样例…"
+	});
+	let { sample: n, Sample: r } = e;
+	return /* @__PURE__ */ (0, f.jsxs)(f.Fragment, { children: [/* @__PURE__ */ (0, f.jsxs)("header", {
 		className: "atlas-caption",
-		children: [/* @__PURE__ */ (0, l.jsx)("h1", { children: d.title }), /* @__PURE__ */ (0, l.jsx)("a", {
-			href: d.url,
+		children: [/* @__PURE__ */ (0, f.jsx)("h1", { children: n.title }), /* @__PURE__ */ (0, f.jsx)("a", {
+			href: n.url,
 			target: "_blank",
 			rel: "noopener",
 			children: "官方文档"
 		})]
-	}), /* @__PURE__ */ (0, l.jsx)("main", {
+	}), /* @__PURE__ */ (0, f.jsx)("main", {
+		"data-sample": n.id,
 		className: "atlas-stage",
-		children: /* @__PURE__ */ (0, l.jsx)(e, {})
-	})] }));
+		children: /* @__PURE__ */ (0, f.jsx)(r, {}, n.id)
+	}, n.id)] });
+}
+(0, u.createRoot)(document.getElementById("root")).render(/* @__PURE__ */ (0, f.jsx)(b, {})), y(m), window.AtlasEmbedDemo?.connect({
+	read: () => ({
+		id: h.id,
+		href: `index.html?demo=${encodeURIComponent(h.id)}`
+	}),
+	syncStandaloneUrl: !1,
+	select(e, { signal: t }) {
+		let n = p(e.query?.demo || e.id || "");
+		return n ? n.id === h.id && v?.sample.id === n.id || y(n, t) : !1;
+	}
 });

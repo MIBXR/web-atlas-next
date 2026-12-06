@@ -1,9 +1,9 @@
-import { t as e } from "./rolldown-runtime-DUcC5eAW.js";
-import { t } from "./react-D9cguz4v.js";
-import { t as n } from "./react-dom-BasjwewA.js";
-import { t as r } from "./jsx-runtime-lAxUcZjR.js";
+import { a as e, t } from "./rolldown-runtime-DUcC5eAW.js";
+import { t as n } from "./react-D9cguz4v.js";
+import { t as r } from "./react-dom-BasjwewA.js";
+import { t as i } from "./jsx-runtime-lAxUcZjR.js";
 // node_modules/scheduler/cjs/scheduler.production.js
-var i = /* @__PURE__ */ e(((e) => {
+var a = /* @__PURE__ */ t(((e) => {
 	function t(e, t) {
 		var n = e.length;
 		e.push(t);
@@ -202,10 +202,10 @@ var i = /* @__PURE__ */ e(((e) => {
 			}
 		};
 	};
-})), a = /* @__PURE__ */ e(((e, t) => {
-	t.exports = i();
-})), o = /* @__PURE__ */ e(((e) => {
-	var r = a(), i = t(), o = n();
+})), o = /* @__PURE__ */ t(((e, t) => {
+	t.exports = a();
+})), s = /* @__PURE__ */ t(((e) => {
+	var t = o(), i = n(), a = r();
 	function s(e) {
 		var t = "https://react.dev/errors/" + e;
 		if (1 < arguments.length) {
@@ -345,7 +345,7 @@ var i = /* @__PURE__ */ e(((e) => {
 		}
 		return null;
 	}
-	var pe = Array.isArray, S = i.__CLIENT_INTERNALS_DO_NOT_USE_OR_WARN_USERS_THEY_CANNOT_UPGRADE, C = o.__DOM_INTERNALS_DO_NOT_USE_OR_WARN_USERS_THEY_CANNOT_UPGRADE, me = {
+	var pe = Array.isArray, S = i.__CLIENT_INTERNALS_DO_NOT_USE_OR_WARN_USERS_THEY_CANNOT_UPGRADE, C = a.__DOM_INTERNALS_DO_NOT_USE_OR_WARN_USERS_THEY_CANNOT_UPGRADE, me = {
 		pending: !1,
 		data: null,
 		method: null,
@@ -495,7 +495,7 @@ var i = /* @__PURE__ */ e(((e) => {
 			return "\nError generating stack: " + e.message + "\n" + e.stack;
 		}
 	}
-	var Ne = Object.prototype.hasOwnProperty, Pe = r.unstable_scheduleCallback, Fe = r.unstable_cancelCallback, Ie = r.unstable_shouldYield, Le = r.unstable_requestPaint, Re = r.unstable_now, ze = r.unstable_getCurrentPriorityLevel, Be = r.unstable_ImmediatePriority, Ve = r.unstable_UserBlockingPriority, He = r.unstable_NormalPriority, Ue = r.unstable_LowPriority, We = r.unstable_IdlePriority, Ge = r.log, Ke = r.unstable_setDisableYieldValue, qe = null, Je = null;
+	var Ne = Object.prototype.hasOwnProperty, Pe = t.unstable_scheduleCallback, Fe = t.unstable_cancelCallback, Ie = t.unstable_shouldYield, Le = t.unstable_requestPaint, Re = t.unstable_now, ze = t.unstable_getCurrentPriorityLevel, Be = t.unstable_ImmediatePriority, Ve = t.unstable_UserBlockingPriority, He = t.unstable_NormalPriority, Ue = t.unstable_LowPriority, We = t.unstable_IdlePriority, Ge = t.log, Ke = t.unstable_setDisableYieldValue, qe = null, Je = null;
 	function Ye(e) {
 		if (typeof Ge == "function" && Ke(e), Je && typeof Je.setStrictMode == "function") try {
 			Je.setStrictMode(qe, e);
@@ -1887,7 +1887,7 @@ var i = /* @__PURE__ */ e(((e) => {
 				return e();
 			});
 		};
-	}, ma = r.unstable_scheduleCallback, ha = r.unstable_NormalPriority, j = {
+	}, ma = t.unstable_scheduleCallback, ha = t.unstable_NormalPriority, j = {
 		$$typeof: te,
 		Consumer: null,
 		Provider: null,
@@ -7461,12 +7461,12 @@ var i = /* @__PURE__ */ e(((e) => {
 	function kp() {
 		hp = !1, gp !== null && Dp(gp) && (gp = null), _p !== null && Dp(_p) && (_p = null), vp !== null && Dp(vp) && (vp = null), yp.forEach(Op), bp.forEach(Op);
 	}
-	function Ap(e, t) {
-		e.blockedOn === t && (e.blockedOn = null, hp || (hp = !0, r.unstable_scheduleCallback(r.unstable_NormalPriority, kp)));
+	function Ap(e, n) {
+		e.blockedOn === n && (e.blockedOn = null, hp || (hp = !0, t.unstable_scheduleCallback(t.unstable_NormalPriority, kp)));
 	}
 	var jp = null;
 	function Mp(e) {
-		jp !== e && (jp = e, r.unstable_scheduleCallback(r.unstable_NormalPriority, function() {
+		jp !== e && (jp = e, t.unstable_scheduleCallback(t.unstable_NormalPriority, function() {
 			jp === e && (jp = null);
 			for (var t = 0; t < e.length; t += 3) {
 				var n = e[t], r = e[t + 1], i = e[t + 2];
@@ -7595,7 +7595,7 @@ var i = /* @__PURE__ */ e(((e) => {
 		var n = !1, r = "", i = $s, a = ec, o = tc;
 		return t != null && (!0 === t.unstable_strictMode && (n = !0), t.identifierPrefix !== void 0 && (r = t.identifierPrefix), t.onUncaughtError !== void 0 && (i = t.onUncaughtError), t.onCaughtError !== void 0 && (a = t.onCaughtError), t.onRecoverableError !== void 0 && (o = t.onRecoverableError)), t = ep(e, 1, !1, null, null, n, r, null, i, a, o, Pp), e[xt] = t.current, Cd(e), new Fp(t);
 	};
-})), s = (/* @__PURE__ */ e(((e, t) => {
+})), c = /* @__PURE__ */ t(((e, t) => {
 	function n() {
 		if (typeof __REACT_DEVTOOLS_GLOBAL_HOOK__ < "u" && typeof __REACT_DEVTOOLS_GLOBAL_HOOK__.checkDCE == "function") try {
 			__REACT_DEVTOOLS_GLOBAL_HOOK__.checkDCE(n);
@@ -7603,8 +7603,8 @@ var i = /* @__PURE__ */ e(((e) => {
 			console.error(e);
 		}
 	}
-	n(), t.exports = o();
-})))(), c = [
+	n(), t.exports = s();
+})), l = /* @__PURE__ */ e(n(), 1), u = c(), d = [
 	{
 		id: "dashboard-01",
 		title: "Dashboard 01",
@@ -8088,20 +8088,56 @@ var i = /* @__PURE__ */ e(((e) => {
 		block: !0,
 		load: () => import("./page-CpOET065.js").then((e) => e.default)
 	}
-], l = r(), u = new URLSearchParams(location.search).get("demo"), d = c.find((e) => e.id === u) ?? c[0], f = document.getElementById("root"), p = d.block && d.id !== "login-03" ? "div" : "main";
-document.title = d.title, d.load().then((e) => {
-	(0, s.createRoot)(f).render(/* @__PURE__ */ (0, l.jsxs)(l.Fragment, { children: [!d.block && /* @__PURE__ */ (0, l.jsxs)("header", {
+], f = i();
+function p(e) {
+	if (e) return d.find((t) => t.id === e);
+}
+var m = p(new URLSearchParams(location.search).get("demo")) ?? d[0], h = m, g = 0, _ = null, v = null;
+async function y(e, t) {
+	let n = ++g, r = await e.load();
+	if (t?.aborted || n !== g) return !1;
+	h = e, document.title = e.title, window.scrollTo({
+		top: 0,
+		behavior: "instant"
+	});
+	let i = {
+		sample: e,
+		Sample: r
+	};
+	return v = i, _?.(i), await new Promise((e) => setTimeout(e, 0)), !t?.aborted && n === g;
+}
+function b() {
+	let [e, t] = (0, l.useState)(() => v);
+	if ((0, l.useEffect)(() => (_ = t, v && t(v), () => {
+		_ === t && (_ = null);
+	}), []), !e) return /* @__PURE__ */ (0, f.jsx)("p", {
+		className: "atlas-loading",
+		children: "正在加载样例…"
+	});
+	let { sample: n, Sample: r } = e, i = n.block && n.id !== "login-03" ? "div" : "main";
+	return /* @__PURE__ */ (0, f.jsxs)(f.Fragment, { children: [!n.block && /* @__PURE__ */ (0, f.jsxs)("header", {
 		className: "atlas-caption",
-		children: [/* @__PURE__ */ (0, l.jsx)("h1", { children: d.title }), /* @__PURE__ */ (0, l.jsx)("a", {
-			href: d.url,
+		children: [/* @__PURE__ */ (0, f.jsx)("h1", { children: n.title }), /* @__PURE__ */ (0, f.jsx)("a", {
+			href: n.url,
 			target: "_blank",
 			rel: "noopener",
 			children: "官方文档"
 		})]
-	}), /* @__PURE__ */ (0, l.jsx)(p, {
-		"data-sample": d.id,
-		className: d.block ? void 0 : "atlas-stage",
-		onSubmit: d.id === "login-03" ? (e) => e.preventDefault() : void 0,
-		children: /* @__PURE__ */ (0, l.jsx)(e, {})
-	})] }));
+	}), /* @__PURE__ */ (0, f.jsx)(i, {
+		"data-sample": n.id,
+		className: n.block ? void 0 : "atlas-stage",
+		onSubmit: n.id === "login-03" ? (e) => e.preventDefault() : void 0,
+		children: /* @__PURE__ */ (0, f.jsx)(r, {}, n.id)
+	}, n.id)] });
+}
+(0, u.createRoot)(document.getElementById("root")).render(/* @__PURE__ */ (0, f.jsx)(b, {})), y(m), window.AtlasEmbedDemo?.connect({
+	read: () => ({
+		id: h.id,
+		href: `index.html?demo=${encodeURIComponent(h.id)}`
+	}),
+	syncStandaloneUrl: !1,
+	select(e, { signal: t }) {
+		let n = p(e.query?.demo || e.id || "");
+		return n ? n.id === h.id && v?.sample.id === n.id || y(n, t) : !1;
+	}
 });

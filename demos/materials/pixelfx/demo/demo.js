@@ -167,7 +167,14 @@ function chips() {
 function setCat(id, fromHash = false) {
   state.cat = sections.some((s) => s.c.id === id) ? id : "all";
   document.querySelectorAll(".chip").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.cat === state.cat)));
-  if (!fromHash) history.replaceState(null, "", state.cat === "all" ? location.pathname : "#" + state.cat);
+  if (!fromHash) {
+    try {
+      const url = new URL(location.href);
+      url.hash = state.cat === "all" ? "" : "#" + state.cat;
+      history.replaceState(null, "", url.pathname + url.search + url.hash);
+    } catch {}
+    demoConn?.changed();
+  }
   filter();
   if (!fromHash) window.scrollTo({ top: 0 });
 }
@@ -216,8 +223,11 @@ function openDetail(fx) {
   $("#d-play").textContent = "pause";
   $("#d-sheet").replaceChildren();
   code(fx);
-  d.showModal();
+  if (!d.open) d.showModal();
   d.scrollTop = 0;
+  if (reduced && detail) detail.seek(fx.meta.duration * 0.4);
+  else if (detail) detail.render();
+  demoConn?.changed();
 }
 // what the body does around the effect, in a line: the wind-up, the freeze, the recovery
 function actFacts(mod) {
@@ -275,7 +285,10 @@ function sheet() {
 function wireDetail() {
   const d = $("#detail");
   $("#d-close").addEventListener("click", () => d.close());
-  d.addEventListener("close", () => (detail = null));
+  d.addEventListener("close", () => {
+    detail = null;
+    demoConn?.changed();
+  });
   d.addEventListener("click", (e) => e.target === d && d.close());
   $("#d-play").addEventListener("click", (e) => {
     detail.playing = !detail.playing;
@@ -330,6 +343,24 @@ function frameLoop(now) {
   requestAnimationFrame(frameLoop);
 }
 
+let demoConn = null;
+function findFx(raw) {
+  const q = String(raw || "").trim().toLowerCase();
+  if (!q) return null;
+  return FX.find((x) => x.id === q || x.id.replace("/", "-") === q || x.id.split("/")[1] === q) || null;
+}
+function readDemoState() {
+  const hash = state.cat && state.cat !== "all" ? "#" + state.cat : "";
+  if (detail?.fx) {
+    return {
+      id: detail.fx.id.replace("/", "-"),
+      href: `index.html?demo=${detail.fx.id}${hash}`,
+      title: detail.fx.name,
+    };
+  }
+  return { id: "all", href: `index.html${hash}`, title: "pixelfx" };
+}
+
 build();
 chips();
 wireDetail();
@@ -338,15 +369,29 @@ $("#q").addEventListener("input", (e) => {
   filter();
 });
 setCat(location.hash.slice(1) || "all", true);
-addEventListener("hashchange", () => setCat(location.hash.slice(1) || "all", true));
+addEventListener("hashchange", () => {
+  setCat(location.hash.slice(1) || "all", true);
+  demoConn?.changed();
+});
 const requested = new URLSearchParams(location.search).get("demo") || new URLSearchParams(location.search).get("fx");
 if (requested) {
-  const q = requested.trim().toLowerCase();
-  const match = FX.find((x) => x.id === q || x.id.replace("/", "-") === q || x.id.split("/")[1] === q);
-  if (match) {
-    openDetail(match);
-    if (reduced && detail) detail.seek(match.meta.duration * 0.4);
-    else if (detail) detail.render();
-  }
+  const match = findFx(requested);
+  if (match) openDetail(match);
 }
+demoConn = window.AtlasEmbedDemo?.connect({
+  read: readDemoState,
+  select(target) {
+    const raw = (target.query?.demo || target.query?.fx || target.id || "all").trim().toLowerCase();
+    if (raw === "all") {
+      const d = $("#detail");
+      if (d.open) d.close();
+      else detail = null;
+      return true;
+    }
+    const match = findFx(raw);
+    if (!match) return false;
+    openDetail(match);
+    return true;
+  },
+}) || null;
 requestAnimationFrame(frameLoop);

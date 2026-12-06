@@ -18,6 +18,7 @@ import { Bullets, CodeLine, DocLinks, EntryLinks, has, SourceList, useEvidenceLa
 import { DetailLayout, GalleryStage } from "@/ui/DetailPage";
 import { byId, useAtlas } from "@/ui/context";
 import { DemoFrame, StageLoadNotice, useLocator, ViewportControl, type Focus, type Viewport } from "./stage";
+import { useMaterialDemoController, type MaterialDemoController } from "./material-demo";
 
 type L = Record<string, any>;
 /** labels.json 没有收录、但页面上会直接显示的枚举值。 */
@@ -323,33 +324,39 @@ function FileList({ files }: { files?: string[] }) {
 
 /* ---------- 素材 ---------- */
 
-function MaterialStage({ e }: { e: Entry }) {
-  const route = useRoute();
-  const demos: L[] = e.demos ?? [];
-  const cur = demos.find(d => d.id === route.params.get("demo")) ?? demos[0];
-  const src = cur?.entrypoint ?? e.demo;
+function MaterialStage({ e, ctrl }: { e: Entry; ctrl: MaterialDemoController }) {
   const [viewport, setViewport] = useViewport("fit");
-  const [reload, setReload] = useState(0);
-  const i = cur ? demos.indexOf(cur) : -1;
-  const go = (d?: L) => d && navigate(withParams(route, { demo: d.id }), { replace: true });
+  const { demos, activeDemo: cur, activeIndex: i, unregistered } = ctrl;
+  const countText = unregistered || i < 0 ? `—/${demos.length}` : `${i + 1}/${demos.length}`;
   return (
     <div className="stage">
       <StageToolbar viewport={<ViewportControl value={viewport} onChange={setViewport} />} content={demos.length > 1 ? (
           <div className="demo-picker">
-            <Button variant="secondary" size="md" aria-label="上一个样例" disabled={i <= 0} onClick={() => go(demos[i - 1])}><ChevronLeft /></Button>
+            <Button variant="secondary" size="md" aria-label="上一个样例" disabled={i <= 0} onClick={() => ctrl.selectDemo(demos[i - 1])}><ChevronLeft /></Button>
             <div className="picker picker-demo">
-              <Combobox label={`样例（${i + 1}/${demos.length}）`} placeholder="搜索样例" clearable={false} value={cur?.id ?? ""} onValueChange={v => go(demos.find(d => d.id === v))} options={demos.map(d => ({ value: d.id, label: d.group ? `${d.group} · ${d.title}` : d.title, keywords: [d.component ?? "", d.id] }))} />
+              <Combobox
+                label={`样例（${countText}）`}
+                placeholder={unregistered ? `页内视图 · ${unregistered.title}` : "搜索样例"}
+                clearable={false}
+                value={cur?.id ?? ""}
+                onValueChange={v => ctrl.selectDemo(demos.find(d => d.id === v))}
+                options={demos.map(d => ({ value: d.id, label: d.group ? `${d.group} · ${d.title}` : d.title, keywords: [d.component ?? "", d.id] }))}
+              />
             </div>
-            <span className="picker-count muted">{i + 1}/{demos.length}</span>
-            <Button variant="secondary" size="md" aria-label="下一个样例" disabled={i >= demos.length - 1} onClick={() => go(demos[i + 1])}><ChevronRight /></Button>
+            <span className="picker-count muted">{countText}</span>
+            <Button variant="secondary" size="md" aria-label="下一个样例" disabled={i < 0 || i >= demos.length - 1} onClick={() => ctrl.selectDemo(demos[i + 1])}><ChevronRight /></Button>
           </div>
         ) : null} items={[
-        { id: "replay", label: "重播", icon: <RotateCcw aria-hidden="true" />, onSelect: () => setReload(n => n + 1) },
-        { id: "open", label: "新标签页", icon: <ExternalLink aria-hidden="true" />, onSelect: () => window.open(src, "_blank", "noopener") },
+        { id: "replay", label: "重播", icon: <RotateCcw aria-hidden="true" />, onSelect: ctrl.replay },
+        { id: "open", label: "新标签页", icon: <ExternalLink aria-hidden="true" />, onSelect: ctrl.openInNewTab },
       ]} />
-      {cur ? <div className="locate-note"><div><strong>{cur.title}</strong>{cur.component ? <span className="mono">{cur.component}</span> : null}<span>{cur.summary}</span></div></div> : null}
+      {unregistered ? (
+        <div className="locate-note"><div><strong>{unregistered.title}</strong><span className="mono">页内子页</span><span>当前位于素材内部子页面，可通过上方菜单返回已收录样例。</span></div></div>
+      ) : cur ? (
+        <div className="locate-note"><div><strong>{cur.title}</strong>{cur.component ? <span className="mono">{cur.component}</span> : null}<span>{cur.summary}</span></div></div>
+      ) : null}
       <div className="stage-single"><div className="stage-demo">
-        <DemoFrame src={src} viewport={viewport} reloadKey={reload} title={`${e.title} 样例`} />
+        <DemoFrame src={ctrl.frameSrc} mountNonce={ctrl.mountNonce} viewport={viewport} reloadKey={ctrl.reloadKey} title={`${e.title} 样例`} demoSync={ctrl.demoSync} />
       </div></div>
     </div>
   );
@@ -634,8 +641,8 @@ function Gallery({ e }: { e: Entry }) {
 export function MaterialDetail({ e }: { e: Entry }) {
   const { data } = useAtlas();
   const L = data.labels;
-  const route = useRoute();
-  const cur = (e.demos as L[] | undefined)?.find(d => d.id === route.params.get("demo")) ?? e.demos?.[0];
+  const demoCtrl = useMaterialDemoController(e);
+  const cur = demoCtrl.unregistered ? null : demoCtrl.activeDemo;
   return (
     <DetailLayout
       kind="materials"
@@ -647,7 +654,7 @@ export function MaterialDetail({ e }: { e: Entry }) {
         {e.upstream?.version ? <Badge>v{e.upstream.version}</Badge> : null}
         {e.license?.name ? <Badge tone="info">{e.license.name}</Badge> : null}
       </>}
-      stage={e.demo ? <MaterialStage e={e} /> : has(e.gallery) ? <GalleryStage e={e}><Gallery e={e} /></GalleryStage> : null}
+      stage={e.demo ? <MaterialStage e={e} ctrl={demoCtrl} /> : has(e.gallery) ? <GalleryStage e={e}><Gallery e={e} /></GalleryStage> : null}
     >
       {e.demo ? <Section id="gallery" title={`画廊（${e.gallery?.length ?? 0}）`}>{has(e.gallery) ? <Gallery e={e} /> : null}</Section> : null}
       <Section id="install" title="安装与取材"><CodeLine text={e.install} label="复制命令" /></Section>

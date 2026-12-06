@@ -149,6 +149,8 @@ function renderControls() {
   }
 }
 
+let demoConn = null;
+
 function selectEffect(id) {
   active = definitions.find((definition) => definition.id === id || definition.component === id) || definitions[0];
   props = { ...active.defaults };
@@ -175,6 +177,7 @@ function selectEffect(id) {
   renderControls();
   refreshExample();
   syncPlayback();
+  demoConn?.changed();
   $('render-status').textContent = '正在准备真实 WebGPU 效果；当前画面为静态参考。';
   const effectPreset = preset();
   mountQueue = mountQueue.then(async () => {
@@ -243,3 +246,12 @@ async function copyText(text) {
 $('copy-example').addEventListener('click', () => { refreshExample(); copyText($('example-code').textContent); });
 $('copy-install').addEventListener('click', () => copyText('npm install shaders@4.0.4'));
 selectEffect(query.get('effect'));
+demoConn = window.AtlasEmbedDemo?.connect({
+  read: () => ({ id: active.id, href: `index.html?effect=${encodeURIComponent(active.id)}`, title: active.title }),
+  select(target) {
+    const req = target.query?.effect ?? target.id;
+    if (!definitions.some((definition) => definition.id === req || definition.component === req)) return false;
+    selectEffect(req);
+    return true;
+  },
+}) ?? null;

@@ -37,14 +37,25 @@ $('shape').addEventListener('input', () => {
   $('shape-value').textContent = `${$('shape').value}px`;
 });
 
+let demoConn = null;
 function showSample(id) {
   active = Object.hasOwn(snippets, id) ? id : 'actions';
   document.querySelectorAll('[data-sample]').forEach(button => button.setAttribute('aria-pressed', button.dataset.sample === active));
   document.querySelectorAll('[data-panel]').forEach(panel => panel.hidden = panel.dataset.panel !== active);
   $('example-code').textContent = `import '../vendor/material-web@2.5.0/material-web.js';\n\n${snippets[active]}`;
+  demoConn?.changed();
 }
 document.querySelectorAll('[data-sample]').forEach(button => button.addEventListener('click', () => showSample(button.dataset.sample)));
 showSample(query.get('sample'));
+demoConn = window.AtlasEmbedDemo?.connect({
+  read: () => ({ id: active, href: `index.html?sample=${encodeURIComponent(active)}` }),
+  select(target) {
+    const req = target.query?.sample ?? target.id;
+    if (!Object.hasOwn(snippets, req)) return false;
+    showSample(req);
+    return true;
+  },
+}) ?? null;
 
 function shadowRoots(root = document) {
   return [...root.querySelectorAll('*')].flatMap(element => element.shadowRoot ? [element.shadowRoot, ...shadowRoots(element.shadowRoot)] : []);

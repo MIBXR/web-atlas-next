@@ -73,7 +73,7 @@ export function publishLoadState(state) {
   }
 }
 
-export function watchFrame(frame, src, { expectsUi = false, hostManaged = false, theme, themePreference, signal, onState, onProgress, onLoaded, onReady, onNative }) {
+export function watchFrame(frame, src, { expectsUi = false, hostManaged = false, demoSync = false, theme, themePreference, signal, onState, onProgress, onLoaded, onReady, onNative, onDemoMessage, onDocumentChange, onDocumentNavigate }) {
   const url = new URL(src, frame.baseURI);
   const previousDocument = frame.contentDocument;
   const events = new AbortController();
@@ -81,8 +81,50 @@ export function watchFrame(frame, src, { expectsUi = false, hostManaged = false,
   const timers = watchLoadActivity(report);
   let attempt = 1, seq = 0, doc, documentEvents, lastProgress, status = 'pending', poll = 0;
   let managed = false;
+  let initialSettled = false;
+  let lastReportedDoc = null;
   let currentTheme = theme === 'dark' || theme === 'light' ? theme : null;
   let currentPreference = themePreference === 'dark' || themePreference === 'light' || themePreference === 'system' ? themePreference : undefined;
+
+  function postDemo(type, payload) {
+    if (!demoSync || events.signal.aborted || url.origin === 'null') return false;
+    try {
+      frame.contentWindow?.postMessage({ v: 1, session, type, payload }, url.origin);
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
+  function requestDemo() {
+    return postDemo('demo-request', {});
+  }
+
+  function selectDemo(payload) {
+    return postDemo('demo-select', payload);
+  }
+
+  function getLiveUrl() {
+    try {
+      const current = frame.contentDocument;
+      if (!current || current === previousDocument || current.URL === 'about:blank') return null;
+      if (!isTrustedSameOrigin(current.URL, url.href)) return null;
+      return current.URL;
+    } catch {
+      return null;
+    }
+  }
+
+  function getLiveTitle() {
+    try {
+      const current = frame.contentDocument;
+      if (!current || current === previousDocument || current.URL === 'about:blank') return '';
+      if (!isTrustedSameOrigin(current.URL, url.href)) return '';
+      return current.title || '';
+    } catch {
+      return '';
+    }
+  }
 
   function pushTheme(notify = true) {
     if (!currentTheme) return;
@@ -118,6 +160,7 @@ export function watchFrame(frame, src, { expectsUi = false, hostManaged = false,
   }
 
   function settle(state) {
+    if (state === 'ready' || state === 'degraded') initialSettled = true;
     timers.stop();
     report(state);
   }
@@ -168,16 +211,33 @@ export function watchFrame(frame, src, { expectsUi = false, hostManaged = false,
       return;
     }
     if (doc !== current) {
-      if (doc) {
+      const hadDoc = Boolean(doc);
+      if (hadDoc) {
         documentEvents.abort();
         seq = 0;
         lastProgress = undefined;
         managed = false;
         report('pending');
         timers.reset();
+        if (demoSync) onDocumentChange?.();
       }
       doc = current;
       documentEvents = new AbortController();
+      if (demoSync) {
+        const emitCurrent = () => {
+          if (!initialSettled || events.signal.aborted || frame.contentDocument !== current) return;
+          if (!isTrustedSameOrigin(current.URL, url.href)) return;
+          lastReportedDoc = current;
+          onDocumentNavigate?.({ url: current.URL, title: current.title || '' });
+        };
+        win.addEventListener('hashchange', emitCurrent, { signal: documentEvents.signal });
+        win.addEventListener('popstate', emitCurrent, { signal: documentEvents.signal });
+        win.addEventListener('pageshow', event => {
+          if (!event.persisted) return;
+          requestDemo();
+          emitCurrent();
+        }, { signal: documentEvents.signal });
+      }
     }
     if (status === 'failed') return;
     const navigation = win.performance.getEntriesByType('navigation')[0];
@@ -221,7 +281,16 @@ export function watchFrame(frame, src, { expectsUi = false, hostManaged = false,
       if (requiresLoader || missingScripts) settle('failed');
       else settle('ready');
     }
-    if (loaded && status !== 'failed') onLoaded?.();
+    if (loaded && status !== 'failed') {
+      if (demoSync && initialSettled && doc && lastReportedDoc !== doc) {
+        const wasReported = lastReportedDoc !== null;
+        lastReportedDoc = doc;
+        if (wasReported) onDocumentNavigate?.({ url: doc.URL, title: doc.title || '' });
+      } else if (demoSync && initialSettled && doc && lastReportedDoc === null) {
+        lastReportedDoc = doc;
+      }
+      onLoaded?.();
+    }
   }
 
   function probe() {
@@ -239,18 +308,30 @@ export function watchFrame(frame, src, { expectsUi = false, hostManaged = false,
 
   if (signal?.aborted) {
     dispose();
-    return { dispose, reset, setTheme };
+    return { dispose, reset, setTheme, requestDemo, selectDemo, getLiveUrl, getLiveTitle };
   }
   signal?.addEventListener('abort', dispose, { once: true });
   frame.setAttribute('data-atlas-session', String(session));
   frame.setAttribute('data-atlas-attempt', String(attempt));
   if (hostManaged) frame.setAttribute('data-atlas-host', 'true');
+  if (demoSync) frame.setAttribute('data-atlas-demo-host', 'true');
+  else frame.removeAttribute('data-atlas-demo-host');
   pushTheme(false);
   window.addEventListener('message', event => {
     if (event.source !== frame.contentWindow || !isTrustedSameOrigin(event, url.href)) return;
     const data = event.data;
     if (data?.v === 1 && data.type === 'theme-request' && (!data.session || data.session === session)) {
       pushTheme(true);
+      return;
+    }
+    if (demoSync && data?.v === 1 && typeof data.type === 'string' && data.type.startsWith('demo-')) {
+      if (data.session !== session) return;
+      if (frame.contentDocument && frame.contentDocument !== doc) inspect(false);
+      const current = frame.contentDocument;
+      if (!current || current !== doc || !isTrustedSameOrigin(current.URL, url.href)) return;
+      const currentDocId = current.defaultView?.AtlasEmbedDemo?.documentId ?? null;
+      if (!currentDocId || data.payload?.documentId !== currentDocId) return;
+      onDemoMessage?.(data, { documentId: currentDocId });
       return;
     }
     if (frame.contentDocument && frame.contentDocument !== doc) inspect(false);
@@ -262,6 +343,7 @@ export function watchFrame(frame, src, { expectsUi = false, hostManaged = false,
     cancelAnimationFrame(poll);
     pushTheme(true);
     inspect(true);
+    if (demoSync) requestDemo();
     if (!managed && !['ready', 'degraded', 'failed', 'stalled'].includes(status)) poll = requestAnimationFrame(probe);
   }, { signal: events.signal });
   window.addEventListener('pageshow', event => {
@@ -269,6 +351,7 @@ export function watchFrame(frame, src, { expectsUi = false, hostManaged = false,
     cancelAnimationFrame(poll);
     pushTheme(true);
     inspect(false);
+    if (demoSync) requestDemo();
     if (!managed && !['ready', 'degraded', 'failed', 'stalled'].includes(status)) poll = requestAnimationFrame(probe);
   }, { signal: events.signal });
   frame.addEventListener('error', () => settle('failed'), { signal: events.signal });
@@ -277,7 +360,7 @@ export function watchFrame(frame, src, { expectsUi = false, hostManaged = false,
   poll = requestAnimationFrame(probe);
   frame.loading = 'eager';
   frame.src = url.href;
-  return { dispose, reset, setTheme };
+  return { dispose, reset, setTheme, requestDemo, selectDemo, getLiveUrl, getLiveTitle };
 }
 
 function hasCurrentFrame(video) {
