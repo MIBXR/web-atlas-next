@@ -12,16 +12,29 @@ const template = document.querySelector('#example-card');
 const copyFeedback = document.querySelector('#copy-feedback');
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 
+const themeApi = window.AtlasEmbedTheme;
 function setTheme(theme) {
   document.documentElement.dataset.theme = theme;
-  themeToggle.setAttribute('aria-pressed', String(theme === 'dark'));
+  const dark = theme === 'dark';
+  themeToggle.setAttribute('aria-pressed', String(dark));
+  themeToggle.setAttribute('aria-label', dark ? 'Light mode' : 'Dark mode');
+  themeToggle.title = dark ? 'Light mode' : 'Dark mode';
 }
 
-setTheme(sessionStorage.getItem(themeKey) === 'dark' ? 'dark' : 'light');
+if (themeApi) {
+  setTheme(themeApi.theme);
+  themeApi.subscribe(setTheme);
+} else {
+  setTheme(sessionStorage.getItem(themeKey) === 'dark' ? 'dark' : 'light');
+}
 themeToggle.addEventListener('click', () => {
-  const theme = document.documentElement.dataset.theme === 'light' ? 'dark' : 'light';
-  setTheme(theme);
-  sessionStorage.setItem(themeKey, theme);
+  const theme = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+  if (themeApi) {
+    themeApi.setManual(theme);
+  } else {
+    setTheme(theme);
+    sessionStorage.setItem(themeKey, theme);
+  }
 });
 
 async function copyCommand(code) {

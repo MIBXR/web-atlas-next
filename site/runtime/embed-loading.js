@@ -73,7 +73,7 @@ export function publishLoadState(state) {
   }
 }
 
-export function watchFrame(frame, src, { expectsUi = false, hostManaged = false, signal, onState, onProgress, onLoaded, onReady, onNative }) {
+export function watchFrame(frame, src, { expectsUi = false, hostManaged = false, theme, themePreference, signal, onState, onProgress, onLoaded, onReady, onNative }) {
   const url = new URL(src, frame.baseURI);
   const previousDocument = frame.contentDocument;
   const events = new AbortController();
@@ -81,6 +81,35 @@ export function watchFrame(frame, src, { expectsUi = false, hostManaged = false,
   const timers = watchLoadActivity(report);
   let attempt = 1, seq = 0, doc, documentEvents, lastProgress, status = 'pending', poll = 0;
   let managed = false;
+  let currentTheme = theme === 'dark' || theme === 'light' ? theme : null;
+  let currentPreference = themePreference === 'dark' || themePreference === 'light' || themePreference === 'system' ? themePreference : undefined;
+
+  function pushTheme(notify = true) {
+    if (!currentTheme) return;
+    frame.setAttribute('data-atlas-theme', currentTheme);
+    if (currentPreference) frame.setAttribute('data-atlas-theme-preference', currentPreference);
+    else frame.removeAttribute('data-atlas-theme-preference');
+    if (!notify || events.signal.aborted || url.origin === 'null') return;
+    try {
+      frame.contentWindow?.postMessage({
+        v: 1,
+        session,
+        type: 'theme',
+        theme: currentTheme,
+        preference: currentPreference,
+      }, url.origin);
+    } catch {
+      /* Ignore frames that have not navigated to a compatible window yet. */
+    }
+  }
+
+  function setTheme(nextTheme, nextPreference = currentPreference) {
+    if (events.signal.aborted || (nextTheme !== 'light' && nextTheme !== 'dark')) return;
+    const changed = nextTheme !== currentTheme || nextPreference !== currentPreference;
+    currentTheme = nextTheme;
+    currentPreference = nextPreference === 'dark' || nextPreference === 'light' || nextPreference === 'system' ? nextPreference : undefined;
+    if (changed) pushTheme(true);
+  }
 
   function report(state) {
     if (status === state || events.signal.aborted) return;
@@ -210,28 +239,35 @@ export function watchFrame(frame, src, { expectsUi = false, hostManaged = false,
 
   if (signal?.aborted) {
     dispose();
-    return { dispose, reset };
+    return { dispose, reset, setTheme };
   }
   signal?.addEventListener('abort', dispose, { once: true });
   frame.setAttribute('data-atlas-session', String(session));
   frame.setAttribute('data-atlas-attempt', String(attempt));
   if (hostManaged) frame.setAttribute('data-atlas-host', 'true');
+  pushTheme(false);
   window.addEventListener('message', event => {
     if (event.source !== frame.contentWindow || !isTrustedSameOrigin(event, url.href)) return;
+    const data = event.data;
+    if (data?.v === 1 && data.type === 'theme-request' && (!data.session || data.session === session)) {
+      pushTheme(true);
+      return;
+    }
     if (frame.contentDocument && frame.contentDocument !== doc) inspect(false);
     if (frame.contentDocument !== doc) return;
     const packet = doc?.defaultView?.__atlasLoadPacket;
-    const data = event.data;
     if (data?.v === 1 && data.session === session && data.attempt === attempt && packet?.seq === data.seq) progress(packet);
   }, { signal: events.signal });
   frame.addEventListener('load', () => {
     cancelAnimationFrame(poll);
+    pushTheme(true);
     inspect(true);
     if (!managed && !['ready', 'degraded', 'failed', 'stalled'].includes(status)) poll = requestAnimationFrame(probe);
   }, { signal: events.signal });
   window.addEventListener('pageshow', event => {
     if (!event.persisted) return;
     cancelAnimationFrame(poll);
+    pushTheme(true);
     inspect(false);
     if (!managed && !['ready', 'degraded', 'failed', 'stalled'].includes(status)) poll = requestAnimationFrame(probe);
   }, { signal: events.signal });
@@ -241,7 +277,7 @@ export function watchFrame(frame, src, { expectsUi = false, hostManaged = false,
   poll = requestAnimationFrame(probe);
   frame.loading = 'eager';
   frame.src = url.href;
-  return { dispose, reset };
+  return { dispose, reset, setTheme };
 }
 
 function hasCurrentFrame(video) {

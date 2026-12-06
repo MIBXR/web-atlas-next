@@ -1,22 +1,17 @@
 const $ = id => document.getElementById(id);
 const query = new URLSearchParams(location.search);
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
-const themeMedia = matchMedia('(prefers-color-scheme: dark)');
 let styleReady;
 try { styleReady = document.querySelector('link[href="vendor/98.css@0.1.21/98.css"]').sheet?.cssRules.length > 0; }
 catch { styleReady = false; }
-function applyTheme() {
-  let theme = query.get('theme');
-  try { theme ||= parent !== window ? parent.document.documentElement.dataset.atlasTheme : localStorage.getItem('atlas-color-scheme'); }
-  catch { theme ||= themeMedia.matches ? 'dark' : 'light'; }
-  document.documentElement.dataset.theme = theme === 'light' || theme === 'dark' ? theme : themeMedia.matches ? 'dark' : 'light';
-}
-applyTheme();
-themeMedia.addEventListener('change', applyTheme);
-window.addEventListener('storage', applyTheme);
-if (parent !== window) {
-  try { new MutationObserver(applyTheme).observe(parent.document.documentElement, {attributes:true,attributeFilter:['data-atlas-theme']}); }
-  catch { document.documentElement.dataset.theme ||= 'light'; }
+if (!window.AtlasEmbedTheme) {
+  const themeMedia = matchMedia('(prefers-color-scheme: dark)');
+  const applyFallback = () => {
+    const theme = query.get('theme');
+    document.documentElement.dataset.theme = theme === 'light' || theme === 'dark' ? theme : themeMedia.matches ? 'dark' : 'light';
+  };
+  applyFallback();
+  themeMedia.addEventListener('change', applyFallback);
 }
 let timer = null;
 let progress = 0;
