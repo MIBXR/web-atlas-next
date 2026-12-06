@@ -154,7 +154,7 @@ Web Atlas 与 Motion Atlas 是姊妹站，内容互不交叉。基础导航、�
 | `site/vite/` | 内容挂载和 `virtual:atlas-data` 插件 |
 | `site/public/` | 旧地址兼容入口页与站点图标 |
 | `site/labels.json` | 内容代码、中文名称和文档分组映射 |
-| `site/runtime/` | 素材加载、缓存、案例加载状态与 Demo 滚动条 |
+| `site/runtime/` | 素材加载、缓存、案例加载状态、内嵌主题同步与 Demo 滚动条 |
 | `site/icons/` | 供内容引用的 SVG 图标 |
 | 根目录 `package.json`、`vite.config.ts`、`tsconfig.json`、`asset-cache-worker.js` | 命令与固定依赖、Vite 配置、严格 TypeScript 配置和根作用域的素材缓存 Service Worker |
 
@@ -343,7 +343,7 @@ npm run check
 
 ### 素材
 
-锁定上游版本和许可。可运行素材从 `scripts/templates/material-demo/` 创建 `demos/materials/<id>/`；文字素材在该目录保存上游快照。写入 `entries/materials/<id>.json`、`docs/materials/<id>.md` 和 `previews/materials/`；按第三方资源规则保存文件，文字素材遵循固定提交快照规则。在相同桌面和手机宽度对照素材库与详情。实际操作样例参数、输入和后备；文字素材打开 `snapshotEntry` 与关联条目。运行构建与检查（见“[构建与检查](#构建与检查)”）。
+锁定上游版本和许可。可运行素材从 `scripts/templates/material-demo/` 创建 `demos/materials/<id>/`；文字素材在该目录保存上游快照。支持深浅色或由本库自建演示壳层的可运行素材，在 `<head>` 引入 `site/runtime/embed-theme.js`（内嵌时跟随宿主主题协议，独立打开时按 `?theme=`、同源站点偏好与系统主题回退；自带页内主题控件时通过 `window.AtlasEmbedTheme` 同步，Tailwind 类模式用 `data-theme-class="dark"`）；固定主题素材（如暗室 WebGL、固定风格展品）与上游原文快照保持原样。写入 `entries/materials/<id>.json`、`docs/materials/<id>.md` 和 `previews/materials/`；按第三方资源规则保存文件，文字素材遵循固定提交快照规则。在相同桌面和手机宽度对照素材库与详情。实际操作样例参数、输入、深浅切换（含新标签页独立打开）和后备；文字素材打开 `snapshotEntry` 与关联条目。运行构建与检查（见“[构建与检查](#构建与检查)”）。
 
 ## 验收与交付
 
