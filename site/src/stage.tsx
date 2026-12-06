@@ -4,8 +4,9 @@ import type { CSSProperties, RefObject } from "react";
 import { Button } from "@/registry/components/button/button";
 import SegmentedControl from "@/registry/components/segmented-control/segmented-control";
 import { effectiveTheme, useEffectiveTheme, useTheme } from "@/core/store";
-import { watchFrame, type EmbedProgress, type EmbedStatus, type FrameWatcher } from "@/runtime/embed-loading.js";
+import { watchFrame, type DemoIncomingPacket, type EmbedProgress, type EmbedStatus, type FrameWatcher } from "@/runtime/embed-loading.js";
 import { LinkButton } from "@/ui/LinkButton";
+import type { DemoSyncBridge } from "./material-demo";
 
 export type Viewport = "fit" | "wide" | "mobile";
 const WIDTH: Record<Exclude<Viewport, "fit">, number> = { wide: 1440, mobile: 390 };
@@ -16,16 +17,18 @@ interface FrameProps {
   src: string;
   viewport: Viewport;
   reloadKey: number;
+  mountNonce?: number;
   title: string;
   box?: Box | null;
   onFrame?: (iframe: HTMLIFrameElement) => void;
   loadingTarget?: string;
   desktopFallback?: boolean;
   expectsUi?: boolean;
+  demoSync?: DemoSyncBridge;
 }
 
 /** 等比缩小到可用宽度；iframe 高度取可用高度除以缩放系数，保留子文档自己的滚动。 */
-export function DemoFrame({ src, viewport, reloadKey, title, box, onFrame, loadingTarget, desktopFallback = false, expectsUi }: FrameProps) {
+export function DemoFrame({ src, viewport, reloadKey, mountNonce = 0, title, box, onFrame, loadingTarget, desktopFallback = false, expectsUi, demoSync }: FrameProps) {
   const wrap = useRef<HTMLDivElement>(null);
   const frame = useRef<HTMLIFrameElement>(null);
   const [attempt, setAttempt] = useState(0);
@@ -51,7 +54,7 @@ export function DemoFrame({ src, viewport, reloadKey, title, box, onFrame, loadi
     };
     find();
     return () => cancelAnimationFrame(raf);
-  }, [loadingTarget, src, reloadKey, attempt, desktopFallback, size.w, onFrame]);
+  }, [loadingTarget, src, mountNonce, reloadKey, attempt, desktopFallback, size.w, onFrame]);
   const target = desktopFallback ? WIDTH.wide : viewport === "fit" ? size.w : WIDTH[viewport];
   const scale = size.w ? Math.min(1, size.w / target) : 1;
   const offsetX = Math.max(0, (size.w - target * scale) / 2);
@@ -62,13 +65,14 @@ export function DemoFrame({ src, viewport, reloadKey, title, box, onFrame, loadi
       {size.w ? (
         <DemoPreview
           frame={frame}
-          key={JSON.stringify([src, reloadKey, attempt, desktopFallback])}
+          key={JSON.stringify([src, mountNonce, reloadKey, attempt, desktopFallback])}
           src={src}
           title={title}
           style={{ width: target, height, transform: `scale(${scale})`, left: offsetX }}
           onFrame={loadingTarget ? undefined : onFrame}
           onRetry={() => setAttempt(n => n + 1)}
           expectsUi={expectsUi}
+          demoSync={demoSync}
         />
       ) : null}
       {box ? (
@@ -85,7 +89,7 @@ const demoLoadingMessages = {
   ready: "正在准备页面", degraded: "正在准备页面", failed: "页面未能加载", stalled: "页面加载超时",
 };
 
-function DemoPreview({ frame, src, title, style, onFrame, onRetry, expectsUi }: {
+function DemoPreview({ frame, src, title, style, onFrame, onRetry, expectsUi, demoSync }: {
   frame: RefObject<HTMLIFrameElement | null>;
   src: string;
   title: string;
@@ -93,6 +97,7 @@ function DemoPreview({ frame, src, title, style, onFrame, onRetry, expectsUi }: 
   onFrame?: FrameProps["onFrame"];
   onRetry: () => void;
   expectsUi?: boolean;
+  demoSync?: DemoSyncBridge;
 }) {
   const [status, setStatus] = useState<EmbedStatus>("pending");
   const [load, setLoad] = useState<EmbedProgress>();
@@ -105,7 +110,13 @@ function DemoPreview({ frame, src, title, style, onFrame, onRetry, expectsUi }: 
   const softRetries = useRef(0);
   const native = useRef(false);
   const shown = useRef(false);
+  const demoSyncEnabled = Boolean(demoSync);
   const loaded = useEffectEvent((iframe: HTMLIFrameElement) => onFrame?.(iframe));
+  const handleWatcher = useEffectEvent((control: FrameWatcher | null) => demoSync?.onWatcher(control));
+  const handleDemoStatus = useEffectEvent((next: EmbedStatus) => demoSync?.onStatus(next));
+  const handleDemoMessage = useEffectEvent((packet: DemoIncomingPacket, info: { documentId: string }) => demoSync?.onMessage(packet, info));
+  const handleDocumentChange = useEffectEvent(() => demoSync?.onDocumentChange());
+  const handleDocumentNavigate = useEffectEvent((info: { url: string; title: string }) => demoSync?.onDocumentNavigate(info));
   useLayoutEffect(() => {
     const iframe = frame.current!;
     native.current = false;
@@ -114,6 +125,7 @@ function DemoPreview({ frame, src, title, style, onFrame, onRetry, expectsUi }: 
     const control = watchFrame(iframe, src, {
       expectsUi,
       hostManaged: true,
+      demoSync: demoSyncEnabled,
       theme: effectiveTheme(),
       themePreference: themeRef.current.themePreference,
       onState: (next: EmbedStatus) => {
@@ -127,14 +139,23 @@ function DemoPreview({ frame, src, title, style, onFrame, onRetry, expectsUi }: 
           shown.current = true;
         }
         setStatus(next);
+        handleDemoStatus(next);
       },
       onProgress: setLoad,
       onLoaded: () => loaded(iframe),
       onNative: () => { native.current = true; setMounted(false); },
+      onDemoMessage: demoSyncEnabled ? handleDemoMessage : undefined,
+      onDocumentChange: demoSyncEnabled ? handleDocumentChange : undefined,
+      onDocumentNavigate: demoSyncEnabled ? handleDocumentNavigate : undefined,
     });
     watcher.current = control;
-    return control.dispose;
-  }, [frame, src, expectsUi]);
+    handleWatcher(control);
+    return () => {
+      handleWatcher(null);
+      watcher.current = null;
+      control.dispose();
+    };
+  }, [frame, src, expectsUi, demoSyncEnabled]);
   useEffect(() => {
     watcher.current?.setTheme(theme, themePreference);
   }, [theme, themePreference]);

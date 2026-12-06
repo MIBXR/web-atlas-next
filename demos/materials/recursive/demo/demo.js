@@ -37,6 +37,8 @@ function render() {
   $('example-code').textContent = `@font-face {\n  font-family: "Recursive";\n  src: url("./fonts/Recursive_VF_1.085.woff2") format("woff2");\n  font-weight: 300 1000;\n  font-style: normal;\n  font-display: swap;\n}\n\n.specimen {\n  font-family: "Recursive", "Microsoft YaHei", ${active === 'code' ? 'monospace' : 'sans-serif'};\n  font-synthesis: none;\n  font-size: ${size}px;\n  font-variation-settings: ${settings};\n  line-height: ${active === 'code' ? '1.6' : '1.15'};\n  white-space: pre-wrap;\n  overflow-wrap: anywhere;\n}`;
 }
 
+let demoConn = null;
+
 function selectPreset(id) {
   active = Object.hasOwn(presets, id) ? id : 'interface';
   const preset = presets[active];
@@ -51,6 +53,7 @@ function selectPreset(id) {
   for (const tab of tabs) { const selected = tab.dataset.preset === active; tab.setAttribute('aria-selected', selected); tab.tabIndex = selected ? 0 : -1; }
   $('copy-status').textContent = '';
   render();
+  demoConn?.changed();
 }
 for (const tab of tabs) {
   tab.addEventListener('click', () => selectPreset(tab.dataset.preset));
@@ -76,4 +79,13 @@ $('copy-css').addEventListener('click', async () => {
   }
 });
 selectPreset(query.get('preset'));
+demoConn = window.AtlasEmbedDemo?.connect({
+  read: () => ({ id: active, href: `index.html?preset=${encodeURIComponent(active)}` }),
+  select(target) {
+    const req = target.query?.preset ?? target.id;
+    if (!Object.hasOwn(presets, req)) return false;
+    selectPreset(req);
+    return true;
+  },
+}) ?? null;
 document.fonts.load('16px Recursive').then(fonts => { fontLoaded = fonts.length > 0; fontFailed = !fontLoaded; render(); }).catch(() => { fontFailed = true; render(); });

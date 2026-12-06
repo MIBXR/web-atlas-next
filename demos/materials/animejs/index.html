@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light dark">
   <script src="../../../site/runtime/embed-theme.js" data-theme-attr="data-atlas-theme" data-color-scheme></script>
+  <script src="../../../site/runtime/embed-demo.js"></script>
   <script src="demo/theme.js"></script>
   <title>Anime.js · 官方代码样例</title>
   <link rel="icon" href="data:,">
@@ -16,16 +17,49 @@
   <main class="aj-browser"><div class="aj-layout"><nav class="aj-directory" aria-label="官方样例目录"></nav><div><iframe title="官方互动样例"></iframe></div></div></main>
   <script type="module">
     import { load as loadEmbed } from '../../../site/runtime/embed-loading.js';
-    import {mountDirectory} from './demo/demo.js';
+    import { mountDirectory } from './demo/demo.js';
     const material = await fetch('../../../entries/materials/animejs.json').then(response => response.json());
-    const frame = document.querySelector('iframe');
+    let frame = document.querySelector('iframe');
+    let stopEmbed = null;
+    let firstMount = true;
+    let currentExample = null;
+    let currentPath = '';
+    let demoConn = null;
     const url = new URL(location.href);
-    mountDirectory(document.querySelector('nav'), material, url.searchParams.get('demo'), (example,path) => {
-      url.searchParams.set('demo',path);
-      history.replaceState(null,'',url);
-      frame.title = example.title;
-      loadEmbed(frame, 'demo/examples/' + path + '/index.html');
+    const directory = mountDirectory(document.querySelector('nav'), material, url.searchParams.get('demo'), (example, path) => {
+      currentExample = example;
+      currentPath = path;
+      stopEmbed?.();
+      if (!firstMount) {
+        // Recreate the nested iframe on switches so grandchild navigations do not push browser history.
+        const nextFrame = document.createElement('iframe');
+        nextFrame.title = example.title;
+        frame.replaceWith(nextFrame);
+        frame = nextFrame;
+      } else {
+        firstMount = false;
+        frame.title = example.title;
+      }
+      stopEmbed = loadEmbed(frame, 'demo/examples/' + path + '/index.html');
+      if (demoConn) {
+        demoConn.changed();
+      } else {
+        url.searchParams.set('demo', path);
+        history.replaceState(null, '', url);
+      }
     });
+    demoConn = window.AtlasEmbedDemo?.connect({
+      read: () => ({
+        id: currentExample?.id ?? null,
+        href: currentPath ? `index.html?demo=${currentPath}` : 'index.html',
+        title: currentExample?.title,
+      }),
+      select(target) {
+        const path = directory.findPath(target.query?.demo ?? target.id);
+        if (!path) return false;
+        return directory.select(path);
+      },
+    }) ?? null;
     document.documentElement.dataset.atlasLoadUi = 'ready';
   </script>
 </body>

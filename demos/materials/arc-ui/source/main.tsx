@@ -15,6 +15,19 @@ import { PreviewStage, PreviewTools, type PreviewMode } from './preview-stage';
 import { RenderPreview } from './render-preview';
 import { PreviewFrame } from './frame';
 
+type AtlasDemoConn = { changed: () => void; report: (next: string | { id: string | null; href: string }) => void; dispose: () => void };
+declare global {
+  interface Window {
+    AtlasEmbedDemo?: {
+      readonly hosted: boolean;
+      connect: (options: {
+        read?: () => { id: string | null; href: string };
+        select?: (target: { id: string | null; query?: Record<string, string> }) => boolean | void;
+      }) => AtlasDemoConn;
+    };
+  }
+}
+
 const catalog=catalogData.items;
 type Item=typeof catalog[number];
 const tokenPattern=/\/\*[\s\S]*?\*\/|\/\/[^\n]*|<!--[\s\S]*?-->|`(?:\\.|[^`\\])*`|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|\b\d+(?:\.\d+)?\b|\b[A-Za-z_$][\w$-]*\b|[{}[\]();,.<>:=+*/!?|&-]/g;
@@ -87,32 +100,52 @@ function ContentHeight({children}:{children:ReactNode}){
 }
 
 function App(){
-  const [selected,setSelected]=useState(()=>new URLSearchParams(location.search).get('demo')||'button');
+  const [selected,setSelected]=useState(()=>{const id=new URLSearchParams(location.search).get('demo')||'button';return catalog.some(item=>item.id===id)?id:'button';});
   const [query,setQuery]=useState('');
   const [tab,setTab]=useState('preview');
   const [catalogOpen,setCatalogOpen]=useState(false),[searchOpen,setSearchOpen]=useState(false);
   const [mode,setMode]=useState<PreviewMode>('fit'),[warm,setWarm]=useState(false),[fullscreen,setFullscreen]=useState(false);
   const [collapsed,setCollapsed]=useState<Record<string,boolean>>({block:true});
   const directoryInput=useRef<HTMLInputElement>(null),mobileDirectoryInput=useRef<HTMLInputElement>(null),menuButton=useRef<HTMLButtonElement>(null),searchButton=useRef<HTMLButtonElement>(null);
+  const selectedRef=useRef(selected);
+  selectedRef.current=selected;
+  const demoConnRef=useRef<AtlasDemoConn|null>(null);
   const {theme,accent,setAccent,changeTheme}=useAppearance();
   const reduced=useReducedMotion();
-  const current=catalog.find(item=>item.id===selected);
-  if(!current)throw Error(`未知组件：${selected}`);
+  const current=catalog.find(item=>item.id===selected)!;
   const peers=catalog.filter(item=>item.kind===current.kind),index=peers.findIndex(item=>item.id===selected),previous=peers[index-1],next=peers[index+1];
   const rootItem=peers[0];
   const closeCatalog=useCallback(()=>{setCatalogOpen(false);requestAnimationFrame(()=>menuButton.current?.focus({preventScroll:true}));},[]);
   const dismissCatalog=useCallback(()=>setCatalogOpen(false),[]);
   const toggle=useCallback((id:string)=>setCollapsed(state=>({...state,[id]:!state[id]})),[]);
-  function choose(id:string){
-    const item=catalog.find(item=>item.id===id)!;
+  const applySelection=useCallback((id:string)=>{
+    const item=catalog.find(entry=>entry.id===id);
+    if(!item)return false;
+    selectedRef.current=id;
     setSelected(id);setTab('preview');setMode('fit');setWarm(false);setFullscreen(false);
     setCollapsed(state=>({...state,[item.kind]:false,[item.category.id]:false}));
-    if(catalogOpen){setQuery('');closeCatalog();}
-    if(searchOpen){setQuery('');setSearchOpen(false);}
-    history.pushState(null,'',`?demo=${encodeURIComponent(id)}`);
+    setQuery('');setCatalogOpen(false);setSearchOpen(false);
     window.scrollTo({top:0,behavior:'instant'});
+    return true;
+  },[]);
+  function choose(id:string){
+    const wasCatalogOpen=catalogOpen;
+    if(!applySelection(id))return;
+    if(wasCatalogOpen)requestAnimationFrame(()=>menuButton.current?.focus({preventScroll:true}));
+    if(demoConnRef.current)demoConnRef.current.report(id);
+    else history.pushState(null,'',`?demo=${encodeURIComponent(id)}`);
   }
-  useEffect(()=>{const back=()=>{const id=new URLSearchParams(location.search).get('demo')||'button',item=catalog.find(item=>item.id===id)!;setSelected(id);setTab('preview');setMode('fit');setWarm(false);setFullscreen(false);setCollapsed(state=>({...state,[item.kind]:false,[item.category.id]:false}));window.scrollTo({top:0,behavior:'instant'});};addEventListener('popstate',back);return()=>removeEventListener('popstate',back);},[]);
+  useEffect(()=>{
+    demoConnRef.current=window.AtlasEmbedDemo?.connect({
+      read:()=>({id:selectedRef.current,href:`index.html?demo=${encodeURIComponent(selectedRef.current)}`}),
+      select:(target)=>{
+        const nextId=target.query?.demo||target.id||'';
+        return applySelection(nextId);
+      },
+    })??null;
+    return ()=>{demoConnRef.current?.dispose();demoConnRef.current=null;};
+  },[applySelection]);
+  useEffect(()=>{const back=()=>{const raw=new URLSearchParams(location.search).get('demo')||'button';applySelection(catalog.some(item=>item.id===raw)?raw:'button');};addEventListener('popstate',back);return()=>removeEventListener('popstate',back);},[applySelection]);
   useEffect(()=>{
     const key=(event:KeyboardEvent)=>{
       if(event.defaultPrevented||searchOpen||fullscreen)return;

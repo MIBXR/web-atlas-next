@@ -9,6 +9,7 @@
 <link rel="icon" href="../source/upstream/assets/favicon.png" sizes="64x64" type="image/png">
 <link rel="icon" href="../source/upstream/assets/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="../source/upstream/assets/apple-touch-icon.png">
+<script src="../../../../site/runtime/embed-demo.js"></script>
 <link rel="stylesheet" href="../../../../site/runtime/demo-scrollbars.css">
 <title>Vigil · Space</title>
 <style>
@@ -236,5 +237,23 @@
 <script src="../source/upstream/space/piece.js"></script>
 <script src="../demo/trait-labels.js"></script>
 <script src="space.js"></script>
+<script>
+(() => {
+  const api = window.AtlasEmbedDemo;
+  if (!api) return;
+  api.connect({
+    read: () => ({ id: 'space', href: 'index.html' + location.search + location.hash, title: document.title }),
+    syncEmbeddedUrl: false,
+    syncStandaloneUrl: false,
+  });
+  if (api.hosted) {
+    document.querySelector('a.vigil')?.addEventListener('click', event => {
+      if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      location.replace(event.currentTarget.href);
+    });
+  }
+})();
+</script>
 </body>
 </html>

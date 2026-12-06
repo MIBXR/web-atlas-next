@@ -119,39 +119,73 @@ const groups = {
   "companies": "公司标志",
   "distros": "Linux 发行版"
 };
-const requested = new URLSearchParams(location.search).get('demo');
-const id = Object.hasOwn(load, requested) || kit.has(requested) ? requested : 'donut';
-const art = document.createElement('ascii-art');
+const figure = document.querySelector('figure');
 const caption = document.querySelector('figcaption');
 const well = document.querySelector('.work');
-let meta;
-let group;
-
-if (kit.has(id)) {
-  const name = id.slice(4);
-  const { default: piece } = await import('./kit/' + name + '.js');
-  meta = piece.meta;
-  art.setAttribute('src', 'demo/kit/' + name + '.js');
-  group = 'Kit · ' + (name.startsWith('recipe-looks-') ? 'recipe-looks' : name.split('-')[0]);
-} else {
-  ({ meta } = await load[id]());
-  art.setAttribute('piece', id);
-  group = groups[meta.category];
-}
-
+figure.prepend(caption);
 well.classList.add('well', 'big');
-well.style.setProperty('--cols', meta.cols);
-well.style.setProperty('--rows', meta.rows);
-well.style.setProperty('--cell', meta.cell ?? 2);
-if (meta.ground) {
-  well.classList.add('scene');
-  well.style.setProperty('--ground', meta.ground);
+
+function resolveId(raw) {
+  return raw && (Object.hasOwn(load, raw) || kit.has(raw)) ? raw : null;
 }
-for (const [index, value] of [group, meta.cols + '×' + meta.rows, meta.fps ? meta.fps + ' fps' : '静态'].entries()) {
-  const span = document.createElement('span');
-  if (index === 0) span.className = 'category';
-  span.textContent = value;
-  caption.append(span);
+
+const initialId = resolveId(new URLSearchParams(location.search).get('demo')) || 'donut';
+let activeId = initialId;
+let renderToken = 0;
+
+async function renderPiece(id, signal) {
+  const token = ++renderToken;
+  let meta;
+  let group;
+  const art = document.createElement('ascii-art');
+
+  if (kit.has(id)) {
+    const name = id.slice(4);
+    const { default: piece } = await import('./kit/' + name + '.js');
+    if (signal?.aborted || token !== renderToken) return false;
+    meta = piece.meta;
+    art.setAttribute('src', 'demo/kit/' + name + '.js');
+    group = 'Kit · ' + (name.startsWith('recipe-looks-') ? 'recipe-looks' : name.split('-')[0]);
+  } else {
+    ({ meta } = await load[id]());
+    if (signal?.aborted || token !== renderToken) return false;
+    art.setAttribute('piece', id);
+    group = groups[meta.category];
+  }
+
+  activeId = id;
+  well.style.setProperty('--cols', meta.cols);
+  well.style.setProperty('--rows', meta.rows);
+  well.style.setProperty('--cell', meta.cell ?? 2);
+  if (meta.ground) {
+    well.classList.add('scene');
+    well.style.setProperty('--ground', meta.ground);
+  } else {
+    well.classList.remove('scene');
+    well.style.removeProperty('--ground');
+  }
+
+  const parts = [group, meta.cols + '×' + meta.rows, meta.fps ? meta.fps + ' fps' : '静态'].map((value, index) => {
+    const span = document.createElement('span');
+    if (index === 0) span.className = 'category';
+    span.textContent = value;
+    return span;
+  });
+  caption.replaceChildren(...parts);
+  well.replaceChildren(art);
+  window.scrollTo({ top: 0, behavior: 'instant' });
+  return true;
 }
-document.querySelector('figure').prepend(caption);
-well.append(art);
+
+window.AtlasEmbedDemo?.connect({
+  read: () => ({ id: activeId, href: `index.html?demo=${encodeURIComponent(activeId)}` }),
+  syncStandaloneUrl: false,
+  select(target, { signal }) {
+    const nextId = resolveId(target.query?.demo || target.id || '');
+    if (!nextId) return false;
+    if (nextId === activeId && well.querySelector('ascii-art')) return true;
+    return renderPiece(nextId, signal);
+  },
+});
+
+await renderPiece(initialId);

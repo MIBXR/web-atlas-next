@@ -23,10 +23,14 @@ function renderProgress(state = '等待开始') {
 }
 function pause() { clearInterval(timer); timer = null; renderProgress(progress ? '已暂停' : '等待开始'); }
 const selectors = [...document.querySelectorAll('[data-demo]')];
+let activeDemo = selectors.find(button => button.dataset.demo === query.get('demo'))?.dataset.demo || selectors[0].dataset.demo;
+let demoConn = null;
 function selectDemo(id) {
   const selected = selectors.find(button => button.dataset.demo === id) || selectors[0];
+  activeDemo = selected.dataset.demo;
   pause();
   selectors.forEach(button => { const active = button === selected; button.setAttribute('aria-pressed', active); $(button.dataset.demo).hidden = !active; });
+  demoConn?.changed();
 }
 function selectTab(tab) {
   for (const candidate of document.querySelectorAll('[role="tab"]')) {
@@ -36,8 +40,12 @@ function selectTab(tab) {
   }
 }
 if (query.get('fallback') === '1') {
+  selectDemo(query.get('demo'));
   document.querySelectorAll('button,input,select').forEach(control => control.disabled = true);
   $('runtime-status').textContent = styleReady ? '静态后备演示 · 真实 CSS 保留，交互已主动关闭。' : '静态后备 · 98.css 未加载，保留原生内容与本地布局；交互已关闭。';
+  demoConn = window.AtlasEmbedDemo?.connect({
+    read: () => ({ id: activeDemo, href: `index.html?demo=${encodeURIComponent(activeDemo)}&fallback=1` }),
+  }) ?? null;
 } else {
   selectors.forEach(button => button.addEventListener('click', () => selectDemo(button.dataset.demo)));
   const tabs = [...document.querySelectorAll('[role="tab"]')];
@@ -84,6 +92,15 @@ if (query.get('fallback') === '1') {
   reducedMotion.addEventListener('change', () => { if (reducedMotion.matches) pause(); });
   window.addEventListener('pagehide',pause);
   selectDemo(query.get('demo'));
+  demoConn = window.AtlasEmbedDemo?.connect({
+    read: () => ({ id: activeDemo, href: `index.html?demo=${encodeURIComponent(activeDemo)}` }),
+    select(target) {
+      const req = target.query?.demo ?? target.id;
+      if (!selectors.some(button => button.dataset.demo === req)) return false;
+      selectDemo(req);
+      return true;
+    },
+  }) ?? null;
   $('runtime-status').hidden = styleReady;
   if (!styleReady) $('runtime-status').textContent = '98.css 样式未加载，当前使用原生控件。';
 }

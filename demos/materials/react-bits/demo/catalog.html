@@ -6,6 +6,7 @@
   <meta name="color-scheme" content="light dark">
   <title>React Bits · 官方样例索引</title>
   <script src="../../../../site/runtime/embed-theme.js" data-theme-attr="none" data-theme-class="dark"></script>
+  <script src="../../../../site/runtime/embed-demo.js"></script>
   <script src="theme.js"></script>
   <link rel="stylesheet" href="../../../../site/runtime/demo-scrollbars.css">
   <link rel="stylesheet" href="demo.css">
@@ -267,5 +268,30 @@
       </ul>
     </section>
   </main>
+  <script>
+    window.AtlasEmbedDemo?.connect({
+      read: () => ({ id: 'official-index', href: 'catalog.html' }),
+      syncEmbeddedUrl: false,
+      syncStandaloneUrl: false,
+    });
+    if (window.AtlasEmbedDemo?.hosted) {
+      document.querySelector('a[href="../index.html"]')?.addEventListener('click', event => {
+        if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+        event.preventDefault();
+        location.replace(event.currentTarget.href);
+      });
+      document.querySelectorAll('a[href^="#"]').forEach(link => {
+        link.addEventListener('click', event => {
+          if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+          const hash = link.getAttribute('href');
+          const target = hash ? document.getElementById(hash.slice(1)) : null;
+          if (!target) return;
+          event.preventDefault();
+          history.replaceState(history.state, '', hash);
+          target.scrollIntoView();
+        });
+      });
+    }
+  </script>
 </body>
 </html>

@@ -11,6 +11,8 @@ export function mountDirectory(nav, material, requested, activate) {
   const empty = nav.querySelector('.aj-empty');
   let selected;
 
+  const byId = new Map();
+
   function setOpen(open) {
     nav.classList.toggle('open', open);
     toggle.setAttribute('aria-expanded', String(open));
@@ -33,6 +35,7 @@ export function mountDirectory(nav, material, requested, activate) {
     link.textContent = example.title;
     groups.get(example.group).append(link);
     examples.set(path, {example,link});
+    byId.set(example.id, path);
     link.addEventListener('click', event => {
       if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
       event.preventDefault();
@@ -40,8 +43,17 @@ export function mountDirectory(nav, material, requested, activate) {
     });
   }
 
+  function findPath(queryOrId) {
+    if (!queryOrId) return null;
+    if (examples.has(queryOrId)) return queryOrId;
+    if (byId.has(queryOrId)) return byId.get(queryOrId);
+    return null;
+  }
+
   function select(path) {
-    const {example,link} = examples.get(path);
+    const entry = examples.get(path);
+    if (!entry) return false;
+    const {example,link} = entry;
     selected = example;
     nav.querySelector('[aria-current]')?.removeAttribute('aria-current');
     link.setAttribute('aria-current','page');
@@ -51,6 +63,7 @@ export function mountDirectory(nav, material, requested, activate) {
     setOpen(false);
     activate(example,path);
     if (wasOpen) toggle.focus({preventScroll:true});
+    return true;
   }
   search.oninput = () => {
     const query = search.value.trim().toLowerCase();
@@ -66,5 +79,6 @@ export function mountDirectory(nav, material, requested, activate) {
     empty.hidden = matches > 0;
   };
   toggle.onclick = () => setOpen(!nav.classList.contains('open'));
-  select(requested || 'animejs-v4-logo-animation');
+  select(findPath(requested) || 'animejs-v4-logo-animation');
+  return { select, findPath };
 }

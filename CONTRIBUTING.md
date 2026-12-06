@@ -154,7 +154,7 @@ Web Atlas 与 Motion Atlas 是姊妹站，内容互不交叉。基础导航、�
 | `site/vite/` | 内容挂载和 `virtual:atlas-data` 插件 |
 | `site/public/` | 旧地址兼容入口页与站点图标 |
 | `site/labels.json` | 内容代码、中文名称和文档分组映射 |
-| `site/runtime/` | 素材加载、缓存、案例加载状态、内嵌主题同步与 Demo 滚动条 |
+| `site/runtime/` | 素材加载、缓存、案例加载状态、内嵌主题同步、内嵌样例同步与 Demo 滚动条 |
 | `site/icons/` | 供内容引用的 SVG 图标 |
 | 根目录 `package.json`、`vite.config.ts`、`tsconfig.json`、`asset-cache-worker.js` | 命令与固定依赖、Vite 配置、严格 TypeScript 配置和根作用域的素材缓存 Service Worker |
 
@@ -178,7 +178,7 @@ Web Atlas 与 Motion Atlas 是姊妹站，内容互不交叉。基础导航、�
 | `#/materials?type=font&category=<分类>` | 素材类型与分类筛选 |
 | `#/cases/<id>?view=mobile&ref=1` | 案例详情、Demo 视口与原站截图对照 |
 | `#/patterns/<id>?source=<案例>` | 巧思详情与来源选择 |
-| `#/materials/<id>?demo=<样例>` | 素材详情与样例选择 |
+| `#/materials/<id>?demo=<样例>` | 素材详情与样例选择（仅记录已收录的 `demos[].id`；内嵌切换默认替换当前历史记录，跳至未收录子页时清空 `demo` 参数） |
 | `#/docs?path=<文件>&h=<章节>` | 文档阅读与章节定位；`dq` 搜索文档标题与路径 |
 | `#/favorites`、`#/compare?ids=a,b,c` | 收藏与案例比较 |
 | `#/tools/lab`、`#/tools/workflow` | 设计实验室与 Agent 工作流 |
@@ -310,7 +310,7 @@ Prompt 写明结构、尺度、素材、关键状态及交接、音乐和主题�
 
 `title`、`type`、`category`、`summary` 必填，`sourceFiles` 为非空字符串数组。填写 `prompt` 或 `research` 时使用非空字符串，填写 `useCases` 或 `constraints` 时使用非空字符串数组，`avoid` 可为空数组。`sourceFiles` 与 `demos[].entrypoint` 属于本素材文件清单，样例 id 不重复。
 
-可运行素材使用 `demo`、`demoNote` 和非空 `demos`；每个样例包含 `id`、`title`、`summary`、`entrypoint`，可有 `component` 与 `{name,value,note}` 参数数组。字体、声音提供试排或播放样例；图像可使用站内画廊。
+可运行素材使用 `demo`、`demoNote` 和非空 `demos`；每个样例包含 `id`、`title`、`summary`、`entrypoint`，可有 `component` 与 `{name,value,note}` 参数数组。`id` 标识目录身份，`entrypoint` 为可独立打开的规范入口，`parameters` 仅作展示参考、不用于拼装 URL。字体、声音提供试排或播放样例；图像可使用站内画廊。
 
 资料目录使用 `snapshotPath: demos/materials/<id>/` 与 `snapshotEntry`；`snapshotEntry` 指向主文档，Agent Skill 为 `SKILL.md`。Agent Skill 的 `workflow` 是非空中文步骤数组，`relatedEntries` 是 `{kind: case|material|pattern,id,note}` 数组且关联 id 存在；可运行素材也可记录关联条目，有值时在详情显示。可选 `gallery` 是 `{path,caption,kind,sourceUrl,license,replicaPage,width,height}` 数组，`kind` 为 `work`、`style` 或 `theme`；采用自然比例的画廊必须提供正整数 `width`、`height`，保存图片实际像素尺寸；显式设置 `galleryRatio` 时由展示框预留空间。图片比例不一致时用 `galleryRatio`（如 `16/9`）统一展示框，图片按比例裁切；有本库复刻页时用 `replicaPage` 指向该页，显示入口链接。`galleryFit` 取 `cover` 或 `contain`，需要完整显示作品时用 `contain`。`gallery[].compare` 保存 `{piece,original,sound}`，提供复刻与原作对比入口，`sound` 仅在原作有音轨时设为 `true`。文字详情提供工作流、关联条目、原文主文档与 README；资料目录按目录递归纳入资料包，文件按第三方资源规则保存；图像类型不显示原文快照入口。
 
@@ -343,7 +343,11 @@ npm run check
 
 ### 素材
 
-锁定上游版本和许可。可运行素材从 `scripts/templates/material-demo/` 创建 `demos/materials/<id>/`；文字素材在该目录保存上游快照。支持深浅色或由本库自建演示壳层的可运行素材，在 `<head>` 引入 `site/runtime/embed-theme.js`（内嵌时跟随宿主主题协议，独立打开时按 `?theme=`、同源站点偏好与系统主题回退；自带页内主题控件时通过 `window.AtlasEmbedTheme` 同步，Tailwind 类模式用 `data-theme-class="dark"`）；固定主题素材（如暗室 WebGL、固定风格展品）与上游原文快照保持原样。写入 `entries/materials/<id>.json`、`docs/materials/<id>.md` 和 `previews/materials/`；按第三方资源规则保存文件，文字素材遵循固定提交快照规则。在相同桌面和手机宽度对照素材库与详情。实际操作样例参数、输入、深浅切换（含新标签页独立打开）和后备；文字素材打开 `snapshotEntry` 与关联条目。运行构建与检查（见“[构建与检查](#构建与检查)”）。
+锁定上游版本和许可。可运行素材从 `scripts/templates/material-demo/` 创建 `demos/materials/<id>/`；文字素材在该目录保存上游快照。支持深浅色或由本库自建演示壳层的可运行素材，在 `<head>` 引入 `site/runtime/embed-theme.js`（内嵌时跟随宿主主题协议，独立打开时按 `?theme=`、同源站点偏好与系统主题回退；自带页内主题控件时通过 `window.AtlasEmbedTheme` 同步，Tailwind 类模式用 `data-theme-class="dark"`）；固定主题素材（如暗室 WebGL、固定风格展品）与上游原文快照保持原样。
+
+含多 `demos` 且在单页内提供视图、标签、目录或弹窗切换的可运行素材，引入 `site/runtime/embed-demo.js` 并通过 `window.AtlasEmbedDemo.connect(...)` 接入双向同步（视图提交后上报当前样例与可独立恢复的相对 `href`，仅在支持同文档切换时实现 `select`；查询参数名不是 `demo` 时用 `data-param="..."` 指定）。遵循与主题桥一致的“内嵌跟随宿主、独立完全自洽”原则：内嵌态通过直接宿主协议同步，严禁直接读写 `window.parent` / `window.top` 或调用 `history.pushState`（嵌套子 iframe 亦不得压入浏览器联合历史）；独立打开时不依赖父页，自有切换页保留自身 URL 与历史行为（如 `data-standalone-history="push"`），无页内切换入口的样例可通过父页选定后再新标签页打开。固定主题素材可单独引入 `embed-demo.js` 而不引入 `embed-theme.js`；多 HTML 入口、跳转壳与上游原文快照保留原有结构与原始字节，由宿主按同源文档探测与回退重载兼容。
+
+写入 `entries/materials/<id>.json`、`docs/materials/<id>.md` 和 `previews/materials/`；按第三方资源规则保存文件，文字素材遵循固定提交快照规则。在相同桌面和手机宽度对照素材库与详情。实际操作样例参数、输入、深浅切换（含新标签页独立打开）、内外样例双向同步与重播、浏览器前进／后退和后备；文字素材打开 `snapshotEntry` 与关联条目。运行构建与检查（见“[构建与检查](#构建与检查)”）。
 
 ## 验收与交付
 
