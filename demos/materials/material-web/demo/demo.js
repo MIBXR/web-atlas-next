@@ -11,24 +11,26 @@ const snippets = {
   dialog: `<md-dialog type="alert">\n  <div slot="headline">归档这个计划？</div>\n  <div slot="content">说明影响与恢复方式。</div>\n  <div slot="actions">…</div>\n</md-dialog>\nawait dialog.show();\nawait dialog.close('archive');\n// 减少动态时设置 dialog.quick = true。`,
 };
 
+const themeApi = window.AtlasEmbedTheme;
 function applyTheme() {
-  let theme = $('theme').value;
-  if (theme === 'auto') {
-    theme = query.get('theme');
-    try { theme ||= parent !== window ? parent.document.documentElement.dataset.atlasTheme : localStorage.getItem('atlas-color-scheme'); }
-    catch { theme = null; }
+  const choice = $('theme').value;
+  if (themeApi) {
+    themeApi.setManual(choice === 'auto' ? null : choice);
+  } else {
+    let theme = choice === 'auto' ? query.get('theme') : choice;
+    document.documentElement.dataset.theme = ['light', 'dark'].includes(theme) ? theme : systemDark.matches ? 'dark' : 'light';
   }
-  document.documentElement.dataset.theme = ['light', 'dark'].includes(theme) ? theme : systemDark.matches ? 'dark' : 'light';
   document.documentElement.dataset.palette = $('palette').value;
 }
 applyTheme();
 $('theme').addEventListener('change', applyTheme);
 $('palette').addEventListener('change', applyTheme);
-systemDark.addEventListener('change', applyTheme);
-window.addEventListener('storage', applyTheme);
-if (parent !== window) {
-  try { new MutationObserver(applyTheme).observe(parent.document.documentElement, { attributes:true, attributeFilter:['data-atlas-theme'] }); }
-  catch { /* Cross-origin embeds use their URL or system theme. */ }
+if (themeApi) {
+  themeApi.subscribe((_, info) => {
+    if (info.source !== 'manual') $('theme').value = 'auto';
+  });
+} else {
+  systemDark.addEventListener('change', applyTheme);
 }
 $('shape').addEventListener('input', () => {
   document.documentElement.style.setProperty('--shape', `${$('shape').value}px`);

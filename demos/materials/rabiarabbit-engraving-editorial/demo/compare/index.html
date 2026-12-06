@@ -3,7 +3,9 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="color-scheme" content="light dark" />
   <title>八层版画风格 · 跨角色三模型对照</title>
+  <script src="../../../../../site/runtime/embed-theme.js"></script>
   <link rel="stylesheet" href="../../../../../site/runtime/demo-scrollbars.css" />
   <link rel="stylesheet" href="../../../../../site/runtime/embed-loading.css" />
   <style>
@@ -290,25 +292,24 @@
     const buttons = document.querySelectorAll('.seg-btn');
     const panes = document.querySelectorAll('.pane');
     const frames = document.querySelectorAll('.frame-box iframe');
-    let parentRoot;
-    if (window.parent !== window) {
-      try { parentRoot = window.parent.document.documentElement; } catch (error) {
-        if (error.name !== 'SecurityError') throw error;
-      }
-    }
+    const systemDark = matchMedia('(prefers-color-scheme: dark)');
 
-    function syncTheme() {
-      const theme = parentRoot?.dataset.theme ?? 'light';
+    function syncTheme(nextTheme) {
+      const theme = nextTheme === 'dark' || nextTheme === 'light'
+        ? nextTheme
+        : window.AtlasEmbedTheme?.theme ?? (systemDark.matches ? 'dark' : 'light');
       root.dataset.theme = theme;
       frames.forEach(frame => {
+        frame.setAttribute('data-atlas-theme', theme);
         const frameRoot = frame.contentDocument?.documentElement;
         if (frameRoot) frameRoot.dataset.theme = theme;
       });
     }
 
-    if (parentRoot) new MutationObserver(syncTheme).observe(parentRoot, { attributeFilter: ['data-theme'] });
+    if (window.AtlasEmbedTheme) window.AtlasEmbedTheme.subscribe(syncTheme);
+    else systemDark.addEventListener('change', () => syncTheme());
     frames.forEach(frame => {
-      frame.addEventListener('load', syncTheme);
+      frame.addEventListener('load', () => syncTheme());
       loadEmbed(frame, frame.dataset.src, { expectsUi: true });
     });
     syncTheme();

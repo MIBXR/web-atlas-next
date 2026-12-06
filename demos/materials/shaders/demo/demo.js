@@ -56,7 +56,6 @@ const stage = $('stage');
 const canvas = $('shader-canvas');
 const tabs = [...document.querySelectorAll('[data-effect]')];
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
-const themeMedia = matchMedia('(prefers-color-scheme: dark)');
 const query = new URLSearchParams(location.search);
 let active = definitions[0];
 let props = { ...active.defaults };
@@ -68,26 +67,14 @@ let ready = false;
 let userPaused = reducedMotion.matches;
 let redrawGeneration = 0;
 
-function applyTheme() {
-  let theme = query.get('theme');
-  if (theme !== 'light' && theme !== 'dark') {
-    try {
-      theme = window.parent !== window ? window.parent.document.documentElement.dataset.atlasTheme : localStorage.getItem('atlas-color-scheme');
-    } catch {
-      theme = null;
-    }
-  }
-  document.documentElement.dataset.theme = theme === 'light' || theme === 'dark' ? theme : themeMedia.matches ? 'dark' : 'light';
-}
-applyTheme();
-themeMedia.addEventListener('change', applyTheme);
-window.addEventListener('storage', applyTheme);
-if (window.parent !== window) {
-  try {
-    new MutationObserver(applyTheme).observe(window.parent.document.documentElement, { attributes: true, attributeFilter: ['data-atlas-theme'] });
-  } catch {
-    // A cross-origin embed follows the URL theme or the local system preference.
-  }
+if (!window.AtlasEmbedTheme) {
+  const themeMedia = matchMedia('(prefers-color-scheme: dark)');
+  const applyFallback = () => {
+    const theme = query.get('theme');
+    document.documentElement.dataset.theme = theme === 'light' || theme === 'dark' ? theme : themeMedia.matches ? 'dark' : 'light';
+  };
+  applyFallback();
+  themeMedia.addEventListener('change', applyFallback);
 }
 
 function preset(reference = imageUrl) {

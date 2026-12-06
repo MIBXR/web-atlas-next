@@ -34,11 +34,14 @@ export function withDeadline<T>(signal: AbortSignal, ms: number, run: (signal: A
 export interface FrameWatcher {
   dispose(): void;
   reset(nextAttempt?: number): number;
+  setTheme(theme: "light" | "dark", preference?: "light" | "dark" | "system"): void;
 }
 
 export function watchFrame(frame: HTMLIFrameElement, src: string, options: {
   expectsUi?: boolean;
   hostManaged?: boolean;
+  theme?: "light" | "dark";
+  themePreference?: "light" | "dark" | "system";
   signal?: AbortSignal;
   onState: (state: EmbedStatus) => void;
   onProgress?: (state: EmbedProgress) => void;

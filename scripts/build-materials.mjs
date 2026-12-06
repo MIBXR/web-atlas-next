@@ -130,6 +130,7 @@ export function embedRuntimeFiles(html) {
     ? ['site/runtime/embed-loading.js', 'site/runtime/embed-loading.css', 'site/runtime/case-loading.css']
     : [];
   if (usesPosterShell) files.push('site/runtime/poster-shell.js');
+  if (usesPosterShell || html.includes('site/runtime/embed-theme.js')) files.push('site/runtime/embed-theme.js');
   return files;
 }
 
@@ -150,6 +151,9 @@ export function buildMaterials({ root = defaultRoot, materials, write = true } =
     if (material.id === '0010-vigil') runtimeFiles.push('site/runtime/embed-loading.js');
     if (runtimeFiles.length && contentFiles.some(relative => relative.endsWith('.html') && readFile(root, relative).includes('site/runtime/material-loading.js'))) {
       runtimeFiles.push('site/runtime/material-loading.js');
+    }
+    if (!runtimeFiles.includes('site/runtime/embed-theme.js') && contentFiles.some(relative => relative.endsWith('.html') && readFile(root, relative).includes('site/runtime/embed-theme.js'))) {
+      runtimeFiles.push('site/runtime/embed-theme.js');
     }
     const paths = new Set([`entries/materials/${material.id}.json`, material.preview, ...(material.demo ? ['site/runtime/demo-scrollbars.css'] : []), ...runtimeFiles, ...documentPaths, ...contentFiles, ...(material.gallery || []).flatMap(picture => [picture.path, picture.replicaPage?.split('?')[0]].filter(Boolean))]);
     const files = [...paths].sort().map(relative => {

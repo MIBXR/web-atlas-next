@@ -3,6 +3,7 @@ import { useCallback, useEffect, useEffectEvent, useLayoutEffect, useRef, useSta
 import type { CSSProperties, RefObject } from "react";
 import { Button } from "@/registry/components/button/button";
 import SegmentedControl from "@/registry/components/segmented-control/segmented-control";
+import { effectiveTheme, useEffectiveTheme, useTheme } from "@/core/store";
 import { watchFrame, type EmbedProgress, type EmbedStatus, type FrameWatcher } from "@/runtime/embed-loading.js";
 import { LinkButton } from "@/ui/LinkButton";
 
@@ -96,6 +97,10 @@ function DemoPreview({ frame, src, title, style, onFrame, onRetry, expectsUi }: 
   const [status, setStatus] = useState<EmbedStatus>("pending");
   const [load, setLoad] = useState<EmbedProgress>();
   const [mounted, setMounted] = useState(true);
+  const theme = useEffectiveTheme();
+  const themePreference = useTheme();
+  const themeRef = useRef({ theme, themePreference });
+  themeRef.current = { theme, themePreference };
   const watcher = useRef<FrameWatcher>(null);
   const softRetries = useRef(0);
   const native = useRef(false);
@@ -109,6 +114,8 @@ function DemoPreview({ frame, src, title, style, onFrame, onRetry, expectsUi }: 
     const control = watchFrame(iframe, src, {
       expectsUi,
       hostManaged: true,
+      theme: effectiveTheme(),
+      themePreference: themeRef.current.themePreference,
       onState: (next: EmbedStatus) => {
         if (next === "pending") {
           native.current = false;
@@ -128,6 +135,9 @@ function DemoPreview({ frame, src, title, style, onFrame, onRetry, expectsUi }: 
     watcher.current = control;
     return control.dispose;
   }, [frame, src, expectsUi]);
+  useEffect(() => {
+    watcher.current?.setTheme(theme, themePreference);
+  }, [theme, themePreference]);
   const ready = status === "ready" || status === "degraded";
   useEffect(() => {
     if (!ready) { setMounted(true); return; }

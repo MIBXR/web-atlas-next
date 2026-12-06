@@ -18,21 +18,24 @@ export function mountPosterShell({ title, code, videoSrc, poster, aspect, aspect
   const controller = new AbortController();
   const { signal } = controller;
   const root = document.documentElement;
-  let parentRoot;
-  if (window.parent !== window) {
-    try { parentRoot = window.parent.document.documentElement; } catch (error) {
-      if (error.name !== 'SecurityError') throw error;
-    }
-  }
-  const syncTheme = () => {
-    const theme = parentRoot?.dataset.theme ?? 'light';
+  const systemDark = matchMedia('(prefers-color-scheme: dark)');
+  const readTheme = () => {
+    if (window.AtlasEmbedTheme) return window.AtlasEmbedTheme.theme;
+    const attr = window.frameElement?.getAttribute('data-atlas-theme');
+    if (attr === 'light' || attr === 'dark') return attr;
+    if (root.dataset.theme === 'light' || root.dataset.theme === 'dark') return root.dataset.theme;
+    return systemDark.matches ? 'dark' : 'light';
+  };
+  const syncTheme = (nextTheme = readTheme()) => {
+    const theme = nextTheme === 'dark' ? 'dark' : 'light';
     root.dataset.theme = theme;
+    frame.setAttribute('data-atlas-theme', theme);
     const frameRoot = frame.contentDocument?.documentElement;
     if (frameRoot) frameRoot.dataset.theme = theme;
   };
-  const themeObserver = new MutationObserver(syncTheme);
-  if (parentRoot) themeObserver.observe(parentRoot, { attributeFilter: ['data-theme'] });
-  frame.addEventListener('load', syncTheme, { signal });
+  const unsubscribeTheme = window.AtlasEmbedTheme?.subscribe(syncTheme);
+  if (!unsubscribeTheme) systemDark.addEventListener('change', () => syncTheme(), { signal });
+  frame.addEventListener('load', () => syncTheme(), { signal });
   syncTheme();
 
   duration ??= Number(seek.max);
@@ -202,7 +205,7 @@ export function mountPosterShell({ title, code, videoSrc, poster, aspect, aspect
   function dispose() {
     if (signal.aborted) return;
     controller.abort();
-    themeObserver.disconnect();
+    unsubscribeTheme?.();
     loader.dispose();
     if (typeof stopTicks === 'function') stopTicks();
     inspector?.setPlaying(false);

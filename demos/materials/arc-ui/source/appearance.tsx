@@ -24,18 +24,47 @@ export function syncPreviewAppearance(frame?:HTMLIFrameElement){
   }
 }
 
+type EmbedThemeApi = {
+  readonly theme: Theme;
+  readonly hosted: boolean;
+  setManual: (next: Theme | null) => Theme;
+  subscribe: (fn: (next: Theme) => void) => () => void;
+};
+const embedTheme = () => (window as Window & { AtlasEmbedTheme?: EmbedThemeApi }).AtlasEmbedTheme;
+
 export function useAppearance(){
-  const [theme,setTheme]=useState<Theme>(()=>(localStorage.getItem('atlas-arc-theme') as Theme)||'light');
+  const [theme,setTheme]=useState<Theme>(()=>{
+    const api=embedTheme();
+    if(api)return api.theme;
+    const saved=localStorage.getItem('atlas-arc-theme') as Theme|null;
+    if(saved==='light'||saved==='dark')return saved;
+    return matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';
+  });
   const [accent,setAccent]=useState(()=>localStorage.getItem('atlas-arc-accent')||'neutral');
   const requested=useRef(theme);
   const active=useRef<ViewTransition|null>(null);
   useLayoutEffect(()=>{
     document.documentElement.dataset.theme=theme;
     document.documentElement.dataset.accent=accent;
-    localStorage.setItem('atlas-arc-theme',theme);
+    if(!embedTheme())localStorage.setItem('atlas-arc-theme',theme);
     localStorage.setItem('atlas-arc-accent',accent);
     syncPreviewAppearance();
   },[theme,accent]);
+  useEffect(()=>{
+    const api=embedTheme();
+    if(!api)return;
+    const sync=(next:Theme)=>{
+      if(next===requested.current)return;
+      requested.current=next;
+      active.current?.skipTransition();
+      delete document.documentElement.dataset.themeMotion;
+      document.documentElement.dataset.theme=next;
+      setTheme(next);
+      syncPreviewAppearance();
+    };
+    if(api.theme!==requested.current)sync(api.theme);
+    return api.subscribe(sync);
+  },[]);
   const changeTheme=useCallback((next:Theme,variant:ThemeSwitchVariant,trigger:HTMLElement)=>{
     if(next===requested.current)return;
     requested.current=next;
@@ -43,7 +72,7 @@ export function useAppearance(){
     root.style.setProperty('--theme-origin-x',`${rect.left+rect.width/2}px`);
     root.style.setProperty('--theme-origin-y',`${rect.top+rect.height/2}px`);
     active.current?.skipTransition();
-    const apply=()=>{root.dataset.theme=next;flushSync(()=>setTheme(next));syncPreviewAppearance();};
+    const apply=()=>{embedTheme()?.setManual(next);root.dataset.theme=next;flushSync(()=>setTheme(next));syncPreviewAppearance();};
     if(matchMedia('(prefers-reduced-motion: reduce)').matches){delete root.dataset.themeMotion;apply();return;}
     root.dataset.themeMotion=variant;
     const transition=document.startViewTransition(apply);
