@@ -1,0 +1,132 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 640" width="960" height="640" role="img" aria-labelledby="wa-proto-title wa-proto-desc">
+  <title id="wa-proto-title">Web Atlas 宿主工作台与内嵌 Demo 三大运行时协议</title>
+  <desc id="wa-proto-desc">展示宿主工作台与直接子 iframe 通过 data-atlas-session 和同源 v:1 postMessage 运行加载进度、深浅主题与样例下拉框热切三大协议，并隔离嵌套子 iframe 与支持独立页自洽。</desc>
+  <defs>
+    <style>
+      .sans { font-family: system-ui, -apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; }
+      .mono { font-family: "JetBrains Mono", "Cascadia Mono", ui-monospace, SFMono-Regular, Menlo, monospace; }
+      .h1 { font-size: 18px; font-weight: 700; fill: #0F172A; }
+      .sub { font-size: 12.5px; fill: #475569; }
+      .col-h { font-size: 14px; font-weight: 700; }
+      .pt { font-size: 13px; font-weight: 700; }
+      .msg { font-size: 11.5px; font-weight: 600; fill: #0F172A; }
+      .note { font-size: 11px; fill: #475569; }
+    </style>
+    <marker id="a-r" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#2563EB"/>
+    </marker>
+    <marker id="a-l" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#059669"/>
+    </marker>
+    <marker id="a-o" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#D97706"/>
+    </marker>
+  </defs>
+
+  <rect x="0.5" y="0.5" width="959" height="639" rx="16" fill="#F8FAFC" stroke="#E2E8F0"/>
+  <text x="32" y="38" class="sans h1">宿主工作台 ↔ 内嵌 Demo 三大运行时协议</text>
+  <text x="32" y="58" class="sans sub">统一由 embed-loading.js watchFrame 托管：靠 data-atlas-session + 同源 + v:1 信封防串台，独立打开时零消息自洽</text>
+  <line x1="32" y1="74" x2="928" y2="74" stroke="#E2E8F0"/>
+
+  <!-- Column Headers -->
+  <rect x="32" y="90" width="246" height="52" rx="10" fill="#EFF6FF" stroke="#60A5FA" stroke-width="1.2"/>
+  <text x="155" y="113" text-anchor="middle" class="sans col-h" fill="#1E40AF">宿主工作台（Atlas Host）</text>
+  <text x="155" y="131" text-anchor="middle" class="mono note">watchFrame · material-demo.ts</text>
+
+  <rect x="524" y="90" width="246" height="52" rx="10" fill="#ECFDF5" stroke="#34D399" stroke-width="1.2"/>
+  <text x="647" y="113" text-anchor="middle" class="sans col-h" fill="#065F46">直接子 iframe（Demo 文档）</text>
+  <text x="647" y="131" text-anchor="middle" class="mono note">data-atlas-session · documentId</text>
+
+  <rect x="786" y="90" width="142" height="52" rx="10" fill="#F1F5F9" stroke="#CBD5E1" stroke-dasharray="4 3"/>
+  <text x="857" y="113" text-anchor="middle" class="sans col-h" fill="#475569">嵌套子页 / 独立页</text>
+  <text x="857" y="131" text-anchor="middle" class="mono note">hosted === false</text>
+
+  <!-- Lifelines -->
+  <line x1="155" y1="142" x2="155" y2="612" stroke="#93C5FD" stroke-width="2" stroke-dasharray="6 4"/>
+  <line x1="647" y1="142" x2="647" y2="612" stroke="#6EE7B7" stroke-width="2" stroke-dasharray="6 4"/>
+
+  <!-- Isolation Sidebar -->
+  <rect x="786" y="160" width="142" height="452" rx="10" fill="#FFFFFF" stroke="#CBD5E1"/>
+  <text x="800" y="186" class="sans pt" fill="#334155">安全隔离与自洽</text>
+  <line x1="800" y1="196" x2="914" y2="196" stroke="#E2E8F0"/>
+  <text x="800" y="218" class="sans note" font-weight="700" fill="#0F172A">1. 嵌套 iframe 隔离</text>
+  <text x="800" y="236" class="sans note">如 arc-ui ?frame=1</text>
+  <text x="800" y="252" class="sans note">与 animejs 例程框，</text>
+  <text x="800" y="268" class="sans note">无直接宿主工牌，不</text>
+  <text x="800" y="284" class="sans note">参与任何协议通信。</text>
+
+  <text x="800" y="318" class="sans note" font-weight="700" fill="#0F172A">2. 独立打开自洽</text>
+  <text x="800" y="336" class="sans note">无父窗口时零消息：</text>
+  <text x="800" y="352" class="sans note">• 主题按 手动→URL</text>
+  <text x="800" y="368" class="sans note">  →localStorage→系统</text>
+  <text x="800" y="384" class="sans note">• 有页内切换的页面</text>
+  <text x="800" y="400" class="sans note">  自管 URL 与历史栈</text>
+
+  <text x="800" y="434" class="sans note" font-weight="700" fill="#0F172A">3. 护航浏览器后退</text>
+  <text x="800" y="452" class="sans note">内嵌态全程使用</text>
+  <text x="800" y="468" class="mono note">replaceState</text>
+  <text x="800" y="484" class="sans note">与 location.replace，</text>
+  <text x="800" y="500" class="sans note">避免污染后退栈。</text>
+
+  <text x="800" y="534" class="sans note" font-weight="700" fill="#0F172A">4. 零侵入兜底</text>
+  <text x="800" y="552" class="sans note">未接入快照如</text>
+  <text x="800" y="568" class="mono note">taste-skill</text>
+  <text x="800" y="584" class="sans note">由宿主同源被动探</text>
+  <text x="800" y="600" class="sans note">测 URL 变化并同步。</text>
+
+  <!-- PROTOCOL 1: LOADING -->
+  <rect x="44" y="160" width="726" height="114" rx="10" fill="#FFFFFF" stroke="#CBD5E1"/>
+  <rect x="44" y="160" width="726" height="28" rx="10" fill="#F1F5F9"/>
+  <rect x="44" y="178" width="726" height="10" fill="#F1F5F9"/>
+  <text x="58" y="179" class="sans pt" fill="#0F172A">协议 1 · 加载进度与状态（embed-loading.js / case-loading.js）</text>
+  <text x="502" y="179" class="mono note">凭证：session + attempt + seq</text>
+
+  <line x1="155" y1="208" x2="640" y2="208" stroke="#2563EB" stroke-width="1.6" marker-end="url(#a-r)"/>
+  <text x="400" y="203" text-anchor="middle" class="mono msg">挂载属性 data-atlas-host / session / attempt，启动 150ms / 12s / 90s 计时</text>
+
+  <line x1="647" y1="234" x2="162" y2="234" stroke="#059669" stroke-width="1.6" marker-end="url(#a-l)"/>
+  <text x="400" y="229" text-anchor="middle" class="mono msg">snapshot / presented / error（progress, phase: loading → ready | failed）</text>
+
+  <text x="58" y="261" class="sans note">普通页面无需接入，自动由 iframe.load 与响应状态判定；重资源页通过 publishLoadState 报真实首帧就绪。</text>
+
+  <!-- PROTOCOL 2: THEME -->
+  <rect x="44" y="288" width="726" height="108" rx="10" fill="#FFFFFF" stroke="#CBD5E1"/>
+  <rect x="44" y="288" width="726" height="28" rx="10" fill="#EEF2FF"/>
+  <rect x="44" y="306" width="726" height="10" fill="#EEF2FF"/>
+  <text x="58" y="307" class="sans pt" fill="#3730A3">协议 2 · 深浅色主题同步（embed-theme.js）</text>
+  <text x="526" y="307" class="mono note">凭证：session + 同源校验</text>
+
+  <line x1="155" y1="336" x2="640" y2="336" stroke="#2563EB" stroke-width="1.6" marker-end="url(#a-r)"/>
+  <text x="400" y="331" text-anchor="middle" class="mono msg">首帧前设 data-atlas-theme="dark|light"；切主题时推 { type: "theme", theme, preference }</text>
+
+  <line x1="647" y1="362" x2="162" y2="362" stroke="#059669" stroke-width="1.5" stroke-dasharray="5 3" marker-end="url(#a-l)"/>
+  <text x="400" y="357" text-anchor="middle" class="mono msg">（首帧缺失属性时补发）{ type: "theme-request", session }</text>
+
+  <text x="58" y="385" class="sans note">Demo 在 &lt;head&gt; 同步读属性上色，杜绝首帧闪白；内嵌时宿主切换优先，固定主题原作不引入此脚本。</text>
+
+  <!-- PROTOCOL 3: DEMO SYNC -->
+  <rect x="44" y="410" width="726" height="202" rx="10" fill="#FFFFFF" stroke="#F59E0B" stroke-width="1.2"/>
+  <rect x="44" y="410" width="726" height="28" rx="10" fill="#FFFBEB"/>
+  <rect x="44" y="428" width="726" height="10" fill="#FFFBEB"/>
+  <text x="58" y="429" class="sans pt" fill="#92400E">协议 3 · 样例下拉框双向热切（embed-demo.js + material-demo.ts）</text>
+  <text x="492" y="429" class="mono note">凭证：session + documentId + reqId</text>
+
+  <!-- Step 3.1 -->
+  <line x1="647" y1="458" x2="162" y2="458" stroke="#059669" stroke-width="1.6" marker-end="url(#a-l)"/>
+  <text x="400" y="453" text-anchor="middle" class="mono msg">1. 握手：demo-ready { documentId, capabilities: { select }, state: { id, href } }</text>
+
+  <!-- Step 3.2 -->
+  <line x1="647" y1="486" x2="162" y2="486" stroke="#059669" stroke-width="1.6" marker-end="url(#a-l)"/>
+  <text x="400" y="481" text-anchor="middle" class="mono msg">2. 内→外：demo-state { seq, state: { id | null, href, title } }（零重载同步下拉框/参数表/URL）</text>
+
+  <!-- Step 3.3 -->
+  <line x1="155" y1="516" x2="640" y2="516" stroke="#D97706" stroke-width="1.8" marker-end="url(#a-o)"/>
+  <text x="400" y="511" text-anchor="middle" class="mono msg">3. 外→内：demo-select { documentId, reqId, target: { id, href, query } }（400ms 存活计时）</text>
+
+  <!-- Step 3.4 -->
+  <line x1="647" y1="544" x2="162" y2="544" stroke="#059669" stroke-width="1.6" marker-end="url(#a-l)"/>
+  <text x="400" y="539" text-anchor="middle" class="mono msg">4. 两段确认：demo-ack (accepted → 延至 8s) → demo-ack (done | rejected)</text>
+
+  <text x="58" y="574" class="sans note">• 同文档切换零重载；连续快点由 AbortController 执行 Latest-Wins；超时或 rejected 自动降级冷加载 iframe.src。</text>
+  <text x="58" y="594" class="sans note">• 父 URL 仅记极简 ?demo=&lt;id&gt;，未收录子页上报 id: null 时清空参数并显示“页内视图”，重播与新标签页取完整 href。</text>
+</svg>

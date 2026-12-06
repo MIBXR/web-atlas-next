@@ -1,0 +1,172 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 660" width="960" height="660" role="img" aria-labelledby="wa-arch-title wa-arch-desc">
+  <title id="wa-arch-title">Web Atlas 四层系统架构总览</title>
+  <desc id="wa-arch-desc">展示 Web Atlas 从内容真源层、构建与分发层、工作台与运行时层到三类消费入口的分层结构与依赖关系。</desc>
+  <defs>
+    <style>
+      .sans { font-family: system-ui, -apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; }
+      .mono { font-family: "JetBrains Mono", "Cascadia Mono", ui-monospace, SFMono-Regular, Menlo, monospace; }
+      .h1 { font-size: 18px; font-weight: 700; fill: #0F172A; }
+      .sub { font-size: 12.5px; fill: #475569; }
+      .layer-tag { font-size: 11px; font-weight: 700; letter-spacing: 0.06em; }
+      .layer-title { font-size: 14px; font-weight: 700; }
+      .box-title { font-size: 13px; font-weight: 700; fill: #0F172A; }
+      .box-body { font-size: 11.5px; fill: #475569; }
+      .pill { font-size: 10.5px; font-weight: 600; }
+      .arrow-label { font-size: 11px; font-weight: 600; fill: #334155; }
+    </style>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#64748B"/>
+    </marker>
+    <marker id="arr-blue" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#2563EB"/>
+    </marker>
+    <filter id="card-shadow" x="-2%" y="-4%" width="104%" height="112%">
+      <feDropShadow dx="0" dy="1" stdDeviation="2" flood-color="#0F172A" flood-opacity="0.06"/>
+    </filter>
+  </defs>
+
+  <!-- Outer Frame -->
+  <rect x="0.5" y="0.5" width="959" height="659" rx="16" fill="#F8FAFC" stroke="#E2E8F0"/>
+
+  <!-- Header -->
+  <text x="32" y="38" class="sans h1">Web Atlas 四层系统总体架构</text>
+  <text x="32" y="58" class="sans sub">纯静态内容驱动架构：所有条目以文件真源维护，经构建脚本派生出工作台数据、Agent 资料包与双模式发布产物</text>
+  <line x1="32" y1="74" x2="928" y2="74" stroke="#E2E8F0"/>
+
+  <!-- LAYER 4: CONSUMERS (Top) -->
+  <g transform="translate(32, 92)">
+    <rect x="0" y="0" width="896" height="104" rx="12" fill="#FFFBEB" stroke="#F59E0B" stroke-width="1.2"/>
+    <text x="16" y="22" class="sans layer-tag" fill="#B45309">LAYER 4 · 消费与访问入口</text>
+    <text x="176" y="22" class="sans sub" fill="#92400E">面向人类设计师、独立预览与 AI Agent 的三种消费形态</text>
+
+    <!-- Card 1 -->
+    <g transform="translate(16, 34)" filter="url(#card-shadow)">
+      <rect width="278" height="56" rx="8" fill="#FFFFFF" stroke="#FCD34D"/>
+      <text x="14" y="22" class="sans box-title">Web 工作台（SPA）</text>
+      <text x="14" y="41" class="sans box-body">跨库搜索 · 舞台交互 · 比较 · 设计实验室 · 文档</text>
+    </g>
+    <!-- Card 2 -->
+    <g transform="translate(309, 34)" filter="url(#card-shadow)">
+      <rect width="278" height="56" rx="8" fill="#FFFFFF" stroke="#FCD34D"/>
+      <text x="14" y="22" class="sans box-title">独立打开的 Demo 页面</text>
+      <text x="14" y="41" class="sans box-body">无宿主自洽运行 · 主题兜底 · 独立 URL/历史栈</text>
+    </g>
+    <!-- Card 3 -->
+    <g transform="translate(602, 34)" filter="url(#card-shadow)">
+      <rect width="278" height="56" rx="8" fill="#FFFFFF" stroke="#FCD34D"/>
+      <text x="14" y="22" class="sans box-title">AI Agent 与 CLI 通道</text>
+      <text x="14" y="41" class="mono box-body" font-size="10.5">atlas.mjs · web-atlas skill · agent/</text>
+    </g>
+  </g>
+
+  <!-- Arrows Layer 3 -> Layer 4 -->
+  <line x1="187" y1="226" x2="187" y2="198" stroke="#64748B" stroke-width="1.6" marker-end="url(#arr-slate)"/>
+  <line x1="480" y1="226" x2="480" y2="198" stroke="#64748B" stroke-width="1.6" marker-end="url(#arr-slate)"/>
+  <line x1="773" y1="386" x2="773" y2="198" stroke="#64748B" stroke-width="1.4" stroke-dasharray="5 4" marker-end="url(#arr-slate)"/>
+  <rect x="708" y="274" width="130" height="22" rx="6" fill="#F8FAFC" stroke="#CBD5E1"/>
+  <text x="773" y="289" text-anchor="middle" class="sans arrow-label">离线直读资料包/CLI</text>
+
+  <!-- LAYER 3: WORKBENCH & RUNTIME -->
+  <g transform="translate(32, 228)">
+    <rect x="0" y="0" width="664" height="148" rx="12" fill="#EFF6FF" stroke="#60A5FA" stroke-width="1.2"/>
+    <text x="16" y="22" class="sans layer-tag" fill="#1D4ED8">LAYER 3 · 工作台前端与共享运行时</text>
+    <text x="234" y="22" class="mono sub" fill="#1E40AF">React 19 + TypeScript + Vite 8 + Arc UI</text>
+
+    <!-- Sub-box A: Shell & Pages -->
+    <g transform="translate(16, 34)" filter="url(#card-shadow)">
+      <rect width="204" height="100" rx="8" fill="#FFFFFF" stroke="#BFDBFE"/>
+      <text x="12" y="21" class="sans box-title">工作台壳层与页面</text>
+      <text x="12" y="38" class="mono box-body">site/core/ · site/ui/</text>
+      <text x="12" y="56" class="sans box-body">• Hash 路由与收藏持久化</text>
+      <text x="12" y="73" class="sans box-body">• 设计实验室与对比页</text>
+      <text x="12" y="90" class="sans box-body">• Markdown 文档中心</text>
+    </g>
+
+    <!-- Sub-box B: Stage & Protocol Host -->
+    <g transform="translate(232, 34)" filter="url(#card-shadow)">
+      <rect width="208" height="100" rx="8" fill="#FFFFFF" stroke="#BFDBFE"/>
+      <text x="12" y="21" class="sans box-title">舞台与宿主控制器</text>
+      <text x="12" y="38" class="mono box-body">site/src/stage.tsx</text>
+      <text x="12" y="56" class="sans box-body">• 适应 / 1440 / 390 视口缩放</text>
+      <text x="12" y="73" class="sans box-body">• material-demo.ts 热切控制</text>
+      <text x="12" y="90" class="sans box-body">• 巧思定位高亮与重播</text>
+    </g>
+
+    <!-- Sub-box C: Shared Runtime -->
+    <g transform="translate(452, 34)" filter="url(#card-shadow)">
+      <rect width="196" height="100" rx="8" fill="#FFFFFF" stroke="#BFDBFE"/>
+      <text x="12" y="21" class="sans box-title">Demo 共享运行时</text>
+      <text x="12" y="38" class="mono box-body">site/runtime/ + SW</text>
+      <text x="12" y="56" class="sans box-body">• 加载 / 主题 / 样例三大协议</text>
+      <text x="12" y="73" class="sans box-body">• 双源媒体回退与 256M 缓存</text>
+      <text x="12" y="90" class="sans box-body">• 海报外壳与公共滚动条</text>
+    </g>
+
+    <!-- Bidirectional arrow between Stage and Runtime -->
+    <line x1="440" y1="84" x2="452" y2="84" stroke="#2563EB" stroke-width="1.8"/>
+  </g>
+
+  <!-- Arrow Layer 2 -> Layer 3 -->
+  <line x1="364" y1="406" x2="364" y2="378" stroke="#64748B" stroke-width="1.6" marker-end="url(#arr-slate)"/>
+  <text x="374" y="396" class="sans arrow-label">运行期加载 JSON 数据与静态 Demo</text>
+
+  <!-- LAYER 2: BUILD & DELIVERY -->
+  <g transform="translate(32, 408)">
+    <rect x="0" y="0" width="896" height="106" rx="12" fill="#ECFDF5" stroke="#34D399" stroke-width="1.2"/>
+    <text x="16" y="22" class="sans layer-tag" fill="#047857">LAYER 2 · 构建、校验与双模式发布管线</text>
+    <text x="274" y="22" class="mono sub" fill="#065F46">scripts/build.mjs · check.mjs · build-static.mjs</text>
+
+    <g transform="translate(16, 34)" filter="url(#card-shadow)">
+      <rect width="206" height="58" rx="8" fill="#FFFFFF" stroke="#A7F3D0"/>
+      <text x="12" y="22" class="sans box-title">站点数据派生</text>
+      <text x="12" y="42" class="sans box-body">data/*.json（三库与文档索引）</text>
+    </g>
+    <g transform="translate(236, 34)" filter="url(#card-shadow)">
+      <rect width="206" height="58" rx="8" fill="#FFFFFF" stroke="#A7F3D0"/>
+      <text x="12" y="22" class="sans box-title">Prompt 与 Agent 包</text>
+      <text x="12" y="42" class="mono box-body">prompts/ · agent/*.json</text>
+    </g>
+    <g transform="translate(456, 34)" filter="url(#card-shadow)">
+      <rect width="206" height="58" rx="8" fill="#FFFFFF" stroke="#A7F3D0"/>
+      <text x="12" y="22" class="sans box-title">完整性门禁校验</text>
+      <text x="12" y="42" class="sans box-body">引用解析 · 双向关联 · LF · 体积</text>
+    </g>
+    <g transform="translate(676, 34)" filter="url(#card-shadow)">
+      <rect width="204" height="58" rx="8" fill="#FFFFFF" stroke="#A7F3D0"/>
+      <text x="12" y="22" class="sans box-title">双模式静态导出</text>
+      <text x="12" y="42" class="mono box-body">dist/（local | github SHA）</text>
+    </g>
+  </g>
+
+  <!-- Arrow Layer 1 -> Layer 2 -->
+  <line x1="480" y1="542" x2="480" y2="516" stroke="#64748B" stroke-width="1.6" marker-end="url(#arr-slate)"/>
+  <text x="490" y="534" class="sans arrow-label">npm run build 统一读取单点真源</text>
+
+  <!-- LAYER 1: CONTENT SOURCE OF TRUTH -->
+  <g transform="translate(32, 544)">
+    <rect x="0" y="0" width="896" height="96" rx="12" fill="#EEF2FF" stroke="#818CF8" stroke-width="1.2"/>
+    <text x="16" y="22" class="sans layer-tag" fill="#4338CA">LAYER 1 · 内容真源层（Git 唯一手工维护边界）</text>
+    <text x="322" y="22" class="sans sub" fill="#3730A3">以同一 id 在三类目录间对齐，零数据库依赖</text>
+
+    <g transform="translate(16, 34)" filter="url(#card-shadow)">
+      <rect width="206" height="48" rx="8" fill="#FFFFFF" stroke="#C7D2FE"/>
+      <text x="12" y="20" class="mono box-title">entries/</text>
+      <text x="12" y="38" class="sans box-body">45 案例 · 191 巧思 · 28 素材 JSON</text>
+    </g>
+    <g transform="translate(236, 34)" filter="url(#card-shadow)">
+      <rect width="206" height="48" rx="8" fill="#FFFFFF" stroke="#C7D2FE"/>
+      <text x="12" y="20" class="mono box-title">demos/</text>
+      <text x="12" y="38" class="sans box-body">可运行作品、vendor 依赖与许可</text>
+    </g>
+    <g transform="translate(456, 34)" filter="url(#card-shadow)">
+      <rect width="206" height="48" rx="8" fill="#FFFFFF" stroke="#C7D2FE"/>
+      <text x="12" y="20" class="mono box-title">docs/ &amp; previews/</text>
+      <text x="12" y="38" class="sans box-body">指南、研究文档、封面预览图</text>
+    </g>
+    <g transform="translate(676, 34)" filter="url(#card-shadow)">
+      <rect width="204" height="48" rx="8" fill="#FFFFFF" stroke="#C7D2FE"/>
+      <text x="12" y="20" class="mono box-title">site/labels.json</text>
+      <text x="12" y="38" class="sans box-body">分类标签与文档分组唯一字典</text>
+    </g>
+  </g>
+</svg>
