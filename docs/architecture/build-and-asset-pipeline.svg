@@ -1,0 +1,137 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" width="960" height="540" role="img" aria-labelledby="wa-pipe-title wa-pipe-desc">
+  <title id="wa-pipe-title">Web Atlas 构建、双模式发布与媒体缓存管线</title>
+  <desc id="wa-pipe-desc">展示内容真源经 build.mjs 与 build-static.mjs 生成本地全量包或 GitHub 固定提交剥离包，以及浏览器运行期双源回退与 256 MiB Service Worker 缓存链路。</desc>
+  <defs>
+    <style>
+      .sans { font-family: system-ui, -apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; }
+      .mono { font-family: "JetBrains Mono", "Cascadia Mono", ui-monospace, SFMono-Regular, Menlo, monospace; }
+      .h1 { font-size: 18px; font-weight: 700; fill: #0F172A; }
+      .sub { font-size: 12.5px; fill: #475569; }
+      .sec { font-size: 12px; font-weight: 700; letter-spacing: 0.05em; }
+      .bt { font-size: 13px; font-weight: 700; fill: #0F172A; }
+      .bd { font-size: 11.5px; fill: #475569; }
+      .lbl { font-size: 11px; font-weight: 600; fill: #334155; }
+    </style>
+    <marker id="arr" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-emerald" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-amber" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#D97706"/>
+    </marker>
+  </defs>
+
+  <rect x="0.5" y="0.5" width="959" height="539" rx="16" fill="#F8FAFC" stroke="#E2E8F0"/>
+  <text x="32" y="38" class="sans h1">内容构建、双模式静态发布与浏览器媒体缓存链路</text>
+  <text x="32" y="58" class="sans sub">兼顾本地 100% 离线完整运行与线上轻量部署（将 ≥ 128 KiB 大媒体剥离至固定 Git Commit 镜像并做本地缓存）</text>
+  <line x1="32" y1="74" x2="928" y2="74" stroke="#E2E8F0"/>
+
+  <!-- TOP HALF: BUILD & STATIC PACKAGING -->
+  <text x="32" y="100" class="sans sec" fill="#047857">A. 离线构建与静态打包阶段（Node.js 构建期）</text>
+
+  <!-- Step 1: Sources -->
+  <rect x="32" y="114" width="176" height="148" rx="10" fill="#EEF2FF" stroke="#818CF8"/>
+  <text x="46" y="138" class="sans bt">1. 内容真源</text>
+  <text x="46" y="160" class="mono bd">entries/*.json</text>
+  <text x="46" y="180" class="mono bd">demos/{cases,materials}/</text>
+  <text x="46" y="200" class="mono bd">docs/ · previews/</text>
+  <text x="46" y="220" class="mono bd">site/labels.json</text>
+  <text x="46" y="246" class="sans bd" fill="#3730A3">全量原始字节存于 Git</text>
+
+  <line x1="208" y1="188" x2="244" y2="188" stroke="#475569" stroke-width="1.6" marker-end="url(#arr)"/>
+
+  <!-- Step 2: build.mjs -->
+  <rect x="246" y="114" width="210" height="148" rx="10" fill="#FFFFFF" stroke="#94A3B8"/>
+  <text x="260" y="138" class="sans bt">2. 派生与门禁</text>
+  <text x="260" y="158" class="mono bd">npm run build &amp; check</text>
+  <line x1="260" y1="168" x2="442" y2="168" stroke="#E2E8F0"/>
+  <text x="260" y="188" class="sans bd">• 生成 data/*.json 与目录索引</text>
+  <text x="260" y="207" class="sans bd">• 生成 prompts/ 与 agent/*.json</text>
+  <text x="260" y="226" class="sans bd">• 自动扫描 embed-theme / demo</text>
+  <text x="260" y="245" class="sans bd">• 校验本地引用、LF 与 50 MiB 上限</text>
+
+  <line x1="456" y1="188" x2="492" y2="188" stroke="#475569" stroke-width="1.6" marker-end="url(#arr)"/>
+
+  <!-- Step 3: vite + build-static -->
+  <rect x="494" y="114" width="160" height="148" rx="10" fill="#ECFDF5" stroke="#34D399"/>
+  <text x="508" y="138" class="sans bt">3. 静态打包</text>
+  <text x="508" y="158" class="mono bd">vite build +</text>
+  <text x="508" y="174" class="mono bd">build-static.mjs</text>
+  <line x1="508" y1="184" x2="640" y2="184" stroke="#A7F3D0"/>
+  <text x="508" y="204" class="sans bd">• 打包工作台 SPA</text>
+  <text x="508" y="223" class="sans bd">• 复制内容目录到 dist/</text>
+  <text x="508" y="242" class="sans bd">• 注入 asset-runtime.js</text>
+
+  <!-- Branch to Local vs GitHub -->
+  <path d="M 654 156 L 682 156 L 682 146 L 704 146" fill="none" stroke="#059669" stroke-width="1.6" marker-end="url(#arr-emerald)"/>
+  <path d="M 654 220 L 682 220 L 682 228 L 704 228" fill="none" stroke="#D97706" stroke-width="1.6" marker-end="url(#arr-amber)"/>
+
+  <!-- Mode A: Local -->
+  <rect x="706" y="114" width="222" height="68" rx="10" fill="#FFFFFF" stroke="#34D399"/>
+  <text x="720" y="135" class="mono bt" fill="#047857">--assets=local（完整离线包）</text>
+  <text x="720" y="154" class="sans bd">保留全量 ~3.1 GB 本地媒体</text>
+  <text x="720" y="171" class="sans bd">零外网依赖，适合内网或本机托管</text>
+
+  <!-- Mode B: GitHub -->
+  <rect x="706" y="194" width="222" height="68" rx="10" fill="#FFFBEB" stroke="#F59E0B"/>
+  <text x="720" y="215" class="mono bt" fill="#B45309">--assets=github（固定 SHA）</text>
+  <text x="720" y="234" class="sans bd">剥离 ≥ 128 KiB 媒体到 GitHub Raw</text>
+  <text x="720" y="251" class="sans bd">改写 HTML/CSS 并写 asset-sources.js</text>
+
+  <!-- Divider -->
+  <line x1="32" y1="292" x2="928" y2="292" stroke="#CBD5E1" stroke-dasharray="6 4"/>
+
+  <!-- BOTTOM HALF: BROWSER RUNTIME & CACHE -->
+  <text x="32" y="318" class="sans sec" fill="#1D4ED8">B. 浏览器运行期资源解析、双源回退与缓存复用（Browser Runtime）</text>
+
+  <!-- Browser Demo / Workbench -->
+  <rect x="32" y="336" width="210" height="172" rx="10" fill="#EFF6FF" stroke="#60A5FA"/>
+  <text x="46" y="360" class="sans bt">工作台预览 / 独立 Demo</text>
+  <text x="46" y="382" class="sans bd">• 同一站点下嵌入与独立页</text>
+  <text x="46" y="400" class="sans bd">  共享同一份浏览器缓存</text>
+  <text x="46" y="422" class="sans bd">• 案例首屏由 case-loading</text>
+  <text x="46" y="440" class="sans bd">  等待关键图像/字体/首帧</text>
+  <text x="46" y="464" class="mono bd" font-size="10.5" fill="#1E40AF">?assets=local|github|auto</text>
+  <text x="46" y="484" class="sans bd">支持 URL 参数按需强制切源</text>
+
+  <line x1="242" y1="422" x2="278" y2="422" stroke="#475569" stroke-width="1.6" marker-end="url(#arr)"/>
+
+  <!-- asset-runtime.js -->
+  <rect x="280" y="336" width="244" height="172" rx="10" fill="#FFFFFF" stroke="#60A5FA"/>
+  <text x="294" y="360" class="mono bt" fill="#1E40AF">site/runtime/asset-runtime.js</text>
+  <text x="294" y="382" class="sans bd">查表 data/asset-sources.js（锁定 SHA）</text>
+  <line x1="294" y1="392" x2="510" y2="392" stroke="#E2E8F0"/>
+  <text x="294" y="412" class="sans bd">1. auto 模式：本地优先，失败自动切镜像</text>
+  <text x="294" y="432" class="sans bd">2. github 模式：直连固定提交 Raw 镜像</text>
+  <text x="294" y="452" class="sans bd">3. 媒体出错切源时保留视频播放进度</text>
+  <text x="294" y="472" class="sans bd">4. 仅认 40 位十六进制固定 SHA 映射</text>
+  <text x="294" y="492" class="sans bd">   防止远程内容漂移或路径越界</text>
+
+  <line x1="524" y1="422" x2="560" y2="422" stroke="#475569" stroke-width="1.6" marker-end="url(#arr)"/>
+
+  <!-- Service Worker Cache -->
+  <rect x="562" y="336" width="184" height="172" rx="10" fill="#ECFDF5" stroke="#34D399"/>
+  <text x="576" y="360" class="mono bt" fill="#047857">asset-cache-worker.js</text>
+  <text x="576" y="382" class="sans bd">Browser Cache Storage</text>
+  <line x1="576" y1="392" x2="732" y2="392" stroke="#A7F3D0"/>
+  <text x="576" y="412" class="sans bd">• 仅缓存固定 SHA 媒体</text>
+  <text x="576" y="432" class="sans bd">• 上限 256 MiB 淘汰</text>
+  <text x="576" y="452" class="sans bd">• 视频支持 Range 拖动</text>
+  <text x="576" y="472" class="sans bd">• HTML / JS / CSS 始终</text>
+  <text x="576" y="490" class="sans bd">  走网络取最新版本</text>
+
+  <line x1="746" y1="392" x2="782" y2="392" stroke="#059669" stroke-width="1.6" marker-end="url(#arr-emerald)"/>
+  <line x1="746" y1="454" x2="782" y2="454" stroke="#D97706" stroke-width="1.6" marker-end="url(#arr-amber)"/>
+
+  <!-- Origin Targets -->
+  <rect x="784" y="356" width="144" height="62" rx="8" fill="#FFFFFF" stroke="#34D399"/>
+  <text x="798" y="380" class="sans bt">站点同源静态</text>
+  <text x="798" y="400" class="sans bd">本地目录 / 小文件</text>
+
+  <rect x="784" y="430" width="144" height="66" rx="8" fill="#FFFBEB" stroke="#F59E0B"/>
+  <text x="798" y="454" class="sans bt">GitHub Raw 镜像</text>
+  <text x="798" y="473" class="mono bd">raw.github.../SHA/</text>
+  <text x="798" y="488" class="sans bd">不可变大媒体原件</text>
+</svg>

@@ -47,7 +47,7 @@ export function documentCatalog(sourceRoot = root, labels = JSON.parse(fs.readFi
     path:file, title:docTitle(fs.readFileSync(path.join(sourceRoot, file), 'utf8'), file), group:groupOf(file, labels),
   }));
   const collator = new Intl.Collator('zh-CN');
-  const pinned = ['docs/guide.md', 'docs/agent.md'];
+  const pinned = ['docs/guide.md', 'docs/architecture.md', 'docs/agent.md'];
   const rank = file => { const index = pinned.indexOf(file); return index < 0 ? pinned.length : index; };
   return docs.sort((a, b) => rank(a.path) - rank(b.path) || collator.compare(a.title, b.title) || a.path.localeCompare(b.path));
 }
