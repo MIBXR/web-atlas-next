@@ -29,3 +29,4 @@
 | sleepy rabbit 学术版画横幅 | [八层叙事版画横幅、原作复刻与双模型迁移验收](rabiarabbit-engraving-editorial.md) |
 | sleepy rabbit 科幻档案海报 | [六层张扬动态海报、微 Live2D 与浅深双主题验证](rabiarabbit-kinetic-poster.md) |
 | Antimomi 双态波纹海报 | [七层双态因果体系、原作复刻与四张跨媒介迁移样张](antimomi-eclipse-telemetry.md) |
+| Liquid Glass UI | [社区开源弹簧玻璃 React 控件库与官网交互文档](liquid-glass.md) |

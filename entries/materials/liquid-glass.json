@@ -1,0 +1,327 @@
+{
+  "id": "liquid-glass",
+  "order": 28,
+  "title": "Liquid Glass UI · 社区开源弹簧玻璃 React 控件库",
+  "type": "component-library",
+  "category": "组件与效果",
+  "summary": "收录社区开发者 Bilal Abdullah Gürşen 开源的弹簧玻璃 React 控件库（v3.1.4）全套源码与可交互官网文档复刻，涵盖 20 个基于 WebGL2 实时折射与弹簧物理的控件与动效。注意：该项目并非苹果官方的 Liquid Glass，也非对苹果官方组件库的完整复刻，而是社区独立实现的带弹簧特性玻璃控件，具有自身的设计与交互特点。",
+  "tags": [
+    "React",
+    "WebGL2",
+    "弹簧物理",
+    "玻璃拟态",
+    "实时折射",
+    "shadcn",
+    "UI SDK",
+    "Tailwind CSS",
+    "微动效",
+    "组件库"
+  ],
+  "demo": "demos/materials/liquid-glass/index.html",
+  "fidelity": "demos/materials/liquid-glass/fidelity.md",
+  "preview": "previews/materials/liquid-glass.png",
+  "research": "docs/materials/liquid-glass.md",
+  "demoNote": "左侧基于上游固定提交源码离线复刻完整官网（默认进入 /docs 介绍页与 20 个实时交互组件网格），支持直接点击侧栏、顶栏、首页滑动转场、预览/源码切换、英语/土耳其语切换以及带 WebGL 彩带转场的主题切换；也可通过上方样例菜单直达任意组件页。按收录范围移除了原站首页顶部的 Save Children 滚动条与外部统计脚本。",
+  "install": "npx shadcn@latest add https://liquidglass.onemorethink.dev/r/liquid-glass.json",
+  "upstream": {
+    "url": "https://liquidglass.onemorethink.dev/docs",
+    "repository": "bilalgursen/liquid-glass",
+    "version": "3.1.4",
+    "commit": "240f035e2157ef829b8855ea11abe10dda4d57c6",
+    "verifiedAt": "2026-12-06"
+  },
+  "license": {
+    "name": "MIT（组件与官网源码）；SIL OFL 1.1（字体）",
+    "url": "https://github.com/bilalgursen/liquid-glass/blob/240f035e2157ef829b8855ea11abe10dda4d57c6/LICENSE",
+    "scope": "Liquid Glass UI 全套 React 玻璃组件、WebGL2 折射引擎、52 个示例、AI Skill 与官网文档源码。",
+    "notes": "作者为 Bilal Abdullah Gürşen（OneMoreThink）；上游 MIT 原文、捆绑运行依赖许可与 Cal Sans / Geist / Geist Mono 的 OFL 原文见 demos/materials/liquid-glass/LICENSES.md。"
+  },
+  "useCases": [
+    "在 React 19 + Tailwind CSS v4 项目中快速引入带弹簧物理与真实背景折射的玻璃交互控件",
+    "需要源码所有权、可直接拷贝修改且在无 WebGL2 / 减少动态时平滑退化为纯 CSS 的控件方案",
+    "参考单 WebGL2 上下文 DOM 快照折射、液滴融合、拉伸颈部菜单、页面聚拢与波浪转场等交互机制"
+  ],
+  "avoid": [
+    "将其误称或误用为苹果官方的 Liquid Glass SDK 或苹果原生组件库的 1:1 复刻",
+    "在非 React 项目中只复制样式，或随意改动 engine.ts 内的着色器常量与弹簧参数而破坏玻璃折射质感",
+    "在控件背后叠加大量 CSS 滤镜、渐变遮罩或无 CORS 的跨域图片并期望 DOM 快照完整折射"
+  ],
+  "constraints": [
+    "固定归档上游 240f035e（v3.1.4，2026-12-06）全部 20 个组件/函数、52 个示例与公开官网页面；明确标注其为社区独立开源实现，非苹果官方 Liquid Glass。",
+    "上游要求 React 19、Tailwind CSS v4 与 @/ 路径别名；带交互行为的组件依赖 @ui-sdk/core@0.1.0-beta.13 与 @ui-sdk/react@0.1.0-beta.13（两者需锁定同一版本）。",
+    "source/upstream/ 保留上游原样字节，仅通过构建期适配层接入 embed-theme.js、本地离线 Markdown 与字体，并按任务约定移除首页顶部的 Save Children 滚动条及统计脚本。",
+    "实时折射依赖 WebGL2；不支持 WebGL2 或开启 prefers-reduced-motion 时退化为可读纯 CSS 外观且停止弹簧运动。"
+  ],
+  "workflow": [
+    "先在左侧离线复刻的 /docs 实时网格中试用全部 20 个玻璃控件，体会社区版弹簧物理、液滴融合与背景折射的特点。",
+    "进入目标组件文档页，在 Preview 与 Code 标签间切换查看真实示例源码、适用/避用说明与 Props 参数表。",
+    "通过官方 shadcn CLI 安装所需项，或直接从 source/upstream/src/components/liquid-glass/ 原样拷贝文件至项目的 components/liquid-glass/ 目录。",
+    "若选用带交互行为的控件，安装锁定版本的 @ui-sdk/core 与 @ui-sdk/react；通过 props 与 Tailwind 类名调整主题、配色与布局，不改动核心着色器与弹簧常量。"
+  ],
+  "sources": [
+    {
+      "title": "上游固定提交源码与 MIT 许可",
+      "url": "https://github.com/bilalgursen/liquid-glass/tree/240f035e2157ef829b8855ea11abe10dda4d57c6",
+      "note": "v3.1.4 全套组件库、WebGL2 折射引擎、52 个示例、官网源码与 MIT License 的原始依据。",
+      "evidence": "source"
+    },
+    {
+      "title": "Liquid Glass UI 官方文档与交互网格",
+      "url": "https://liquidglass.onemorethink.dev/docs",
+      "note": "本地交互复刻的默认入口与对照基准，覆盖全部 20 个实时玻璃控件。",
+      "evidence": "observed"
+    },
+    {
+      "title": "Liquid Glass UI 官网首页",
+      "url": "https://liquidglass.onemorethink.dev/",
+      "note": "落地页排版、Slide to Confirm 滑动翻页转场与安装区块的对照基准。",
+      "evidence": "observed"
+    },
+    {
+      "title": "上游 Agent Skill 文档",
+      "url": "https://github.com/bilalgursen/liquid-glass/blob/240f035e2157ef829b8855ea11abe10dda4d57c6/skills/liquid-glass/SKILL.md",
+      "note": "上游关于组件选型边界与原样拷贝规则的官方指导，已随 source/upstream/skills/ 归档。",
+      "evidence": "source"
+    }
+  ],
+  "sourceFiles": [
+    "demos/materials/liquid-glass/index.html",
+    "demos/materials/liquid-glass/demo/fonts.css",
+    "demos/materials/liquid-glass/source/main.tsx",
+    "demos/materials/liquid-glass/source/routeTree.ts",
+    "demos/materials/liquid-glass/source/theme-bridge.ts",
+    "demos/materials/liquid-glass/source/markdown.ts",
+    "demos/materials/liquid-glass/source/vite.config.ts",
+    "demos/materials/liquid-glass/source/package.json",
+    "demos/materials/liquid-glass/source/package-lock.json",
+    "demos/materials/liquid-glass/source/README.md",
+    "demos/materials/liquid-glass/source/upstream/src/components/liquid-glass/index.ts",
+    "demos/materials/liquid-glass/source/upstream/src/components/liquid-glass/engine.ts",
+    "demos/materials/liquid-glass/source/upstream/src/components/liquid-glass/controls/glass/runtime.ts",
+    "demos/materials/liquid-glass/source/upstream/skills/liquid-glass/SKILL.md",
+    "demos/materials/liquid-glass/LICENSES.md"
+  ],
+  "demos": [
+    {
+      "id": "docs",
+      "title": "文档首页 · 全套实时网格",
+      "component": "Introduction (20 components)",
+      "group": "文档与首页",
+      "summary": "复刻官网 /docs 介绍页，集中展示全部 20 个实时可操作的 WebGL2 弹簧玻璃控件卡片，可直接点击进入各组件详情页。",
+      "entrypoint": "demos/materials/liquid-glass/index.html?demo=docs",
+      "parameters": [
+        {
+          "name": "渲染引擎",
+          "value": "单 WebGL2 上下文 + 控件独立 WebGL2",
+          "note": "无 Three.js 依赖；静止态零重绘，无 WebGL2 或减少动态时回退为纯 CSS。"
+        },
+        {
+          "name": "控件定位",
+          "value": "社区独立弹簧玻璃实现",
+          "note": "非苹果官方 Liquid Glass 或苹果组件库复刻，主打单动词职责与弹簧折射手感。"
+        }
+      ]
+    },
+    {
+      "id": "home",
+      "title": "官网落地页 · 滑动转场",
+      "component": "Landing + sweepPage",
+      "group": "文档与首页",
+      "summary": "复刻官网首页（已移除顶部 Save Children 滚动条）：拖动首屏超大 Slide to Confirm 滑块可触发页面聚拢与彩色波浪转场进入文档。",
+      "entrypoint": "demos/materials/liquid-glass/index.html?demo=home"
+    },
+    {
+      "id": "button",
+      "title": "按钮 · Button",
+      "component": "GlassButton",
+      "group": "基础与操作",
+      "summary": "Press：透明或着色玻璃按钮，按下时在指针处膨胀并折射背后网格，支持 asChild 与多尺寸/圆角。",
+      "entrypoint": "demos/materials/liquid-glass/index.html?demo=button"
+    },
+    {
+      "id": "action-button",
+      "title": "异步融合按钮 · Action Button",
+      "component": "GlassActionButton",
+      "group": "基础与操作",
+      "summary": "Merge：右侧箭头液滴在点击时融入按钮主体，贯穿异步执行到完成态；可选配 sweep 触发整页转场。",
+      "entrypoint": "demos/materials/liquid-glass/index.html?demo=action-button"
+    },
+    {
+      "id": "button-group",
+      "title": "按钮组 · Button Group",
+      "component": "GlassButtonGroup",
+      "group": "基础与操作",
+      "summary": "Share：多个相关操作共享同一块玻璃主体，支持横向/纵向排布与工具栏键盘方向键切换。",
+      "entrypoint": "demos/materials/liquid-glass/index.html?demo=button-group"
+    },
+    {
+      "id": "slide-to-confirm",
+      "title": "滑动确认 · Slide to Confirm",
+      "component": "GlassSlideToConfirm",
+      "group": "基础与操作",
+      "summary": "Drag：将玻璃滑块拖至轨道终点以执行高确认度操作，提前松手则按弹簧弹性回位。",
+      "entrypoint": "demos/materials/liquid-glass/index.html?demo=slide-to-confirm"
+    },
+    {
+      "id": "tabs",
+      "title": "分段标签 · Tabs",
+      "component": "GlassTabs / GlassLens",
+      "group": "导航与展示",
+      "summary": "Travel：选中态以放大折射透镜在选项间滑动迁移，同时提供可复用的底层 GlassLens。",
+      "entrypoint": "demos/materials/liquid-glass/index.html?demo=tabs"
+    },
+    {
+      "id": "badge",
+      "title": "流动徽章 · Badge",
+      "component": "GlassBadge",
+      "group": "导航与展示",
+      "summary": "Flow：单字或短标签文字穿过透明玻璃体，在边缘产生连续折射畸变。",
+      "entrypoint": "demos/materials/liquid-glass/index.html?demo=badge"
+    },
+    {
+      "id": "card",
+      "title": "玻璃卡片 · Card",
+      "component": "GlassCard",
+      "group": "导航与展示",
+      "summary": "Hold：磨砂玻璃容器，边缘实时弯曲滑过其背后的内容，支持 live 动态背景。",
+      "entrypoint": "demos/materials/liquid-glass/index.html?demo=card"
+    },
+    {
+      "id": "accordion",
+      "title": "折叠面板 · Accordion",
+      "component": "GlassAccordion",
+      "group": "导航与展示",
+      "summary": "Expand：玻璃胶囊展开为卡片或瓦片分离展开，高度、间距与圆角由同一弹簧驱动。",
+      "entrypoint": "demos/materials/liquid-glass/index.html?demo=accordion"
+    },
+    {
+      "id": "slider",
+      "title": "范围滑块 · Slider",
+      "component": "RangeSlider",
+      "group": "表单与输入",
+      "summary": "Slide：按住拖动时玻璃滑块展开为宽透镜折射轨道，并随移动速度弹性拉伸。",
+      "entrypoint": "demos/materials/liquid-glass/index.html?demo=slider"
+    },
+    {
+      "id": "switch",
+      "title": "开关 · Switch",
+      "component": "Switch",
+      "group": "表单与输入",
+      "summary": "Flip：拨钮在跨越轨道瞬间膨胀成透明折射玻璃，落定后收束为实体白色旋钮。",
+      "entrypoint": "demos/materials/liquid-glass/index.html?demo=switch"
+    },
+    {
+      "id": "checkbox",
+      "title": "复选框 · Checkbox",
+      "component": "Checkbox",
+      "group": "表单与输入",
+      "summary": "Tick：静止态亦保留透明玻璃罩，勾选轨迹在其下方逐笔绘制并在按压时膨胀。",
+      "entrypoint": "demos/materials/liquid-glass/index.html?demo=checkbox"
+    },
+    {
+      "id": "input",
+      "title": "文本输入 · Input",
+      "component": "GlassInput / GlassInputError",
+      "group": "表单与输入",
+      "summary": "Type：与按钮同材质的玻璃输入框，输入文字时末端析出清空液滴，校验失败抖动并弹出胶囊提示。",
+      "entrypoint": "demos/materials/liquid-glass/index.html?demo=input"
+    },
+    {
+      "id": "search",
+      "title": "多层搜索 · Search",
+      "component": "GlassSearch",
+      "group": "表单与输入",
+      "summary": "Find：空态时搜索层级在末端萌芽成液滴，键入后平滑向下展开为多层级结果面板。",
+      "entrypoint": "demos/materials/liquid-glass/index.html?demo=search"
+    },
+    {
+      "id": "select",
+      "title": "下拉选择 · Select",
+      "component": "GlassSelect / GlassPopup",
+      "group": "浮层与菜单",
+      "summary": "Stretch：选项列表从按钮膨胀而出，两者通过弹性玻璃颈相连、拉细并断开。",
+      "entrypoint": "demos/materials/liquid-glass/index.html?demo=select"
+    },
+    {
+      "id": "dropdown-menu",
+      "title": "下拉菜单 · Dropdown Menu",
+      "component": "GlassDropdownMenu",
+      "group": "浮层与菜单",
+      "summary": "Open：从单个按钮或整组 GlassButtonGroup 中一体倾泻展开的玻璃操作菜单。",
+      "entrypoint": "demos/materials/liquid-glass/index.html?demo=dropdown-menu"
+    },
+    {
+      "id": "popover",
+      "title": "弹出面板 · Popover",
+      "component": "GlassPopover",
+      "group": "浮层与菜单",
+      "summary": "Unfold：在触发按钮原位舒展开的小型玻璃浮层，适合轻量表单与设置面板。",
+      "entrypoint": "demos/materials/liquid-glass/index.html?demo=popover"
+    },
+    {
+      "id": "menu",
+      "title": "完整菜单 · Menu",
+      "component": "GlassMenu",
+      "group": "浮层与菜单",
+      "summary": "Grow：可向任意方向生长的复合玻璃菜单，支持子菜单、复选/单选项、分组与快捷键。",
+      "entrypoint": "demos/materials/liquid-glass/index.html?demo=menu"
+    },
+    {
+      "id": "dialog",
+      "title": "对话框 · Dialog",
+      "component": "GlassDialog",
+      "group": "浮层与菜单",
+      "summary": "Rise：磨砂玻璃弹窗与警告确认框，支持整页遮罩、容器内联 inline 与命令式控制器。",
+      "entrypoint": "demos/materials/liquid-glass/index.html?demo=dialog"
+    },
+    {
+      "id": "toast",
+      "title": "通知堆叠 · Toast",
+      "component": "GlassToaster",
+      "group": "反馈与转场",
+      "summary": "Arrive：玻璃通知抵达时页面向落点聚拢并泛起涟漪，支持堆叠展开、一键清空与滑动消除。",
+      "entrypoint": "demos/materials/liquid-glass/index.html?demo=toast"
+    },
+    {
+      "id": "sweep",
+      "title": "彩带翻页 · Sweep",
+      "component": "sweepPage",
+      "group": "反馈与转场",
+      "summary": "Turn：整页视图切换函数，先将页面向触发边聚拢，再以彩色扭曲波浪扫过完成画面切换。",
+      "entrypoint": "demos/materials/liquid-glass/index.html?demo=sweep"
+    },
+    {
+      "id": "installation",
+      "title": "安装指南 · Installation",
+      "component": "CLI & Manual Setup",
+      "group": "文档与首页",
+      "summary": "查看 React 19、Tailwind CSS v4、shadcn CLI 与手动拷贝接入步骤。",
+      "entrypoint": "demos/materials/liquid-glass/index.html?demo=installation"
+    },
+    {
+      "id": "layout",
+      "title": "页面排布 · Building a screen",
+      "component": "Composition Guide",
+      "group": "文档与首页",
+      "summary": "上游关于玻璃控件背景搭配、克制使用密度与页面层次的官方排布指南。",
+      "entrypoint": "demos/materials/liquid-glass/index.html?demo=layout"
+    },
+    {
+      "id": "ai",
+      "title": "AI 接入 · For AI agents",
+      "component": "llms.txt & Skill",
+      "group": "文档与首页",
+      "summary": "查看上游提供的 llms.txt 与 Agent Skill 接入方式。",
+      "entrypoint": "demos/materials/liquid-glass/index.html?demo=ai"
+    },
+    {
+      "id": "changelog",
+      "title": "更新日志 · Changelog",
+      "component": "Releases (v3.1.4)",
+      "group": "文档与首页",
+      "summary": "按变更类型与组件筛选浏览 Liquid Glass UI 至 v3.1.4 的版本演进记录。",
+      "entrypoint": "demos/materials/liquid-glass/index.html?demo=changelog"
+    }
+  ],
+  "prompt": "在 React 19 + Tailwind CSS v4 项目中接入社区开源的 Liquid Glass UI（v3.1.4，bilalgursen/liquid-glass）弹簧玻璃控件。注意明确其定位：这是社区独立开源实现的带弹簧物理与 WebGL2 实时折射特性的玻璃控件库，并非苹果官方 Liquid Glass 或苹果原生组件库的完整复刻。通过 shadcn CLI（npx shadcn@latest add https://liquidglass.onemorethink.dev/r/<组件>.json）或从本库 demos/materials/liquid-glass/source/upstream/src/components/liquid-glass/ 原样拷贝文件至 components/liquid-glass/，切勿修改 engine.ts 与 controls/glass/ 内的着色器常量和弹簧参数；使用带交互行为的控件时锁定安装 @ui-sdk/core@0.1.0-beta.13 与 @ui-sdk/react@0.1.0-beta.13。按单一动词职责选型（GlassButton、GlassActionButton、GlassTabs、GlassSlideToConfirm、GlassCard、RangeSlider、Switch、Checkbox、GlassSelect、GlassDialog、GlassToaster、sweepPage 等），在控件背后布置纯色块、线条或清晰排版以发挥折射层次，并保留无 WebGL2 与 prefers-reduced-motion 的纯 CSS 回退。"
+}
