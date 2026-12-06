@@ -1,64 +1,37 @@
+/* React Bits 专属样式；主题与壳体基座由 site/runtime/material-shell.css 提供 */
 :root {
-  font: 16px/1.5 system-ui, sans-serif;
-  color-scheme: light;
-  --canvas: #eef4f2;
-  --surface: #fff;
-  --text: #192c32;
-  --muted: #4b6064;
-  --border: #ccd9d5;
-  --accent: #275e50;
   --archive-ink: #18181b;
-  --archive-background: #f6f6f6;
-  color: var(--text);
-  background: var(--canvas);
+  --archive-background: #eceee8;
 }
 
+:root[data-theme="dark"],
 :root.dark {
-  color-scheme: dark;
-  --canvas: #161d20;
-  --surface: #20282b;
-  --text: #eff4f3;
-  --muted: #b3c2c1;
-  --border: #3d4d4e;
-  --accent: #9ddbc4;
   --archive-ink: #f5f5f5;
   --archive-background: #27272a;
 }
 
-* { box-sizing: border-box; }
-body { margin: 0; }
-h1, h2, p { margin: 0; }
-
-main {
-  max-width: 68rem;
-  margin: 0 auto;
-  padding: clamp(1rem, 6vw, 3.5rem);
+.rb-shell {
+  max-width: 980px;
 }
 
-.example { max-width: 42rem; }
-
-.eyebrow {
-  margin-bottom: 0.4rem;
-  color: var(--accent);
-  font-size: 0.8rem;
-  font-weight: 700;
+.rb-example {
+  max-width: 720px;
 }
 
-h1 {
-  font-size: clamp(1.7rem, 6vw, 2.6rem);
-  line-height: 1.2;
-}
-
-.intro {
-  margin-top: 0.65rem;
-  color: var(--muted);
+.rb-stage {
+  padding: 16px;
+  background: var(--ms-surface-muted);
 }
 
 .task {
-  margin-top: 1.5rem;
-  border: 1px solid var(--border);
-  border-radius: 0.85rem;
-  background: var(--surface);
+  border: 1px solid var(--ms-border);
+  border-radius: var(--ms-radius-md);
+  background: var(--ms-surface);
+  box-shadow: var(--ms-shadow-resting);
+}
+
+.task .fuse-button {
+  box-shadow: inset 0 0 0 1px var(--ms-border);
 }
 
 .task-row {
@@ -66,59 +39,92 @@ h1 {
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 0.8rem;
-  min-height: 6.2rem;
-  padding: 1rem;
+  gap: 14px;
+  min-height: 92px;
+  padding: 18px 20px;
 }
 
-.task h2 { font-size: 1rem; }
-.task p { margin-top: 0.3rem; color: var(--muted); font-size: 0.875rem; }
+.task h2 {
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.task p {
+  margin-top: 4px;
+  color: var(--ms-text-secondary);
+  font-size: 13px;
+}
 
 .restart {
-  margin: 0 1rem 1rem;
-  padding: 0.4rem 0.7rem;
-  border: 1px solid var(--border);
-  border-radius: 0.5rem;
-  background: var(--surface);
-  color: var(--accent);
+  margin: 0 20px 16px;
+  min-height: 34px;
+  padding: 0 14px;
+  border: 1px solid var(--ms-border);
+  border-radius: var(--ms-radius-pill);
+  background: var(--ms-surface);
+  color: var(--ms-fg);
   cursor: pointer;
   font: inherit;
-  font-size: 0.875rem;
+  font-size: 13px;
+  font-weight: 500;
+  transition: background var(--ms-duration) var(--ms-ease), border-color var(--ms-duration) var(--ms-ease);
 }
 
-:where(a, .restart):focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 3px;
+.restart:hover {
+  border-color: var(--ms-border-strong);
+  background: var(--ms-surface-raised);
 }
 
-nav {
+.rb-anchors {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.5rem 1.25rem;
-  margin-block: 1rem 0.5rem;
-  font-size: 0.875rem;
+  gap: 6px;
 }
 
-a { color: var(--accent); text-underline-offset: 0.2em; }
+.rb-anchors a:hover {
+  border-color: var(--ms-border-strong);
+  color: var(--ms-accent);
+  text-decoration: none;
+}
 
 .catalog section {
-  margin-top: 1.25rem;
-  border: 1px solid var(--border);
-  border-radius: 0.85rem;
-  padding: 1rem;
-  background: var(--surface);
-  scroll-margin-top: 1rem;
+  border: 1px solid var(--ms-border);
+  border-radius: var(--ms-radius-lg);
+  padding: 18px 20px;
+  background: var(--ms-surface);
+  box-shadow: var(--ms-shadow-resting);
+  scroll-margin-top: 16px;
 }
 
-.catalog h2 { font-size: 1.15rem; }
+.catalog h2 {
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.catalog h2 span {
+  color: var(--ms-text-muted);
+  font-weight: 500;
+  font-size: 13px;
+}
 
 .catalog ul {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
-  gap: 0.35rem 1rem;
-  margin: 0.75rem 0 0;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 10.5rem), 1fr));
+  gap: 6px 14px;
+  margin: 12px 0 0;
   padding: 0;
   list-style: none;
 }
 
-.catalog li { min-width: 0; font-size: 0.875rem; }
+.catalog li {
+  min-width: 0;
+  font-size: 13.5px;
+}
+
+.catalog li a {
+  color: var(--ms-text-secondary);
+}
+
+.catalog li a:hover {
+  color: var(--ms-accent);
+}

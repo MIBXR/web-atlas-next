@@ -1,3 +1,405 @@
-:root{color-scheme:light;--page:#f5f5f1;--surface:#fff;--ink:#17221e;--muted:#58635e;--line:#d4dad4;--accent:#245b45;font:16px Arial,"Microsoft YaHei",sans-serif}
-:root[data-theme="dark"]{color-scheme:dark;--page:#171c19;--surface:#202723;--ink:#eef1ec;--muted:#b5c0b7;--line:#465149;--accent:#bcdbbc}
-*{box-sizing:border-box}body{margin:0;background:var(--page);color:var(--ink)}[hidden]{display:none!important}button,input,summary{font:inherit}a{color:var(--accent);text-underline-offset:4px}button,summary{cursor:pointer}button:focus-visible,a:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--accent);outline-offset:3px}.demo-shell{max-width:1400px;margin:auto;padding:24px}header{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:20px}.eyebrow,.label{font-size:12px;letter-spacing:.09em;font-weight:700;color:var(--muted);margin:0 0 10px}h1{font-size:26px;margin:0;line-height:1.3}h2{font-size:23px;line-height:1.4;margin:0 0 20px}.version{font-size:12px;white-space:nowrap;color:var(--muted)}.tabs{display:flex;gap:8px;margin-bottom:12px}.tabs button{flex:1;min-height:42px;border:1px solid var(--line);border-radius:5px;background:var(--surface);color:var(--ink);padding:10px;font-size:14px}.tabs [aria-selected="true"]{background:var(--ink);color:var(--surface)}.status{font-size:12px;color:var(--muted);line-height:1.6;min-height:20px;margin:10px 0}.example{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(240px,1fr);gap:24px}.paper{display:grid;place-items:center;min-height:370px;padding:28px;color:#263629;color-scheme:light;background-color:#f3efdf;background-image:linear-gradient(#b5bea632 1px,transparent 1px),linear-gradient(90deg,#b5bea632 1px,transparent 1px);background-size:24px 24px;border:1px solid #d7d5c7;border-radius:5px}.paper .label{color:#596353}.sketch-card{display:block;width:min(100%,540px);background:#fffef6;padding:26px;font-size:16px;line-height:1.7}.sketch-card h2{font-family:"Segoe Print","Microsoft YaHei",sans-serif;font-size:25px}.checklist{display:grid;gap:14px;margin-bottom:24px}wired-checkbox{display:block;font-size:16px;--wired-checkbox-icon-color:#4b6840}wired-button{font-size:14px;margin-top:18px}wired-progress{width:100%;--wired-progress-color:#72935e;display:block}.progress-line,.setting{display:flex;gap:16px;align-items:center;justify-content:space-between;font-size:14px}.setting{border-bottom:1px solid #d6d8c9;margin-bottom:20px;padding-bottom:16px}.setting p{margin:4px 0 0;font-size:13px}.note{margin-top:24px;border-left:3px solid #7b8b5e;padding:10px 16px;background:#eaf0df}.note p{font-size:14px;margin-bottom:0}.feedback{font-size:13px;margin-bottom:0}.concept{background:#fffef6;min-height:280px}.concept p{font-size:17px}.stamp{display:inline-block;border:1px dashed #48633c;padding:5px 9px;font-size:13px}.example aside{padding:18px 0}.example aside p,.example aside dd{font-size:14px;line-height:1.75;color:var(--muted)}.example aside h2{font-size:22px}dt{font-size:13px;margin-top:16px;font-weight:bold}dd{margin:5px 0}.control{display:grid;gap:8px;margin:20px 0;font-size:14px}.control label{display:flex;justify-content:space-between}.control wired-slider{width:100%;color:var(--ink);--wired-slider-knob-color:var(--accent);--wired-slider-bar-color:var(--muted)}input[type="color"]{width:100%;height:40px;border:1px solid var(--line);background:var(--surface)}.fallback,details{background:var(--surface);border:1px solid var(--line);padding:16px;border-radius:5px;font-size:14px;line-height:1.7}details{margin-top:22px}summary{font-size:14px}pre{overflow:auto}code{font:12px/1.7 Consolas,monospace}footer{display:flex;flex-wrap:wrap;gap:12px 20px;font-size:12px;color:var(--muted);line-height:1.7;padding-top:18px}footer span{margin-right:auto}@media(max-width:760px){.example{grid-template-columns:minmax(0,1fr);gap:12px}.demo-shell{padding:18px}.paper{padding:22px;min-height:330px}.example aside{padding:10px 0}}@media(max-width:420px){.demo-shell{padding:14px}header{align-items:flex-start;flex-direction:column;gap:8px}h1{font-size:23px}.paper{padding:14px}.sketch-card{padding:18px}.sketch-card h2{font-size:22px}.tabs button{font-size:13px;padding:10px 5px}.eyebrow{font-size:12px;letter-spacing:.03em}}
+/* Wired Elements 原生手绘草稿本工作台：全页由 wired-* 组件与方格稿纸构成，深浅主题分别呈暖米草稿纸与深蓝图粉笔稿 */
+:root {
+  color-scheme: light;
+  --paper-bg: #f4efe0;
+  --paper-grid: rgba(112, 126, 98, 0.16);
+  --card-bg: #fffef7;
+  --notes-bg: #fcfaf0;
+  --ink: #223026;
+  --muted: #566458;
+  --accent: #3f6336;
+  --accent-soft: #e6eed8;
+  --tab-active-bg: #f6e7a6;
+  --code-bg: #f6f2e4;
+  --font-sketch: "Segoe Print", "Bradley Hand", "Comic Sans MS", "PingFang SC", "Microsoft YaHei", sans-serif;
+  --font-ui: "Segoe UI", "PingFang SC", "Microsoft YaHei UI", system-ui, sans-serif;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --paper-bg: #182028;
+  --paper-grid: rgba(154, 186, 214, 0.12);
+  --card-bg: #1f2933;
+  --notes-bg: #1c252f;
+  --ink: #edf2f7;
+  --muted: #a6b7c8;
+  --accent: #9fd08a;
+  --accent-soft: #263830;
+  --tab-active-bg: #2e3f4f;
+  --code-bg: #151c24;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+
+html, body {
+  margin: 0;
+  min-height: 100%;
+  color: var(--ink);
+  background-color: var(--paper-bg);
+  background-image:
+    linear-gradient(var(--paper-grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--paper-grid) 1px, transparent 1px);
+  background-size: 24px 24px;
+  font-family: var(--font-ui);
+  font-size: 14px;
+  line-height: 1.65;
+}
+
+h1, h2, h3, p { margin: 0; }
+code { font-family: "Cascadia Mono", Consolas, monospace; font-size: 12.5px; }
+a { color: var(--accent); text-underline-offset: 3px; }
+:focus-visible { outline: 2px dashed var(--accent); outline-offset: 3px; }
+
+.sketchbook {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: clamp(16px, 2.8vw, 28px);
+  display: grid;
+  gap: 16px;
+}
+
+/* ---------- 顶部标题与手绘分割线 ---------- */
+
+.sketch-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 10px 16px;
+}
+
+.sketch-title-wrap { display: grid; gap: 4px; }
+
+.eyebrow, .label {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+}
+
+.sketch-header h1 {
+  font-family: var(--font-sketch);
+  font-size: clamp(24px, 2.8vw, 32px);
+  line-height: 1.25;
+}
+
+.version-stamp {
+  display: inline-block;
+  padding: 4px 10px;
+  border: 1.5px dashed var(--muted);
+  font-family: "Cascadia Mono", Consolas, monospace;
+  font-size: 12px;
+  color: var(--muted);
+  transform: rotate(-1.2deg);
+}
+
+.sketch-rule, .note-rule {
+  display: block;
+  width: 100%;
+  color: var(--muted);
+}
+
+/* ---------- wired-button 手绘标签切换 ---------- */
+
+.sketch-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.sketch-tab {
+  --wired-button-bg: var(--card-bg);
+  background: var(--card-bg);
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.sketch-tab[aria-selected="true"] {
+  background: var(--tab-active-bg);
+  color: var(--ink);
+}
+
+.status {
+  font-size: 12.5px;
+  color: var(--muted);
+  min-height: 20px;
+}
+
+/* ---------- 双页手绘展开（舞台卡 + 便签说明卡） ---------- */
+
+.spread {
+  display: grid;
+  grid-template-columns: minmax(0, 1.45fr) minmax(260px, 1fr);
+  gap: 18px;
+  align-items: start;
+}
+
+.stage-card, .notes-card, .code-card {
+  display: block;
+  width: 100%;
+  color: var(--ink);
+}
+
+.stage-card {
+  background: var(--card-bg);
+  padding: clamp(20px, 3vw, 30px);
+}
+
+.notes-card {
+  background: var(--notes-bg);
+  padding: clamp(18px, 2.5vw, 24px);
+}
+
+.stage-card h2 {
+  font-family: var(--font-sketch);
+  font-size: clamp(21px, 2.2vw, 26px);
+  line-height: 1.35;
+  margin: 6px 0 18px;
+}
+
+.notes-card h3 {
+  font-family: var(--font-sketch);
+  font-size: 19px;
+  line-height: 1.4;
+  margin: 6px 0 10px;
+}
+
+.notes-card p {
+  font-size: 13.5px;
+  color: var(--muted);
+  margin-bottom: 10px;
+}
+
+.notes-card dl {
+  margin: 12px 0 0;
+  display: grid;
+  gap: 4px;
+}
+
+.notes-card dt {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--ink);
+  margin-top: 8px;
+}
+
+.notes-card dd {
+  margin: 0;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+/* ---------- 内部组件样式 ---------- */
+
+.checklist {
+  display: grid;
+  gap: 14px;
+  margin-bottom: 22px;
+}
+
+wired-checkbox {
+  display: block;
+  font-size: 15.5px;
+  --wired-checkbox-icon-color: var(--accent);
+}
+
+.progress-line, .setting {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 14px;
+}
+
+.progress-line { margin-bottom: 8px; }
+.progress-line output {
+  font-family: "Cascadia Mono", Consolas, monospace;
+  font-weight: 600;
+}
+
+wired-progress {
+  display: block;
+  width: 100%;
+  --wired-progress-color: var(--accent);
+}
+
+.card-actions {
+  margin-top: 20px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.setting {
+  border-bottom: 1.5px dashed var(--paper-grid);
+  padding-bottom: 14px;
+  margin-bottom: 16px;
+}
+
+.setting p {
+  margin-top: 3px;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+wired-toggle {
+  --wired-toggle-on-color: var(--accent);
+}
+
+.note-callout {
+  margin-top: 18px;
+  border-left: 3px solid var(--accent);
+  padding: 12px 16px;
+  background: var(--accent-soft);
+}
+
+.note-callout p {
+  margin-top: 4px;
+  font-size: 13.5px;
+}
+
+.feedback {
+  margin-top: 14px;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.concept-card {
+  min-height: 270px;
+  color: #223026;
+  background: #fffef7;
+}
+
+.concept-card .label { color: #4e5d50; }
+.concept-card p { font-size: 15.5px; margin-bottom: 18px; }
+
+.stamp {
+  display: inline-block;
+  border: 1.5px dashed #3f6336;
+  padding: 5px 10px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #2e4b27;
+}
+
+.control {
+  display: grid;
+  gap: 8px;
+  margin: 14px 0;
+  font-size: 13.5px;
+}
+
+.control label {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-weight: 600;
+}
+
+.control wired-slider {
+  width: 100%;
+  color: var(--ink);
+  --wired-slider-knob-color: var(--accent);
+  --wired-slider-bar-color: var(--muted);
+}
+
+.swatch-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.sketch-swatch {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 2px solid var(--ink);
+  cursor: pointer;
+}
+
+.swatch-bar input[type="color"] {
+  width: 44px;
+  height: 32px;
+  padding: 2px;
+  border: 1.5px dashed var(--muted);
+  background: var(--card-bg);
+  cursor: pointer;
+}
+
+.small-note {
+  font-size: 12.5px;
+  color: var(--muted);
+  margin: 10px 0 0;
+}
+
+/* ---------- 底部代码卡与页脚 ---------- */
+
+.code-card {
+  background: var(--notes-bg);
+  padding: 14px 18px;
+}
+
+.code-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.code-body {
+  margin-top: 12px;
+}
+
+.code-body pre {
+  margin: 12px 0 0;
+  padding: 12px 14px;
+  background: var(--code-bg);
+  border: 1.5px dashed var(--muted);
+  overflow-x: auto;
+  font-size: 12.5px;
+  line-height: 1.6;
+}
+
+.fallback-sheet {
+  padding: 20px;
+  background: var(--card-bg);
+  border: 2px dashed var(--muted);
+  display: grid;
+  gap: 10px;
+}
+
+.sketch-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 18px;
+  font-size: 12.5px;
+  color: var(--muted);
+}
+
+.sketch-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+wired-link {
+  color: var(--accent);
+  --wired-link-decoration-color: var(--accent);
+}
+
+@media (max-width: 780px) {
+  .spread { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+}
+
+@media (max-width: 480px) {
+  .sketchbook { padding: 14px; gap: 12px; }
+  .stage-card, .notes-card { padding: 16px; }
+  .sketch-tab { font-size: 13px; }
+}

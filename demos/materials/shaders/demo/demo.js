@@ -117,9 +117,9 @@ function renderControls() {
   $('parameters').replaceChildren();
   for (const control of active.controls) {
     const wrapper = document.createElement('div');
-    wrapper.className = 'parameter';
+    wrapper.className = 'ms-field';
     const line = document.createElement('div');
-    line.className = 'parameter-line';
+    line.className = 'ms-field-head';
     const label = document.createElement('label');
     label.htmlFor = `parameter-${control.prop}`;
     label.textContent = control.label;
