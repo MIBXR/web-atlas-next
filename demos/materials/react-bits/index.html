@@ -5,26 +5,45 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light dark">
   <title>限时撤销 · React Bits</title>
-  <script src="../../../site/runtime/embed-theme.js" data-theme-attr="none" data-theme-class="dark"></script>
+  <script src="../../../site/runtime/embed-theme.js" data-theme-class="dark"></script>
   <script src="../../../site/runtime/embed-demo.js"></script>
   <script src="demo/theme.js"></script>
   <link rel="stylesheet" href="../../../site/runtime/demo-scrollbars.css">
+  <link rel="stylesheet" href="../../../site/runtime/material-shell.css">
   <link rel="stylesheet" href="demo/demo.css">
   <link rel="stylesheet" href="vendor/react-bits@66fd12b/runtime.css">
   <script type="module" src="vendor/react-bits@66fd12b/runtime.js"></script>
 </head>
 <body>
-  <main class="example">
-    <header>
-      <p class="eyebrow">任务归档</p>
-      <h1>限时撤销</h1>
-      <p class="intro">归档后，沿按钮边缘燃烧的引线提示剩余撤销时间。</p>
+  <main class="ms-shell rb-shell rb-example">
+    <header class="ms-header">
+      <div class="ms-header-main">
+        <p class="ms-eyebrow">REACT BITS / MICRO INTERACTION</p>
+        <h1 class="ms-title">限时撤销 · Fuse Button</h1>
+        <p class="ms-lead">归档后，沿按钮边缘燃烧的引线提示剩余撤销时间；按 Escape 或再次点击即可撤回。</p>
+      </div>
+      <div class="ms-badges">
+        <span class="ms-badge ms-badge-accent">FuseButton</span>
+        <span class="ms-badge">4s 窗口</span>
+      </div>
     </header>
-    <div id="archive-task"></div>
-    <nav aria-label="参考资料">
-      <a href="demo/catalog.html">官方样例索引</a>
-      <a href="https://reactbits.dev/micro/fuse-button" target="_blank" rel="noopener">Fuse Button 官方样例</a>
+
+    <nav class="ms-tabs" aria-label="视图切换">
+      <a class="ms-tab" href="index.html" aria-current="page">限时撤销样例</a>
+      <a class="ms-tab" href="demo/catalog.html">官方样例索引</a>
     </nav>
+
+    <section class="ms-card rb-stage" aria-label="限时撤销交互演示">
+      <div id="archive-task"></div>
+    </section>
+
+    <footer class="ms-footer">
+      <span>React Bits · 固定提交 TypeScript + CSS 变体</span>
+      <div class="ms-footer-links">
+        <a href="demo/catalog.html">官方样例索引</a>
+        <a href="https://reactbits.dev/micro/fuse-button" target="_blank" rel="noopener">Fuse Button 官方样例 ↗</a>
+      </div>
+    </footer>
   </main>
   <script>
     window.AtlasEmbedDemo?.connect({
@@ -33,10 +52,12 @@
       syncStandaloneUrl: false,
     });
     if (window.AtlasEmbedDemo?.hosted) {
-      document.querySelector('a[href="demo/catalog.html"]')?.addEventListener('click', event => {
-        if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-        event.preventDefault();
-        location.replace(event.currentTarget.href);
+      document.querySelectorAll('a[href="demo/catalog.html"]').forEach(link => {
+        link.addEventListener('click', event => {
+          if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+          event.preventDefault();
+          location.replace(event.currentTarget.href);
+        });
       });
     }
   </script>
