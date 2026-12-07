@@ -255,21 +255,6 @@ function normalizeEncodedAt() {
   for (const directory of ['demos', 'previews']) visit(path.join(output, directory));
 }
 
-function runtimeSourceFiles() {
-  const arc = 'demos/materials/arc-ui/';
-  const catalog = JSON.parse(fs.readFileSync(path.join(root, arc, 'demo/catalog.json'), 'utf8'));
-  const files = new Set([
-    arc + 'source/upstream/README.md',
-    arc + 'source/upstream/registry/foundation.css',
-    ...catalog.items.flatMap(item => item.files.map(file => arc + 'source/upstream/' + file)),
-  ]);
-  const paths = new Set(files);
-  for (const file of files) {
-    for (let directory = path.posix.dirname(file); demoSourcePath.test(directory); directory = path.posix.dirname(directory)) paths.add(directory);
-  }
-  return paths;
-}
-
 const directMediaScripts = new Map([
   ['site/runtime/asset-runtime.js', text => text.replace(
     'baseMirror && absolute.startsWith(baseMirror)) ?',
@@ -314,12 +299,8 @@ export function prepareStatic(assetsMode = 'local', commit) {
     }
   }
   const snapshotPaths = loadMaterials({root}).filter(material => material.snapshotPath).map(material => material.snapshotPath);
-  const runtimeSources = assetsMode === 'github' ? runtimeSourceFiles() : null;
   for (const relative of contentPaths) {
-    const filter = runtimeSources && relative === 'demos' ? filename => {
-      const canonical = repositoryPath(root, filename);
-      return !demoSourcePath.test(canonical) || runtimeSources.has(canonical);
-    } : undefined;
+    const filter = assetsMode === 'github' && relative === 'demos' ? filename => !demoSourcePath.test(repositoryPath(root, filename)) : undefined;
     fs.cpSync(path.join(root, relative), path.join(output, relative), {recursive:true, filter});
   }
   normalizeEncodedAt();
