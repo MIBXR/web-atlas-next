@@ -24,6 +24,6 @@ CLI 和 MCP 两张安装卡并列，对同一个产品提供直接操作与 Agen
 
 ## 取材位置
 
-页面结构在 `index.html`，视觉规则在 `style.css`，主题、标题和媒体由 `app.js` 管理；`source/components.tsx` 组合原始交互组件。产品卡片与客户标识的数据在 `source/content.json`，媒体、字体与发布参照的逐文件事实在素材清单中。构建入口与共享源码用法见本体的制作资料。
+页面结构在 `index.html`，视觉规则在 `style.css`，主题、标题和媒体由 `app.js` 管理；`source/components.tsx` 组合原始交互组件。产品卡片与客户标识的数据在 `assets/content.json`，媒体、字体与发布参照的逐文件事实在素材清单中。构建入口与共享源码用法见本体的制作资料。
 
 与 Google Material 官网相比，本例按免费与专业层级组织组件效果；与 DeepSeek Harness 的任务流程演示相比，本例让每张短片只说明一个组件机制。迁移时先确定产品分组与取用路径，再安排视觉与运动。

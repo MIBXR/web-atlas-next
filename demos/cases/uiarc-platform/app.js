@@ -35,7 +35,7 @@ themeButton.addEventListener('click',async()=>{
 });
 systemTheme.addEventListener('change',event=>{if(!localStorage.getItem('uiarc-study-theme'))setTheme(event.matches?'dark':'light');});
 
-const content=await fetch('source/content.json').then(response=>response.json());
+const content=await fetch('assets/content.json').then(response=>response.json());
 const tile=clip=>`<article class="tile"><a href="${clip.href}"><div class="clip-stage"><img src="assets/clips/${clip.id}.webp" alt="${clip.title}: ${clip.description}" width="1600" height="1000" loading="lazy"><video muted loop playsinline preload="none" data-src="assets/clips/${clip.id}.webm" aria-hidden="true" tabindex="-1"></video></div><div class="caption"><div class="name-row"><span>${clip.title}</span><span class="tier ${clip.tier.toLowerCase()}">${clip.tier}</span></div><span class="hint">${clip.description}</span></div></a></article>`;
 document.querySelector('#pro-clips').innerHTML=content.clips.slice(0,6).map(tile).join('');
 document.querySelector('#free-clips').innerHTML=content.clips.slice(6).map(tile).join('');

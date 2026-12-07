@@ -262,8 +262,6 @@ function runtimeSourceFiles() {
     'demos/cases/clawd-on-desk/source/website/styles/responsive.css',
     ...['eye-track', 'dizzy', 'pixel-flower', 'flower-layer', 'typewriter', 'scene', 'stage-geometry', 'arc-pointer', 'drag', 'terminal', 'visibility-guard']
       .map(name => `demos/cases/clawd-on-desk/source/website/scripts/${name}.js`),
-    'demos/cases/uiarc-platform/source/content.json',
-    'demos/cases/uiarc-platform/source/foundation.css',
     arc + 'source/upstream/README.md',
     arc + 'source/upstream/registry/foundation.css',
     ...catalog.items.flatMap(item => item.files.map(file => arc + 'source/upstream/' + file)),

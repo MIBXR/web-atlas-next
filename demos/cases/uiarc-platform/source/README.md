@@ -1,6 +1,6 @@
 # 页面制作资料
 
-`content.json` 是本地页面使用的卡片与标识数据，标识保留原站逐个指定的高度因子与比例。`foundation.css` 来自免费组件快照的共享设计 tokens，许可为旁边的 MIT 原文。
+上级 `assets/content.json` 是本地页面使用的卡片与标识数据，标识保留原站逐个指定的高度因子与比例。`vendor/arc-ui@df3a600/foundation.css` 来自免费组件快照的共享设计 tokens，许可为同目录的 `arc-MIT-LICENSE.txt`。
 
 `site-styles/` 与 `site-scripts/` 保存采集时公开加载的发布产物，用于核对布局、断点、字体和交互参数，不由本地页面加载。官网未提供独立网站工程，本地实现位于上级的 HTML、CSS 和 JavaScript。
 
