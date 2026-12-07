@@ -4,7 +4,7 @@ import {fileURLToPath} from 'node:url';
 import {loadMaterials} from './build-materials.mjs';
 
 export const ASSET_THRESHOLD = 32768;
-export const contentPaths = ['demos', 'previews', 'docs', 'prompts', 'entries', 'data', 'agent', 'site/runtime', 'site/icons', 'asset-cache-worker.js'];
+export const contentPaths = ['demos', 'previews', 'docs', 'prompts', 'agent', 'site/runtime', 'site/icons', 'asset-cache-worker.js'];
 export const demoSourcePath = /^demos\/(?:cases|patterns|materials)\/[^/]+\/source(?:\/|$)/;
 const tasteSkillRoot = 'demos/materials/taste-skill';
 const tasteSkillPrefix = tasteSkillRoot + '/';

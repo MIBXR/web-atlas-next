@@ -305,9 +305,12 @@ export function prepareStatic(assetsMode = 'local', commit) {
     fs.unlinkSync(path.join(output, relative));
     omittedBytes += asset.bytes;
   }
+  fs.mkdirSync(path.join(output, 'data'), {recursive:true});
   if (assetsMode === 'github') {
     fs.writeFileSync(path.join(output, 'data/asset-sources.js'), serializeAssetSources(sources), 'utf8');
     shareVendorFiles();
+  } else {
+    fs.copyFileSync(path.join(root, 'data/asset-sources.js'), path.join(output, 'data/asset-sources.js'));
   }
   let rewrittenDocuments = 0;
   function finalize(directory) {
