@@ -1,6 +1,6 @@
 # 来源与许可
 
-官网来源为 [Nutlope/hallmark 固定提交](https://github.com/Nutlope/hallmark/tree/4f6a46c6dc325d40ab268c93e25c7b96676ebccd/site/)，提交 `4f6a46c6dc325d40ab268c93e25c7b96676ebccd`。代码许可为 [MIT](source/LICENSE)，版权人为 `Copyright (c) 2026 Hallmark contributors`。页面中的摄影保留各自署名与许可。
+官网来源为 [Nutlope/hallmark 固定提交](https://github.com/Nutlope/hallmark/tree/4f6a46c6dc325d40ab268c93e25c7b96676ebccd/site/)，提交 `4f6a46c6dc325d40ab268c93e25c7b96676ebccd`。代码许可为 [MIT](licenses/LICENSE)，版权人为 `Copyright (c) 2026 Hallmark contributors`。页面中的摄影保留各自署名与许可。
 
 ## 字体
 
