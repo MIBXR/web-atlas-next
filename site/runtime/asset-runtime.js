@@ -57,7 +57,7 @@
     try { return new URL(url).origin !== location.origin; } catch { return false; }
   }
   function ensureMirrorCors(el, target, isSrcset = false) {
-    if (!(el instanceof HTMLImageElement) || el.hasAttribute('crossorigin')) return;
+    if (!el || el.localName !== 'img' || el.namespaceURI !== 'http://www.w3.org/1999/xhtml' || el.hasAttribute?.('crossorigin')) return;
     const needsCors = isSrcset
       ? typeof target === 'string' && !target.includes('data:') && target.split(',').some(part => isMirrorUrl(part.trim().split(/\s+/)[0]))
       : isMirrorUrl(target);
@@ -326,15 +326,18 @@
   }
   globalThis.fetch = interceptedFetch;
 
-  function sourceSet(value) {
+  const elemBase = el => {
+    try { return el?.ownerDocument?.baseURI || document.baseURI; } catch { return document.baseURI; }
+  };
+  function sourceSet(value, base = document.baseURI) {
     if (!value || value.includes('data:')) return value;
-    return value.split(',').map(part => { const [url, ...descriptor] = part.trim().split(/\s+/); return [resolve(url), ...descriptor].join(' '); }).join(', ');
+    return value.split(',').map(part => { const [url, ...descriptor] = part.trim().split(/\s+/); return [resolve(url, base), ...descriptor].join(' '); }).join(', ');
   }
-  function rewriteStyleUrls(value) {
+  function rewriteStyleUrls(value, base = document.baseURI) {
     if (typeof value !== 'string' || !/url\s*\(/i.test(value)) return value;
     return value.replace(/url\(\s*(['"]?)(.*?)\1\s*\)/gi, (token, quote, url) => {
       const trimmed = url.trim();
-      const next = resolve(trimmed);
+      const next = resolve(trimmed, base);
       return next === trimmed ? token : `url("${next}")`;
     });
   }
@@ -352,12 +355,13 @@
       ...descriptor,
       set(value) {
         const raw = value == null ? '' : String(value);
-        const target = attribute === 'srcset' ? sourceSet(raw) : resolve(raw);
+        const base = elemBase(this);
+        const target = attribute === 'srcset' ? sourceSet(raw, base) : resolve(raw, base);
         if (attribute === 'src' || attribute === 'srcset') ensureMirrorCors(this, target, attribute === 'srcset');
         if (raw) {
           const state = record(this);
           if (attribute === 'src') {
-            const orig = local(raw);
+            const orig = local(raw, base);
             if (state.original !== orig) changeOriginal(state, orig, state.original === null);
           } else if (!state.originalAttrs.has(attribute)) {
             state.originalAttrs.set(attribute, raw);
@@ -370,14 +374,15 @@
   }
   Element.prototype.setAttribute = function (name, value) {
     const raw = String(value);
+    const base = elemBase(this);
     if (/^(?:img|video|audio|source)$/i.test(this.localName) && /^(?:src|srcset|poster)$/i.test(name)) {
       const attr = name.toLowerCase();
-      const target = attr === 'srcset' ? sourceSet(raw) : resolve(raw);
+      const target = attr === 'srcset' ? sourceSet(raw, base) : resolve(raw, base);
       if (attr === 'src' || attr === 'srcset') ensureMirrorCors(this, target, attr === 'srcset');
       if (raw) {
         const state = record(this);
         if (attr === 'src') {
-          const orig = local(raw);
+          const orig = local(raw, base);
           if (state.original !== orig) changeOriginal(state, orig, state.original === null);
         } else if (!state.originalAttrs.has(attr)) {
           state.originalAttrs.set(attr, raw);
@@ -387,10 +392,10 @@
       return nativeSetAttribute.call(this, name, target);
     }
     if (this.localName === 'a' && /^href$/i.test(name)) {
-      return nativeSetAttribute.call(this, name, resolve(raw));
+      return nativeSetAttribute.call(this, name, resolve(raw, base));
     }
     if (/^style$/i.test(name) && /url\s*\(/i.test(raw)) {
-      return nativeSetAttribute.call(this, name, rewriteStyleUrls(raw));
+      return nativeSetAttribute.call(this, name, rewriteStyleUrls(raw, base));
     }
     return nativeSetAttribute.call(this, name, value);
   };
@@ -429,7 +434,14 @@
   }
   const styleProxies = new WeakMap();
   const styleTargets = getSharedStyleTargets();
-  const unwrapStyle = value => (value && (typeof value === 'object' || typeof value === 'function') ? styleTargets.get(value) : undefined) ?? value;
+  const styleEntry = value => (value && (typeof value === 'object' || typeof value === 'function') ? styleTargets.get(value) : undefined);
+  const unwrapStyle = value => {
+    const entry = styleEntry(value);
+    return entry ? entry.target : value;
+  };
+  const styleBase = value => {
+    try { return styleEntry(value)?.element?.ownerDocument?.baseURI || document.baseURI; } catch { return document.baseURI; }
+  };
   const wrappedStyleProtos = new Set();
   for (const seed of [
     document.documentElement?.style && Object.getPrototypeOf(document.documentElement.style),
@@ -448,7 +460,7 @@
           const wrapped = key === 'setProperty'
             ? function (...args) {
                 if (typeof args[1] === 'string' && /url\s*\(/i.test(args[1])) {
-                  args[1] = rewriteStyleUrls(args[1]);
+                  args[1] = rewriteStyleUrls(args[1], styleBase(this));
                 }
                 return orig.apply(unwrapStyle(this), args);
               }
@@ -468,7 +480,7 @@
             } : {}),
             ...(origSet ? {
               set(value) {
-                const next = typeof value === 'string' && /url\s*\(/i.test(value) ? rewriteStyleUrls(value) : value;
+                const next = typeof value === 'string' && /url\s*\(/i.test(value) ? rewriteStyleUrls(value, styleBase(this)) : value;
                 origSet.call(unwrapStyle(this), next);
               },
             } : {}),
@@ -484,7 +496,7 @@
     },
     set(target, prop, value) {
       if (typeof prop === 'string' && typeof value === 'string' && /url\s*\(/i.test(value)) {
-        value = rewriteStyleUrls(value);
+        value = rewriteStyleUrls(value, styleBase(target));
       }
       target[prop] = value;
       return true;
@@ -505,13 +517,15 @@
         if (!proxy) {
           proxy = new Proxy(nativeStyle, styleProxyHandler);
           styleProxies.set(nativeStyle, proxy);
-          styleTargets.set(proxy, nativeStyle);
+          const entry = { target: nativeStyle, element: this };
+          styleTargets.set(proxy, entry);
+          styleTargets.set(nativeStyle, entry);
         }
         return proxy;
       },
       ...(desc.set ? {
         set(value) {
-          const next = typeof value === 'string' && /url\s*\(/i.test(value) ? rewriteStyleUrls(value) : value;
+          const next = typeof value === 'string' && /url\s*\(/i.test(value) ? rewriteStyleUrls(value, elemBase(this)) : value;
           desc.set.call(this, next);
         },
       } : {}),
@@ -535,7 +549,8 @@
     Object.defineProperty(Element.prototype, 'innerHTML', {
       ...nativeInnerHTML,
       set(value) {
-        if (sources.size && this instanceof HTMLElement && typeof value === 'string' && /(?:<(?:img|video|audio|source)\b|url\s*\()/i.test(value)) {
+        if (sources.size && this?.namespaceURI === 'http://www.w3.org/1999/xhtml' && typeof value === 'string' && /(?:<(?:img|video|audio|source)\b|url\s*\()/i.test(value)) {
+          const base = elemBase(this);
           const tpl = document.createElement('template');
           nativeInnerHTML.set.call(tpl, value);
           let changed = false;
@@ -544,7 +559,7 @@
               for (const attr of ['src', 'srcset', 'poster']) {
                 const raw = el.getAttribute(attr);
                 if (!raw) continue;
-                const next = attr === 'srcset' ? sourceSet(raw) : resolve(raw);
+                const next = attr === 'srcset' ? sourceSet(raw, base) : resolve(raw, base);
                 if (next !== raw) {
                   setNativeAttr(el, attr, next);
                   changed = true;
@@ -553,7 +568,7 @@
             }
             const style = el.getAttribute('style');
             if (style?.includes('url(')) {
-              const next = rewriteStyleUrls(style);
+              const next = rewriteStyleUrls(style, base);
               if (next !== style) {
                 nativeSetAttribute.call(el, 'style', next);
                 changed = true;
