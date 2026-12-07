@@ -259,7 +259,6 @@ function runtimeSourceFiles() {
   const arc = 'demos/materials/arc-ui/';
   const catalog = JSON.parse(fs.readFileSync(path.join(root, arc, 'demo/catalog.json'), 'utf8'));
   const files = new Set([
-    ...['index', 'accent-tiers', 'emphasis'].map(name => `demos/cases/atlas-sister-sites/source/${name}.html`),
     'demos/cases/clawd-on-desk/source/website/styles/responsive.css',
     ...['eye-track', 'dizzy', 'pixel-flower', 'flower-layer', 'typewriter', 'scene', 'stage-geometry', 'arc-pointer', 'drag', 'terminal', 'visibility-guard']
       .map(name => `demos/cases/clawd-on-desk/source/website/scripts/${name}.js`),

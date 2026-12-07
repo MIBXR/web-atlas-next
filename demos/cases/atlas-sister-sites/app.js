@@ -58,7 +58,7 @@ import { load as loadEmbed } from '../../../site/runtime/embed-loading.js';
   const motionSource = 'https://github.com/MIBXR/motion-atlas/tree/80aac18cd2fcef4a97e53b1ef9227a223136ff60/site';
   const prompt = '制作一个有清楚配色角色的参考库界面。用 68px 通栏顶栏、228px 左侧目录和 300px 最小宽度卡片组织列表；详情为 2:1 双栏，舞台吸附在操作栏下方，较短说明栏同时吸附。正文链接、强调字、实心操作、高亮条与柔和状态分别使用五个主题色角色。手机把目录收入一个菜单，保留单行操作与顺序阅读。';
   const studies = {
-    surfaces:{title:'底色与卡片',file:'index.html',description:'同一套迷你页面，比较各模式下底色、卡片与侧栏的组合；白、黑、灰三张作品截图检验边界。'},
+    surfaces:{title:'底色与卡片',file:'surfaces.html',description:'同一套迷你页面，比较各模式下底色、卡片与侧栏的组合；白、黑、灰三张作品截图检验边界。'},
     emphasis:{title:'当前项 A/B/C',file:'emphasis.html',description:'顶栏与侧栏当前项的三种加重组合，两站浅深各一。最终选 B。'},
     'accent-tiers':{title:'主题色层级',file:'accent-tiers.html',description:'五个配色角色在四组品牌与主题下的色值、对比度与示例。'}
   };
@@ -202,12 +202,12 @@ import { load as loadEmbed } from '../../../site/runtime/embed-loading.js';
   function studiesPage(doc) {
     const study=studies[doc];
     if(!study)throw new Error('未知原件：'+doc);
-    main.innerHTML=`<div class="studies-page"><header class="studies-heading"><h1>决策原件</h1><p class="studies-intro">当时用来比较方案的研究页面，按原样保留。</p>${decision('studies')}<div class="segmented studies-tabs" aria-label="选择决策原件">${Object.entries(studies).map(([id,item])=>`<button type="button" data-study="${id}" aria-pressed="${id===doc}">${item.title}</button>`).join('')}</div><div class="studies-caption"><p>${study.description}</p><a href="../../../docs.html?file=docs/cases/atlas-sister-sites.md#${doc}" target="_top">阅读这一节</a><a href="source/${study.file}" target="_blank" rel="noreferrer">新窗口打开原件</a></div></header><div><iframe class="study-frame" title="${study.title}研究原件" loading="lazy"></iframe></div></div>`;
+    main.innerHTML=`<div class="studies-page"><header class="studies-heading"><h1>决策原件</h1><p class="studies-intro">当时用来比较方案的研究页面，按原样保留。</p>${decision('studies')}<div class="segmented studies-tabs" aria-label="选择决策原件">${Object.entries(studies).map(([id,item])=>`<button type="button" data-study="${id}" aria-pressed="${id===doc}">${item.title}</button>`).join('')}</div><div class="studies-caption"><p>${study.description}</p><a href="../../../docs.html?file=docs/cases/atlas-sister-sites.md#${doc}" target="_top">阅读这一节</a><a href="studies/${study.file}" target="_blank" rel="noreferrer">新窗口打开原件</a></div></header><div><iframe class="study-frame" title="${study.title}研究原件" loading="lazy"></iframe></div></div>`;
     const container=document.querySelector('.studies-page');
     const heading=document.querySelector('.studies-heading');
     const observer=new ResizeObserver(()=>container.style.setProperty('--studies-heading-height',heading.getBoundingClientRect().height+'px'));
     observer.observe(heading);
-    const disposeFrame=loadEmbed(container.querySelector('.study-frame'),'source/'+study.file);
+    const disposeFrame=loadEmbed(container.querySelector('.study-frame'),'studies/'+study.file);
     disposePage=()=>{observer.disconnect();disposeFrame();};
   }
   function updatePage() {
