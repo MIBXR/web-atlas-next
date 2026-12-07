@@ -1,4 +1,4 @@
-import { RigPlayer } from '../../../../rig-c-skill/vendor/rig-c-play@1.31.1/index.js';
+import { RigPlayer } from '../../../vendor/rig-c-play@1.31.1/index.js';
 import { loadPosterRig } from '../../poster-rig.js';
 
 // The 768px rig covers the 1376px source padded by 56px at the top.
