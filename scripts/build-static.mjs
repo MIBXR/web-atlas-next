@@ -1,14 +1,17 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import {execFileSync} from 'node:child_process';
+import {createHash} from 'node:crypto';
 import {fileURLToPath} from 'node:url';
+import ts from 'typescript';
 import {loadMaterials} from './build-materials.mjs';
-import {buildAssetSources, contentPaths, serializeAssetSources} from './build-asset-sources.mjs';
+import {buildAssetSources, contentPaths, demoSourcePath, serializeAssetSources} from './build-asset-sources.mjs';
 import {assertRepositoryLineEndings} from './check-line-endings.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const output = path.resolve(root, 'dist');
 const localOrigin = 'https://design-atlas.invalid';
+const repositoryPath = (directory, filename) => path.relative(directory, filename).split(path.sep).join('/');
 
 function localReference(value, documentPath) {
   const trimmed = value.trim().replace(/&amp;/g, '&');
@@ -22,16 +25,19 @@ function localReference(value, documentPath) {
 
 export function rewriteAssetURL(value, documentPath, sources) {
   const reference = localReference(value, documentPath);
-  const asset = reference && sources.assets[reference.canonical];
-  return asset ? asset.url + reference.suffix : value;
+  if (!reference) return value;
+  const asset = sources.assets[reference.canonical];
+  return asset ? asset.url + reference.suffix : sources.vendor?.(reference, documentPath) ?? value;
 }
 
 export function rewriteCSS(text, documentPath, sources) {
-  return text.replace(/url\(\s*(?:(["'])((?:\\.|(?!\1)[\s\S])*?)\1|([^"')]*))\s*\)/gi, (whole, quote, quoted, bare) => {
+  const rewrittenCSS = text.replace(/url\(\s*(?:(["'])((?:\\.|(?!\1)[\s\S])*?)\1|([^"')]*))\s*\)/gi, (whole, quote, quoted, bare) => {
     const value = quote ? quoted : bare.trim();
     const rewritten = rewriteAssetURL(value, documentPath, sources);
     return rewritten === value ? whole : `url(${quote || '"'}${rewritten}${quote || '"'})`;
   });
+  return sources.vendor ? rewrittenCSS.replace(/(@import\s+)(["'])(.*?)\2/gi, (_, prefix, quote, value) =>
+    prefix + quote + rewriteAssetURL(value, documentPath, sources) + quote) : rewrittenCSS;
 }
 
 // URL/descriptor boundaries preserve data URLs, which can contain commas.
@@ -83,10 +89,135 @@ function rewriteTag(tag, documentPath, sources) {
 export function rewriteHTML(text, documentPath, sources) {
   return text.replace(/<!--[\s\S]*?-->|<script\b[^>]*>[\s\S]*?<\/script\s*>|<style\b[^>]*>[\s\S]*?<\/style\s*>|<(?:[^>"']|"[^"]*"|'[^']*')+>/gi, token => {
     if (token.startsWith('<!--')) return token;
-    if (/^<script\b/i.test(token)) return token.replace(/^<script\b[^>]*>/i, tag => rewriteTag(tag, documentPath, sources));
+    if (/^<script\b/i.test(token)) return token.replace(/(^<script\b[^>]*>)([\s\S]*)(<\/script\s*>$)/i, (_, open, script, close) => {
+      if (sources.vendor && script.trim()) {
+        if (/\btype\s*=\s*["']?importmap\b/i.test(open)) {
+          script = script.replace(/(:\s*)"((?:\\.|[^"\\])*)"/g, (whole, prefix, encoded) => {
+            const value = JSON.parse(`"${encoded}"`);
+            const rewritten = rewriteAssetURL(value, documentPath, sources);
+            return rewritten === value ? whole : prefix + JSON.stringify(rewritten);
+          });
+        } else if (!/\btype\s*=/i.test(open) || /\btype\s*=\s*["']?(?:module|(?:text|application)\/javascript)\b/i.test(open)) {
+          script = rewriteVendorScript(script, documentPath, sources);
+        }
+      }
+      return rewriteTag(open, documentPath, sources) + script + close;
+    });
     if (/^<style\b/i.test(token)) return token.replace(/(^<style\b[^>]*>)([\s\S]*)(<\/style\s*>$)/i, (_, open, css, close) => rewriteTag(open, documentPath, sources) + rewriteCSS(css, documentPath, sources) + close);
     return rewriteTag(token, documentPath, sources);
   });
+}
+
+function rewriteVendorScript(text, documentPath, sources) {
+  const script = ts.createSourceFile(documentPath, text, ts.ScriptTarget.Latest, true, ts.ScriptKind.JS);
+  const edits = [];
+  function visit(node) {
+    if (ts.isStringLiteralLike(node)) {
+      const parent = node.parent;
+      const moduleSpecifier = (ts.isImportDeclaration(parent) || ts.isExportDeclaration(parent)) && parent.moduleSpecifier === node;
+      const moduleImport = ts.isCallExpression(parent) && parent.expression.kind === ts.SyntaxKind.ImportKeyword && parent.arguments[0] === node;
+      const moduleUrl = ts.isNewExpression(parent) && parent.expression.getText(script) === 'URL' &&
+        parent.arguments?.[0] === node && parent.arguments[1]?.getText(script) === 'import.meta.url';
+      if (moduleSpecifier || moduleImport || moduleUrl) {
+        const rewritten = rewriteAssetURL(node.text, documentPath, sources);
+        if (rewritten !== node.text) edits.push({start:node.getStart(script), end:node.end, text:JSON.stringify(rewritten)});
+      } else {
+        sources.ambiguous?.(node.text);
+      }
+    } else if (sources.dynamic && (ts.isCallExpression(node) || ts.isNewExpression(node))) {
+      const loader = node.expression.getText(script);
+      const [argument, value] = node.arguments ?? [];
+      if (/(?:^|\.)(?:import|importScripts|require|fetch|URL|Worker|SharedWorker)$/.test(loader) && argument && !ts.isStringLiteralLike(argument)) sources.dynamic();
+      if (/\.setAttribute$/.test(loader) && argument && ts.isStringLiteralLike(argument) && /^(?:src|href)$/i.test(argument.text) && value && !ts.isStringLiteralLike(value)) sources.dynamic();
+    } else if (sources.dynamic && ts.isBinaryExpression(node) && node.operatorToken.kind === ts.SyntaxKind.EqualsToken &&
+        /\.(?:src|href)$/.test(node.left.getText(script)) && !ts.isStringLiteralLike(node.right)) {
+      sources.dynamic();
+    }
+    ts.forEachChild(node, visit);
+  }
+  visit(script);
+  for (const edit of edits.reverse()) text = text.slice(0, edit.start) + edit.text + text.slice(edit.end);
+  return text;
+}
+
+function* filesBelow(directory) {
+  for (const item of fs.readdirSync(directory, {withFileTypes:true})) {
+    const filename = path.join(directory, item.name);
+    if (item.isDirectory()) yield* filesBelow(filename);
+    else if (item.isFile()) yield filename;
+  }
+}
+
+function shareVendorFiles() {
+  const files = [...filesBelow(path.join(output, 'demos'))].filter(file => /\.(?:html|m?js|css)$/i.test(file));
+  const groups = new Map();
+  for (const file of files) {
+    const canonical = repositoryPath(output, file);
+    if (!/\/vendor\/.+\.(?:m?js|css)$/i.test(canonical) || fs.statSync(file).size < 51200) continue;
+    const bytes = fs.readFileSync(file);
+    const hash = createHash('sha256').update(bytes).digest('hex');
+    const group = groups.get(hash) ?? [];
+    group.push(canonical);
+    groups.set(hash, group);
+  }
+  for (const [hash, group] of groups) {
+    if (group.length < 2) { groups.delete(hash); continue; }
+    const text = fs.readFileSync(path.join(output, group[0]), 'utf8');
+    const relativeCSS = [...text.matchAll(/(?:url\(\s*|@import\s+)(?:"([^"]+)"|'([^']+)'|([^'"\s)]+))/gi)]
+      .some(([, double, single, bare]) => !/^(?:[a-z][a-z\d+.-]*:|\/|#)/i.test(double ?? single ?? bare));
+    if (relativeCSS || /\b(?:from|import(?:Scripts)?|require)\s*(?:\/\*[\s\S]*?\*\/\s*)*(?:\(\s*)?["'`]\.\.?\/|\bimport\.meta\.url\b/i.test(text)) groups.delete(hash);
+  }
+  if (groups.size === 0) return;
+
+  const candidates = new Set([...groups.values()].flat());
+  const owner = canonical => canonical.split('/').slice(0, 3).join('/');
+  const referenced = new Set();
+  const preserve = new Set();
+  const dynamicEntries = new Set();
+  const rewrite = (text, canonical, sources) => canonical.endsWith('.html') ? rewriteHTML(text, canonical, sources) :
+    canonical.endsWith('.css') ? rewriteCSS(text, canonical, sources) : rewriteVendorScript(text, canonical, sources);
+  const inspected = [];
+  for (const file of files) {
+    const canonical = repositoryPath(output, file);
+    const entry = owner(canonical);
+    const text = fs.readFileSync(file, 'utf8');
+    let hasVendorReference = false;
+    rewrite(text, canonical, {
+      assets:{},
+      dynamic: () => dynamicEntries.add(entry),
+      ambiguous: value => {
+        for (const base of [canonical, entry + '/index.html']) {
+          const target = localReference(value, base)?.canonical;
+          if (candidates.has(target)) preserve.add(target);
+        }
+      },
+      vendor: ({canonical: target}) => {
+        if (!candidates.has(target)) return;
+        if (entry !== owner(target)) preserve.add(target);
+        else { referenced.add(target); hasVendorReference = true; }
+      },
+    });
+    if (hasVendorReference) inspected.push({file, canonical, text});
+  }
+
+  const shared = new Map();
+  for (const [hash, group] of groups) {
+    const copies = group.filter(file => referenced.has(file) && !preserve.has(file) && !dynamicEntries.has(owner(file)));
+    if (copies.length < 2) continue;
+    const target = `site/vendor-shared/${hash.slice(0, 8)}-${path.posix.basename(copies[0])}`;
+    fs.mkdirSync(path.join(output, path.posix.dirname(target)), {recursive:true});
+    fs.copyFileSync(path.join(output, copies[0]), path.join(output, target));
+    for (const file of copies) shared.set(file, target);
+  }
+  const sources = {assets:{}, vendor: ({canonical, suffix}, documentPath) => {
+    const target = shared.get(canonical);
+    if (target) return path.posix.relative(path.posix.dirname(documentPath), target) + suffix;
+  }};
+  for (const {file, canonical, text} of inspected) {
+    const rewritten = rewrite(text, canonical, sources);
+    if (rewritten !== text) fs.writeFileSync(file, rewritten.replace(/\r\n/g, '\n'), 'utf8');
+  }
+  for (const file of shared.keys()) fs.unlinkSync(path.join(output, file));
 }
 
 function injectAssets(text, documentPath, assetsMode) {
@@ -124,6 +255,64 @@ function normalizeEncodedAt() {
   for (const directory of ['demos', 'previews']) visit(path.join(output, directory));
 }
 
+function runtimeSourceFiles() {
+  const arc = 'demos/materials/arc-ui/';
+  const catalog = JSON.parse(fs.readFileSync(path.join(root, arc, 'demo/catalog.json'), 'utf8'));
+  const files = new Set([
+    ...['index', 'accent-tiers', 'emphasis'].map(name => `demos/cases/atlas-sister-sites/source/${name}.html`),
+    'demos/cases/clawd-on-desk/source/website/styles/responsive.css',
+    ...['eye-track', 'dizzy', 'pixel-flower', 'flower-layer', 'typewriter', 'scene', 'stage-geometry', 'arc-pointer', 'drag', 'terminal', 'visibility-guard']
+      .map(name => `demos/cases/clawd-on-desk/source/website/scripts/${name}.js`),
+    'demos/cases/uiarc-platform/source/content.json',
+    'demos/cases/uiarc-platform/source/foundation.css',
+    arc + 'source/upstream/README.md',
+    arc + 'source/upstream/registry/foundation.css',
+    ...catalog.items.flatMap(item => item.files.map(file => arc + 'source/upstream/' + file)),
+  ]);
+  const vigil = 'demos/materials/0010-vigil/source/upstream/';
+  for (const relative of ['assets/favicon.png', 'assets/favicon.svg', 'assets/apple-touch-icon.png', 'assets/style.css', 'space/piece.js', 'space/clusters.json']) files.add(vigil + relative);
+  for (const [directory, extension] of [['assets/fonts/', '.woff2'], ['vigil/families/', '.webp'], ['space/clusters/', '.json']]) {
+    const prefix = vigil + directory;
+    for (const name of fs.readdirSync(path.join(root, prefix))) if (name.endsWith(extension)) files.add(prefix + name);
+  }
+  const paths = new Set(files);
+  for (const file of files) {
+    for (let directory = path.posix.dirname(file); demoSourcePath.test(directory); directory = path.posix.dirname(directory)) paths.add(directory);
+  }
+  return paths;
+}
+
+const directMediaScripts = new Map([
+  ['site/runtime/asset-runtime.js', text => text.replace(
+    'baseMirror && absolute.startsWith(baseMirror)) ?',
+    `baseMirror && absolute.startsWith(baseMirror) && !${demoSourcePath}.test(key)) ?`)],
+  ['demos/cases/animejs-site/assets/sponsors/github-sponsors', (text, _, sources) => rewriteHTML(text, 'demos/cases/animejs-site/index.html', sources)],
+  ['demos/cases/animejs-site/js/modules-scene.js', text => text.replace(
+    'gltfLoader.load(url,', 'gltfLoader.load(globalThis.AtlasAssets?.resolve(url) ?? url,')],
+  ['demos/materials/ascii-rest/demo/kit/image-photo.js', (text, canonical, sources) => text.replace(
+    '"./assets/moon.png"', JSON.stringify(rewriteAssetURL('./assets/moon.png', canonical, sources)))],
+  ['demos/materials/taste-skill/assets/objects/photo-kit/photo.js', text => text.replace(
+    'img.src = src;', 'img.src = globalThis.AtlasAssets?.resolve(src) ?? src;')],
+  ['demos/materials/taste-skill/assets/objects/_print-core/print3d.js', text => text.replace(
+    'img.src = src;', "img.crossOrigin = 'anonymous';\n    img.src = globalThis.AtlasAssets?.resolve(src) ?? src;")],
+]);
+
+function compactJSON(target, canonical, commit) {
+  let data;
+  try { data = JSON.parse(fs.readFileSync(target, 'utf8')); }
+  catch (error) { if (error instanceof SyntaxError) return; throw error; }
+  if (/^agent\/patterns\/(?!index\.json$)[^/]+\.json$/.test(canonical)) {
+    const cases = data.sourceCases.map(({id}) => `demos/cases/${id}/`);
+    const sourceFiles = new Set(data.pattern.sourceFiles);
+    data.files = data.files.filter(({path, role}) =>
+      !cases.some(prefix => path.startsWith(prefix)) || sourceFiles.has(path) || ['source', 'context', 'license'].includes(role));
+  }
+  if (commit && canonical === 'agent/catalog.json') data.source = catalogSource(commit);
+  fs.writeFileSync(target, JSON.stringify(data), 'utf8');
+}
+
+const catalogSource = commit => ({repository:'MIBXR/web-atlas-next', commit, baseUrl:`https://raw.githubusercontent.com/MIBXR/web-atlas-next/${commit}/`});
+
 export function prepareStatic(assetsMode = 'local', commit) {
   assertRepositoryLineEndings(root);
   if (!['local', 'github'].includes(assetsMode)) throw new Error('Asset mode must be local or github.');
@@ -137,7 +326,14 @@ export function prepareStatic(assetsMode = 'local', commit) {
     }
   }
   const snapshotPaths = loadMaterials({root}).filter(material => material.snapshotPath).map(material => material.snapshotPath);
-  for (const relative of contentPaths) fs.cpSync(path.join(root, relative), path.join(output, relative), {recursive:true});
+  const runtimeSources = assetsMode === 'github' ? runtimeSourceFiles() : null;
+  for (const relative of contentPaths) {
+    const filter = runtimeSources && relative === 'demos' ? filename => {
+      const canonical = repositoryPath(root, filename);
+      return !demoSourcePath.test(canonical) || runtimeSources.has(canonical);
+    } : undefined;
+    fs.cpSync(path.join(root, relative), path.join(output, relative), {recursive:true, filter});
+  }
   normalizeEncodedAt();
   const omitted = Object.entries(sources.assets);
   let omittedBytes = 0;
@@ -145,14 +341,27 @@ export function prepareStatic(assetsMode = 'local', commit) {
     fs.unlinkSync(path.join(output, relative));
     omittedBytes += asset.bytes;
   }
-  if (assetsMode === 'github') fs.writeFileSync(path.join(output, 'data/asset-sources.js'), serializeAssetSources(sources), 'utf8');
+  if (assetsMode === 'github') {
+    fs.writeFileSync(path.join(output, 'data/asset-sources.js'), serializeAssetSources(sources), 'utf8');
+    shareVendorFiles();
+  }
   let rewrittenDocuments = 0;
   function finalize(directory) {
     for (const item of fs.readdirSync(directory, {withFileTypes:true})) {
       const target = path.join(directory, item.name);
       if (item.isDirectory()) finalize(target);
       else if (item.isFile()) {
-        const canonical = path.relative(output, target).split(path.sep).join('/');
+        const canonical = repositoryPath(output, target);
+        if (assetsMode === 'github' && item.name.endsWith('.json')) {
+          compactJSON(target, canonical, commit);
+          continue;
+        }
+        const rewriteScript = assetsMode === 'github' && directMediaScripts.get(canonical);
+        if (rewriteScript) {
+          const original = fs.readFileSync(target, 'utf8');
+          const text = rewriteScript(original, canonical, sources);
+          if (text !== original) fs.writeFileSync(target, text.replace(/\r\n/g, '\n'), 'utf8');
+        }
         if (snapshotPaths.some(prefix => canonical.startsWith(prefix)) && !/\.(?:html|css)$/.test(item.name)) continue;
         if (item.name.endsWith('.html') || item.name.endsWith('.css')) {
           const original = fs.readFileSync(target, 'utf8');
@@ -168,10 +377,10 @@ export function prepareStatic(assetsMode = 'local', commit) {
     }
   }
   finalize(output);
-  if (commit) {
+  if (commit && assetsMode === 'local') {
     const catalogPath = path.join(output, 'agent/catalog.json');
     const catalog = JSON.parse(fs.readFileSync(catalogPath, 'utf8'));
-    catalog.source = {repository:'MIBXR/web-atlas-next', commit, baseUrl:`https://raw.githubusercontent.com/MIBXR/web-atlas-next/${commit}/`};
+    catalog.source = catalogSource(commit);
     fs.writeFileSync(catalogPath, JSON.stringify(catalog, null, 2) + '\n', 'utf8');
   }
   function size(directory) {

@@ -12,6 +12,7 @@ import { ChevronLeft, ChevronRight, Columns2, Crosshair, ExternalLink, RotateCcw
 import { StageToolbar } from "@/ui/StageToolbar";
 import { href, navigate, useRoute, withParams } from "@/core/router";
 import { openText, TEXT_FILE } from "@/core/open-text";
+import { publishedSourceRepositoryUrl } from "@/core/markdown";
 import type { Entry } from "@/core/types";
 import { awaitMediaFirstFrame, retryVideo as reloadVideo, watchMediaBuffering } from "@/runtime/embed-loading.js";
 import { Bullets, CodeLine, DocLinks, EntryLinks, has, SourceList, useEvidenceLabel, KV, Palette, ParamTable, PromptBlock, Prose, RelatedEntries, Section, Sources } from "@/ui/blocks";
@@ -314,9 +315,11 @@ function FileList({ files }: { files?: string[] }) {
     <ul className="file-list">
       {files!.map(f => {
         const p = f.replace(/\\/g, "/");
-        const target = p.endsWith(".md") ? href("/docs", { path: p }) : p.startsWith("entries/") ? href("/" + p.replace(/^entries\//, "").replace(/\.json$/, "")) : p;
-        const external = !p.endsWith(".md") && !p.startsWith("entries/");
-        return <li key={f}><a href={target} target={external ? "_blank" : undefined} rel={external ? "noopener" : undefined} className="mono" onClick={external && TEXT_FILE.test(p) ? openText : undefined}>{p}</a></li>;
+        const markdown = p.endsWith(".md");
+        const sourceUrl = markdown ? undefined : publishedSourceRepositoryUrl(p);
+        const target = markdown ? href("/docs", { path: p }) : p.startsWith("entries/") ? href("/" + p.replace(/^entries\//, "").replace(/\.json$/, "")) : sourceUrl ?? p;
+        const external = !markdown && !p.startsWith("entries/");
+        return <li key={f}><a href={target} target={external ? "_blank" : undefined} rel={external ? "noopener" : undefined} className="mono" onClick={external && !sourceUrl && TEXT_FILE.test(p) ? openText : undefined}>{p}</a></li>;
       })}
     </ul>
   );
