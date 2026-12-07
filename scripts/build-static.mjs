@@ -263,12 +263,6 @@ function runtimeSourceFiles() {
     arc + 'source/upstream/registry/foundation.css',
     ...catalog.items.flatMap(item => item.files.map(file => arc + 'source/upstream/' + file)),
   ]);
-  const vigil = 'demos/materials/0010-vigil/source/upstream/';
-  for (const relative of ['assets/favicon.png', 'assets/favicon.svg', 'assets/apple-touch-icon.png', 'assets/style.css', 'space/piece.js', 'space/clusters.json']) files.add(vigil + relative);
-  for (const [directory, extension] of [['assets/fonts/', '.woff2'], ['vigil/families/', '.webp'], ['space/clusters/', '.json']]) {
-    const prefix = vigil + directory;
-    for (const name of fs.readdirSync(path.join(root, prefix))) if (name.endsWith(extension)) files.add(prefix + name);
-  }
   const paths = new Set(files);
   for (const file of files) {
     for (let directory = path.posix.dirname(file); demoSourcePath.test(directory); directory = path.posix.dirname(directory)) paths.add(directory);

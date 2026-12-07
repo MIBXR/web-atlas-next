@@ -48,7 +48,7 @@
 
 ## 在 Space 中从星系找到原画
 
-从展厅点击「进入 Space 空间」，或在素材详情的样例菜单选择「Space 空间」。石冢星团是起点。拖动可以绕注视点旋转，滚动或双指捏合可缩放。点星图上的星系或右侧列表中的种子，镜头会飞近，面板会打开同一种子的点彩画。列表支持按种子、色板和折带名筛选，例如输入 `Black sand`。[打开 Space](../../demos/materials/0010-vigil/space/index.html)
+从展厅点击「进入 Space 空间」，或在素材详情的样例菜单选择「Space 空间」。石冢星团是起点。拖动可以绕注视点旋转，滚动或双指捏合可缩放。点星图上的星系或右侧列表中的种子，镜头会飞近，面板会打开同一种子的点彩画。列表支持按种子、色板和折带名筛选，例如输入 `Black sand`。[打开 Space](../../demos/materials/0010-vigil/demo/space/index.html)
 
 一枚种子同时决定两个视图。星图从二维生成器读取每层色墨、砂砾的间距和折带的边缘，把这些形态卷成围绕中心的砾石带。画中的球体成为行星，黑洞或日食取代恒星中心。原画与星系可对照观察，例如 `gxvn7eqqm8` 的 Black sand 色板和 Strata 折带。
 
@@ -62,7 +62,7 @@
 | 「录制视频」 | 按当前件和观看设置录制 20 秒、目标宽度 1080 像素、目标 30 fps 的短片。用浏览器支持的 MediaRecorder 编码器写 MP4 或 WebM。 |
 | 「独立网页」 | 独立 HTML，携带种子与适用的家族位置；离线打开即可连续绘制，光照随观看者的时钟。 |
 
-迁移展厅时，从 [入口 HTML](../../demos/materials/0010-vigil/index.html) 取排版、特征芯片与色板。[展厅脚本](../../demos/materials/0010-vigil/demo/exhibit.js) 负责种子、小时、家族与视口，[导出脚本](../../demos/materials/0010-vigil/demo/save.js) 负责视频和独立 HTML。展厅、Space 及导出功能共享 [piece.js](../../demos/materials/0010-vigil/source/upstream/space/piece.js)，其中的 `window.PIECE_HTML` 就是独立生成器的完整 HTML。源码中 `makeScene` 决定构图，`hourTint` 控制光照，`wideOf` 生成家族场，`dropStone` 接收点按。已取得的源码和字体许可见[来源与取材](../../demos/materials/0010-vigil/source/README.md)。
+迁移展厅时，从 [入口 HTML](../../demos/materials/0010-vigil/index.html) 取排版、特征芯片与色板。[展厅脚本](../../demos/materials/0010-vigil/demo/exhibit.js) 负责种子、小时、家族与视口，[导出脚本](../../demos/materials/0010-vigil/demo/save.js) 负责视频和独立 HTML。展厅、Space 及导出功能共享 [piece.js](../../demos/materials/0010-vigil/demo/space/data/piece.js)，其中的 `window.PIECE_HTML` 就是独立生成器的完整 HTML。源码中 `makeScene` 决定构图，`hourTint` 控制光照，`wideOf` 生成家族场，`dropStone` 接收点按。已取得的源码和字体许可见[来源与取材](../../demos/materials/0010-vigil/source/README.md)。
 
 ## 与早期 X 预览对照
 

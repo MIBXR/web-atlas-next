@@ -106,7 +106,7 @@ Web Atlas 最具工程特色的部分是工作台宿主与内嵌 `<iframe>` 之�
 
 - **定位**：用于包含多个内部样例的素材详情页（目前已覆盖 15 个核心多样例素材），让外层下拉框、上下翻页、父地址栏 `?demo=`、右侧参数表、重播与新标签页与 Demo 内部导航保持实时双向同步。
 - **关键机制**（[`site/runtime/embed-demo.js`](../site/runtime/embed-demo.js) + [`site/src/material-demo.ts`](../site/src/material-demo.ts)）：
-  - **文档身份锁**：每份 HTML 文档启动时生成唯一 `documentId`（UUID），跨页跳转（如 `0010-vigil` 切换到 `space/index.html`）自动换新锁并重握手。
+  - **文档身份锁**：每份 HTML 文档启动时生成唯一 `documentId`（UUID），跨页跳转（如 `0010-vigil` 切换到 `demo/space/index.html`）自动换新锁并重握手。
   - **同文档零重载热切与两段确认**：外层切样例时先发 `demo-select`（400ms 存活超时）；若 Demo 需异步加载模块，立即回 `demo-ack (accepted)` 将超时延至 8000ms，渲染完成后再回 `done`；快速连续点击由 `AbortController` 自动取消旧请求（Latest-Wins）；超时或 `rejected` 时无缝退回冷加载 `iframe.src`。
   - **极简 URL 与历史栈保护**：父地址栏只记录已收录的 `?demo=<id>`，内嵌态页内与外层切换统一使用 `history.replaceState`（跨 HTML 链接用 `location.replace`），保证用户点击一次浏览器后退即可返回列表页；Demo 导航到未收录子页时主动上报 `id: null`，外层清空 `?demo=` 并显示“页内视图”提示，重播与新标签页仍保留完整 `href`（含如 `?lang=tr` 等内部附加状态）。
   - **零侵入兜底**：未改动的第三方只读快照（如 `taste-skill`）由宿主通过同源事件被动探测 `contentDocument.URL` 实现同步。

@@ -567,7 +567,7 @@ function makeFars(n, from) {
 
 const FIG_CAP = 8;
 let counts = {}, selectedFigure = null;
-const sourceDir = '../source/upstream/space/';
+const sourceDir = './data/';
 const readJSON = path => fetch(sourceDir + path).then(response => response.json());
 const figuresOf = async n => counts[n] ? (await readJSON(`clusters/${n}.json`)).figs : [];
 const sysOf = codes => codes.map(c => C.sys.find(s => s.code === c)).filter(Boolean);
