@@ -5,7 +5,23 @@ const stage = $('#scene');
 const preview = $('#scene-preview');
 const status = $('#render-status');
 const errorNotice = $('#scene-error');
-const demo = new URLSearchParams(location.search).get('demo') === 'plane' ? 'plane' : 'lamp';
+const resolveDemoId = value => (value === 'plane' ? 'plane' : value === 'lamp' ? 'lamp' : null);
+let demo = resolveDemoId(new URLSearchParams(location.search).get('demo')) ?? 'lamp';
+let applyDemoMode = () => {};
+const embedDemoApi = window.AtlasEmbedDemo;
+embedDemoApi?.connect({
+  param: 'demo',
+  read: () => ({ id: demo, href: embedDemoApi.buildUrl(demo, undefined, { param: 'demo' }), title: document.title }),
+  select(target) {
+    const next = resolveDemoId(target?.query?.demo ?? target?.id);
+    if (!next) return false;
+    if (next !== demo) {
+      demo = next;
+      applyDemoMode(next);
+    }
+    return true;
+  },
+});
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 const COLOR_PRESETS = ['#ffb36b', '#ffd9a3', '#8fdcff', '#c79cff', '#ff5f7f'];
 const INITIAL_LIGHT = {enabled:true, angle:34, brightness:1450, color:COLOR_PRESETS[0]};
@@ -669,8 +685,19 @@ async function initialize() {
       alignInteractions();
       canvas.requestPaint();
     }
+    const lampMeshes = [ceilingCap, cable, shade, rim, underside, connector, bulb, glow];
+    applyDemoMode = mode => {
+      const isLamp = mode === 'lamp';
+      for (const mesh of lampMeshes) mesh.visible = isLamp;
+      resetMotion();
+      pageMesh.rotation.set(0, 0, 0);
+      backing.rotation.copy(pageMesh.rotation);
+      alignInteractions();
+      canvas.requestPaint?.();
+      wake();
+    };
     if (demo === 'plane') {
-      for (const mesh of [ceilingCap, cable, shade, rim, underside, connector, bulb, glow]) mesh.visible = false;
+      for (const mesh of lampMeshes) mesh.visible = false;
     }
     document.addEventListener('visibilitychange', onVisibility);
     reducedMotion.addEventListener('change', onMotion);
@@ -714,6 +741,7 @@ async function initialize() {
       document.removeEventListener('visibilitychange', onVisibility);
       reducedMotion.removeEventListener('change', onMotion);
       interactions.disconnect();
+      applyDemoMode = () => {};
       wakeRef.current = resetMotionRef.current = null;
       pageTexture.dispose();
       scene.traverse(object => {object.geometry?.dispose(); object.material?.dispose();});
