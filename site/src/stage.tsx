@@ -1,4 +1,4 @@
-// Web Demo 舞台：显示比例、重播、新标签页、原站对照，以及巧思在来源案例中的定位（CONTENT.md 6.1）。
+// Web Demo 舞台：显示比例、重播、新标签页、原站对照，以及巧思在来源案例中的定位。
 import { useCallback, useEffect, useEffectEvent, useLayoutEffect, useRef, useState } from "react";
 import type { CSSProperties, RefObject } from "react";
 import { Button } from "@/registry/components/button/button";

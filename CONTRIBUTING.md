@@ -79,18 +79,21 @@
 
 ### 条目本体
 
-案例目录保存作品运行文件、素材、`source/`、复刻作品的 `fidelity.md` 及许可索引 `LICENSES.md`。`source/` 收集制作脚本、输入数据、上游源码与使用说明。
+案例与可运行素材采用**四层目录隔离契约**：运行入口与资产层（`index.html`、`assets/`、`demo/`）、固定版本运行库层（`vendor/<库>@<版本>/`）、随运行体留存的字体与许可层（`fonts/`、`licenses/`、`LICENSES.md`），以及**零运行依赖的制作溯源层（`source/`）**。任何运行态 HTML、CSS、JS、数据 JSON 及条目入口均不得引用 `source/` 或纯快照归档目录；第三方许可原文必须存放在运行体内的 `fonts/`、`vendor/<库>@<版本>/` 或 `licenses/`，禁止仅存放在 `source/` 内；非快照运行目录内不放 `.map`、子目录 `.gitignore`／`.gitattributes`、`node_modules/` 或 `out/`。
+
+案例目录保存作品运行文件、素材、`source/`、复刻作品的 `fidelity.md` 及许可索引 `LICENSES.md`。`source/` 收集制作脚本、输入数据、上游源码与使用说明，在线发布时不打入 `dist/`。
 
 | 路径（相对 `demos/cases/<id>/`） | 内容 |
 | --- | --- |
 | `index.html` | 作品入口，加载本案例的代码与样式 |
-| `assets/` | 图像等画面素材 |
-| `fonts/` | 字体 |
-| `vendor/<库>/` | 第三方运行库 |
-| `source/` | 制作脚本、输入数据、上游源码与使用说明 |
+| `assets/` | 图像、音视频等运行素材 |
+| `fonts/` | 字体及随附许可原文 |
+| `vendor/<库>@<版本>/` | 固定版本第三方运行库及各自许可原文 |
+| `licenses/` | 除字体／库之外的第三方许可与署名原文（如有） |
+| `source/` | 制作脚本、输入数据、上游源码与使用说明（零运行依赖，不随线上 `dist/` 分发） |
 | `fidelity.md` | 复刻作品的对照结果 |
 | `assets-manifest.json` | 逐文件素材来源与用途 |
-| `LICENSES.md` | 许可索引 |
+| `LICENSES.md` | 许可索引（指向运行体内的许可原文） |
 
 巧思采用来源引用结构，通过 `sources` 与 `sourceFiles` 取得来源案例的机制、素材和运行依赖。
 
@@ -102,19 +105,22 @@
 | `demos/cases/<来源 id>/` | 被引用的作品代码、素材、上游源码与许可 |
 | `docs/patterns/<id>.md` | 有单条研究时保存机制说明 |
 
+素材按形态分为三类：**可运行素材**（有 `demo`、无 `snapshotPath`）、**混合快照素材**（同时有 `demo` 与 `snapshotPath`，如 `taste-skill`，线上仅发布 `assets/`、`library/type.json` 与 `LICENSES.md` 等运行文件）与**纯快照素材**（仅有 `snapshotPath`、无 `demo`，用于 Agent Skill 与文字参考资料，作者画廊图片统一抽取至 `previews/materials/<id>/`，整个快照目录不进入线上 `dist/`，在线阅读路由至固定提交的 GitHub）。
+
 可运行素材按下表组织，目录按实际内容建立。使用说明统一放在 `docs/materials/<id>.md`。
 
 | 路径（相对 `demos/materials/<id>/`） | 内容 |
 | --- | --- |
 | `index.html` | 样例入口，可通过 `?demo=` 等参数切换 |
-| `demo/` | 样例代码与样式：`demo.js`、`demo.css`、各样例子目录及其素材 |
-| `vendor/<库>@<版本>/` | 固定版本运行库 |
-| `fonts/` | 字体 |
-| `source/` | 重建入口、依赖锁、source map、上游源码与 provenance 等制作资料 |
+| `demo/` | 样例代码、样式、各样例子目录及其运行数据与素材 |
+| `vendor/<库>@<版本>/` | 固定版本运行库及许可原文 |
+| `fonts/` | 字体及许可原文 |
+| `licenses/` | 其余许可原文（如有） |
+| `source/` | 重建入口、依赖锁、source map、上游源码与 provenance 等制作资料（零运行依赖，不随线上 `dist/` 分发） |
 | `fidelity.md` | 复刻型素材的对照结果（如有） |
-| `LICENSES.md` | 许可索引 |
+| `LICENSES.md` | 许可索引（指向运行体内的许可原文） |
 
-文字素材按固定提交保存上游原文，入口字段见“素材”。
+文字与技能类纯快照素材按固定提交保存上游原文与许可，入口字段见“素材”。
 
 ### 文档分工与唯一位置
 
@@ -329,7 +335,18 @@ npm run check
 
 `npm run build` 生成 `data/` 下的案例、巧思、素材、文档目录和标签 JSON，三类 `prompts/`、`agent/` 资料包及分类索引、`agent/catalog.json`、`docs/cases/README.md` 和根目录 README 计数块；首次构建还会创建本地空素材映射 `data/asset-sources.js`。取材接口见 [Agent 工作流](docs/agent.md)。
 
-`npm run check` 检查 LF 换行、已跟踪的忽略类型文件、案例与巧思引用、三库 `order` 的整数与唯一性、案例的 Demo／研究／预览路径、案例子页／素材 Demo／站点公共文件／模板中的本地资源引用及单文件大小。检查本地资源时按素材快照和 `source/` 的既有规则确定范围。单个文件超过 50 MiB 时报错；原文件确实超过且不能改动的，经仓库所有者同意后把路径和原因写进 `scripts/check.mjs` 的 `oversizeAllowed`，此后只列提示。
+`npm run check` 执行基础校验（LF 换行、已跟踪的忽略类型文件、单文件 50 MiB 上限）与 8 项零例外静态防回归门禁：
+
+1. `no-runtime-source-ref`：非 `source/` 与非纯快照运行文件及条目入口字段不得引用 `demos/*/*/source/` 或纯快照归档目录；
+2. `no-license-only-in-source`：所有 `LICENSES.md` 链接的许可原文不得仅落在 `source/` 目录内；
+3. `demo-tree-hygiene`：非快照运行目录禁止 `.map`、子目录 `.gitignore`／`.gitattributes`、`node_modules/`、`out/`，且 `vendor/*` 严格遵循 `<pkg>@<ver>`（或 `@scope/<pkg>@<ver>`）命名；
+4. `entry-and-orphan-parity`：三库 `order` 整数唯一性、案例／巧思双向引用、素材 `relatedEntries` 可达性以及 `entries/` 与 `demos/`、`previews/`、`docs/` 零孤立文件／目录对齐；
+5. `html-css-and-markdown-links`：所有非快照 HTML／CSS 局部静态引用与 `docs/`、`prompts/`、`fidelity.md`、`LICENSES.md` 相对链接存在且符合线上发布路由契约；
+6. `no-stale-generated-artifacts`：内存中比对 `data/`、`prompts/`、`agent/`、`docs/cases/README.md` 与 `README.md` 计数块，确保与真源同步；
+7. `no-monkey-patch-or-whitelist`：防止构建或运行脚本回潮硬编码白名单与源码热补丁；
+8. `repro-script-inputs`：校验 `fidelity.md` 与 `source/` 复现脚本显式声明的本地输入文件真实存在。
+
+另有一项发布态门禁 `dist-publish-contract` 内置于 `npm run build:site` 收尾阶段自动执行。单个文件超过 50 MiB 时报错；原文件确实超过且不能改动的，经仓库所有者同意后把路径和原因写进 `scripts/check.mjs` 的 `oversizeAllowed`，此后只列提示。
 
 查看结果时运行 `npm run dev`，打开终端显示的本地地址，在 `#/cases/<id>`、`#/patterns/<id>`、`#/materials/<id>` 查看新条目。
 
@@ -371,11 +388,13 @@ npm run check
 | `npm run build:local` | 生成数据、检查 TypeScript、构建站点，并把全部本地内容复制到 `dist/` |
 | `npm run build:site -- --commit <已推送提交的完整 SHA>` | 生成数据、检查 TypeScript、构建站点，并按指定提交生成 GitHub 素材映射与部署目录 |
 
-`dist/` 包含 Vite 生成的站点入口、打包后的 JS／CSS、`site/public/` 的兼容入口与图标，以及仓库的 `demos/`、`previews/`、`docs/`、`prompts/`、`entries/`、`data/`、`agent/`、`site/runtime/`、`site/icons/` 和 `asset-cache-worker.js`。
+本地模式（`build:local`）的 `dist/` 包含 Vite 生成的站点入口、打包后的 JS／CSS、`site/public/` 的兼容入口与图标，以及仓库的全部 `demos/`、`previews/`、`docs/`、`prompts/`、`entries/`、`data/`、`agent/`、`site/runtime/`、`site/icons/` 和 `asset-cache-worker.js`。
 
-GitHub 模式按工作区文件清单与大小生成 `dist/data/asset-sources.js`。映射范围为上述复制内容中至少 131072 字节（128 KiB）的媒体文件，扩展名为：图像 `.png/.jpg/.jpeg/.webp/.avif/.gif/.svg`；音视频 `.mp4/.webm/.mp3/.wav/.ogg/.m4a/.aac/.flac`；字体 `.woff/.woff2/.otf/.ttf`；三维及制作文件 `.glb/.gltf/.bin/.blend/.hdr/.ply`。映射中的文件由固定 GitHub 提交加载，其余文件随站点部署。在有未提交改动的工作树中预览 `build:site` 时，新增或修改的媒体随 `dist/` 交付。Antimomi 双态海报和 sleepy rabbit 的动态海报、版画横幅中，指定的首帧骨骼图集和需要直接加载或读取像素的人物贴图随站点部署。映射的键使用仓库内原路径，URL 形如 `https://raw.githubusercontent.com/MIBXR/web-atlas-next/<commit>/<path>`，路径各段按 URL 编码。
+线上发布模式（`build:site -- --commit <SHA>`）遵循最小发布面契约：`dist/` 不再复制已被 Vite 内联的 `data/*.json`（`dist/data/` 仅保留 `asset-sources.js`）与 `entries/`，并彻底剥离所有 `demos/*/*/source/` 目录、纯快照素材归档目录以及 `taste-skill` 除 `assets/`、`library/type.json`、`LICENSES.md` 之外的上游文件；在线文档阅读器（`site/core/markdown.ts`）与条目页面自动将这些归档路径及 `site/`／`scripts/` 仓库源码链接路由至固定提交的 GitHub 地址。
 
-发布副本的 HTML／CSS 引用指向映射地址，并接入 `site/runtime/asset-runtime.js`；素材加载与回退、浏览器缓存由共享运行时处理。构建会报告部署目录的实际体积，超过 200 MB 时发出警告并继续。部署索引的 `source.commit` 与 `source.baseUrl` 使用传入的完整提交；发布使用已通过 PR 合并并推送的源提交。
+GitHub 模式按工作区文件清单与大小生成 `dist/data/asset-sources.js`。映射范围为进入 `dist/` 内容中至少 32768 字节（32 KiB）的媒体文件，扩展名为：图像 `.png/.jpg/.jpeg/.webp/.avif/.gif/.svg`；音视频 `.mp4/.webm/.mp3/.wav/.ogg/.m4a/.aac/.flac`；字体 `.woff/.woff2/.otf/.ttf`；三维及制作文件 `.glb/.gltf/.bin/.blend/.hdr/.ply`。映射中的文件由固定 GitHub 提交加载，其余文件随站点部署。在有未提交改动的工作树中预览 `build:site` 时，新增或修改的媒体保留在 `dist/` 本地交付，避免指向尚未推送的远端 SHA。映射的键使用仓库内原路径，URL 形如 `https://raw.githubusercontent.com/MIBXR/web-atlas-next/<commit>/<path>`，路径各段按 URL 编码。
+
+发布副本的 HTML／CSS 引用指向映射地址，并统一接入 `site/runtime/asset-runtime.js`；该共享运行时同步拦截 `fetch`、`Image`、`HTMLMediaElement`、`FontFace` 与 `a[href]`，并对映射到 GitHub Raw 的图片自动补齐 `crossOrigin="anonymous"`，使 2D Canvas／WebGL 像素读取与双源回退、浏览器缓存无需任何条目白名单或源码热补丁即可工作。构建收尾自动执行 `dist-publish-contract` 硬断言（校验 0 `source/`、0 纯快照、无 `entries/` 或冗余 `data/*.json`、且 `dist/agent/catalog.json` 的 `source.commit` 与 `dist/data/asset-sources.js` 的 `commit` 严格一致），并报告部署目录实际体积（超过 200 MB 时发出警告）。发布使用已通过 PR 合并并推送的源提交。
 
 仓库内的 `data/asset-sources.js` 用于本地素材回退，可执行 `node scripts/build-asset-sources.mjs --commit <sha>` 生成，`<sha>` 为 40 位十六进制完整提交。发布构建独立生成部署目录中的映射。
 

@@ -19,7 +19,7 @@ Web Atlas 是一个**面向网页与网页应用的设计参考库**。它解决
 
 1. **单点内容真源（File-as-Database）**：所有条目元数据、可运行 Demo、研究笔记与许可原文直接作为普通文件存在 Git 仓库中，无数据库、无运行时后端服务。
 2. **双态体验自洽**：同一个 Demo 既可在工作台舞台内通过 `<iframe>` 协同运行，也可在新标签页或导出目录中脱离工作台独立运行，两种形态都完整、无报错。
-3. **离线完整与线上轻量兼得**：仓库本地保留全量原始媒体（约 3.1 GB），而面向公网部署的静态包可自动剥离大体积媒体至固定 Git Commit 的不可变镜像，兼顾部署体量与长期可复现性。
+3. **离线完整与线上轻量兼得**：仓库本地保留全量原始媒体（约 3.1 GB），而面向公网部署的静态包（约 116 MiB）自动剥离 `>= 32 KiB` 媒体与非运行态 `source/`／纯快照归档至固定 Git Commit 的不可变镜像，兼顾部署体量与长期可复现性。
 4. **低闪烁与低打扰交互**：视口切换、深浅色同步、多样例热切与加载过渡由统一运行时托管，避免首帧闪白、无谓的 `iframe` 重载与浏览器后退栈污染。
 5. **人机双通道消费**：同一份内容真源在构建期同时派生出面向人类的工作台数据与面向 AI Agent 的结构化索引、Prompt 文档和离线资料包。
 
@@ -35,8 +35,8 @@ Web Atlas 采用自底向上的**四层纯静态架构**，每一层的职责与
 
 | 层级 | 核心目录 | 职责概述 |
 | --- | --- | --- |
-| **Layer 1 · 内容真源层** | `entries/`、`demos/`、`docs/`、`previews/`、`site/labels.json` | 唯一的手工维护边界。案例、巧思、素材以同一 `id` 对齐，保留完整可运行源码、固定版本 `vendor/` 依赖、字体、媒体与 `LICENSES.md`。 |
-| **Layer 2 · 构建与发布层** | `scripts/build*.mjs`、`scripts/check.mjs` | 将真源派生为站点数据 `data/`、复用文档 `prompts/` 与结构化资料包 `agent/`；执行引用/换行/体积门禁校验；按本地或 GitHub 镜像模式打包 `dist/`。 |
+| **Layer 1 · 内容真源层** | `entries/`、`demos/`、`docs/`、`previews/`、`site/labels.json` | 唯一的手工维护边界。案例、巧思、素材以同一 `id` 对齐，遵循四层目录契约（运行入口与资产、固定版本 `vendor/<pkg>@<ver>/`、随运行体留存的 `fonts/` 与 `licenses/`/`LICENSES.md`、零运行依赖的 `source/`）及三类素材（可运行 / 混合快照 / 纯快照）边界。 |
+| **Layer 2 · 构建与发布层** | `scripts/build*.mjs`、`scripts/check.mjs` | 将真源派生为站点数据 `data/`、复用文档 `prompts/` 与结构化资料包 `agent/`；执行 9 项零例外结构与发布防回归门禁（8 项静态校验 + `build:site` 的 `dist-publish-contract` 断言）；按本地全量或 GitHub 镜像模式打包 `dist/`。 |
 | **Layer 3 · 工作台与运行时层** | `site/core/`、`site/ui/`、`site/src/`、`site/registry/`、`site/runtime/` | 基于 React 19 与 Arc UI 构建的浏览器 SPA，以及供内嵌/独立 Demo 共同复用的零依赖运行时脚本与 Service Worker 缓存。 |
 | **Layer 4 · 消费入口层** | 网页工作台、独立 Demo、`scripts/atlas.mjs` | 分别服务于浏览器交互式查改比对、单页独立体验，以及 CLI / Agent Skill 自动化检索与源码导出。 |
 
@@ -62,12 +62,13 @@ Web Atlas 采用自底向上的**四层纯静态架构**，每一层的职责与
    - `scripts/build.mjs` 读取 `entries/`、`docs/` 与 `site/labels.json`，统一产出 `data/{cases,patterns,materials,docs,labels}.json`、`prompts/`、`agent/catalog.json` 及单条目资料包 `agent/*/*.json`，并刷新 `docs/cases/README.md` 与 `README.md` 计数块。
    - 构建 `agent/materials/*.json` 时，`scripts/build-materials.mjs` 会自动扫描素材入口 HTML，把实际引用的 `site/runtime/embed-theme.js`、`site/runtime/embed-demo.js` 等运行时一并打入资料包，确保导出即可运行。
 2. **完整性门禁（`npm run check`）**：
-   - 校验三库 `order` 编号唯一性、案例与巧思双向关联一致性、全仓 LF 换行、所有 HTML/CSS 局部资源引用可达性以及单文件 50 MiB 上限。
+   - 在 LF 换行、忽略文件与 50 MiB 单文件上限之外，执行 8 项零例外静态门禁：`no-runtime-source-ref`、`no-license-only-in-source`、`demo-tree-hygiene`、`entry-and-orphan-parity`、`html-css-and-markdown-links`、`no-stale-generated-artifacts`、`no-monkey-patch-or-whitelist`、`repro-script-inputs`。
 3. **双模式静态打包（`scripts/build-static.mjs`）**：
    - **本地全量模式（`--assets=local`）**：将工作台打包产物与全部 `demos/`、`previews/` 等内容目录完整拷贝到 `dist/`，零外网依赖。
-   - **线上轻量模式（`--assets=github --commit <40位SHA>`）**：扫描内容目录中 `>= 128 KiB` 的媒体文件（图片、视频、音频、字体、3D 模型等），从 `dist/` 中剥离并在构建期把 HTML/CSS 引用改写为指向该不可变 Git Commit 的 `raw.githubusercontent.com` 地址，同时生成映射表 `data/asset-sources.js` 并在每个 HTML 头部注入 `site/runtime/asset-runtime.js`。
-4. **运行期双源回退与 Service Worker 缓存**：
-   - `site/runtime/asset-runtime.js` 默认按 `auto` 策略运行：优先读取同源本地文件，失败时自动切换至固定 Commit 的 GitHub Raw 镜像，并在媒体切源时尽量保留视频播放时间与状态；也支持通过 `?assets=local|github|auto` 显式指定来源。
+   - **线上轻量模式（`--assets=github --commit <40位SHA>`）**：剔除所有 `demos/*/*/source/`、纯快照素材目录、`taste-skill` 非运行上游文件以及已内联的 `data/*.json` 与 `entries/`（`dist/data/` 仅保留 `asset-sources.js`）；扫描保留目录中 `>= 32 KiB` 的媒体文件（排除工作区未提交改动），从 `dist/` 中剥离并改写 HTML/CSS 指向该不可变 Git Commit 的 `raw.githubusercontent.com` 地址，注入 `site/runtime/asset-runtime.js`，收尾执行第 9 项门禁 `dist-publish-contract` 硬断言。
+4. **运行期双源回退、远端文档路由与 Service Worker 缓存**：
+   - `site/runtime/asset-runtime.js` 同步拦截 `fetch`、`Image`、`HTMLMediaElement`、`FontFace` 与 `a[href]`，并对映射到 GitHub Raw 的图片自动补齐 `crossOrigin="anonymous"` 以保障 Canvas/WebGL 像素读取（无需条目白名单或源码热补丁）；默认按 `auto` 策略优先读本地并在失败时切至固定 Commit 镜像（保留视频播放进度），支持 `?assets=local|github|auto`。
+   - `site/core/markdown.ts` 在发布模式下将指向 `source/`、纯快照归档与 `site/`/`scripts/` 仓库源码的相对链接自动路由至固定 Commit 的 GitHub Raw/Blob/Tree 地址，文档页“原文”按钮直接链接对应远端地址。
    - 根目录 `asset-cache-worker.js` 由 `site/runtime/asset-cache.js` 注册，使用浏览器 Cache Storage 缓存固定 Commit 的远端媒体（上限 **256 MiB**，按存入顺序淘汰，且支持完整视频的字节区间 Range 拖动）；同一站点下嵌入预览与独立打开的页面共享此缓存，而 HTML / JS / CSS 始终走网络获取最新代码。
 
 ---
@@ -104,7 +105,7 @@ Web Atlas 最具工程特色的部分是工作台宿主与内嵌 `<iframe>` 之�
 
 ### 5.3 样例下拉框双向热切协议
 
-- **定位**：用于包含多个内部样例的素材详情页（目前已覆盖 15 个核心多样例素材），让外层下拉框、上下翻页、父地址栏 `?demo=`、右侧参数表、重播与新标签页与 Demo 内部导航保持实时双向同步。
+- **定位**：用于包含多个内部样例的素材详情页（目前已覆盖 17 个核心多样例素材；其余 3 个多页海报素材走独立子页结构，20 个可运行素材均统一纳入运行时契约），让外层下拉框、上下翻页、父地址栏 `?demo=`、右侧参数表、重播与新标签页与 Demo 内部导航保持实时双向同步。
 - **关键机制**（[`site/runtime/embed-demo.js`](../site/runtime/embed-demo.js) + [`site/src/material-demo.ts`](../site/src/material-demo.ts)）：
   - **文档身份锁**：每份 HTML 文档启动时生成唯一 `documentId`（UUID），跨页跳转（如 `0010-vigil` 切换到 `demo/space/index.html`）自动换新锁并重握手。
   - **同文档零重载热切与两段确认**：外层切样例时先发 `demo-select`（400ms 存活超时）；若 Demo 需异步加载模块，立即回 `demo-ack (accepted)` 将超时延至 8000ms，渲染完成后再回 `done`；快速连续点击由 `AbortController` 自动取消旧请求（Latest-Wins）；超时或 `rejected` 时无缝退回冷加载 `iframe.src`。
@@ -119,7 +120,7 @@ Web Atlas 最具工程特色的部分是工作台宿主与内嵌 `<iframe>` 之�
 | --- | --- | --- | --- |
 | **数据存储** | Git 仓库文件（JSON + 静态 Demo）+ 构建期生成派生 JSON | 后端 API + 数据库 / CMS | 零部署成本、天然版本化、便于 Agent 与人类离线直读和整体导出；代价是更新内容需执行一次 `npm run build`。 |
 | **前端路由** | 纯 Hash 路由（`#/...`）+ 兼容 HTML 入口 | Browser History API 路由 | 在任意静态托管路径（包括子目录或纯本地静态服务器）下刷新深链接都不会 404，无需服务端 rewrite 配置。 |
-| **大媒体分发** | 仓库存全量原件，线上构建按 `>= 128 KiB` 剥离到固定 Git Commit 镜像 + SW 缓存 | 全部打进站点包，或上传第三方对象存储/CDN | 避免静态部署包突破体积限制，同时锁死 40 位 SHA 保证内容不可变、零额外付费存储运维；缺点是公网首次访问大媒体需拉取 GitHub Raw。 |
+| **大媒体与归档分发** | 仓库存全量原件，线上构建剥离 `source/` 与纯快照并按 `>= 32 KiB` 将媒体映射至固定 Git Commit 镜像 + 统一 `asset-runtime.js` CORS 拦截 + SW 缓存 | 全部打进站点包，或维护逐条目白名单 / 第三方对象存储 | 线上 `dist/` 稳定控制在 ~116 MiB 内，锁死 40 位 SHA 保证内容不可变、零额外付费存储运维且零特例补丁；缺点是公网首次访问大媒体或远端文档需拉取 GitHub Raw。 |
 | **多样例同步** | 物理加载与逻辑样例解耦 + 显式 `v: 1` 双向协议 + 极简 `?demo=` + `replaceState` | 每次切换重写 `iframe.src`，或让子页直接操作 `window.parent` | 消除 WebGL / 大画廊切换时的重载闪烁，彻底解耦父子窗口，避免污染浏览器后退栈；未收录子页路径不写入父 URL，换取清晰简洁的链接语义。 |
 | **内嵌与独立双态** | 共享运行时按直接父 `iframe` 工牌自动区分 `hosted` 状态 | 维护两套入口 HTML，或假设页面总在 iframe 内运行 | 保证任意 Demo 点“新标签页”或被 `atlas.mjs export` 导出后依然自洽可用，不因缺少父窗口报错。 |
 
