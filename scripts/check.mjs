@@ -40,7 +40,6 @@ const byKind = {
   material: new Map(materials.map(item => [item.id, item])),
 };
 const pureSnapshots = pureSnapshotPrefixes(root);
-const allSnapshotPrefixes = materials.map(m => m.snapshotPath).filter(Boolean);
 const isLicenseHtml = rel => /(?:^|\/)(?:CC-BY[^/]*|LICENSE[^/]*)\.html$/i.test(rel);
 
 // --- Baseline Git hygiene (line endings, ignored tracked files, >50 MiB file-size guard) ---
@@ -103,7 +102,7 @@ trackGate('no-runtime-source-ref', () => {
       checkEntryRuntimePath(item._file, 'gallery[].replicaPage', g.replicaPage);
     }
   }
-  const refRegex = /(["'`(])([^"'`)\r\n]*?(?:(?:^|\/)source\/|demos\/materials\/[^"'`)\r\n/]+\/)[^"'`)\r\n]*)\1/g;
+  const refRegex = /(["'`])\s*((?:source\/|[^"'`\r\n]*?(?:\/source\/|demos\/materials\/[^"'`\r\n/]+\/))[^"'`\r\n]*)\1|\burl\(\s*((?:source\/|[^"')\r\n]*?(?:\/source\/|demos\/materials\/[^"')\r\n/]+\/))[^"')\r\n]*)\s*\)/gi;
   for (const abs of walkFiles(path.join(root, 'demos'))) {
     const rel = repoRel(abs);
     if (isSourceArchivePath(rel, pureSnapshots)) continue;
@@ -118,7 +117,7 @@ trackGate('no-runtime-source-ref', () => {
     }
     const dir = path.dirname(abs);
     for (const match of text.matchAll(refRegex)) {
-      const raw = match[2].trim();
+      const raw = (match[2] ?? match[3] ?? '').trim();
       if (!raw || /^(?:[a-z][a-z\d+.-]*:|\/\/|#)/i.test(raw) || raw.includes('${') || raw.includes('{{')) continue;
       const clean = raw.split(/[?#]/)[0];
       let decoded;
@@ -311,7 +310,8 @@ trackGate('html-css-and-markdown-links', () => {
   const resolveAsset = (dir, ref) => ref.startsWith('/') ? path.join(root, ref.slice(1)) : path.resolve(dir, ref);
 
   function checkCSS(label, css, dir) {
-    for (const match of css.matchAll(/url\(\s*["']?([^"')\s]+)["']?\s*\)/g)) {
+    const cleaned = css.replace(/\/\*[\s\S]*?\*\//g, '');
+    for (const match of cleaned.matchAll(/url\(\s*["']?([^"')\s]+)["']?\s*\)/g)) {
       let ref;
       try { ref = decodeURIComponent(match[1]); } catch { ref = match[1]; }
       if (!local(ref)) continue;
@@ -319,14 +319,14 @@ trackGate('html-css-and-markdown-links', () => {
       if (clean && !fs.existsSync(resolveAsset(dir, clean))) fail('html-css-and-markdown-links', `${label}: missing stylesheet asset ${ref}`);
     }
   }
-  function checkHTML(label, html, dir) {
+  function checkHTML(label, html, dir, {allowTemplatePlaceholders = false} = {}) {
     htmlFilesChecked++;
     const cleaned = html.replace(/<!--[\s\S]*?-->/g, '').replace(/<script\b[^>]*>[\s\S]*?<\/script\s*>/gi, m => (m.match(/^<script\b[^>]*>/i)?.[0] || '') + '</script>');
     for (const tag of cleaned.matchAll(/<(?:script|img|link|source|video|audio|iframe)\b[^>]*>/gi)) {
       for (const match of tag[0].matchAll(/\b(?:src|href|poster|data-src)=(["'])([^"']*)\1/gi)) {
         let ref;
         try { ref = decodeURIComponent(match[2]); } catch { ref = match[2]; }
-        if (!local(ref)) continue;
+        if (!local(ref) || (allowTemplatePlaceholders && /\[[^\]]+\]/.test(ref))) continue;
         const clean = ref.split(/[?#]/)[0];
         if (!clean) continue;
         const file = clean === '/app/main.tsx' ? path.join(root, 'site/app/main.tsx') : resolveAsset(dir, clean);
@@ -336,7 +336,7 @@ trackGate('html-css-and-markdown-links', () => {
       const srcset = tag[0].match(/\bsrcset=(["'])([^"']*)\1/i)?.[2];
       if (srcset && !srcset.startsWith('data:')) {
         for (const [, raw] of srcset.matchAll(/(?:^|,)\s*(\S*[^\s,])(?:\s+[^,]*)?(?=,|$)/g)) {
-          if (!local(raw)) continue;
+          if (!local(raw) || (allowTemplatePlaceholders && /\[[^\]]+\]/.test(raw))) continue;
           const clean = raw.split(/[?#]/)[0];
           if (clean && !fs.existsSync(resolveAsset(dir, clean))) fail('html-css-and-markdown-links', `${label}: missing srcset asset ${raw}`);
         }
@@ -347,16 +347,27 @@ trackGate('html-css-and-markdown-links', () => {
   }
   function visitHtml(directory, styles = false) {
     if (!fs.existsSync(directory)) return;
-    const relDir = repoRel(directory) + '/';
-    if (allSnapshotPrefixes.includes(relDir)) return;
+    const relDir = repoRel(directory);
+    if (isSourceArchivePath(relDir, pureSnapshots, {includeRuntimeParents: true})) return;
     for (const item of fs.readdirSync(directory, {withFileTypes: true})) {
       const file = path.join(directory, item.name);
+      const rel = repoRel(file);
+      if (isSourceArchivePath(rel, pureSnapshots, {includeRuntimeParents: item.isDirectory()})) continue;
       if (item.isDirectory()) {
-        if (item.name !== 'source') visitHtml(file, styles);
+        visitHtml(file, styles);
       } else {
-        const rel = repoRel(file);
-        if (item.name.endsWith('.html') && !isLicenseHtml(rel)) checkHTML(rel, fs.readFileSync(file, 'utf8'), directory);
-        else if (styles && item.name.endsWith('.css')) checkCSS(rel, fs.readFileSync(file, 'utf8'), directory);
+        if (item.name.endsWith('.html') && !isLicenseHtml(rel)) {
+          const html = fs.readFileSync(file, 'utf8');
+          if (rel === 'demos/materials/taste-skill/assets/starter.html') {
+            checkHTML(rel, html, path.join(root, 'demos/materials/taste-skill'), {allowTemplatePlaceholders: true});
+          } else if (/^demos\/materials\/taste-skill\/assets\/ui\/[^/]+\/fragment\.html$/.test(rel) && !/<(?:!doctype|html)\b/i.test(html)) {
+            checkHTML(rel, html, path.join(root, 'demos/materials/taste-skill'));
+          } else if (/^demos\/materials\/taste-skill\/assets\/components\/[^/]+\/component\.html$/.test(rel) && !/<(?:!doctype|html)\b/i.test(html)) {
+            checkHTML(rel, html, path.join(root, 'demos/materials/taste-skill/assets/components'));
+          } else {
+            checkHTML(rel, html, directory);
+          }
+        } else if (styles && item.name.endsWith('.css')) checkCSS(rel, fs.readFileSync(file, 'utf8'), directory);
       }
     }
   }
@@ -439,6 +450,10 @@ trackGate('no-stale-generated-artifacts', () => {
     if (!fs.readFileSync(target).equals(expectedBuf)) {
       fail('no-stale-generated-artifacts', `${relative}: stale Agent bundle (run npm run build)`);
     }
+  }
+  for (const abs of walkFiles(path.join(root, 'data'))) {
+    const rel = repoRel(abs);
+    if (!staticOutputs.has(rel) && rel !== 'data/asset-sources.js') fail('no-stale-generated-artifacts', `${rel}: stale extra file in data/ (run npm run build)`);
   }
   for (const abs of walkFiles(path.join(root, 'prompts'))) {
     const rel = repoRel(abs);
