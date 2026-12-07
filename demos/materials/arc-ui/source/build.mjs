@@ -22,7 +22,17 @@ const catalog=registry.items.filter(item=>['registry:ui','registry:block'].inclu
   return {id:item.name,title:item.title,titleZh,category,kind:item.type==='registry:block'?'block':'component',group:groups[item.name],url:item.docs.match(/https:\/\/[^\s]+/)[0],files:item.files.map(file=>file.path)};
 }).sort((a,b)=>a.category.order-b.category.order);
 await fs.writeFile(path.resolve(source,'../demo/catalog.json'),`${JSON.stringify({sections:navigation.sections,items:catalog},null,2)}\n`);
+const codeRoot = path.resolve(source, '../demo/code');
+await fs.rm(codeRoot, { recursive: true, force: true });
+for (const file of [...new Set(catalog.flatMap(item => item.files))].sort()) {
+  const destination = path.join(codeRoot, file);
+  await fs.mkdir(path.dirname(destination), { recursive: true });
+  const text = await fs.readFile(path.join(source, 'upstream', file), 'utf8');
+  await fs.writeFile(destination, text.replace(/\r\n/g, '\n'), 'utf8');
+}
 await fs.mkdir(path.join(vendor,'chunks'),{recursive:true});
+await fs.copyFile(path.join(source, 'upstream/registry/foundation.css'), path.join(vendor, 'foundation.css'));
+await fs.copyFile(path.join(source, 'upstream/LICENSE'), path.join(vendor, 'LICENSE'));
 for(const file of await fs.readdir(path.join(vendor,'chunks')))await fs.unlink(path.join(vendor,'chunks',file));
 await build({
   entryPoints: [path.join(source, 'main.tsx')],

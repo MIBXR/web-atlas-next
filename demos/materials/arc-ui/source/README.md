@@ -2,7 +2,7 @@
 
 `upstream/` 保留固定免费源码的原始结构与字节。`main.tsx` 组织导航与源码查看，`catalog-panel.tsx` 提供共用目录，`library-overlays.tsx` 提供抽屉与快捷搜索，`appearance.tsx` 管理完整主题转场和外观；`preview-stage.tsx` 提供尺寸形变与全屏，`frame.tsx` 为真实 390×844 手机视口隔离样例；`previews/` 按按钮、输入、内容、图表、文字与区块组合实际组件。`navigation.json` 保存官网小分类和本库中英名称；`build.mjs` 结合 registry 生成 `demo/catalog.json`，捆绑六类预览并收集运行许可；依赖由 `package.json` 和 `package-lock.json` 固定。
 
-在本目录运行 `npm ci`、`npm run build`，输出到 `../vendor/arc-ui@df3a600/`。查看时无需安装依赖。源码查看器沿用免费 CodeBlock 的词法规则，字体和配色对照官网代码区；行号不参与复制。
+在本目录运行 `npm ci`、`npm run build`，输出运行包、`foundation.css` 与 `LICENSE` 到 `../vendor/arc-ui@df3a600/`，并按目录导出展示代码到 `../demo/code/`。查看时无需安装依赖。源码查看器沿用免费 CodeBlock 的词法规则，字体和配色对照官网代码区；行号不参与复制。
 
 ## 示例媒体
 
