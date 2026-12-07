@@ -41,7 +41,7 @@ export function computeStaticBuildOutputs(root = defaultRoot) {
   });
   outputs.set('docs/cases/README.md', `# 案例与代码索引\n\n由 entries/cases/ 自动生成，共 ${entries.length} 项。真实网站案例按原始网址与采集日期固定归档。国家/地区按具体机构与创作来源收录。详细比较见 [国别案例比较](../country-comparison.md)。\n\n| 顺序 | 案例 | 分类 | 国家/地区 | 类型 | 采集日期 | 可查询资料 |\n| --- | --- | --- | --- | --- | --- | --- |\n${rows.join('\n')}\n`);
 
-  const labelsRaw = fs.readFileSync(path.join(root, 'site/labels.json'), 'utf8');
+  const labelsRaw = fs.readFileSync(path.join(root, 'entries/labels.json'), 'utf8');
   const labels = JSON.parse(labelsRaw);
   const exists = relative => outputs.has(relative) || fs.existsSync(path.join(root, relative));
   const agentExists = (kind, id) => fs.existsSync(path.join(root, `entries/${kind}/${id}.json`));

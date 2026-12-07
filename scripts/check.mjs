@@ -329,7 +329,7 @@ trackGate('html-css-and-markdown-links', () => {
         if (!local(ref)) continue;
         const clean = ref.split(/[?#]/)[0];
         if (!clean) continue;
-        const file = clean === '/src/main.tsx' ? path.join(root, 'site/src/main.tsx') : resolveAsset(dir, clean);
+        const file = clean === '/app/main.tsx' ? path.join(root, 'site/app/main.tsx') : resolveAsset(dir, clean);
         if (!fs.existsSync(file)) fail('html-css-and-markdown-links', `${label}: missing local asset ${ref}`);
         else if (/^<link\b/i.test(tag[0]) && file.endsWith('.css')) checkCSS(label, fs.readFileSync(file, 'utf8'), path.dirname(file));
       }
@@ -377,7 +377,7 @@ trackGate('html-css-and-markdown-links', () => {
   const isOnlineReachable = p => {
     if (/^(README|CONTRIBUTING|AGENTS)\.md$/.test(p)) return true;
     if (/^entries\/(?:cases|patterns|materials)\/[^/]+\.json$/.test(p)) return true;
-    if (/^(?:site\/(?:src|core|ui|lib|registry|vite)|scripts)(?:\/|$)/.test(p)) return true;
+    if (/^(?:site\/(?:app|core|ui|lib|tools|registry|vite)|scripts)(?:\/|$)|^entries\/labels\.json$/.test(p)) return true;
     if (isSourceArchivePath(p, pureSnapshots)) return true;
     if (/^(?:demos|previews|docs|prompts|agent|site\/runtime|site\/icons)\//.test(p) || p === 'asset-cache-worker.js') return true;
     return false;

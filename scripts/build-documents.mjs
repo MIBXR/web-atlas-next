@@ -40,7 +40,7 @@ function groupOf(relative, labels) {
   return best ? rules[best] : '其他';
 }
 
-export function documentCatalog(sourceRoot = root, labels = JSON.parse(fs.readFileSync(path.join(sourceRoot, 'site/labels.json'), 'utf8'))) {
+export function documentCatalog(sourceRoot = root, labels = JSON.parse(fs.readFileSync(path.join(sourceRoot, 'entries/labels.json'), 'utf8'))) {
   const files = [];
   walkMd(sourceRoot, 'docs', files);
   const docs = files.filter(file => file !== 'docs/review.md').map(file => ({

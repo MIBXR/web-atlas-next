@@ -2,9 +2,9 @@ import { Button } from "@/registry/components/button/button";
 import { useEffect, useRef, useState } from "react";
 import { Select } from "@/registry/components/select/select";
 import { CodeBlock } from "@/registry/components/code-block/code-block";
-import { config } from "@/core/lab/config";
-import { fontNames, labels, names, shapeNames, type Group, type SchemeId } from "@/core/lab/data";
-import { borrow, type Choice, type LabModel } from "@/core/lab/state";
+import { config } from "@/tools/lab/core/config";
+import { fontNames, labels, names, shapeNames, type Group, type SchemeId } from "@/tools/lab/core/data";
+import { borrow, type Choice, type LabModel } from "@/tools/lab/core/state";
 import { ElementControls } from "./ElementControls";
 import { Sample } from "./Sample";
 

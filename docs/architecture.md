@@ -35,9 +35,9 @@ Web Atlas 采用自底向上的**四层纯静态架构**，每一层的职责与
 
 | 层级 | 核心目录 | 职责概述 |
 | --- | --- | --- |
-| **Layer 1 · 内容真源层** | `entries/`、`demos/`、`docs/`、`previews/`、`site/labels.json` | 唯一的手工维护边界。案例、巧思、素材以同一 `id` 对齐，遵循四层目录契约（运行入口与资产、固定版本 `vendor/<pkg>@<ver>/`、随运行体留存的 `fonts/` 与 `licenses/`/`LICENSES.md`、零运行依赖的 `source/`）及三类素材（可运行 / 混合快照 / 纯快照）边界。 |
+| **Layer 1 · 内容真源层** | `entries/`（含 `labels.json`）、`demos/`、`docs/`、`previews/` | 唯一的手工维护边界。案例、巧思、素材以同一 `id` 对齐，遵循四层目录契约（运行入口与资产、固定版本 `vendor/<pkg>@<ver>/`、随运行体留存的 `fonts/` 与 `licenses/`/`LICENSES.md`、零运行依赖的 `source/`）及三类素材（可运行 / 混合快照 / 纯快照）边界。 |
 | **Layer 2 · 构建与发布层** | `scripts/build*.mjs`、`scripts/check.mjs` | 将真源派生为站点数据 `data/`、复用文档 `prompts/` 与结构化资料包 `agent/`；执行 9 项零例外结构与发布防回归门禁（8 项静态校验 + `build:site` 的 `dist-publish-contract` 断言）；按本地全量或 GitHub 镜像模式打包 `dist/`。 |
-| **Layer 3 · 工作台与运行时层** | `site/core/`、`site/ui/`、`site/src/`、`site/registry/`、`site/runtime/` | 基于 React 19 与 Arc UI 构建的浏览器 SPA，以及供内嵌/独立 Demo 共同复用的零依赖运行时脚本与 Service Worker 缓存。 |
+| **Layer 3 · 工作台与运行时层** | `site/app/`、`site/core/`、`site/ui/`、`site/tools/`、`site/registry/`、`site/runtime/` | 基于 React 19 与 Arc UI 构建的浏览器 SPA，以及供内嵌/独立 Demo 共同复用的零依赖运行时脚本与 Service Worker 缓存。 |
 | **Layer 4 · 消费入口层** | 网页工作台、独立 Demo、`scripts/atlas.mjs` | 分别服务于浏览器交互式查改比对、单页独立体验，以及 CLI / Agent Skill 自动化检索与源码导出。 |
 
 ---
@@ -59,7 +59,7 @@ Web Atlas 采用自底向上的**四层纯静态架构**，每一层的职责与
 ![Web Atlas 构建、双模式发布与媒体缓存管线](architecture/build-and-asset-pipeline.svg)
 
 1. **内容构建（`npm run build`）**：
-   - `scripts/build.mjs` 读取 `entries/`、`docs/` 与 `site/labels.json`，统一产出 `data/{cases,patterns,materials,docs,labels}.json`、`prompts/`、`agent/catalog.json` 及单条目资料包 `agent/*/*.json`，并刷新 `docs/cases/README.md` 与 `README.md` 计数块。
+   - `scripts/build.mjs` 读取 `entries/`（含 `entries/labels.json`）与 `docs/`，统一产出 `data/{cases,patterns,materials,docs,labels}.json`、`prompts/`、`agent/catalog.json` 及单条目资料包 `agent/*/*.json`，并刷新 `docs/cases/README.md` 与 `README.md` 计数块。
    - 构建 `agent/materials/*.json` 时，`scripts/build-materials.mjs` 会自动扫描素材入口 HTML，把实际引用的 `site/runtime/embed-theme.js`、`site/runtime/embed-demo.js` 等运行时一并打入资料包，确保导出即可运行。
 2. **完整性门禁（`npm run check`）**：
    - 在 LF 换行、忽略文件与 50 MiB 单文件上限之外，执行 8 项零例外静态门禁：`no-runtime-source-ref`、`no-license-only-in-source`、`demo-tree-hygiene`、`entry-and-orphan-parity`、`html-css-and-markdown-links`、`no-stale-generated-artifacts`、`no-monkey-patch-or-whitelist`、`repro-script-inputs`。
@@ -81,8 +81,8 @@ Web Atlas 采用自底向上的**四层纯静态架构**，每一层的职责与
 | --- | --- | --- |
 | **路由与状态** | `site/core/router.ts`、`store.ts`、`search.ts`、`scroll-guard.ts` | 纯 Hash 路由（`#/<kind>/<id>?...`），筛选条件、搜索词、比较列表与当前样例均编码在 URL 中，刷新与分享可还原；`public/*.html` 提供旧路径兼容跳转；收藏通过 `localStorage` 保存并支持 JSON 导入导出。 |
 | **界面与设计系统** | `site/registry/`、`site/ui/Shell.tsx`、`ListPage.tsx`、`DetailPage.tsx` | 复用 Arc UI 组件原件与统一 CSS Token；桌面端支持可收起侧栏与双栏详情，移动端自动切换为抽屉导航与上下排版。 |
-| **三类交互舞台** | `site/src/stage.tsx`、`details.tsx`、`material-demo.ts` | `CaseStage`、`PatternStage` 与 `MaterialStage` 共用 `DemoFrame`，提供**适应面板 / 桌面 1440px / 手机 390px** 三档视口模拟（先按目标 CSS 宽度排版，再等比缩放进舞台）、重播与新标签页打开；其中 `MaterialStage` 将物理 `iframe` 加载与逻辑当前样例解耦，实现多样例零重载热切。 |
-| **交互工具** | `site/ui/lab/`、`site/ui/workflow/`、`site/ui/ComparePage.tsx` | **设计实验室**支持实时调节配色角色、字体、留白、动效与巧思组合并导出 JSON/Prompt；**比较页**支持 2–3 个案例逐字段并排对照；**Agent 工作流**提供索引检索与资料包下载入口。 |
+| **三类交互舞台** | `site/app/stage.tsx`、`details.tsx`、`material-demo.ts` | `CaseStage`、`PatternStage` 与 `MaterialStage` 共用 `DemoFrame`，提供**适应面板 / 桌面 1440px / 手机 390px** 三档视口模拟（先按目标 CSS 宽度排版，再等比缩放进舞台）、重播与新标签页打开；其中 `MaterialStage` 将物理 `iframe` 加载与逻辑当前样例解耦，实现多样例零重载热切。 |
+| **交互工具** | `site/tools/lab/`、`site/tools/workflow/`、`site/ui/ComparePage.tsx` | **设计实验室**支持实时调节配色角色、字体、留白、动效与巧思组合并导出 JSON/Prompt；**比较页**支持 2–3 个案例逐字段并排对照；**Agent 工作流**提供索引检索与资料包下载入口。 |
 | **文档阅读器** | `site/ui/DocsPage.tsx`、`site/core/markdown.ts` | 实时拉取 `docs/` Markdown 并由 `marked` 渲染，自动生成双级章节目录（TOC）与滚动高亮，并将文档内的相对链接自动转换为站内文档、条目跳转或新标签打开。 |
 
 ---
@@ -106,7 +106,7 @@ Web Atlas 最具工程特色的部分是工作台宿主与内嵌 `<iframe>` 之�
 ### 5.3 样例下拉框双向热切协议
 
 - **定位**：用于包含多个内部样例的素材详情页（目前已覆盖 17 个核心多样例素材；其余 3 个多页海报素材走独立子页结构，20 个可运行素材均统一纳入运行时契约），让外层下拉框、上下翻页、父地址栏 `?demo=`、右侧参数表、重播与新标签页与 Demo 内部导航保持实时双向同步。
-- **关键机制**（[`site/runtime/embed-demo.js`](../site/runtime/embed-demo.js) + [`site/src/material-demo.ts`](../site/src/material-demo.ts)）：
+- **关键机制**（[`site/runtime/embed-demo.js`](../site/runtime/embed-demo.js) + [`site/app/material-demo.ts`](../site/app/material-demo.ts)）：
   - **文档身份锁**：每份 HTML 文档启动时生成唯一 `documentId`（UUID），跨页跳转（如 `0010-vigil` 切换到 `demo/space/index.html`）自动换新锁并重握手。
   - **同文档零重载热切与两段确认**：外层切样例时先发 `demo-select`（400ms 存活超时）；若 Demo 需异步加载模块，立即回 `demo-ack (accepted)` 将超时延至 8000ms，渲染完成后再回 `done`；快速连续点击由 `AbortController` 自动取消旧请求（Latest-Wins）；超时或 `rejected` 时无缝退回冷加载 `iframe.src`。
   - **极简 URL 与历史栈保护**：父地址栏只记录已收录的 `?demo=<id>`，内嵌态页内与外层切换统一使用 `history.replaceState`（跨 HTML 链接用 `location.replace`），保证用户点击一次浏览器后退即可返回列表页；Demo 导航到未收录子页时主动上报 `id: null`，外层清空 `?demo=` 并显示“页内视图”提示，重播与新标签页仍保留完整 `href`（含如 `?lang=tr` 等内部附加状态）。
@@ -130,17 +130,17 @@ Web Atlas 最具工程特色的部分是工作台宿主与内嵌 `<iframe>` 之�
 
 ```text
 web-atlas-next/
-├── entries/                 # [真源] cases / patterns / materials 结构化条目 JSON
+├── entries/                 # [真源] cases / patterns / materials 结构化条目 JSON 与 labels.json 字典
 ├── demos/                   # [真源] 可运行案例与素材本体、vendor 固定依赖与许可
 ├── docs/                    # [真源] 人类阅读文档（指南、本架构书、研究文档）
 ├── previews/                # [真源] 封面与画廊预览图
 ├── site/
+│   ├── app/                 # Web Atlas 专属入口与舞台（DemoFrame、material-demo 热切控制器）
 │   ├── core/                # Hash 路由、Markdown 渲染、搜索、收藏存储
-│   ├── ui/                  # 工作台壳层、列表/详情/比较/文档页、设计实验室与工作流
-│   ├── src/                 # Web Atlas 专属舞台（DemoFrame、material-demo 热切控制器）
+│   ├── ui/                  # 工作台壳层、列表/详情/比较/文档页
+│   ├── tools/               # 交互实验工具：设计实验室（lab/）与 Agent 工作流（workflow/）
 │   ├── registry/            # Arc UI 组件库原件与基础样式 Token
-│   ├── runtime/             # 共享运行时（embed-loading / embed-theme / embed-demo / asset-runtime）
-│   └── labels.json          # [真源] 分类标签与文档分组唯一字典
+│   └── runtime/             # 共享运行时（embed-loading / embed-theme / embed-demo / asset-runtime）
 ├── scripts/                 # build / check / build-static / atlas CLI / 制作模板
 ├── asset-cache-worker.js    # 固定 Commit 媒体 Service Worker 缓存（256 MiB）
 └── data/ · prompts/ · agent/ # [构建生成] 站点数据、复用 Prompt 与 Agent 资料包

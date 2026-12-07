@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import SegmentedControl from '@/registry/components/segmented-control/segmented-control';
 import { Slider } from '@/registry/components/slider/slider';
-import { highlightStatus, radiusStatus } from '@/core/lab/playground/data';
+import { highlightStatus, radiusStatus } from '@/tools/lab/core/playground/data';
 
 export function VisualPlayground({status}: {status: (text: string) => void}) {
   const [highlight,setHighlight]=useState('color'), [radius,setRadius]=useState(16);

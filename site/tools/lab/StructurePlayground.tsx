@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { Accordion } from '@/registry/components/accordion/accordion';
-import { questions, structureStatus } from '@/core/lab/playground/data';
+import { questions, structureStatus } from '@/tools/lab/core/playground/data';
 
 export function StructurePlayground({status}: {status: (text: string) => void}) {
   const root=useRef<HTMLDivElement>(null);

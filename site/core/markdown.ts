@@ -8,7 +8,7 @@ export interface TocItem { id: string; text: string; level: number }
 const BASE = "https://content.local/";
 const REPOSITORY = "MIBXR/web-atlas-next";
 const SOURCE_PATH = /^demos\/(?:cases|patterns|materials)\/[^/]+\/source(?:\/|$)/;
-const REPO_SOURCE_PATH = /^(?:site\/(?:src|core|ui|lib|registry|vite)|scripts)(?:\/|$)/;
+const REPO_SOURCE_PATH = /^(?:site\/(?:app|core|ui|lib|tools|registry|vite)|scripts)(?:\/|$)|^entries\/labels\.json$/;
 const TASTE_SKILL_ROOT = "demos/materials/taste-skill";
 const TASTE_SKILL_PREFIX = TASTE_SKILL_ROOT + "/";
 let pureSnapshotPrefixes: string[] = [];

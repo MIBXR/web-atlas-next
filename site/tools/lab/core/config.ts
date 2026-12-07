@@ -1,4 +1,4 @@
-import type { Entry } from "../types";
+import type { Entry } from "@/core/types";
 import type { Group, LabState } from "./data";
 import type { LabModel } from "./state";
 import { fontRules, graphicNames, layoutNames, shapeRules } from "./data";

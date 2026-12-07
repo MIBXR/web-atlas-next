@@ -1,4 +1,4 @@
-import type { Entry } from "../types";
+import type { Entry } from "@/core/types";
 import { schemes, names, labels, fontNames, graphicNames, layoutNames, shapeNames, type SchemeId, type Group, type LabState } from "./data";
 import { contrast, hex, resolvedPalette } from "./colors";
 

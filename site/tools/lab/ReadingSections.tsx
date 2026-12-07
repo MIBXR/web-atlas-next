@@ -1,5 +1,5 @@
-import { reading } from "@/core/lab/reading";
-import { Prose, Section, SourceList } from "../blocks";
+import { reading } from "@/tools/lab/core/reading";
+import { Prose, Section, SourceList } from "@/ui/blocks";
 
 export function ReadingSection({ id }: { id: 'framework' | 'pattern-lab' | 'elements' | 'principles' | 'workflow' | 'sources' }) {
   const content = reading[id];

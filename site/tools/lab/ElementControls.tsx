@@ -4,11 +4,11 @@ import { Combobox } from "@/registry/components/combobox/combobox";
 import { ColorPicker } from "@/registry/components/color-picker/color-picker";
 import { Slider } from "@/registry/components/slider/slider";
 import { Switch } from "@/registry/components/switch/switch";
-import { controls } from "@/core/lab/controls";
-import { bestText, contrast, luminance, resolvedPalette } from "@/core/lab/colors";
-import type { Choice, LabModel } from "@/core/lab/state";
-import { SourceList } from "../blocks";
-import { useAtlas } from "../context";
+import { controls } from "@/tools/lab/core/controls";
+import { bestText, contrast, luminance, resolvedPalette } from "@/tools/lab/core/colors";
+import type { Choice, LabModel } from "@/tools/lab/core/state";
+import { SourceList } from "@/ui/blocks";
+import { useAtlas } from "@/ui/context";
 
 export function ElementControls({ model, systemDark, embed, onChange, onReference }: {
   model: LabModel; systemDark: boolean; embed: boolean;

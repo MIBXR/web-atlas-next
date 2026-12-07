@@ -1,10 +1,10 @@
 import { useEffect, useState } from 'react';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/registry/components/tabs/tabs';
-import { initialStatus, examples, playgroundLabels, playgroundTypes, type PlaygroundType } from '@/core/lab/playground/data';
-import { reading } from '@/core/lab/reading';
+import { initialStatus, examples, playgroundLabels, playgroundTypes, type PlaygroundType } from '@/tools/lab/core/playground/data';
+import { reading } from '@/tools/lab/core/reading';
 import { href } from '@/core/router';
-import { Section, Prose } from '../blocks';
-import { useAtlas } from '../context';
+import { Section, Prose } from '@/ui/blocks';
+import { useAtlas } from '@/ui/context';
 import { VisualPlayground } from './VisualPlayground';
 import { MicroPlayground } from './MicroPlayground';
 import { PagePlayground } from './PagePlayground';

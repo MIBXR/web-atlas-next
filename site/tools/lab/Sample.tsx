@@ -1,8 +1,8 @@
 import { useLayoutEffect, useRef, useState, type CSSProperties } from "react";
 import { Textarea } from "@/registry/components/textarea/textarea";
-import { bestText, blend, contrast, luminance, resolvedPalette } from "@/core/lab/colors";
-import { fontRules, graphicNames, graphics, shapeRules } from "@/core/lab/data";
-import type { LabState } from "@/core/lab/data";
+import { bestText, blend, contrast, luminance, resolvedPalette } from "@/tools/lab/core/colors";
+import { fontRules, graphicNames, graphics, shapeRules } from "@/tools/lab/core/data";
+import type { LabState } from "@/tools/lab/core/data";
 import { allowScroll } from "@/core/scroll-guard";
 
 export function Sample({ state, systemDark, reducedMotion }: { state: LabState; systemDark: boolean; reducedMotion: boolean }) {

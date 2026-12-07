@@ -1,11 +1,11 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useRoute, navigate, withParams } from "@/core/router";
 import { allowScroll } from "@/core/scroll-guard";
-import { applyReference, change, setScheme, type Choice } from "@/core/lab/state";
-import { basePrompt, currentPrompt } from "@/core/lab/config";
-import type { SchemeId } from "@/core/lab/data";
-import { PromptBlock, Prose, Section, SectionNav } from "../blocks";
-import { useAtlas } from "../context";
+import { applyReference, change, setScheme, type Choice } from "@/tools/lab/core/state";
+import { basePrompt, currentPrompt } from "@/tools/lab/core/config";
+import type { SchemeId } from "@/tools/lab/core/data";
+import { PromptBlock, Prose, Section, SectionNav } from "@/ui/blocks";
+import { useAtlas } from "@/ui/context";
 import { CoordinationLab } from "./CoordinationLab";
 import { ReadingSection } from "./ReadingSections";
 import { PatternLab } from "./PatternLab";

@@ -2,8 +2,8 @@ import { Button } from "@/registry/components/button/button";
 import { useEffect, useRef, useState } from 'react';
 import { Slider } from '@/registry/components/slider/slider';
 import { ArrowLeft, ArrowRight } from 'lucide-react';
-import { createPageMotion } from '@/core/lab/playground/page-motion';
-import { chapters } from '@/core/lab/playground/data';
+import { createPageMotion } from '@/tools/lab/core/playground/page-motion';
+import { chapters } from '@/tools/lab/core/playground/data';
 
 export function PagePlayground({status}: {status: (text: string) => void}) {
   const [chapter,setChapter]=useState(0), [duration,setDuration]=useState(800);

@@ -1,7 +1,7 @@
 import { Button } from "@/registry/components/button/button";
 import { useState } from 'react';
 import SegmentedControl from '@/registry/components/segmented-control/segmented-control';
-import { microStatus, selectionStatus } from '@/core/lab/playground/data';
+import { microStatus, selectionStatus } from '@/tools/lab/core/playground/data';
 
 export function MicroPlayground({status}: {status: (text: string) => void}) {
   const [feedback,setFeedback]=useState('lift'), [active,setActive]=useState(false), [selected,setSelected]=useState(false);

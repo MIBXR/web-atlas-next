@@ -64,7 +64,7 @@
 
 | 一级目录 | 角色 | 组织 |
 | --- | --- | --- |
-| `entries/` | 内容源：结构化条目 | `{cases,patterns,materials}/<id>.json` |
+| `entries/` | 内容源：结构化条目与字典 | `{cases,patterns,materials}/<id>.json`；`labels.json` 保存内容代码、中文名称与文档分组映射 |
 | `demos/` | 内容源：条目本体 | `{cases,patterns,materials}/<id>/` |
 | `docs/` | 内容源：人读文档 | 根目录为通用文档；`{cases,patterns,materials}/<id>.md` 为单条文档；`readme/` 为 README 配图 |
 | `prompts/` | 生成的 Prompt | `{cases,patterns,materials}/<id>.md`，条目有 `prompt` 时生成 |
@@ -152,21 +152,21 @@ Web Atlas 与 Motion Atlas 是姊妹站，内容互不交叉。基础导航、�
 | 路径 | 用途 |
 | --- | --- |
 | `site/index.html` | 站点 HTML 入口与首帧主题设置 |
-| `site/src/` | Web Atlas 配置、三类详情、网页 Demo 舞台与来源定位 |
-| `site/core/` | hash 路由、搜索、主题与收藏存储、滚动管理和 Markdown 渲染，实验室的方案、导出与机制示意逻辑（`site/core/lab/`），Agent 工作流检索（`site/core/workflow.ts`） |
+| `site/app/` | Web Atlas 配置、三类详情、网页 Demo 舞台与来源定位 |
+| `site/core/` | hash 路由、搜索、主题与收藏存储、滚动管理、Markdown 渲染与 Agent 工作流检索（`site/core/workflow.ts`） |
 | `site/lib/` | 剪贴板反馈和动效 Token |
-| `site/ui/` | 外壳、总览、列表、详情布局、文档、收藏、比较及通用展示块、设计实验室（`site/ui/lab/`）与 Agent 工作流（`site/ui/workflow/`） |
+| `site/ui/` | 外壳、总览、列表、详情布局、文档、收藏、比较及通用展示块 |
+| `site/tools/` | 交互实验工具：设计实验室（`site/tools/lab/`，含核心模型 `core/` 与机制示意 `core/playground/`）与 Agent 工作流（`site/tools/workflow/`） |
 | `site/registry/` | Arc UI 源码、foundation 样式与 `ARC-UI-LICENSE` |
 | `site/vite/` | 内容挂载和 `virtual:atlas-data` 插件 |
 | `site/public/` | 旧地址兼容入口页与站点图标 |
-| `site/labels.json` | 内容代码、中文名称和文档分组映射 |
 | `site/runtime/` | 素材加载、缓存、案例加载状态、内嵌主题同步、内嵌样例同步、默认素材演示壳体（`material-shell.css`）与 Demo 滚动条 |
 | `site/icons/` | 供内容引用的 SVG 图标 |
 | 根目录 `package.json`、`vite.config.ts`、`tsconfig.json`、`asset-cache-worker.js` | 命令与固定依赖、Vite 配置、严格 TypeScript 配置和根作用域的素材缓存 Service Worker |
 
 ### 数据与内容
 
-`entries/` 与 `site/labels.json` 经 `npm run build` 生成 `data/*.json`。条目保留原字段，封面、研究、复刻说明、许可、Prompt、Agent 包和快照入口等派生路径放在 `$` 下。站点通过 `virtual:atlas-data` 读取这些 JSON。
+`entries/`（含 `entries/labels.json`）经 `npm run build` 生成 `data/*.json`。条目保留原字段，封面、研究、复刻说明、许可、Prompt、Agent 包和快照入口等派生路径放在 `$` 下。站点通过 `virtual:atlas-data` 读取这些 JSON。
 
 文档中心的目录和搜索共用 `docs/` 中的使用指南、设计研究、索引和素材用法。`docs/review.md` 从本指南的[验收与交付](#验收与交付)进入。Prompt、复刻对照、许可和素材原文通过对应条目打开，相对路径随资料包保留。
 

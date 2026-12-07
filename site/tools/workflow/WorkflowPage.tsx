@@ -10,9 +10,9 @@ import { CodeBlock } from '@/registry/components/code-block/code-block';
 import { agentEntryText, cliExample, findWorkflowEntries, materialExample, skillExample, workflowVersion, type WorkflowCatalog } from '@/core/workflow';
 import { href, useRoute } from '@/core/router';
 import { openText } from '@/core/open-text';
-import { CodeLine, Prose, Section } from '../blocks';
+import { CodeLine, Prose, Section } from '@/ui/blocks';
 import { Check, CircleAlert, Copy } from 'lucide-react';
-import { ExternalLink } from '../icons';
+import { ExternalLink } from '@/ui/icons';
 import './workflow.css';
 
 export function WorkflowPage() {

@@ -2,7 +2,7 @@ import { Button } from "@/registry/components/button/button";
 import { useEffect, useRef, useState } from 'react';
 import { Music2 } from 'lucide-react';
 import { Switch } from '@/registry/components/switch/switch';
-import { createSoundFeedback } from '@/core/lab/playground/sound';
+import { createSoundFeedback } from '@/tools/lab/core/playground/sound';
 
 export function SoundPlayground({status}: {status: (text: string) => void}) {
   const [enabled,setEnabled]=useState(false);
