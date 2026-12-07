@@ -1,4 +1,4 @@
-import { createElement, createRoot, DotMatrix } from '../vendor/dots-engine/dist/dot-matrix.js';
+import { createElement, createRoot, DotMatrix } from '../vendor/dots-engine@2026-12-01/dist/dot-matrix.js';
 import { examples } from './examples-data.js';
 
 const upstream = 'https://dotsengine.dev';

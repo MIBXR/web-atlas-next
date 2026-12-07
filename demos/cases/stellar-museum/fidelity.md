@@ -13,12 +13,12 @@
 | `index.html` 的 preconnect | `https://fonts.googleapis.com` | `.` | 字体完整本地化，预连接保持为本地同源路径 |
 | `index.html` 的 preconnect | `https://fonts.gstatic.com` | `.` | 字体完整本地化，预连接保持为本地同源路径 |
 | `index.html` 的字体样式链接 | `https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Space+Grotesk:wght@300;400;500;600&family=JetBrains+Mono:wght@300;400;500&display=swap` | `fonts.css` | 按来源请求参数下载字体样式并改写字体 src，使独立 Demo 无需 Google Fonts 联网 |
-| `index.html` 的 importmap `three` | `https://unpkg.com/three@0.160.0/build/three.module.js` | `./vendor/three/three.module.js` | 固定 0.160.0 模块本地运行；模块原字节与 MIT 许可随包保留 |
+| `index.html` 的 importmap `three` | `https://unpkg.com/three@0.160.0/build/three.module.js` | `./vendor/three@0.160.0/three.module.js` | 固定 0.160.0 模块本地运行；模块原字节与 MIT 许可随包保留 |
 | `baseline.html` 的 preconnect | `https://fonts.googleapis.com` | `.` | 字体完整本地化，预连接保持为本地同源路径 |
 | `baseline.html` 的 preconnect | `https://fonts.gstatic.com` | `.` | 字体完整本地化，预连接保持为本地同源路径 |
 | `baseline.html` 的字体样式链接 | `https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;700;900&family=Noto+Serif+SC:wght@400;600;900&family=JetBrains+Mono:wght@300;500&display=swap` | `baseline-fonts.css` | 按来源请求参数下载字体样式并改写字体 src，使独立 Demo 无需 Google Fonts 联网 |
 
-两份 HTML 没有新增加载器、运行时、业务、可访问性修补或设计修改。`GARDEN-SKILLS-LICENSE.txt` 为固定提交原始 MIT 文本；`vendor/three/THREE-LICENSE.txt` 为 r160 原始 MIT 文本。字体许可位于 `assets/fonts/*-OFL.txt`。
+两份 HTML 没有新增加载器、运行时、业务、可访问性修补或设计修改。`GARDEN-SKILLS-LICENSE.txt` 为固定提交原始 MIT 文本；`vendor/three@0.160.0/THREE-LICENSE.txt` 为 r160 原始 MIT 文本。字体许可位于 `assets/fonts/*-OFL.txt`。
 
 ## 字体样式内的全部 src 替换
 
