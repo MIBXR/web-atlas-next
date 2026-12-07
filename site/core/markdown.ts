@@ -6,6 +6,32 @@ import { KIND_NAME, type Kind } from "./types";
 export interface TocItem { id: string; text: string; level: number }
 
 const BASE = "https://content.local/";
+const REPOSITORY = "MIBXR/web-atlas-next";
+const SOURCE_PATH = /^demos\/(?:cases|patterns|materials)\/[^/]+\/source(?:\/|$)/;
+
+function publishedDemoSource(path: string) {
+  if (!SOURCE_PATH.test(path)) return;
+  const { AtlasAssetMode, AtlasAssetSources } = globalThis as typeof globalThis & {
+    AtlasAssetMode?: string;
+    AtlasAssetSources?: { commit?: string; baseUrl?: string };
+  };
+  const { commit, baseUrl } = AtlasAssetSources ?? {};
+  if (AtlasAssetMode !== "github" || typeof commit !== "string" || !/^[a-f\d]{40}$/i.test(commit) ||
+      typeof baseUrl !== "string" || !baseUrl.startsWith(`https://raw.githubusercontent.com/${REPOSITORY}/${commit}/`)) return;
+  return { commit, baseUrl, encodedPath: path.split("/").map(encodeURIComponent).join("/") };
+}
+
+export function publishedSourceRawUrl(path: string) {
+  const source = publishedDemoSource(path);
+  if (source) return source.baseUrl + source.encodedPath;
+}
+
+export function publishedSourceRepositoryUrl(path: string, hash = "") {
+  const source = publishedDemoSource(path);
+  if (!source) return;
+  const view = path.endsWith("/") || path.endsWith("/source") ? "tree" : "blob";
+  return `https://github.com/${REPOSITORY}/${view}/${source.commit}/${source.encodedPath}${hash}`;
+}
 
 export function slugify(text: string): string {
   return text.trim().toLowerCase().replace(/[^\p{L}\p{N}\s_-]/gu, "").replace(/\s+/g, "-");
@@ -17,7 +43,7 @@ export function repositoryDocumentUrl(path: string, anchor?: string | null) {
 }
 
 /** 把内容根相对路径转换成工作台里的目标：文档、条目或直接打开的文件。 */
-export function resolveLocal(target: string, fromDoc: string): { kind: "doc" | "entry" | "file" | "external"; url: string } {
+export function resolveLocal(target: string, fromDoc: string, resource: "link" | "image" = "link"): { kind: "doc" | "entry" | "file" | "external"; url: string } {
   if (/^(mailto:|tel:|javascript:)/i.test(target)) return { kind: "external", url: target };
   const u = new URL(target, BASE + fromDoc);
   if (u.origin + "/" !== BASE) return { kind: "external", url: u.href };
@@ -25,8 +51,14 @@ export function resolveLocal(target: string, fromDoc: string): { kind: "doc" | "
   const hash = decodeURIComponent(u.hash.slice(1));
   const repositoryUrl = repositoryDocumentUrl(p, hash);
   if (repositoryUrl) return { kind: "external", url: repositoryUrl };
+  if (resource === "image") {
+    const rawUrl = publishedSourceRawUrl(p);
+    if (rawUrl) return { kind: "external", url: rawUrl + u.search + u.hash };
+  }
   if (p === "docs.html" && u.searchParams.get("file")) return { kind: "doc", url: href("/docs", { path: u.searchParams.get("file")!, h: hash }) };
   if (/\.md$/i.test(p)) return { kind: "doc", url: href("/docs", { path: p, h: hash }) };
+  const sourceUrl = publishedSourceRepositoryUrl(p, u.hash);
+  if (sourceUrl) return { kind: "external", url: sourceUrl };
   const entry = /^entries\/(cases|patterns|materials)\/([^/]+)\.json$/.exec(p);
   if (entry) return { kind: "entry", url: href(`/${entry[1]}/${entry[2]}`) };
   if (/^demos\/(cases|materials|patterns)\/[^/]+\/$/.test(p)) p += "index.html";
@@ -59,7 +91,7 @@ export function renderMarkdown(md: string, docPath: string): { html: string; toc
     if (t.kind === "external" || t.kind === "file") { a.setAttribute("target", "_blank"); a.setAttribute("rel", "noopener"); }
   });
   root.querySelectorAll("img[src]").forEach(img => {
-    const t = resolveLocal(img.getAttribute("src")!, docPath);
+    const t = resolveLocal(img.getAttribute("src")!, docPath, "image");
     img.setAttribute("src", t.kind === "external" ? t.url : t.url.replace(/#.*$/, ""));
     img.setAttribute("loading", "lazy");
   });
