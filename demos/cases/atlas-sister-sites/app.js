@@ -68,7 +68,15 @@ import { load as loadEmbed } from '../../../site/runtime/embed-loading.js';
     docs:[['三栏分别负责找文档、阅读和定位当前章节。','docs-reader'],['正文保留行宽上限，目录标题单行省略。','docs-reader'],['链接与状态各用自己的配色角色。','accent-tiers']],
     studies:[['原件按原样保留。','surfaces'],['最终选择写在研究文档。','skeleton']]
   };
-  const decision = page => `<details class="decision"><summary>${icon('chevronDown')}这一页的设计决策</summary><ul>${decisions[page].map(([text,anchor])=>`<li>${text} <a href="../../../docs.html?file=docs/cases/atlas-sister-sites.md#${anchor}" target="_top">阅读这一节</a>${page!=='studies'&&studies[anchor]?` · <a href="#studies?doc=${anchor}">看原件</a>`:''}</li>`).join('')}</ul></details>`;
+  const inSite = window.parent !== window || 'AtlasAssetMode' in window;
+  const docHref = (file, hash = '') => {
+    const [docPath, inlineHash = ''] = file.split('#');
+    const anchor = hash || inlineHash;
+    return inSite
+      ? `../../../docs.html?file=${docPath}${anchor ? '#' + anchor : ''}`
+      : `../../../${docPath}`;
+  };
+  const decision = page => `<details class="decision"><summary>${icon('chevronDown')}这一页的设计决策</summary><ul>${decisions[page].map(([text,anchor])=>`<li>${text} <a href="${docHref('docs/cases/atlas-sister-sites.md',anchor)}" target="_top">阅读这一节</a>${page!=='studies'&&studies[anchor]?` · <a href="#studies?doc=${anchor}">看原件</a>`:''}</li>`).join('')}</ul></details>`;
   const art = c => `<div class="art" data-variant="${c.id%4}" style="--art-a:${c.palette[0]};--art-b:${c.palette[1]};--art-c:${c.palette[2]};--art-ink:${c.palette[3]}"><div class="art-copy"><small>FORM / ${String(c.id+1).padStart(2,'0')}</small><strong>${c.artTitle}</strong></div><i class="art-lines"></i></div>`;
   function controls() {
     return `<div class="segmented brand-switch" aria-label="切换品牌"><button type="button" data-brand="web" aria-pressed="${brand==='web'}">Web</button><button type="button" data-brand="motion" aria-pressed="${brand==='motion'}">Motion</button></div><button type="button" class="button icon-button" data-theme-toggle aria-label="显示主题：${modeNames[theme]}；点击切换为${modeNames[modes[(modes.indexOf(theme)+1)%3]]}" title="显示主题：${modeNames[theme]}">${icon(theme)}</button>`;
@@ -99,7 +107,7 @@ import { load as loadEmbed } from '../../../site/runtime/embed-loading.js';
     ['项目说明',[['Web Atlas · 项目介绍','README.md'],['Web Atlas · 维护要点','AGENTS.md']]]
   ];
   function docsNavigation() {
-    return `<div class="doc-search-wrap"><label class="search">${icon('search')}<input id="doc-search" type="search" placeholder="搜索文档标题" aria-label="搜索文档标题"></label></div>${docGroups.map(([name,docs])=>`<details class="rail-group" open><summary>${name}${disclosure}</summary><div class="rail-list">${docs.map(([title,file])=>`<a class="rail-item" data-document title="${title}" href="${file==='demo'?'#docs':'../../../docs.html?file='+file}" ${file==='demo'?'aria-current="page"':'target="_top"'}>${title}</a>`).join('')}</div></details>`).join('')}`;
+    return `<div class="doc-search-wrap"><label class="search">${icon('search')}<input id="doc-search" type="search" placeholder="搜索文档标题" aria-label="搜索文档标题"></label></div>${docGroups.map(([name,docs])=>`<details class="rail-group" open><summary>${name}${disclosure}</summary><div class="rail-list">${docs.map(([title,file])=>`<a class="rail-item" data-document title="${title}" href="${file==='demo'?'#docs':docHref(file)}" ${file==='demo'?'aria-current="page"':'target="_top"'}>${title}</a>`).join('')}</div></details>`).join('')}`;
   }
   function syncNavigation(page, doc) {
     for (const link of document.querySelectorAll('.site-nav a,.mobile-site a')) {
@@ -186,7 +194,7 @@ import { load as loadEmbed } from '../../../site/runtime/embed-loading.js';
   --accent-4: #eef6d2;
 }</code></pre><h3 id="color-theme">深浅主题按角色成对调整</h3><p>浅色页面把品牌色放在底色中，白卡片抬起内容；深色页面以接近中性的底色稳定大面积背景，卡片保留少量品牌色。深色高亮条应降低明度，让浅色标题继续清楚，不能直接复用明亮的实心按钮底色。</p></section>
       <section id="color-state"><h2>04 区分当前位置与短暂反馈</h2><p>顶栏回答正在浏览哪一种页面，采用实心底；侧栏回答当前内容属于哪个范围，采用柔和底和较重文字。悬停只表示这个位置可操作，使用中性次级面与正文色，使它与持续存在的当前状态分开。</p><p>按钮的悬停可以使用柔和主题底，因为按钮承担明确动作。卡片则保持原底色，只轻微上移并放大画面；正文链接保留正常的文字反馈。这些变化各自服务所处的阅读环境。</p></section>
-      <section id="color-practice"><h2>05 在真实内容中使用</h2><p>选择角色后，把颜色放回列表、详情和文档三种页面。既看第一眼的层级，也看长文滚动、目录展开、主题切换与手机布局。相同角色在不同页面持续出现，使用者便能把前一页学到的操作方式带到下一页。</p><p>你可以用顶栏切换 Web 与 Motion，观察保持不变的骨架和随品牌变化的表面。也可以进入详情页切换说明长度，看舞台与正文怎样共享一个滚动条。完整的数值与设计依据见<a href="../../../docs.html?file=docs/cases/atlas-sister-sites.md#accent-tiers" target="_top">主题色分层研究</a>。</p></section>
+      <section id="color-practice"><h2>05 在真实内容中使用</h2><p>选择角色后，把颜色放回列表、详情和文档三种页面。既看第一眼的层级，也看长文滚动、目录展开、主题切换与手机布局。相同角色在不同页面持续出现，使用者便能把前一页学到的操作方式带到下一页。</p><p>你可以用顶栏切换 Web 与 Motion，观察保持不变的骨架和随品牌变化的表面。也可以进入详情页切换说明长度，看舞台与正文怎样共享一个滚动条。完整的数值与设计依据见<a href="${docHref('docs/cases/atlas-sister-sites.md','accent-tiers')}" target="_top">主题色分层研究</a>。</p></section>
       </article><aside class="outline" id="article-outline" aria-label="本文目录"><p>本文目录</p><nav>${[['color-question','从阅读任务出发'],['color-boundary','作品保留原色',true],['color-roles','五个配色角色'],['color-variables','变量表达职责'],['color-theme','深浅主题配对',true],['color-state','当前位置与反馈'],['color-practice','在真实内容中使用']].map(([id,title,sub])=>`<a href="#${id}" data-scroll="${id}" class="${sub?'sub':''}">${title}</a>`).join('')}</nav></aside></div><button class="button outline-toggle" type="button" aria-expanded="false" aria-controls="article-outline">本文目录</button>`;
     const headings=[...document.querySelectorAll('.article h2,.article h3')];
     const links=[...document.querySelectorAll('.outline a')];
@@ -202,7 +210,7 @@ import { load as loadEmbed } from '../../../site/runtime/embed-loading.js';
   function studiesPage(doc) {
     const study=studies[doc];
     if(!study)throw new Error('未知原件：'+doc);
-    main.innerHTML=`<div class="studies-page"><header class="studies-heading"><h1>决策原件</h1><p class="studies-intro">当时用来比较方案的研究页面，按原样保留。</p>${decision('studies')}<div class="segmented studies-tabs" aria-label="选择决策原件">${Object.entries(studies).map(([id,item])=>`<button type="button" data-study="${id}" aria-pressed="${id===doc}">${item.title}</button>`).join('')}</div><div class="studies-caption"><p>${study.description}</p><a href="../../../docs.html?file=docs/cases/atlas-sister-sites.md#${doc}" target="_top">阅读这一节</a><a href="studies/${study.file}" target="_blank" rel="noreferrer">新窗口打开原件</a></div></header><div><iframe class="study-frame" title="${study.title}研究原件" loading="lazy"></iframe></div></div>`;
+    main.innerHTML=`<div class="studies-page"><header class="studies-heading"><h1>决策原件</h1><p class="studies-intro">当时用来比较方案的研究页面，按原样保留。</p>${decision('studies')}<div class="segmented studies-tabs" aria-label="选择决策原件">${Object.entries(studies).map(([id,item])=>`<button type="button" data-study="${id}" aria-pressed="${id===doc}">${item.title}</button>`).join('')}</div><div class="studies-caption"><p>${study.description}</p><a href="${docHref('docs/cases/atlas-sister-sites.md',doc)}" target="_top">阅读这一节</a><a href="studies/${study.file}" target="_blank" rel="noreferrer">新窗口打开原件</a></div></header><div><iframe class="study-frame" title="${study.title}研究原件" loading="lazy"></iframe></div></div>`;
     const container=document.querySelector('.studies-page');
     const heading=document.querySelector('.studies-heading');
     const observer=new ResizeObserver(()=>container.style.setProperty('--studies-heading-height',heading.getBoundingClientRect().height+'px'));
@@ -314,5 +322,6 @@ import { load as loadEmbed } from '../../../site/runtime/embed-loading.js';
   systemTheme.addEventListener('change',()=>{if(theme==='system')applyBrandTheme();});
   window.addEventListener('hashchange',()=>transition(updatePage));
   document.querySelector('.menu-toggle').insertAdjacentHTML('afterbegin',icon('menu'));
+  if(!inSite)document.querySelector('footer a[href*="docs.html?file=docs/cases/atlas-sister-sites.md"]')?.setAttribute('href',docHref('docs/cases/atlas-sister-sites.md'));
   applyBrandTheme();updatePage();
 })();

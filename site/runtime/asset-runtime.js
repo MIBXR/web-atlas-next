@@ -28,6 +28,7 @@
 
   const nativeFetch = globalThis.fetch.bind(globalThis);
   const nativeSetAttribute = Element.prototype.setAttribute;
+  const nativeStyleSetProperty = typeof CSSStyleDeclaration !== 'undefined' ? CSSStyleDeclaration.prototype.setProperty : null;
   const nativeImgSrc = Object.getOwnPropertyDescriptor(HTMLImageElement.prototype, 'src');
   const nativeImgSrcset = Object.getOwnPropertyDescriptor(HTMLImageElement.prototype, 'srcset');
   const nativeMediaSrc = Object.getOwnPropertyDescriptor(HTMLMediaElement.prototype, 'src');
@@ -330,9 +331,11 @@
     return value.split(',').map(part => { const [url, ...descriptor] = part.trim().split(/\s+/); return [resolve(url), ...descriptor].join(' '); }).join(', ');
   }
   function rewriteStyleUrls(value) {
+    if (typeof value !== 'string' || !/url\s*\(/i.test(value)) return value;
     return value.replace(/url\(\s*(['"]?)(.*?)\1\s*\)/gi, (token, quote, url) => {
-      const next = resolve(url);
-      return next === url ? token : `url("${next}")`;
+      const trimmed = url.trim();
+      const next = resolve(trimmed);
+      return next === trimmed ? token : `url("${next}")`;
     });
   }
 
@@ -386,8 +389,41 @@
     if (this.localName === 'a' && /^href$/i.test(name)) {
       return nativeSetAttribute.call(this, name, resolve(raw));
     }
+    if (/^style$/i.test(name) && /url\s*\(/i.test(raw)) {
+      return nativeSetAttribute.call(this, name, rewriteStyleUrls(raw));
+    }
     return nativeSetAttribute.call(this, name, value);
   };
+  if (typeof nativeStyleSetProperty === 'function') {
+    CSSStyleDeclaration.prototype.setProperty = function (property, value, priority) {
+      const next = typeof value === 'string' && /url\s*\(/i.test(value) ? rewriteStyleUrls(value) : value;
+      return nativeStyleSetProperty.call(this, property, next, priority);
+    };
+  }
+  if (typeof CSSStyleDeclaration !== 'undefined') {
+    const styleSample = document.documentElement?.style;
+    const findStyleDescriptor = prop => {
+      let proto = styleSample ? Object.getPrototypeOf(styleSample) : CSSStyleDeclaration.prototype;
+      while (proto && proto !== Object.prototype) {
+        const desc = Object.getOwnPropertyDescriptor(proto, prop);
+        if (desc?.set) return { proto, desc };
+        proto = Object.getPrototypeOf(proto);
+      }
+      return null;
+    };
+    for (const prop of ['cssText', 'background', 'backgroundImage', 'mask', 'maskImage', 'webkitMask', 'webkitMaskImage', 'borderImage', 'borderImageSource', 'listStyle', 'listStyleImage', 'cursor', 'content']) {
+      const found = findStyleDescriptor(prop);
+      if (!found) continue;
+      const { proto, desc } = found;
+      Object.defineProperty(proto, prop, {
+        ...desc,
+        set(value) {
+          const next = typeof value === 'string' && /url\s*\(/i.test(value) ? rewriteStyleUrls(value) : value;
+          desc.set.call(this, next);
+        },
+      });
+    }
+  }
   if (typeof FontFace === 'function') {
     globalThis.FontFace = new Proxy(FontFace, {
       construct(Target, args, NewTarget) {
@@ -448,7 +484,7 @@
       const setting = { original: value, current: value, priority };
       const apply = next => {
         if (next === setting.current) return;
-        style.setProperty(property, next, priority);
+        (nativeStyleSetProperty || style.setProperty).call(style, property, next, priority);
         setting.current = style.getPropertyValue(property);
       };
       const mappedValue = value.replace(urls, (token, quote, url) => {
@@ -470,7 +506,7 @@
     if (!state?.styles) return;
     for (const [property, {original, current, priority}] of state.styles) {
       if (el.style.getPropertyValue(property) === current && el.style.getPropertyPriority(property) === priority && current !== original) {
-        el.style.setProperty(property, original, priority);
+        (nativeStyleSetProperty || el.style.setProperty).call(el.style, property, original, priority);
       }
     }
     state.styles.clear();
