@@ -26,21 +26,6 @@ export function isSourceArchivePath(relative, snapshots, {includeRuntimeParents 
   }
   return false;
 }
-const localCharacterImages = new Set([
-  'demos/materials/antimomi-eclipse-telemetry/demo/replicas/timeless-nascence-cycle/assets/character.png',
-  'demos/materials/rabiarabbit-engraving-editorial/demo/ds-neon/assets/deepseek-hero.png',
-  'demos/materials/rabiarabbit-engraving-editorial/demo/neon/assets/gemini-chan.png',
-  'demos/materials/rabiarabbit-engraving-editorial/demo/replicas/finite-time-blowup/assets/character.png',
-  'demos/materials/rabiarabbit-engraving-editorial/demo/replicas/the-critical-line/assets/character.png',
-  'demos/materials/rabiarabbit-kinetic-poster/demo/deepseek-poster/assets/deepseek-float.png',
-  'demos/materials/rabiarabbit-kinetic-poster/demo/deepseek-poster/assets/skeleton.png',
-  'demos/materials/rabiarabbit-kinetic-poster/demo/gemini-poster/assets/gemini-float.png',
-  'demos/materials/rabiarabbit-kinetic-poster/demo/gemini-poster/assets/skeleton.png',
-  'demos/materials/rabiarabbit-kinetic-poster/demo/replicas/timeless-nascence/assets/character.png',
-  'demos/materials/rabiarabbit-kinetic-poster/demo/sol-deepseek/assets/deepseek-float.png',
-  'demos/materials/rabiarabbit-kinetic-poster/demo/sol-deepseek/assets/skeleton.png',
-  'demos/materials/rabiarabbit-kinetic-poster/demo/sol-gemini/assets/skeleton.png',
-]);
 const mediaExtensions = new Set(['.png', '.jpg', '.jpeg', '.webp', '.avif', '.gif', '.svg', '.mp4', '.webm', '.mp3', '.wav', '.ogg', '.m4a', '.aac', '.flac', '.woff', '.woff2', '.otf', '.ttf', '.glb', '.gltf', '.bin', '.blend', '.hdr', '.ply']);
 
 export function buildAssetSources(sourceRoot = root, commit) {
@@ -54,7 +39,7 @@ export function buildAssetSources(sourceRoot = root, commit) {
     const stat = fs.statSync(absolute);
     if (stat.isDirectory()) {
       for (const name of fs.readdirSync(absolute).sort()) collect(relative + '/' + name);
-    } else if (stat.isFile() && mediaExtensions.has(path.posix.extname(relative).toLowerCase()) && stat.size >= ASSET_THRESHOLD && !localCharacterImages.has(relative)) {
+    } else if (stat.isFile() && mediaExtensions.has(path.posix.extname(relative).toLowerCase()) && stat.size >= ASSET_THRESHOLD) {
       assets[relative] = {url:baseUrl + relative.split('/').map(encodeURIComponent).join('/'), bytes:stat.size};
     }
   }

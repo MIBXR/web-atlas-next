@@ -1,4 +1,4 @@
-/* Local-first immutable asset mirrors and media source recovery. */
+/* Unified immutable asset mirror runtime with synchronous interception, CORS protection, and dual-source fallback. */
 (() => {
   'use strict';
   const boot = document.currentScript;
@@ -17,6 +17,7 @@
   const localFailures = new Set(), mirrorFailures = new Set();
   const baseMirror = typeof registry.baseUrl === 'string' ? registry.baseUrl : '';
   const pinned = /^[0-9a-f]{40}$/i.test(registry.commit || '') && /^https:\/\/(?:raw|media)\.githubusercontent\.com\//.test(baseMirror) && baseMirror.includes('/' + registry.commit + '/');
+  const baseMirrorPathname = pinned ? new URL(baseMirror).pathname : '';
   if (pinned) for (const [key, value] of Object.entries(registry.assets || {})) {
     const url = typeof value === 'string' ? value : value?.url;
     if (!key.startsWith('/') && !key.split('/').includes('..') && typeof url === 'string' && url.startsWith(baseMirror)) {
@@ -24,38 +25,90 @@
     }
   }
   if (boot?.dataset.caseRuntime === 'true') document.documentElement.dataset.caseLoading = 'pending';
+
+  const nativeFetch = globalThis.fetch.bind(globalThis);
+  const nativeSetAttribute = Element.prototype.setAttribute;
+  const nativeImgSrc = Object.getOwnPropertyDescriptor(HTMLImageElement.prototype, 'src');
+  const nativeImgSrcset = Object.getOwnPropertyDescriptor(HTMLImageElement.prototype, 'srcset');
+  const nativeMediaSrc = Object.getOwnPropertyDescriptor(HTMLMediaElement.prototype, 'src');
+  const nativeSourceSrc = Object.getOwnPropertyDescriptor(HTMLSourceElement.prototype, 'src');
+  const nativeVideoPoster = Object.getOwnPropertyDescriptor(HTMLVideoElement.prototype, 'poster');
+  const nativeInnerHTML = Object.getOwnPropertyDescriptor(Element.prototype, 'innerHTML');
+
+  const skipScheme = /^(?:data:|blob:|#|mailto:|tel:|javascript:)/i;
+
+  function suffix(url, base = location.href) {
+    try { const parsed = new URL(url, base); return parsed.search + parsed.hash; } catch { return ''; }
+  }
   function path(url, base = location.href) {
+    if (typeof url !== 'string' || !url || skipScheme.test(url)) return null;
     try {
       const absolute = new URL(url, base);
-      if (reverse.has(absolute.href)) return reverse.get(absolute.href);
-      if (baseMirror && absolute.href.startsWith(baseMirror)) return decodeURIComponent(absolute.pathname.slice(new URL(baseMirror).pathname.length));
+      const bare = absolute.origin + absolute.pathname;
+      if (reverse.has(bare)) return reverse.get(bare);
+      if (pinned && absolute.href.startsWith(baseMirror)) return decodeURIComponent(absolute.pathname.slice(baseMirrorPathname.length));
       if (absolute.origin === root.origin && absolute.pathname.startsWith(root.pathname)) return decodeURIComponent(absolute.pathname.slice(root.pathname.length));
     } catch {}
     return null;
   }
+  function isMirrorUrl(url) {
+    if (!pinned || location.protocol === 'file:' || typeof url !== 'string' || !url.startsWith(baseMirror)) return false;
+    try { return new URL(url).origin !== location.origin; } catch { return false; }
+  }
+  function ensureMirrorCors(el, target, isSrcset = false) {
+    if (!(el instanceof HTMLImageElement) || el.hasAttribute('crossorigin')) return;
+    const needsCors = isSrcset
+      ? typeof target === 'string' && !target.includes('data:') && target.split(',').some(part => isMirrorUrl(part.trim().split(/\s+/)[0]))
+      : isMirrorUrl(target);
+    if (needsCors) el.crossOrigin = 'anonymous';
+  }
+  function setNativeAttr(el, attribute, value) {
+    if (attribute === 'src' || attribute === 'srcset') ensureMirrorCors(el, value, attribute === 'srcset');
+    nativeSetAttribute.call(el, attribute, value);
+  }
+  function setNativeSrc(el, value) {
+    ensureMirrorCors(el, value);
+    if (el instanceof HTMLImageElement && nativeImgSrc?.set) nativeImgSrc.set.call(el, value);
+    else if (el instanceof HTMLMediaElement && nativeMediaSrc?.set) nativeMediaSrc.set.call(el, value);
+    else if (el instanceof HTMLSourceElement && nativeSourceSrc?.set) nativeSourceSrc.set.call(el, value);
+    else nativeSetAttribute.call(el, 'src', value);
+  }
   function local(url, base = location.href) {
     const key = path(url, base);
-    const absolute = new URL(url, base).href;
-    return key && (sources.has(key) || baseMirror && absolute.startsWith(baseMirror)) ? new URL(key.split('/').map(encodeURIComponent).join('/'), root).href : absolute;
+    try {
+      const parsed = new URL(url, base);
+      return key && sources.has(key)
+        ? new URL(key.split('/').map(encodeURIComponent).join('/'), root).href + parsed.search + parsed.hash
+        : parsed.href;
+    } catch {
+      return url;
+    }
   }
   function mapped(url, base = location.href) { return sources.has(path(url, base)); }
   function resolve(url, base = location.href) {
-    if (!url || /^(?:data:|blob:|#)/i.test(url)) return url;
+    if (typeof url !== 'string' || !url || skipScheme.test(url)) return url;
     const key = path(url, base), mirror = sources.get(key);
-    if (!mirror) return baseMirror && String(url).startsWith(baseMirror) ? local(url, base) : base === location.href ? url : new URL(url, base).href;
-    if (mode === 'github' && !mirrorFailures.has(key) || mode === 'auto' && localFailures.has(key) && !mirrorFailures.has(key)) return mirror;
-    return baseMirror && String(url).startsWith(baseMirror) || base !== location.href ? local(url, base) : url;
+    if (!mirror) {
+      if (base === location.href) return url;
+      try { return new URL(url, base).href; } catch { return url; }
+    }
+    if (mode === 'github' && !mirrorFailures.has(key) || mode === 'auto' && localFailures.has(key) && !mirrorFailures.has(key)) {
+      return mirror + suffix(url, base);
+    }
+    return baseMirror && url.startsWith(baseMirror) || base !== location.href ? local(url, base) : url;
   }
   function alternate(url, base = location.href) {
     const key = path(url, base), mirror = sources.get(key);
     if (!mirror || mode === 'local') return null;
-    const absolute = new URL(url, base).href;
-    if (absolute === mirror) {
+    let parsed;
+    try { parsed = new URL(url, base); } catch { return null; }
+    const bare = parsed.origin + parsed.pathname;
+    if (bare === mirror) {
       mirrorFailures.add(key);
       return localFailures.has(key) ? null : local(url, base);
     }
     localFailures.add(key);
-    return mirrorFailures.has(key) ? null : mirror;
+    return mirrorFailures.has(key) ? null : mirror + parsed.search + parsed.hash;
   }
   const isMedia = el => el?.tagName === 'VIDEO' || el?.tagName === 'AUDIO';
   const isImage = el => el?.tagName === 'IMG';
@@ -96,10 +149,10 @@
   function changeMedia(el, state, url, saved) {
     state.revision++;
     if (!state.pending) {
-      let resolve, reject;
-      const promise = new Promise((done, fail) => { resolve = done; reject = fail; });
+      let done, fail;
+      const promise = new Promise((ok, err) => { done = ok; fail = err; });
       promise.catch(() => {});
-      state.pending = { promise, resolve, reject };
+      state.pending = { promise, resolve: done, reject: fail };
     }
     state.pending.metadata?.abort();
     const metadata = state.pending.metadata = new AbortController();
@@ -108,7 +161,7 @@
       finishSwitch(state);
     }, { once: true, signal: metadata.signal });
     state.attrs.set('src', url);
-    el.src = url;
+    setNativeSrc(el, url);
     el.load();
     if (saved.play && !state.playback) {
       play(el).catch(error => {
@@ -142,7 +195,8 @@
       if (picture) for (const source of picture.querySelectorAll('source[srcset]')) { record(source).originalAttrs.set('srcset', source.getAttribute('srcset')); source.removeAttribute('srcset'); }
       if (owner.hasAttribute('srcset')) state.originalAttrs.set('srcset', owner.getAttribute('srcset'));
       owner.removeAttribute('srcset');
-      state.attrs.set('src', next); owner.src = next;
+      state.attrs.set('src', next);
+      setNativeSrc(owner, next);
     }
   }
   window.addEventListener('error', onError, true);
@@ -157,7 +211,7 @@
       }
       changeOriginal(state, originalURL);
       state.attrs.set('src', target);
-      if (el.getAttribute('src') !== target) el.src = target;
+      if (el.getAttribute('src') !== target) setNativeSrc(el, target);
     }
     return el;
   }
@@ -215,13 +269,169 @@
     }
     throw new Error('Asset unavailable');
   }
-  async function fetchAsset(url, options, base = location.href) {
-    return load(url, async candidate => { const response = await fetch(candidate, options); if (!response.ok) throw new Error('Asset HTTP ' + response.status); return response; }, base, options?.signal);
+  function buildFetchArgs(input, options, candidate) {
+    if (input instanceof Request) {
+      return candidate === input.url ? [input, options] : [new Request(candidate, input), options];
+    }
+    return [candidate, options];
   }
+  async function fetchAsset(input, options, base = location.href) {
+    const isReq = input instanceof Request;
+    const raw = isReq ? input.url : input instanceof URL ? input.href : String(input);
+    const signal = options?.signal ?? (isReq ? input.signal : undefined);
+    return load(raw, async candidate => {
+      const [target, init] = buildFetchArgs(input, options, candidate);
+      const response = await nativeFetch(target, init);
+      if (!response.ok) throw new Error('Asset HTTP ' + response.status);
+      return response;
+    }, base, signal);
+  }
+  async function interceptedFetch(input, options) {
+    const isReq = input instanceof Request;
+    const raw = isReq ? input.url : input instanceof URL ? input.href : String(input);
+    if (!mapped(raw)) return nativeFetch(input, options);
+    const method = (options?.method || (isReq ? input.method : 'GET')).toUpperCase();
+    if (method !== 'GET' && method !== 'HEAD') {
+      const [target, init] = buildFetchArgs(input, options, resolve(raw));
+      return nativeFetch(target, init);
+    }
+    const signal = options?.signal ?? (isReq ? input.signal : undefined);
+    let candidate = resolve(raw);
+    const tried = new Set();
+    let lastResponse = null;
+    while (candidate && !tried.has(new URL(candidate, location.href).href)) {
+      tried.add(new URL(candidate, location.href).href);
+      try {
+        if (signal?.aborted) throw signal.reason;
+        const [target, init] = buildFetchArgs(input, options, candidate);
+        const response = await nativeFetch(target, init);
+        if (signal?.aborted) throw signal.reason;
+        if (response.ok) return response;
+        lastResponse = response;
+        const next = alternate(candidate);
+        if (!next || tried.has(next)) return response;
+        candidate = next;
+      } catch (error) {
+        if (signal?.aborted) throw signal.reason;
+        const next = alternate(candidate);
+        if (!next || tried.has(next)) {
+          if (lastResponse) return lastResponse;
+          throw error;
+        }
+        candidate = next;
+      }
+    }
+    return lastResponse ?? nativeFetch(input, options);
+  }
+  globalThis.fetch = interceptedFetch;
+
   function sourceSet(value) {
     if (!value || value.includes('data:')) return value;
     return value.split(',').map(part => { const [url, ...descriptor] = part.trim().split(/\s+/); return [resolve(url), ...descriptor].join(' '); }).join(', ');
   }
+  function rewriteStyleUrls(value) {
+    return value.replace(/url\(\s*(['"]?)(.*?)\1\s*\)/gi, (token, quote, url) => {
+      const next = resolve(url);
+      return next === url ? token : `url("${next}")`;
+    });
+  }
+
+  // Synchronous prototype interception: resolve and attach CORS before native network fetch begins.
+  for (const [prototype, attribute, descriptor] of [
+    [HTMLImageElement.prototype, 'src', nativeImgSrc],
+    [HTMLImageElement.prototype, 'srcset', nativeImgSrcset],
+    [HTMLMediaElement.prototype, 'src', nativeMediaSrc],
+    [HTMLSourceElement.prototype, 'src', nativeSourceSrc],
+    [HTMLVideoElement.prototype, 'poster', nativeVideoPoster],
+  ]) {
+    if (!descriptor?.set) continue;
+    Object.defineProperty(prototype, attribute, {
+      ...descriptor,
+      set(value) {
+        const raw = value == null ? '' : String(value);
+        const target = attribute === 'srcset' ? sourceSet(raw) : resolve(raw);
+        if (attribute === 'src' || attribute === 'srcset') ensureMirrorCors(this, target, attribute === 'srcset');
+        if (raw) {
+          const state = record(this);
+          if (attribute === 'src') {
+            const orig = local(raw);
+            if (state.original !== orig) changeOriginal(state, orig, state.original === null);
+          } else if (!state.originalAttrs.has(attribute)) {
+            state.originalAttrs.set(attribute, raw);
+          }
+          state.attrs.set(attribute, target);
+        }
+        descriptor.set.call(this, target);
+      },
+    });
+  }
+  Element.prototype.setAttribute = function (name, value) {
+    const raw = String(value);
+    if (/^(?:img|video|audio|source)$/i.test(this.localName) && /^(?:src|srcset|poster)$/i.test(name)) {
+      const attr = name.toLowerCase();
+      const target = attr === 'srcset' ? sourceSet(raw) : resolve(raw);
+      if (attr === 'src' || attr === 'srcset') ensureMirrorCors(this, target, attr === 'srcset');
+      if (raw) {
+        const state = record(this);
+        if (attr === 'src') {
+          const orig = local(raw);
+          if (state.original !== orig) changeOriginal(state, orig, state.original === null);
+        } else if (!state.originalAttrs.has(attr)) {
+          state.originalAttrs.set(attr, raw);
+        }
+        state.attrs.set(attr, target);
+      }
+      return nativeSetAttribute.call(this, name, target);
+    }
+    if (this.localName === 'a' && /^href$/i.test(name)) {
+      return nativeSetAttribute.call(this, name, resolve(raw));
+    }
+    return nativeSetAttribute.call(this, name, value);
+  };
+  if (typeof FontFace === 'function') {
+    globalThis.FontFace = new Proxy(FontFace, {
+      construct(Target, args, NewTarget) {
+        if (typeof args[1] === 'string') args[1] = rewriteStyleUrls(args[1]);
+        return Reflect.construct(Target, args, NewTarget);
+      },
+    });
+  }
+  if (nativeInnerHTML?.set && nativeInnerHTML?.get) {
+    Object.defineProperty(Element.prototype, 'innerHTML', {
+      ...nativeInnerHTML,
+      set(value) {
+        if (sources.size && this instanceof HTMLElement && typeof value === 'string' && /(?:<(?:img|video|audio|source)\b|url\s*\()/i.test(value)) {
+          const tpl = document.createElement('template');
+          nativeInnerHTML.set.call(tpl, value);
+          let changed = false;
+          for (const el of tpl.content.querySelectorAll('img,video,audio,source,[style]')) {
+            if (/^(?:img|video|audio|source)$/i.test(el.localName)) {
+              for (const attr of ['src', 'srcset', 'poster']) {
+                const raw = el.getAttribute(attr);
+                if (!raw) continue;
+                const next = attr === 'srcset' ? sourceSet(raw) : resolve(raw);
+                if (next !== raw) {
+                  setNativeAttr(el, attr, next);
+                  changed = true;
+                }
+              }
+            }
+            const style = el.getAttribute('style');
+            if (style?.includes('url(')) {
+              const next = rewriteStyleUrls(style);
+              if (next !== style) {
+                nativeSetAttribute.call(el, 'style', next);
+                changed = true;
+              }
+            }
+          }
+          if (changed) value = nativeInnerHTML.get.call(tpl);
+        }
+        nativeInnerHTML.set.call(this, value);
+      },
+    });
+  }
+
   function css(el) {
     const style = el.style;
     if (!style?.length || !el.getAttribute('style')?.includes('url(')) return;
@@ -271,12 +481,10 @@
     if (scope.querySelectorAll) elements.push(...scope.querySelectorAll(selector));
     for (const el of elements) {
       css(el);
-      if (el.tagName === 'A' && mapped(el.href)) {
-        const href = new URL(el.href);
-        const target = new URL(resolve(href.href), el.baseURI);
-        target.search = href.search;
-        target.hash = href.hash;
-        if (target.href !== href.href) el.href = target.href;
+      if (el.tagName === 'A' && el.hasAttribute('href') && mapped(el.href)) {
+        const current = el.getAttribute('href');
+        const target = resolve(current, el.baseURI);
+        if (target !== current) nativeSetAttribute.call(el, 'href', target);
       }
       if (!['IMG', 'VIDEO', 'AUDIO', 'SOURCE'].includes(el.tagName)) continue;
       const state = record(el);
@@ -299,7 +507,8 @@
           }
         }
         state.attrs.set(attribute, target);
-        if (target !== value) el.setAttribute(attribute, target);
+        if (target !== value) setNativeAttr(el, attribute, target);
+        else if (attribute === 'src' || attribute === 'srcset') ensureMirrorCors(el, target, attribute === 'srcset');
       }
     }
     return scope;
@@ -312,7 +521,7 @@
       const state = records.get(el);
       for (const attribute of ['srcset', 'poster']) {
         state?.attrs.delete(attribute);
-        if (state?.originalAttrs.has(attribute)) el.setAttribute(attribute, state.originalAttrs.get(attribute));
+        if (state?.originalAttrs.has(attribute)) setNativeAttr(el, attribute, state.originalAttrs.get(attribute));
       }
       restoreStyles(el, state);
       if (!state?.original) continue;
@@ -320,7 +529,7 @@
       state.attempted.clear();
       if (new URL(el.getAttribute('src') || target, location.href).href !== new URL(target, location.href).href) {
         if (isMedia(el)) changeMedia(el, state, target, snapshot(el, state));
-        else { state.attrs.set('src', target); el.setAttribute('src', target); }
+        else { state.attrs.set('src', target); setNativeAttr(el, 'src', target); }
       }
     }
     prepare(document);
@@ -341,7 +550,7 @@
       if (!needsRetry || !state.original) continue;
       const target = resolve(state.original);
       if (isMedia(el)) changeMedia(el, state, target, snapshot(el, state));
-      else { state.attrs.set('src', target); el.src = target; }
+      else { state.attrs.set('src', target); setNativeSrc(el, target); }
     }
     return scope;
   }

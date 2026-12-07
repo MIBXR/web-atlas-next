@@ -68,7 +68,9 @@ export function rewriteSrcset(text, documentPath, sources) {
 }
 
 function rewriteTag(tag, documentPath, sources) {
-  return tag.replace(/(\b(?:srcset|src|poster|href|style)\s*=\s*)(?:"([^"]*)"|'([^']*)'|([^\s"'`=<>]+))/gi, (whole, prefix, double, single, bare) => {
+  let mirroredImg = false;
+  const isImg = /^<img\b/i.test(tag);
+  let result = tag.replace(/(\b(?:srcset|src|poster|href|style)\s*=\s*)(?:"([^"]*)"|'([^']*)'|([^\s"'`=<>]+))/gi, (whole, prefix, double, single, bare) => {
     const quote = double !== undefined ? '"' : single !== undefined ? "'" : '';
     const value = double ?? single ?? bare;
     const decoded = value.replace(/&(?:amp|quot|apos|lt|gt|#x[\da-f]+|#\d+);/gi, entity => {
@@ -80,10 +82,15 @@ function rewriteTag(tag, documentPath, sources) {
     const attribute = prefix.trim().split(/\s*=/)[0].toLowerCase();
     const rewritten = attribute === 'style' ? rewriteCSS(decoded, documentPath, sources) : attribute === 'srcset' ? rewriteSrcset(decoded, documentPath, sources) : rewriteAssetURL(decoded, documentPath, sources);
     if (decoded === rewritten) return whole;
+    if (isImg && (attribute === 'src' || attribute === 'srcset') && sources.baseUrl && rewritten.includes(sources.baseUrl)) mirroredImg = true;
     const delimiter = quote || '"';
     const escaped = rewritten.replace(/&/g, '&amp;').replace(delimiter === '"' ? /"/g : /'/g, delimiter === '"' ? '&quot;' : '&#39;');
     return prefix + delimiter + escaped + delimiter;
   });
+  if (mirroredImg && !/\bcrossorigin\b/i.test(result)) {
+    result = result.replace(/\s*\/?>$/, end => ' crossorigin="anonymous"' + end);
+  }
+  return result;
 }
 
 export function rewriteHTML(text, documentPath, sources) {
@@ -255,21 +262,6 @@ function normalizeEncodedAt() {
   for (const directory of ['demos', 'previews']) visit(path.join(output, directory));
 }
 
-const directMediaScripts = new Map([
-  ['site/runtime/asset-runtime.js', text => text.replace(
-    '(sources.has(key) || baseMirror && absolute.startsWith(baseMirror)) ?',
-    'sources.has(key) ?')],
-  ['demos/cases/animejs-site/assets/sponsors/github-sponsors', (text, _, sources) => rewriteHTML(text, 'demos/cases/animejs-site/index.html', sources)],
-  ['demos/cases/animejs-site/js/modules-scene.js', text => text.replace(
-    'gltfLoader.load(url,', 'gltfLoader.load(globalThis.AtlasAssets?.resolve(url) ?? url,')],
-  ['demos/materials/ascii-rest/demo/kit/image-photo.js', (text, canonical, sources) => text.replace(
-    '"./assets/moon.png"', JSON.stringify(rewriteAssetURL('./assets/moon.png', canonical, sources)))],
-  ['demos/materials/taste-skill/assets/objects/photo-kit/photo.js', text => text.replace(
-    'img.src = src;', 'img.src = globalThis.AtlasAssets?.resolve(src) ?? src;')],
-  ['demos/materials/taste-skill/assets/objects/_print-core/print3d.js', text => text.replace(
-    'img.src = src;', "img.crossOrigin = 'anonymous';\n    img.src = globalThis.AtlasAssets?.resolve(src) ?? src;")],
-]);
-
 function compactJSON(target, canonical, commit) {
   let data;
   try { data = JSON.parse(fs.readFileSync(target, 'utf8')); }
@@ -327,12 +319,6 @@ export function prepareStatic(assetsMode = 'local', commit) {
         if (assetsMode === 'github' && item.name.endsWith('.json')) {
           compactJSON(target, canonical, commit);
           continue;
-        }
-        const rewriteScript = assetsMode === 'github' && directMediaScripts.get(canonical);
-        if (rewriteScript) {
-          const original = fs.readFileSync(target, 'utf8');
-          const text = rewriteScript(original, canonical, sources);
-          if (text !== original) fs.writeFileSync(target, text.replace(/\r\n/g, '\n'), 'utf8');
         }
         if (snapshotPaths.some(prefix => canonical.startsWith(prefix)) && !/\.(?:html|css)$/.test(item.name)) continue;
         if (item.name.endsWith('.html') || item.name.endsWith('.css')) {
