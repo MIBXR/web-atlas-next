@@ -5,7 +5,7 @@ import {createHash} from 'node:crypto';
 import {fileURLToPath} from 'node:url';
 import ts from 'typescript';
 import {loadMaterials} from './build-materials.mjs';
-import {buildAssetSources, contentPaths, demoSourcePath, serializeAssetSources} from './build-asset-sources.mjs';
+import {buildAssetSources, contentPaths, isSourceArchivePath, pureSnapshotPrefixes, serializeAssetSources} from './build-asset-sources.mjs';
 import {assertRepositoryLineEndings} from './check-line-endings.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -257,8 +257,8 @@ function normalizeEncodedAt() {
 
 const directMediaScripts = new Map([
   ['site/runtime/asset-runtime.js', text => text.replace(
-    'baseMirror && absolute.startsWith(baseMirror)) ?',
-    `baseMirror && absolute.startsWith(baseMirror) && !${demoSourcePath}.test(key)) ?`)],
+    '(sources.has(key) || baseMirror && absolute.startsWith(baseMirror)) ?',
+    'sources.has(key) ?')],
   ['demos/cases/animejs-site/assets/sponsors/github-sponsors', (text, _, sources) => rewriteHTML(text, 'demos/cases/animejs-site/index.html', sources)],
   ['demos/cases/animejs-site/js/modules-scene.js', text => text.replace(
     'gltfLoader.load(url,', 'gltfLoader.load(globalThis.AtlasAssets?.resolve(url) ?? url,')],
@@ -299,8 +299,11 @@ export function prepareStatic(assetsMode = 'local', commit) {
     }
   }
   const snapshotPaths = loadMaterials({root}).filter(material => material.snapshotPath).map(material => material.snapshotPath);
+  const pureSnapshots = pureSnapshotPrefixes(root);
   for (const relative of contentPaths) {
-    const filter = assetsMode === 'github' && relative === 'demos' ? filename => !demoSourcePath.test(repositoryPath(root, filename)) : undefined;
+    const filter = assetsMode === 'github' && relative === 'demos'
+      ? filename => !isSourceArchivePath(repositoryPath(root, filename), pureSnapshots, {includeRuntimeParents:true})
+      : undefined;
     fs.cpSync(path.join(root, relative), path.join(output, relative), {recursive:true, filter});
   }
   normalizeEncodedAt();

@@ -1,16 +1,52 @@
 // Markdown 渲染：相对链接与图片以当前文档路径为基准（CONTENT.md 5 节）。
 import { marked } from "marked";
 import { href } from "./router";
-import { KIND_NAME, type Kind } from "./types";
+import { KIND_NAME, type Entry, type Kind } from "./types";
 
 export interface TocItem { id: string; text: string; level: number }
 
 const BASE = "https://content.local/";
 const REPOSITORY = "MIBXR/web-atlas-next";
 const SOURCE_PATH = /^demos\/(?:cases|patterns|materials)\/[^/]+\/source(?:\/|$)/;
+const REPO_SOURCE_PATH = /^(?:site\/(?:src|core|ui|lib|registry|vite)|scripts)(?:\/|$)/;
+const TASTE_SKILL_ROOT = "demos/materials/taste-skill";
+const TASTE_SKILL_PREFIX = TASTE_SKILL_ROOT + "/";
+let pureSnapshotPrefixes: string[] = [];
 
-function publishedDemoSource(path: string) {
-  if (!SOURCE_PATH.test(path)) return;
+export function configurePublishedArchives(materials: readonly Entry[]) {
+  pureSnapshotPrefixes = materials
+    .filter(material => typeof material.snapshotPath === "string" && material.snapshotPath && !material.demo)
+    .map(material => material.snapshotPath as string);
+}
+
+function isPublishedArchivePath(path: string) {
+  if (SOURCE_PATH.test(path)) return true;
+  if (pureSnapshotPrefixes.some(prefix => path === prefix.slice(0, -1) || path.startsWith(prefix))) return true;
+  if (path === TASTE_SKILL_ROOT) return true;
+  if (path.startsWith(TASTE_SKILL_PREFIX)) {
+    if (path === TASTE_SKILL_PREFIX + "assets" || path.startsWith(TASTE_SKILL_PREFIX + "assets/")) return false;
+    if (path === TASTE_SKILL_PREFIX + "library/type.json" || path === TASTE_SKILL_PREFIX + "LICENSES.md") return false;
+    return true;
+  }
+  return false;
+}
+
+function isDirectoryPath(path: string) {
+  if (path.endsWith("/") || path.endsWith("/source")) return true;
+  if (pureSnapshotPrefixes.some(prefix => path === prefix.slice(0, -1))) return true;
+  if (path === TASTE_SKILL_ROOT || path === TASTE_SKILL_PREFIX + "library") return true;
+  if (REPO_SOURCE_PATH.test(path)) {
+    const base = path.split("/").pop() ?? "";
+    return !base.includes(".");
+  }
+  return false;
+}
+
+function encodeRepositoryPath(path: string) {
+  return (path.endsWith("/") ? path.slice(0, -1) : path).split("/").map(encodeURIComponent).join("/");
+}
+
+function pinnedRepository() {
   const { AtlasAssetMode, AtlasAssetSources } = globalThis as typeof globalThis & {
     AtlasAssetMode?: string;
     AtlasAssetSources?: { commit?: string; baseUrl?: string };
@@ -18,19 +54,27 @@ function publishedDemoSource(path: string) {
   const { commit, baseUrl } = AtlasAssetSources ?? {};
   if (AtlasAssetMode !== "github" || typeof commit !== "string" || !/^[a-f\d]{40}$/i.test(commit) ||
       typeof baseUrl !== "string" || !baseUrl.startsWith(`https://raw.githubusercontent.com/${REPOSITORY}/${commit}/`)) return;
-  return { commit, baseUrl, encodedPath: path.split("/").map(encodeURIComponent).join("/") };
+  return { commit, baseUrl };
 }
 
 export function publishedSourceRawUrl(path: string) {
-  const source = publishedDemoSource(path);
-  if (source) return source.baseUrl + source.encodedPath;
+  const isArchive = isPublishedArchivePath(path);
+  const isRepoSource = REPO_SOURCE_PATH.test(path);
+  if (!isArchive && !isRepoSource) return;
+  const pinned = pinnedRepository();
+  if (pinned) return pinned.baseUrl + encodeRepositoryPath(path);
+  if (isRepoSource) return `https://raw.githubusercontent.com/${REPOSITORY}/main/${encodeRepositoryPath(path)}`;
 }
 
 export function publishedSourceRepositoryUrl(path: string, hash = "") {
-  const source = publishedDemoSource(path);
-  if (!source) return;
-  const view = path.endsWith("/") || path.endsWith("/source") ? "tree" : "blob";
-  return `https://github.com/${REPOSITORY}/${view}/${source.commit}/${source.encodedPath}${hash}`;
+  const isArchive = isPublishedArchivePath(path);
+  const isRepoSource = REPO_SOURCE_PATH.test(path);
+  if (!isArchive && !isRepoSource) return;
+  const pinned = pinnedRepository();
+  const ref = pinned?.commit ?? (isRepoSource ? "main" : undefined);
+  if (!ref) return;
+  const view = isDirectoryPath(path) ? "tree" : "blob";
+  return `https://github.com/${REPOSITORY}/${view}/${ref}/${encodeRepositoryPath(path)}${hash}`;
 }
 
 export function slugify(text: string): string {

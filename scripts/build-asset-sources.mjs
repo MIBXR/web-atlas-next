@@ -1,11 +1,31 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
+import {loadMaterials} from './build-materials.mjs';
 
 export const ASSET_THRESHOLD = 32768;
 export const contentPaths = ['demos', 'previews', 'docs', 'prompts', 'entries', 'data', 'agent', 'site/runtime', 'site/icons', 'asset-cache-worker.js'];
 export const demoSourcePath = /^demos\/(?:cases|patterns|materials)\/[^/]+\/source(?:\/|$)/;
+const tasteSkillRoot = 'demos/materials/taste-skill';
+const tasteSkillPrefix = tasteSkillRoot + '/';
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+
+export function pureSnapshotPrefixes(sourceRoot = root) {
+  return loadMaterials({root:sourceRoot}).filter(material => material.snapshotPath && !material.demo).map(material => material.snapshotPath);
+}
+
+export function isSourceArchivePath(relative, snapshots, {includeRuntimeParents = false} = {}) {
+  if (demoSourcePath.test(relative)) return true;
+  if (snapshots.some(prefix => relative === prefix.slice(0, -1) || relative.startsWith(prefix))) return true;
+  if (relative === tasteSkillRoot) return !includeRuntimeParents;
+  if (relative.startsWith(tasteSkillPrefix)) {
+    if (relative === tasteSkillPrefix + 'assets' || relative.startsWith(tasteSkillPrefix + 'assets/')) return false;
+    if (relative === tasteSkillPrefix + 'library/type.json' || relative === tasteSkillPrefix + 'LICENSES.md') return false;
+    if (includeRuntimeParents && relative === tasteSkillPrefix + 'library') return false;
+    return true;
+  }
+  return false;
+}
 const localCharacterImages = new Set([
   'demos/materials/antimomi-eclipse-telemetry/demo/replicas/timeless-nascence-cycle/assets/character.png',
   'demos/materials/rabiarabbit-engraving-editorial/demo/ds-neon/assets/deepseek-hero.png',
@@ -26,9 +46,10 @@ const mediaExtensions = new Set(['.png', '.jpg', '.jpeg', '.webp', '.avif', '.gi
 export function buildAssetSources(sourceRoot = root, commit) {
   if (!/^[a-f\d]{40}$/i.test(commit || '')) throw new Error('Supply a full Git commit with --commit <40-digit hex>.');
   const baseUrl = `https://raw.githubusercontent.com/MIBXR/web-atlas-next/${commit}/`;
+  const snapshots = pureSnapshotPrefixes(sourceRoot);
   const assets = {};
   function collect(relative) {
-    if (demoSourcePath.test(relative)) return;
+    if (isSourceArchivePath(relative, snapshots, {includeRuntimeParents:true})) return;
     const absolute = path.join(sourceRoot, relative);
     const stat = fs.statSync(absolute);
     if (stat.isDirectory()) {
