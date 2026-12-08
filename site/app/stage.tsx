@@ -6,6 +6,7 @@ import SegmentedControl from "@/registry/components/segmented-control/segmented-
 import { effectiveTheme, useEffectiveTheme, useTheme } from "@/core/store";
 import { bindDemoScrollbars, syncDemoScrollbars } from "@/core/demo-scrollbars";
 import { watchFrame, type DemoIncomingPacket, type EmbedProgress, type EmbedStatus, type FrameWatcher } from "@/runtime/embed-loading.js";
+import { Monitor, Proportions, Smartphone } from "@/ui/icons";
 import { LinkButton } from "@/ui/LinkButton";
 import type { DemoSyncBridge } from "./material-demo";
 
@@ -266,13 +267,22 @@ export function StageLoadNotice({ message, detail, progress, pending, hiddenPane
   </div>;
 }
 
-export function ViewportControl({ value, onChange }: { value: Viewport; onChange: (v: Viewport) => void }) {
+export function ViewportControl({ value, onChange, compact = false }: { value: Viewport; onChange: (v: Viewport) => void; compact?: boolean }) {
+  const options = compact
+    ? [
+        { value: "fit", label: "", accessory: <><Proportions aria-hidden="true" /><span className="visually-hidden">适应</span></> },
+        { value: "wide", label: "", accessory: <><Monitor aria-hidden="true" /><span className="visually-hidden">桌面</span></> },
+        { value: "mobile", label: "", accessory: <><Smartphone aria-hidden="true" /><span className="visually-hidden">手机</span></> },
+      ]
+    : [{ value: "fit", label: "适应" }, { value: "wide", label: "桌面" }, { value: "mobile", label: "手机" }];
   return (
     <div title="显示比例：适应可用宽度 / 桌面 1440px / 手机 390px"><SegmentedControl
+      key={compact ? "icon" : "text"}
+      className={compact ? "viewport-switch-compact" : undefined}
       label="显示比例"
       value={value}
       onValueChange={v => onChange(v as Viewport)}
-      options={[{ value: "fit", label: "适应" }, { value: "wide", label: "桌面" }, { value: "mobile", label: "手机" }]}
+      options={options}
     /></div>
   );
 }
