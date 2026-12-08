@@ -394,7 +394,7 @@ npm run check
 
 GitHub 模式按工作区文件清单与大小生成 `dist/data/asset-sources.js`。映射范围为进入 `dist/` 内容中至少 32768 字节（32 KiB）的媒体文件，扩展名为：图像 `.png/.jpg/.jpeg/.webp/.avif/.gif/.svg`；音视频 `.mp4/.webm/.mp3/.wav/.ogg/.m4a/.aac/.flac`；字体 `.woff/.woff2/.otf/.ttf`；三维及制作文件 `.glb/.gltf/.bin/.blend/.hdr/.ply`。映射中的文件由固定 GitHub 提交加载，其余文件随站点部署。在有未提交改动的工作树中预览 `build:site` 时，新增或修改的媒体保留在 `dist/` 本地交付，避免指向尚未推送的远端 SHA。映射的键使用仓库内原路径，URL 形如 `https://raw.githubusercontent.com/MIBXR/web-atlas-next/<commit>/<path>`，路径各段按 URL 编码。
 
-发布副本的 HTML／CSS 引用指向映射地址，并统一接入 `site/runtime/asset-runtime.js`；该共享运行时同步拦截 `fetch`、`Image`、`HTMLMediaElement`、`FontFace` 与 `a[href]`，并对映射到 GitHub Raw 的图片自动补齐 `crossOrigin="anonymous"`，使 2D Canvas／WebGL 像素读取与双源回退、浏览器缓存无需任何条目白名单或源码热补丁即可工作。构建收尾自动执行 `dist-publish-contract` 硬断言（校验 0 `source/`、0 纯快照、无 `entries/` 或冗余 `data/*.json`、且 `dist/agent/catalog.json` 的 `source.commit` 与 `dist/data/asset-sources.js` 的 `commit` 严格一致），并报告部署目录实际体积（超过 200 MB 时发出警告）。发布使用已通过 PR 合并并推送的源提交。
+发布副本的 HTML／CSS 引用指向映射地址，并统一接入 `site/runtime/asset-runtime.js`；该共享运行时同步拦截 `fetch`、`Image`、`HTMLMediaElement`、`FontFace`、`Element.setAttribute`、`innerHTML`、`a[href]` 与行内 `style`／`CSSStyleDeclaration`（通过同源根窗口共享的双向 `WeakMap` 透明 `Proxy` 兼容 WebIDL 原型借用与跨 iframe 写入，并按接收元素所属文档 `baseURI` 解析相对路径），同时对映射到 GitHub Raw 的图片自动补齐 `crossOrigin="anonymous"`，使 2D Canvas／WebGL 像素读取与双源回退、浏览器缓存无需任何条目白名单或源码热补丁即可工作。构建收尾自动执行 `dist-publish-contract` 硬断言（校验 0 `source/`、0 纯快照、无 `entries/` 或冗余 `data/*.json`，核验全部卸载资产均真实存在于目标 Git 提交树，且 `dist/agent/catalog.json` 与 `dist/data/asset-sources.js` 的 `commit`、`repository`、`baseUrl` 严格一致），并报告部署目录实际体积（超过 200 MB 时发出警告）。发布使用已通过 PR 合并并推送的源提交。
 
 仓库内的 `data/asset-sources.js` 用于本地素材回退，可执行 `node scripts/build-asset-sources.mjs --commit <sha>` 生成，`<sha>` 为 40 位十六进制完整提交。发布构建独立生成部署目录中的映射。
 
