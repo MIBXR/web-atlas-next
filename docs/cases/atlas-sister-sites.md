@@ -48,7 +48,7 @@
 
 **问题**：Web 的浅色卡片与底色同偏绿，深色侧栏成为全页最重区域；深色模式大面积绿黑也使内容显得沉闷。Motion 的暖白底与暖白卡片缺少清楚的层次。
 
-**尝试**：[底色与卡片研究原件](../../demos/cases/atlas-sister-sites/source/index.html)把白、黑、灰三种作品放入相同画面。Web 浅色 A 是偏绿底＋偏绿卡片＋深色侧栏，B 改白卡片但保留深侧栏，C 改浅侧栏，D 反转为中性底＋偏绿卡片。Web 深色 A 为绿底绿卡片，B 为中性底绿卡片，C 为中性底中性卡片，D 为绿底中性卡片。Motion 浅色比较 A 暖底暖卡与 B 暖底白卡；深色比较 A 中性底中性卡与 B 中性底微暖卡，原件各两案。
+**尝试**：[底色与卡片研究原件](../../demos/cases/atlas-sister-sites/studies/surfaces.html)把白、黑、灰三种作品放入相同画面。Web 浅色 A 是偏绿底＋偏绿卡片＋深色侧栏，B 改白卡片但保留深侧栏，C 改浅侧栏，D 反转为中性底＋偏绿卡片。Web 深色 A 为绿底绿卡片，B 为中性底绿卡片，C 为中性底中性卡片，D 为绿底中性卡片。Motion 浅色比较 A 暖底暖卡与 B 暖底白卡；深色比较 A 中性底中性卡与 B 中性底微暖卡，原件各两案。
 
 [![底色与卡片研究原件](../../demos/cases/atlas-sister-sites/source/previews/surfaces.jpg)](../../demos/cases/atlas-sister-sites/index.html#studies?doc=surfaces)
 点图在 Demo 中打开可交互的原件。
@@ -69,7 +69,7 @@
 
 **问题**：同一种明亮主题色同时用于正文链接、眉题、按钮底和高亮条时，在各背景上的对比不同。所有操作都用品牌色，又会让操作与数据争抢注意。
 
-**尝试**：第一轮把“通用操作控件中性”扩大成“主题色只留给当前项与复制按钮”，正文链接、时间码、进度、能量曲线与提示块一起失去色彩。恢复这些内容角色后，用[主题色层级原件](../../demos/cases/atlas-sister-sites/source/accent-tiers.html)逐项比较。原件先合并实心底与高亮条，深色标题因此需要单独拆出高亮色。
+**尝试**：第一轮把“通用操作控件中性”扩大成“主题色只留给当前项与复制按钮”，正文链接、时间码、进度、能量曲线与提示块一起失去色彩。恢复这些内容角色后，用[主题色层级原件](../../demos/cases/atlas-sister-sites/studies/accent-tiers.html)逐项比较。原件先合并实心底与高亮条，深色标题因此需要单独拆出高亮色。
 
 [![主题色层级研究原件](../../demos/cases/atlas-sister-sites/source/previews/accent-tiers.jpg)](../../demos/cases/atlas-sister-sites/index.html#studies?doc=accent-tiers)
 点图在 Demo 中打开可交互的原件。
@@ -101,7 +101,7 @@ Web 深色高亮条取 `#526438`，浅色标题 `#edf0e6` 对其为 5.62；它�
 
 **问题**：顶栏与侧栏承担不同层级，但相同的实心色块让两者看起来同样突出。悬停也用柔和主题色，会让悬停位置看起来像另一个当前项。
 
-**尝试**：[当前项对照原件](../../demos/cases/atlas-sister-sites/source/emphasis.html)列出 A 全实心、B 顶栏实心＋侧栏柔和、C 全柔和。A 的侧栏争抢注意；C 对全站当前位置的提示较弱。选 B 后，导航悬停一度使用 `--accent-4`，再依据 [Web #51](https://github.com/MIBXR/web-atlas/pull/51)改回中性。
+**尝试**：[当前项对照原件](../../demos/cases/atlas-sister-sites/studies/emphasis.html)列出 A 全实心、B 顶栏实心＋侧栏柔和、C 全柔和。A 的侧栏争抢注意；C 对全站当前位置的提示较弱。选 B 后，导航悬停一度使用 `--accent-4`，再依据 [Web #51](https://github.com/MIBXR/web-atlas/pull/51)改回中性。
 
 [![当前项 A/B/C 研究原件](../../demos/cases/atlas-sister-sites/source/previews/emphasis.jpg)](../../demos/cases/atlas-sister-sites/index.html#studies?doc=emphasis)
 点图在 Demo 中打开可交互的原件。

@@ -2,4 +2,4 @@
 
 | 许可原文 | 覆盖范围 |
 | --- | --- |
-| [three-LICENSE.txt](three-LICENSE.txt) | assets/stripe-wave-renderer.js 内的 Three.js 代码 |
+| [three-LICENSE.txt](vendor/stripe-wave-three@0.178.0/three-LICENSE.txt) | vendor/stripe-wave-three@0.178.0/stripe-wave-renderer.js 内的 Three.js 代码 |

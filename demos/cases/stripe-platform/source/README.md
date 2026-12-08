@@ -14,4 +14,4 @@
 node demos/cases/stripe-platform/source/extract-wave.mjs /path/to/chunks /path/to/output/stripe-wave-renderer.js
 ```
 
-入口读取 provenance 的 20 个模块，注册原工厂而不启动 Next 页面，再按原顺序导出工厂函数。几何 Worker 引用改成本地 `assets/wave-geometry-worker.js`，独立 loader 与 SingleWave 导出外壳取自已归档 `../assets/stripe-wave-renderer.js`；shader、网格和数学模块仍取自原 chunk。运行侧沿用 `../wave.js` 的尺寸配置与暂停策略。重建时输出到工作目录，Worker 沿用已归档文件。
+入口读取 provenance 的 20 个模块，注册原工厂而不启动 Next 页面，再按原顺序导出工厂函数。几何 Worker 引用改成本地 `assets/wave-geometry-worker.js`，独立 loader 与 SingleWave 导出外壳取自已归档 `../vendor/stripe-wave-three@0.178.0/stripe-wave-renderer.js`；shader、网格和数学模块仍取自原 chunk。运行侧沿用 `../wave.js` 的尺寸配置与暂停策略。重建时输出到工作目录，Worker 沿用已归档文件。

@@ -71,7 +71,7 @@ function CodePane({item}:{item:Item}){
   useEffect(()=>{
     const controller=new AbortController();
     setCode('');
-    fetch(`source/upstream/${file}`,{signal:controller.signal})
+    fetch(`demo/code/${file}`,{signal:controller.signal})
       .then(response=>{if(!response.ok)throw Error(`无法读取源码：${file}`);return response.text();})
       .then(setCode)
       .catch(error=>{if(error.name!=='AbortError')throw error;});
@@ -185,7 +185,7 @@ function App(){
         </section>
         <p className="source-note">组件与区块使用固定版本的原始源码。源码区可切换 TypeScript、CSS 及关联文件。</p>
         <nav className="component-pagination" aria-label="相邻条目">{previous?<a href={`?demo=${previous.id}`} onClick={event=>{event.preventDefault();choose(previous.id);}}><ChevronLeft size={15}/><span><small>上一项</small><span>{previous.titleZh} <span lang="en">{previous.title}</span></span></span></a>:<span/>}{next&&<a href={`?demo=${next.id}`} onClick={event=>{event.preventDefault();choose(next.id);}}><span><small>下一项</small><span>{next.titleZh} <span lang="en">{next.title}</span></span></span><ChevronRight size={15}/></a>}</nav>
-        <footer className="gallery-footer"><a href="source/upstream/README.md" target="_blank">上游使用说明</a><a href="LICENSES.md" target="_blank">许可与署名</a><span>Arc UI · 免费部分</span></footer>
+        <footer className="gallery-footer"><a href="https://github.com/kuratlielia/arc-library/blob/df3a600fd9ffca85ec8607438b599a4408ab8562/README.md" target="_blank" rel="noreferrer">上游使用说明</a><a href="LICENSES.md" target="_blank">许可与署名</a><span>Arc UI · 免费部分</span></footer>
       </main>
     </div>
     <CatalogSheet open={catalogOpen} onClose={closeCatalog} onDismiss={dismissCatalog}><CatalogPanel {...panelProps} inputRef={mobileDirectoryInput} mobile onClose={closeCatalog}/></CatalogSheet>

@@ -1,4 +1,4 @@
-import * as THREE from './vendor/three/three.module.js';
+import * as THREE from './vendor/three@0.178.0/three.module.js';
 import shaders from './shaders.js';
 /* Independent renderer/control implementation around the observed official xyz binaries,
    shader equations, transforms and scan timing. Original bundle is never executed. */

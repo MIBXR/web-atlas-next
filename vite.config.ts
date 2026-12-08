@@ -9,7 +9,9 @@ const root = path.dirname(fileURLToPath(import.meta.url));
 export default defineConfig({
   root: path.join(root, "site"),
   base: "./",
+  publicDir: path.join(root, "site/public"),
   plugins: [react(), atlasContent(root)],
   resolve: { alias: { "@": path.join(root, "site") } },
+  server: { fs: { allow: [root] } },
   build: { outDir: path.join(root, "dist"), emptyOutDir: true, chunkSizeWarningLimit: 4000 },
 });

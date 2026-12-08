@@ -17,7 +17,7 @@
 | 语言/登录/订阅 | 语言setting.html、官方登录；订阅属于真实外部服务 | 官方真实目的地；本地订阅提示去官方，不发送邮箱或假成功 |
 | 列表初载 | 32项，CSS columns2/gap30，正文前有完整三维条件 | 同32项与源卡片；首页固定统计30不擅自改写 |
 | 条件维度 | 遗址4、形制4、时代11；原go函数切换/替换对应URL参数 | 同19项、同维度互斥/点击取消，URL可回看 |
-| 单条件证据 | 19个真实source响应取得HTML hash和结果成员集 | [filter-evidence.json](../filter-evidence.json)可回读；全部status verified-server-html，不靠介绍文字猜形制 |
+| 单条件证据 | 19个真实source响应取得HTML hash和结果成员集 | [filter-evidence.json](../assets/filter-evidence.json)可回读；全部status verified-server-html，不靠介绍文字猜形制 |
 | 已选行/移除/折叠 | `.xz_bor`显示选中条件，`sortbox.toggle(1000)` | 同可删除已选行、1000ms折叠；返回恢复条件 |
 | 北魏及组合空态 | 原站实点北魏：254、257、麦积山127；叠加榆林为0 | 本地同3条/0条，浏览器返回恢复3条；组合按公开成员集交集，未枚举全部服务端组合 |
 | 查看器初载 | Leaflet1.7.1+DeepZoom2.0.0、CRS.Simple、逻辑21515×15796、1024瓦片 | 同引擎/配置、同全视口#080900画布与©数字敦煌归属 |

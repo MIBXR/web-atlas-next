@@ -1,0 +1,259 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#1e1f23">
+<link rel="icon" href="../assets/favicon.png" sizes="64x64" type="image/png">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+<script src="../../../../../site/runtime/embed-demo.js"></script>
+<link rel="stylesheet" href="../../../../../site/runtime/demo-scrollbars.css">
+<title>Vigil · Space</title>
+<style>
+  /* One dark look on purpose. A map in the middle, a menu on the left, and on the right whatever was clicked last. */
+  :root { --bg: #1e1f23; --panel: #17181b; --fg: #e9e1d5; --dim: #968e85; --line: rgba(233, 225, 213, .13); --accent: #e0655c;
+    --btn: rgba(233, 225, 213, .07); --btn-h: rgba(233, 225, 213, .15); color-scheme: dark; }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--fg); overflow: hidden;
+    font: 12px/1.6 ui-monospace, "SF Mono", Menlo, Consolas, monospace; }
+  /* the bar: the 0010.art one, on a dark ground */
+  #bar { position: absolute; z-index: 4; left: 0; right: 0; top: 0; display: flex; align-items: center; justify-content: space-between; gap: 16px; pointer-events: none;
+    padding: calc(14px + env(safe-area-inset-top, 0px)) calc(18px + env(safe-area-inset-right, 0px)) 14px calc(18px + env(safe-area-inset-left, 0px)); }
+  #bar a, #bar button { pointer-events: auto; text-shadow: 0 0 3px #000, 0 0 9px #000; }
+  #bar .brand { display: flex; }
+  #bar .brand svg { width: 26px; height: 26px; }
+  #bar nav { display: flex; gap: clamp(9px, 2.6vw, 30px); font-size: clamp(11px, 3.1vw, 12.5px); line-height: 1; }
+  #bar nav a { position: relative; padding: 6px 0; text-decoration: none; color: var(--dim); white-space: nowrap; }
+  #bar nav a::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 1px; background: currentColor; scale: 0 1; }
+  #bar nav a:hover, #bar nav a[aria-current="page"] { color: var(--fg); }
+  #bar nav a:hover::after, #bar nav a[aria-current="page"]::after { scale: 1 1; }
+  #bar a:focus-visible { outline: 1px solid var(--fg); outline-offset: 3px; }
+  #bar nav { align-items: center; }
+  #bar nav a.info, #bar nav a.info:hover { color: var(--accent); }
+  /* The map fills the window. The bar and the menu on the left lie over it with no ground of their own, and let clicks
+     and scrolls through wherever they are empty. The panel on the right is a card that floats over it, under the bar;
+     --pw is the width the card takes from the map's right side (nothing while it is hidden). */
+  #app { display: grid; grid-template-columns: 272px minmax(0, 1fr) auto; grid-template-rows: minmax(0, 1fr); height: 100%; --pw: 330px; }   /* (one row, the window's height, however tall the menu's card) */
+  #app:has(#panel[hidden]) { --pw: 0px; }
+  aside { background: var(--panel); overflow-y: auto; overscroll-behavior: contain; padding: 18px 18px 28px; }
+  #side { grid-column: 1; grid-row: 1; z-index: 2; align-self: start; background: none; overflow: visible; pointer-events: none; padding-top: 76px; text-shadow: 0 0 3px #000, 0 0 9px #000;
+    max-height: 100%; display: flex; flex-direction: column; padding-bottom: 64px; }
+  #side button { pointer-events: auto; }
+  #stage { grid-column: 1 / 4; grid-row: 1; }
+  #panel { grid-column: 3; grid-row: 1; z-index: 1; align-self: start; width: 316px; max-height: calc(100% - 78px); margin: 64px 14px 14px 0;
+    border: 1px solid var(--line); border-radius: 8px; box-shadow: 0 8px 28px rgb(0 0 0 / .35); }
+  h1 { font-size: 17px; font-weight: 600; margin: 0; letter-spacing: .02em; }
+  h2 { font-size: 14px; font-weight: 600; margin: 0 0 2px; }
+  h3 { font-size: 12px; font-weight: 600; margin: 18px 0 0; color: var(--accent); }
+  p { margin: 10px 0; }
+  .dim { color: var(--dim); }
+  .head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
+  button, input { font: inherit; color: inherit; }
+  button { background: none; border: 0; padding: 0; cursor: pointer; text-align: left; }
+  button:focus-visible, input:focus-visible { outline: 1px solid var(--fg); outline-offset: 2px; }
+  .link { color: var(--dim); text-decoration: underline dotted; text-underline-offset: 3px; }
+  .link:hover { color: var(--fg); }
+  .btn { background: var(--btn); border: 1px solid var(--line); border-radius: 6px; padding: 6px 10px; }
+  .btn:hover { background: var(--btn-h); }
+  a.btn.mint { display: inline-flex; align-items: center; height: 30px; margin-top: 8px; padding: 0 13px; border: 0; border-radius: 4px; background: #c8513f; color: #f3efe8; font-size: 12.5px; line-height: 1; letter-spacing: .02em; text-decoration: none; }
+  a.btn.mint:hover { background: var(--accent); }
+  /* the menu: a tree that opens and closes */
+  #side nav { display: flex; flex-direction: column; align-items: flex-start; flex: none; }
+  #side nav > button { flex: none; }
+  /* The constellation's card: under its menu entry, solid like the panel on the right, and open until it is closed. */
+  #figCard { pointer-events: auto; text-shadow: none; flex: 0 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; width: 300px; margin: 8px 0 6px -4px;
+    padding: 12px 16px 4px; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; box-shadow: 0 8px 28px rgb(0 0 0 / .35); }
+  #figCard .head { justify-content: flex-end; margin: 0; }
+  #figCard > p:first-of-type { margin-top: 0; }
+  #side nav > button { display: flex; padding: 3px 0; cursor: pointer; }
+  #side nav > button > span + span { margin-left: 14px; }
+  #side nav > button { align-items: center; gap: 6px; }
+  #side nav > button svg, [data-back] svg { width: 12px; height: 12px; fill: none; stroke: currentColor; stroke-width: 1.5; vertical-align: middle; }
+  #side nav > button svg { color: var(--dim); }
+  #figDo select { width: 100%; margin-bottom: 8px; padding: 5px; color: var(--fg); background: var(--panel); font: inherit; }
+  .official a { color: var(--fg); }
+  /* the map */
+  #stage { position: relative; min-width: 0; overflow: hidden; background: var(--bg); }
+  canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; cursor: grab; touch-action: none; -webkit-user-select: none; user-select: none; }
+  canvas.drag { cursor: grabbing; }
+  canvas.over { cursor: pointer; }
+  #labels { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+  #labels div { position: absolute; left: 0; top: 0; white-space: nowrap; color: var(--fg); font-size: 11px; text-shadow: 0 0 3px #000, 0 0 8px #000; will-change: transform; }
+  #labels div.on { color: #fff; text-decoration: underline dotted; text-underline-offset: 3px; }
+  #labels div.mark { color: var(--accent); }
+  #labels .held { display: block; color: var(--dim); font-size: 10px; line-height: 1.2; }
+  #labels .held.full { color: var(--accent); }
+  #whereHeld .full { color: var(--accent); }
+  #status { position: absolute; left: calc(16px + env(safe-area-inset-left, 0px)); right: calc(210px + var(--pw)); bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+    pointer-events: none; color: var(--fg); opacity: .78; text-shadow: 0 0 3px #000, 0 0 10px #000; }
+  #tools { position: absolute; right: calc(14px + var(--pw)); bottom: calc(14px + env(safe-area-inset-bottom, 0px)); display: flex; gap: 6px; }
+  #tools button, .open { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; min-width: 30px; height: 30px; padding: 0 9px; text-align: center; }
+  #tools button:hover, .open:hover { background: #2a2b31; }
+  .open { position: absolute; top: 64px; }
+  #openPanel { right: calc(12px + env(safe-area-inset-right, 0px)); }
+  #toast { position: absolute; left: calc(50% - var(--pw) / 2); top: 64px; transform: translateX(-50%); max-width: min(420px, 80%);
+    background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 7px 12px; text-align: center; }
+  #filter { width: 100%; background: var(--btn); border: 1px solid var(--line); border-radius: 6px; padding: 6px 9px; }
+  #rows { margin-top: 10px; display: flex; flex-direction: column; gap: 6px; }
+  #rows button { display: flex; align-items: center; gap: 10px; width: 100%; border: 1px solid var(--line); border-radius: 6px; padding: 6px; }
+  #rows button:hover { background: var(--btn); }
+  .sw { flex: none; width: 38px; height: 38px; border-radius: 4px; background: #000; }
+  #rows span { display: block; min-width: 0; }
+  #rows small { display: block; color: var(--dim); font-size: 11px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  /* the other clusters in sight, nearest first, each with how full it is */
+  #farRows { margin-top: 10px; display: flex; flex-direction: column; gap: 6px; }
+  #farRows button { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; width: 100%; border: 1px solid var(--line); border-radius: 6px; padding: 8px 10px; }
+  #farRows button:hover, #farRows button:focus-visible { background: var(--btn); }
+  #farRows small { color: var(--dim); font-size: 11px; white-space: nowrap; }
+  #farRows small.full { color: var(--accent); }
+  #pieceBox { margin: 12px 0; background: #000; border: 1px solid var(--line); border-radius: 4px; overflow: hidden; }
+  /* The piece's own page asks for a light colour scheme. Unless its frame says the same, the browser paints the frame's
+     backdrop white, which showed as a white line wherever the piece left a pixel of the frame uncovered. */
+  #pieceBox iframe { display: block; width: 100%; border: 0; color-scheme: light; }
+  dl { display: grid; grid-template-columns: auto 1fr; gap: 1px 14px; margin: 12px 0 0; }
+  dt { color: var(--dim); } dd { margin: 0; }
+  ol.fig { list-style: none; padding: 0; margin: 10px 0; counter-reset: n; }
+  ol.fig li { display: flex; gap: 10px; padding: 3px 0; border-top: 1px solid var(--line); counter-increment: n; }
+  ol.fig li::before { content: counter(n); color: var(--dim); }
+  .row { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0; }
+  .btn:disabled { opacity: .4; cursor: default; }
+  /* ---- phones and other narrow screens: a short bar, the menu folded behind a button, and the panels as sheets from the
+     bottom of the screen (one at a time); the view's middle moves up above a sheet. */
+  #menuBtn { display: none; }
+  @media (max-width: 760px), (pointer: coarse) and (max-height: 500px) {      /* (a phone held either way) */
+    #bar { padding: calc(10px + env(safe-area-inset-top, 0px)) calc(12px + env(safe-area-inset-right, 0px)) 10px calc(12px + env(safe-area-inset-left, 0px)); }
+    #bar nav { gap: 12px; font-size: 12px; }
+    #bar nav a:not(.info):not(.vigil) { display: none; }
+    #menuBtn { display: inline-block; padding: 6px 12px; border-radius: 999px; box-shadow: inset 0 0 0 1px var(--line); }
+    #menuBtn[aria-expanded="true"] { box-shadow: inset 0 0 0 1px var(--fg); }
+    #app { grid-template-columns: minmax(0, 1fr); --pw: 0px; }
+    #stage { grid-column: 1; }
+    #side { position: fixed; inset: 0; z-index: 5; display: block; max-height: none; padding: 0; }
+    #side nav { position: absolute; top: calc(50px + env(safe-area-inset-top, 0px)); left: 12px; right: 12px; display: none; padding: 10px 16px; pointer-events: auto; text-shadow: none;
+      background: var(--panel); border: 1px solid var(--line); border-radius: 10px; box-shadow: 0 8px 28px rgb(0 0 0 / .45); }
+    #side.open nav { display: flex; max-height: calc(100% - 58px); overflow-y: auto; }
+    #side nav > button { padding: 8px 0; font-size: 13px; }
+    #figCard, #panel { position: fixed; z-index: 6; left: 0; right: 0; bottom: 0; top: auto; width: auto; max-height: 55%; margin: 0; padding-bottom: calc(18px + env(safe-area-inset-bottom, 0px));
+      border: 1px solid var(--line); border-bottom: 0; border-radius: 12px 12px 0 0; box-shadow: 0 -8px 28px rgb(0 0 0 / .4); }
+    #figCard { padding-top: 12px; }
+    #status { top: calc(50px + env(safe-area-inset-top, 0px)); bottom: auto; left: 14px; right: 14px; font-size: 11px; line-height: 1.45; }
+    #tools { right: 12px; bottom: calc(12px + env(safe-area-inset-bottom, 0px)); }
+    #tools button, .open { height: 34px; padding: 0 12px; }
+    #openPanel { top: auto; right: auto; left: 12px; bottom: calc(12px + env(safe-area-inset-bottom, 0px)); }
+    #app.sheet #tools, #app.sheet #openPanel { display: none; }
+    @media (max-width: 399px) { #tools { flex-direction: column-reverse; align-items: flex-end; } }   /* (narrow phones: the chat button above the count, clear of "Systems") */
+    #toast { top: calc(96px + env(safe-area-inset-top, 0px)); }
+    #labels div { font-size: 10px; }
+  }
+  @media (pointer: coarse) { input { font-size: 16px; } }   /* (phones zoom the page into a field with smaller type) */
+  #src { position: fixed; left: -10000px; top: 0; width: 400px; height: 500px; border: 0; }
+</style>
+</head>
+<body>
+<header id="bar">
+  <a class="brand" href="https://0010.art/" target="_blank" rel="noopener" aria-label="0010 首页"><svg viewBox="-114 -114 228 228" aria-hidden="true"><circle r="105" fill="#e9e1d5"/><circle r="85" fill="#1e1f23"/><circle r="13.5" fill="#e9e1d5"/></svg></a>
+  <nav aria-label="空间导航">
+    <a href="https://0010.art/#buy" target="_blank" rel="noopener">可收藏作品</a>
+    <a href="https://0010.art/#works" target="_blank" rel="noopener">作品</a>
+    <a href="https://0010.art/#curtains" target="_blank" rel="noopener">Curtains</a>
+    <a href="https://0010.art/#facevalue" target="_blank" rel="noopener">Face Value</a>
+    <a href="#v-mint" class="info" id="mintInfo">官网服务</a>
+    <a href="#" aria-current="page" id="spaceHome">Space</a>
+    <a href="../../index.html" class="vigil">返回 Vigil</a>
+    <button class="menu" id="menuBtn" type="button" aria-expanded="false" aria-controls="side">菜单</button>
+  </nav>
+</header>
+<div id="app">
+  <aside id="side">
+    <nav>
+      <button type="button" id="navMap"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m5 3 5 5-5 5"/></svg><span>星团全景</span></button>
+      <button type="button" id="navFar"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m5 3 5 5-5 5"/></svg><span>其他星团</span></button>
+      <button type="button" id="navCairn"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m5 3 5 5-5 5"/></svg><span>石冢</span></button>
+      <button type="button" id="navDraw"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m5 3 5 5-5 5"/></svg><span>星座连线</span><span class="dim" id="figName"></span></button>
+      <button type="button" id="navMint"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m5 3 5 5-5 5"/></svg><span>铸造信息</span></button>
+    </nav>
+    <section id="figCard" hidden>
+        <div class="head"><button class="link" type="button" id="figClose">关闭</button></div>
+        <p>守夜的人从星光中辨认出图案，并给它们取名。这里的每个星座由同一星团中的三至七个星系连成，每个星团最多保留八个星座。</p>
+        <div id="figDo"></div>
+    </section>
+  </aside>
+  <main id="stage">
+    <canvas id="c" aria-label="三维星图，可拖动旋转、滚轮或双指缩放，点击星系查看作品"></canvas>
+    <div id="labels"></div>
+    <button class="open" id="openPanel" type="button" hidden>星系</button>
+    <div id="status"><div><span id="where"></span><span id="whereHeld"></span></div></div>
+    <div id="tools">
+      <button type="button" id="figCount" title="查看星座连线" hidden></button>
+      <button type="button" id="chatBtn">官网聊天</button>
+    </div>
+    <div id="toast" role="status" hidden></div>
+  </main>
+  <aside id="panel">
+    <section id="v-list">
+      <div class="head"><h2>星系 <span class="dim" id="nSys"></span></h2><button class="link" id="hidePanel" type="button">收起</button></div>
+      <div class="dim" id="whichCluster"></div>
+      <p class="dim">拖动旋转，滚轮或双指缩放。点选星系，查看对应的 Vigil 作品。</p>
+      <p><input id="filter" type="search" placeholder="按种子、色板或折带筛选" aria-label="筛选星系" autocomplete="off" spellcheck="false"></p>
+      <div id="rows"></div>
+      <p class="dim" id="emptyFilter" hidden>这个星团里没有匹配的星系。</p>
+    </section>
+    <section id="v-sys" hidden>
+      <div class="head"><button class="link" type="button" data-back><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13 8H3m5-5L3 8l5 5"/></svg> 全部星系</button><button class="link" type="button" data-hide>收起</button></div>
+      <h2 id="sysCode"></h2>
+      <div class="dim" id="sysSub"></div>
+      <div id="pieceBox"></div>
+      <dl id="traits"></dl>
+    </section>
+    <section id="v-far" hidden>
+      <div class="head"><button class="link" type="button" data-back><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13 8H3m5-5L3 8l5 5"/></svg> 全部星系</button><button class="link" type="button" data-hide>收起</button></div>
+      <h2>其他星团</h2>
+      <div class="dim" id="farWhere"></div>
+      <div id="farRows"></div>
+    </section>
+    <section id="v-cairn" hidden>
+      <div class="head"><button class="link" type="button" data-back><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13 8H3m5-5L3 8l5 5"/></svg> 全部星系</button><button class="link" type="button" data-hide>收起</button></div>
+      <h2>石冢</h2>
+      <p>旅人路过时添上一块石头，后来的人便能认出前人走过的路。这个星团的中心也有一座石冢，顶端的小灯整夜亮着。</p>
+      <p>截至 2026 年 11 月 20 日，访客可以连起三至七个星系，为星座命名，并把自己的地址加入铸造名单。登记已结束，留下的星座仍可在图中找到。</p>
+    </section>
+    <section id="v-mint" hidden>
+      <div class="head"><button class="link" type="button" data-back><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13 8H3m5-5L3 8l5 5"/></svg> 全部星系</button><button class="link" type="button" data-hide>收起</button></div>
+      <h2>收藏、铸造与聊天</h2>
+      <p>星图使用公开星座快照。连接钱包、查看链上收藏、铸造或聊天，请前往 0010 官网。</p>
+      <p class="official"><a href="https://0010.art/space/#collection" target="_blank" rel="noopener">查看官网收藏</a> · <a href="https://0010.art/space/" target="_blank" rel="noopener">前往官网聊天</a></p>
+      <h3>首轮铸造</h3><p>11 月 27 日至 12 月 1 日，共 105 幅。</p>
+      <h3>公开铸造</h3>
+      <dl><dt>价格</dt><dd>0.015 ETH</dd><dt>上限</dt><dd>每个钱包 20 幅</dd><dt>总量</dt><dd>2,000 幅，含首轮 105 幅</dd></dl>
+      <p><a class="btn mint" href="https://0010.art/vigil/mint/" target="_blank" rel="noopener">官网铸造</a></p>
+      <p class="official"><a href="https://0010.art/vigil/mosaic/" target="_blank" rel="noopener">查看官网完整拼图</a></p>
+    </section>
+  </aside>
+</div>
+<script src="data/piece.js"></script>
+<script src="../trait-labels.js"></script>
+<script src="space.js"></script>
+<script>
+(() => {
+  const api = window.AtlasEmbedDemo;
+  if (!api) return;
+  api.connect({
+    read: () => ({ id: 'space', href: 'index.html' + location.search + location.hash, title: document.title }),
+    syncEmbeddedUrl: false,
+    syncStandaloneUrl: false,
+  });
+  if (api.hosted) {
+    document.querySelector('a.vigil')?.addEventListener('click', event => {
+      if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      location.replace(event.currentTarget.href);
+    });
+  }
+})();
+</script>
+</body>
+</html>

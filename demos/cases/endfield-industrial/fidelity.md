@@ -20,7 +20,7 @@
 
 原始四种短音保留字节：干员选择/2D↔3D使用char_click（0.624979s），头像翻页arrow_click（0.216979s），档案展开char_detail_enter（1.4672s），收起close_click（0.4352s）。四项原站均取得playing/ready4/volume1，重复当前头像叠响已核验；本地四种均取得playing/ended。四种小音频在入口就绪且干员章节可见时静音预载，不加载未启用BGM、不计入开屏进度；本地首次选择调用到playing采样324ms，浏览器音频启播仍有延迟。10槽池保留短音并发，触发调用在点击/键盘选择的首个await前；实际声音开始仍受浏览器加载/解码延迟影响，不承诺零延迟。桌面工具与现有手机喇叭共享状态，手机OFF图标使用原静音SVG及#ccc。默认关闭、立即停止及不持久保存偏好是本地声音选择策略；源站用共享enabled状态与localStorage，关闭仅阻止新短音。本地关闭和隐藏页面立即停止并撤销待播放意图，返回不重放过期短效；目录选卡的角色短音为本地共享反馈，源目录未验证。
 
-[素材清单](assets-manifest.json)核对实际354文件的字节、尺寸、SHA-256、来源与变换。选中环来自官方公开DOM完整SVG，只去class并把currentColor改#cccccc；Three.js许可在vendor/THREE-LICENSE.txt。材料归原权利人，本归档不承诺商业许可。PC采用来源设计坐标，手机沿portrait规则；本地焦点语义、失败处理与减少动态补充不等于原站整体合规认证。
+[素材清单](assets-manifest.json)核对实际354文件的字节、尺寸、SHA-256、来源与变换。选中环来自官方公开DOM完整SVG，只去class并把currentColor改#cccccc；Three.js许可在vendor/three@0.178.0/THREE-LICENSE.txt。材料归原权利人，本归档不承诺商业许可。PC采用来源设计坐标，手机沿portrait规则；本地焦点语义、失败处理与减少动态补充不等于原站整体合规认证。
 
 原始浏览器/源码过程证据在仓库外work/fidelity/endfield、work/fidelity/independent-audit和rhine-audit；[状态矩阵](source/state-matrix.md)给出具体路径和未核验项。正式预览来自最终实际浏览器。[研究](../../../docs/cases/endfield-industrial.md) · [Demo](index.html#operator)。
 

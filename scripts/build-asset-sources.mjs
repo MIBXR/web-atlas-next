@@ -1,39 +1,45 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
+import {loadMaterials} from './build-materials.mjs';
 
 export const ASSET_THRESHOLD = 32768;
-export const contentPaths = ['demos', 'previews', 'docs', 'prompts', 'entries', 'data', 'agent', 'site/runtime', 'site/icons', 'asset-cache-worker.js'];
+export const contentPaths = ['demos', 'previews', 'docs', 'prompts', 'agent', 'site/runtime', 'site/icons', 'asset-cache-worker.js'];
 export const demoSourcePath = /^demos\/(?:cases|patterns|materials)\/[^/]+\/source(?:\/|$)/;
+const tasteSkillRoot = 'demos/materials/taste-skill';
+const tasteSkillPrefix = tasteSkillRoot + '/';
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const localCharacterImages = new Set([
-  'demos/materials/antimomi-eclipse-telemetry/demo/replicas/timeless-nascence-cycle/assets/character.png',
-  'demos/materials/rabiarabbit-engraving-editorial/demo/ds-neon/assets/deepseek-hero.png',
-  'demos/materials/rabiarabbit-engraving-editorial/demo/neon/assets/gemini-chan.png',
-  'demos/materials/rabiarabbit-engraving-editorial/demo/replicas/finite-time-blowup/assets/character.png',
-  'demos/materials/rabiarabbit-engraving-editorial/demo/replicas/the-critical-line/assets/character.png',
-  'demos/materials/rabiarabbit-kinetic-poster/demo/deepseek-poster/assets/deepseek-float.png',
-  'demos/materials/rabiarabbit-kinetic-poster/demo/deepseek-poster/assets/skeleton.png',
-  'demos/materials/rabiarabbit-kinetic-poster/demo/gemini-poster/assets/gemini-float.png',
-  'demos/materials/rabiarabbit-kinetic-poster/demo/gemini-poster/assets/skeleton.png',
-  'demos/materials/rabiarabbit-kinetic-poster/demo/replicas/timeless-nascence/assets/character.png',
-  'demos/materials/rabiarabbit-kinetic-poster/demo/sol-deepseek/assets/deepseek-float.png',
-  'demos/materials/rabiarabbit-kinetic-poster/demo/sol-deepseek/assets/skeleton.png',
-  'demos/materials/rabiarabbit-kinetic-poster/demo/sol-gemini/assets/skeleton.png',
-]);
+
+export function pureSnapshotPrefixes(sourceRoot = root) {
+  return loadMaterials({root:sourceRoot}).filter(material => material.snapshotPath && !material.demo).map(material => material.snapshotPath);
+}
+
+export function isSourceArchivePath(relative, snapshots, {includeRuntimeParents = false} = {}) {
+  if (demoSourcePath.test(relative)) return true;
+  if (snapshots.some(prefix => relative === prefix.slice(0, -1) || relative.startsWith(prefix))) return true;
+  if (relative === tasteSkillRoot) return !includeRuntimeParents;
+  if (relative.startsWith(tasteSkillPrefix)) {
+    if (relative === tasteSkillPrefix + 'assets' || relative.startsWith(tasteSkillPrefix + 'assets/')) return false;
+    if (relative === tasteSkillPrefix + 'library/type.json' || relative === tasteSkillPrefix + 'LICENSES.md') return false;
+    if (includeRuntimeParents && relative === tasteSkillPrefix + 'library') return false;
+    return true;
+  }
+  return false;
+}
 const mediaExtensions = new Set(['.png', '.jpg', '.jpeg', '.webp', '.avif', '.gif', '.svg', '.mp4', '.webm', '.mp3', '.wav', '.ogg', '.m4a', '.aac', '.flac', '.woff', '.woff2', '.otf', '.ttf', '.glb', '.gltf', '.bin', '.blend', '.hdr', '.ply']);
 
 export function buildAssetSources(sourceRoot = root, commit) {
   if (!/^[a-f\d]{40}$/i.test(commit || '')) throw new Error('Supply a full Git commit with --commit <40-digit hex>.');
   const baseUrl = `https://raw.githubusercontent.com/MIBXR/web-atlas-next/${commit}/`;
+  const snapshots = pureSnapshotPrefixes(sourceRoot);
   const assets = {};
   function collect(relative) {
-    if (demoSourcePath.test(relative)) return;
+    if (isSourceArchivePath(relative, snapshots, {includeRuntimeParents:true})) return;
     const absolute = path.join(sourceRoot, relative);
     const stat = fs.statSync(absolute);
     if (stat.isDirectory()) {
       for (const name of fs.readdirSync(absolute).sort()) collect(relative + '/' + name);
-    } else if (stat.isFile() && mediaExtensions.has(path.posix.extname(relative).toLowerCase()) && stat.size >= ASSET_THRESHOLD && !localCharacterImages.has(relative)) {
+    } else if (stat.isFile() && mediaExtensions.has(path.posix.extname(relative).toLowerCase()) && stat.size >= ASSET_THRESHOLD) {
       assets[relative] = {url:baseUrl + relative.split('/').map(encodeURIComponent).join('/'), bytes:stat.size};
     }
   }

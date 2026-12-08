@@ -5,7 +5,7 @@ import {createHash} from 'node:crypto';
 import {fileURLToPath} from 'node:url';
 import ts from 'typescript';
 import {loadMaterials} from './build-materials.mjs';
-import {buildAssetSources, contentPaths, demoSourcePath, serializeAssetSources} from './build-asset-sources.mjs';
+import {buildAssetSources, contentPaths, isSourceArchivePath, pureSnapshotPrefixes, serializeAssetSources} from './build-asset-sources.mjs';
 import {assertRepositoryLineEndings} from './check-line-endings.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -68,7 +68,9 @@ export function rewriteSrcset(text, documentPath, sources) {
 }
 
 function rewriteTag(tag, documentPath, sources) {
-  return tag.replace(/(\b(?:srcset|src|poster|href|style)\s*=\s*)(?:"([^"]*)"|'([^']*)'|([^\s"'`=<>]+))/gi, (whole, prefix, double, single, bare) => {
+  let mirroredImg = false;
+  const isImg = /^<img\b/i.test(tag);
+  let result = tag.replace(/(\b(?:srcset|src|poster|href|style)\s*=\s*)(?:"([^"]*)"|'([^']*)'|([^\s"'`=<>]+))/gi, (whole, prefix, double, single, bare) => {
     const quote = double !== undefined ? '"' : single !== undefined ? "'" : '';
     const value = double ?? single ?? bare;
     const decoded = value.replace(/&(?:amp|quot|apos|lt|gt|#x[\da-f]+|#\d+);/gi, entity => {
@@ -80,10 +82,15 @@ function rewriteTag(tag, documentPath, sources) {
     const attribute = prefix.trim().split(/\s*=/)[0].toLowerCase();
     const rewritten = attribute === 'style' ? rewriteCSS(decoded, documentPath, sources) : attribute === 'srcset' ? rewriteSrcset(decoded, documentPath, sources) : rewriteAssetURL(decoded, documentPath, sources);
     if (decoded === rewritten) return whole;
+    if (isImg && (attribute === 'src' || attribute === 'srcset') && sources.baseUrl && rewritten.includes(sources.baseUrl)) mirroredImg = true;
     const delimiter = quote || '"';
     const escaped = rewritten.replace(/&/g, '&amp;').replace(delimiter === '"' ? /"/g : /'/g, delimiter === '"' ? '&quot;' : '&#39;');
     return prefix + delimiter + escaped + delimiter;
   });
+  if (mirroredImg && !/\bcrossorigin\b/i.test(result)) {
+    result = result.replace(/\s*\/?>$/, end => ' crossorigin="anonymous"' + end);
+  }
+  return result;
 }
 
 export function rewriteHTML(text, documentPath, sources) {
@@ -255,48 +262,6 @@ function normalizeEncodedAt() {
   for (const directory of ['demos', 'previews']) visit(path.join(output, directory));
 }
 
-function runtimeSourceFiles() {
-  const arc = 'demos/materials/arc-ui/';
-  const catalog = JSON.parse(fs.readFileSync(path.join(root, arc, 'demo/catalog.json'), 'utf8'));
-  const files = new Set([
-    ...['index', 'accent-tiers', 'emphasis'].map(name => `demos/cases/atlas-sister-sites/source/${name}.html`),
-    'demos/cases/clawd-on-desk/source/website/styles/responsive.css',
-    ...['eye-track', 'dizzy', 'pixel-flower', 'flower-layer', 'typewriter', 'scene', 'stage-geometry', 'arc-pointer', 'drag', 'terminal', 'visibility-guard']
-      .map(name => `demos/cases/clawd-on-desk/source/website/scripts/${name}.js`),
-    'demos/cases/uiarc-platform/source/content.json',
-    'demos/cases/uiarc-platform/source/foundation.css',
-    arc + 'source/upstream/README.md',
-    arc + 'source/upstream/registry/foundation.css',
-    ...catalog.items.flatMap(item => item.files.map(file => arc + 'source/upstream/' + file)),
-  ]);
-  const vigil = 'demos/materials/0010-vigil/source/upstream/';
-  for (const relative of ['assets/favicon.png', 'assets/favicon.svg', 'assets/apple-touch-icon.png', 'assets/style.css', 'space/piece.js', 'space/clusters.json']) files.add(vigil + relative);
-  for (const [directory, extension] of [['assets/fonts/', '.woff2'], ['vigil/families/', '.webp'], ['space/clusters/', '.json']]) {
-    const prefix = vigil + directory;
-    for (const name of fs.readdirSync(path.join(root, prefix))) if (name.endsWith(extension)) files.add(prefix + name);
-  }
-  const paths = new Set(files);
-  for (const file of files) {
-    for (let directory = path.posix.dirname(file); demoSourcePath.test(directory); directory = path.posix.dirname(directory)) paths.add(directory);
-  }
-  return paths;
-}
-
-const directMediaScripts = new Map([
-  ['site/runtime/asset-runtime.js', text => text.replace(
-    'baseMirror && absolute.startsWith(baseMirror)) ?',
-    `baseMirror && absolute.startsWith(baseMirror) && !${demoSourcePath}.test(key)) ?`)],
-  ['demos/cases/animejs-site/assets/sponsors/github-sponsors', (text, _, sources) => rewriteHTML(text, 'demos/cases/animejs-site/index.html', sources)],
-  ['demos/cases/animejs-site/js/modules-scene.js', text => text.replace(
-    'gltfLoader.load(url,', 'gltfLoader.load(globalThis.AtlasAssets?.resolve(url) ?? url,')],
-  ['demos/materials/ascii-rest/demo/kit/image-photo.js', (text, canonical, sources) => text.replace(
-    '"./assets/moon.png"', JSON.stringify(rewriteAssetURL('./assets/moon.png', canonical, sources)))],
-  ['demos/materials/taste-skill/assets/objects/photo-kit/photo.js', text => text.replace(
-    'img.src = src;', 'img.src = globalThis.AtlasAssets?.resolve(src) ?? src;')],
-  ['demos/materials/taste-skill/assets/objects/_print-core/print3d.js', text => text.replace(
-    'img.src = src;', "img.crossOrigin = 'anonymous';\n    img.src = globalThis.AtlasAssets?.resolve(src) ?? src;")],
-]);
-
 function compactJSON(target, canonical, commit) {
   let data;
   try { data = JSON.parse(fs.readFileSync(target, 'utf8')); }
@@ -326,12 +291,11 @@ export function prepareStatic(assetsMode = 'local', commit) {
     }
   }
   const snapshotPaths = loadMaterials({root}).filter(material => material.snapshotPath).map(material => material.snapshotPath);
-  const runtimeSources = assetsMode === 'github' ? runtimeSourceFiles() : null;
+  const pureSnapshots = pureSnapshotPrefixes(root);
   for (const relative of contentPaths) {
-    const filter = runtimeSources && relative === 'demos' ? filename => {
-      const canonical = repositoryPath(root, filename);
-      return !demoSourcePath.test(canonical) || runtimeSources.has(canonical);
-    } : undefined;
+    const filter = assetsMode === 'github' && relative === 'demos'
+      ? filename => !isSourceArchivePath(repositoryPath(root, filename), pureSnapshots, {includeRuntimeParents:true})
+      : undefined;
     fs.cpSync(path.join(root, relative), path.join(output, relative), {recursive:true, filter});
   }
   normalizeEncodedAt();
@@ -341,9 +305,12 @@ export function prepareStatic(assetsMode = 'local', commit) {
     fs.unlinkSync(path.join(output, relative));
     omittedBytes += asset.bytes;
   }
+  fs.mkdirSync(path.join(output, 'data'), {recursive:true});
   if (assetsMode === 'github') {
     fs.writeFileSync(path.join(output, 'data/asset-sources.js'), serializeAssetSources(sources), 'utf8');
     shareVendorFiles();
+  } else {
+    fs.copyFileSync(path.join(root, 'data/asset-sources.js'), path.join(output, 'data/asset-sources.js'));
   }
   let rewrittenDocuments = 0;
   function finalize(directory) {
@@ -355,12 +322,6 @@ export function prepareStatic(assetsMode = 'local', commit) {
         if (assetsMode === 'github' && item.name.endsWith('.json')) {
           compactJSON(target, canonical, commit);
           continue;
-        }
-        const rewriteScript = assetsMode === 'github' && directMediaScripts.get(canonical);
-        if (rewriteScript) {
-          const original = fs.readFileSync(target, 'utf8');
-          const text = rewriteScript(original, canonical, sources);
-          if (text !== original) fs.writeFileSync(target, text.replace(/\r\n/g, '\n'), 'utf8');
         }
         if (snapshotPaths.some(prefix => canonical.startsWith(prefix)) && !/\.(?:html|css)$/.test(item.name)) continue;
         if (item.name.endsWith('.html') || item.name.endsWith('.css')) {
@@ -390,10 +351,109 @@ export function prepareStatic(assetsMode = 'local', commit) {
     }, 0);
   }
   const totalBytes = size(output);
-  if (assetsMode === 'github' && totalBytes > 200000000) console.warn(`Warning: dist exceeds 200 MB: ${totalBytes} bytes.`);
+  if (assetsMode === 'github') {
+    assertDistPublishContract(output, pureSnapshots, commit, totalBytes);
+  }
   console.log(`Prepared dist (${assetsMode} assets): ${totalBytes} bytes (${(totalBytes / 1000000).toFixed(3)} MB).`);
   console.log(`Omitted ${omitted.length} media assets (${omittedBytes} bytes); rewrote ${rewrittenDocuments} HTML/CSS documents.`);
   return {assetsMode, totalBytes, omittedAssets:omitted.length, omittedBytes, rewrittenDocuments};
+}
+
+export function assertDistPublishContract(distDir, pureSnapshots, expectedCommit, totalBytes, sourceRoot = root) {
+  const violations = [];
+  const expectedRepo = 'MIBXR/web-atlas-next';
+  const expectedBaseUrl = expectedCommit ? `https://raw.githubusercontent.com/${expectedRepo}/${expectedCommit}/` : '';
+  const distDemosDir = path.join(distDir, 'demos');
+  if (fs.existsSync(distDemosDir)) {
+    const checkDemos = directory => {
+      for (const item of fs.readdirSync(directory, {withFileTypes:true})) {
+        const target = path.join(directory, item.name);
+        const rel = repositoryPath(distDir, target);
+        if (item.isDirectory()) {
+          if (rel.split('/').includes('source')) {
+            violations.push(`dist/demos contains forbidden source/ directory: ${rel}`);
+            continue;
+          }
+          checkDemos(target);
+        } else if (item.isFile()) {
+          if (rel.split('/').includes('source')) {
+            violations.push(`dist/demos contains forbidden source/ file: ${rel}`);
+          }
+          if (pureSnapshots.some(prefix => rel.startsWith(prefix))) {
+            violations.push(`dist/demos contains forbidden pure-snapshot file: ${rel}`);
+          }
+          if (rel.startsWith('demos/materials/taste-skill/') && isSourceArchivePath(rel, pureSnapshots)) {
+            violations.push(`dist/demos contains forbidden taste-skill non-runtime file: ${rel}`);
+          }
+        }
+      }
+    };
+    checkDemos(distDemosDir);
+  }
+  for (const prefix of pureSnapshots) {
+    const dir = path.join(distDir, prefix.slice(0, -1));
+    if (fs.existsSync(dir)) violations.push(`dist/ contains forbidden pure-snapshot directory: ${prefix}`);
+  }
+  if (fs.existsSync(path.join(distDir, 'entries'))) violations.push('dist/entries/ must not exist in published output');
+  if (fs.existsSync(path.join(distDir, 'scripts'))) violations.push('dist/scripts/ must not exist in published output');
+  const distDataDir = path.join(distDir, 'data');
+  const dataEntries = fs.existsSync(distDataDir) ? fs.readdirSync(distDataDir).sort() : [];
+  if (dataEntries.length !== 1 || dataEntries[0] !== 'asset-sources.js') {
+    violations.push(`dist/data/ must contain only ["asset-sources.js"], found ${JSON.stringify(dataEntries)}`);
+  }
+  const catalogPath = path.join(distDir, 'agent/catalog.json');
+  const assetSourcesPath = path.join(distDir, 'data/asset-sources.js');
+  if (!fs.existsSync(catalogPath)) violations.push('dist/agent/catalog.json is missing');
+  if (!fs.existsSync(assetSourcesPath)) violations.push('dist/data/asset-sources.js is missing');
+  let verifiedAssetCount = 0;
+  if (fs.existsSync(catalogPath) && fs.existsSync(assetSourcesPath)) {
+    const catalog = JSON.parse(fs.readFileSync(catalogPath, 'utf8'));
+    const assetMatch = fs.readFileSync(assetSourcesPath, 'utf8').match(/(?:globalThis|window|self)\.AtlasAssetSources\s*=\s*(\{[\s\S]*\})\s*;\s*$/);
+    const assetData = assetMatch ? JSON.parse(assetMatch[1]) : null;
+    const catalogCommit = catalog?.source?.commit;
+    const catalogBaseUrl = catalog?.source?.baseUrl;
+    const catalogRepo = catalog?.source?.repository;
+    const assetCommit = assetData?.commit;
+    const assetBaseUrl = assetData?.baseUrl;
+    if (!expectedCommit || !/^[0-9a-f]{40}$/i.test(expectedCommit) || catalogCommit !== expectedCommit || assetCommit !== expectedCommit) {
+      violations.push(`commit mismatch: --commit=${expectedCommit}, catalog=${catalogCommit}, asset-sources=${assetCommit}`);
+    }
+    if (catalogRepo !== expectedRepo) {
+      violations.push(`catalog repository mismatch: expected=${expectedRepo}, got=${catalogRepo}`);
+    }
+    if (catalogBaseUrl !== expectedBaseUrl || assetBaseUrl !== expectedBaseUrl) {
+      violations.push(`baseUrl mismatch: expected=${expectedBaseUrl}, catalog=${catalogBaseUrl}, asset-sources=${assetBaseUrl}`);
+    }
+    if (expectedCommit && /^[0-9a-f]{40}$/i.test(expectedCommit)) {
+      let commitExists = false;
+      try {
+        execFileSync('git', ['cat-file', '-e', `${expectedCommit}^{commit}`], {cwd: sourceRoot, stdio: 'ignore'});
+        commitExists = true;
+      } catch {
+        violations.push(`commit ${expectedCommit} does not exist in Git repository`);
+      }
+      if (commitExists && assetData?.assets && typeof assetData.assets === 'object') {
+        const treeRaw = execFileSync('git', ['ls-tree', '-r', '--name-only', '-z', expectedCommit], {
+          cwd: sourceRoot,
+          encoding: 'utf8',
+          maxBuffer: 64 * 1024 * 1024,
+        });
+        const commitTree = new Set(treeRaw.split('\0').filter(Boolean));
+        const assetKeys = Object.keys(assetData.assets);
+        verifiedAssetCount = assetKeys.length;
+        const missing = assetKeys.filter(key => !commitTree.has(key));
+        if (missing.length) {
+          const sample = missing.slice(0, 10).join(', ') + (missing.length > 10 ? ` (+${missing.length - 10} more)` : '');
+          violations.push(`${missing.length} offloaded asset(s) missing from commit ${expectedCommit}: ${sample}`);
+        }
+      }
+    }
+  }
+  if (violations.length) {
+    throw new Error(`dist-publish-contract FAILED (${violations.length} violations):\n- ${violations.join('\n- ')}`);
+  }
+  if (totalBytes > 200000000) console.warn(`Warning: dist exceeds 200 MB: ${totalBytes} bytes.`);
+  console.log(`dist-publish-contract PASS (0 source/, 0 pure-snapshot, minimal dist/data, commit ${expectedCommit}, ${verifiedAssetCount} assets verified in Git tree).`);
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {

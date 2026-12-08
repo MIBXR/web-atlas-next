@@ -1,4 +1,4 @@
-import { loadModel } from '../../rig-c-skill/vendor/rig-c-play@1.31.1/index.js';
+import { loadModel } from '../vendor/rig-c-play@1.31.1/index.js';
 
 export function loadPosterRig(modelUrl) {
   const model = AtlasMaterialLoading.track(fetch(modelUrl).then(response => {
