@@ -7,7 +7,7 @@ import { Carousel } from "@/registry/components/carousel/carousel";
 import { Dialog, DialogContent } from "@/registry/components/dialog/dialog";
 import { Combobox } from "@/registry/components/combobox/combobox";
 import { Select } from "@/registry/components/select/select";
-import { ChevronLeft, ChevronRight, Columns2, Crosshair, ExternalLink, Pause, Play, RotateCcw, Volume2, VolumeX } from "@/ui/icons";
+import { Columns2, Crosshair, ExternalLink, Pause, Play, RotateCcw, Volume2, VolumeX } from "@/ui/icons";
 import { StageToolbar } from "@/ui/StageToolbar";
 import { href, navigate, useRoute, withParams } from "@/core/router";
 import { openText, TEXT_FILE } from "@/core/open-text";
@@ -108,7 +108,7 @@ function CaseStage({ e }: { e: Entry }) {
   const compare = route.params.get("ref") === "1" && !!e.referencePreview;
   return (
     <div className="stage">
-      <StageToolbar viewport={<ViewportControl value={viewport} onChange={setViewport} />} items={[
+      <StageToolbar viewport={compact => <ViewportControl value={viewport} onChange={setViewport} compact={compact} />} items={[
         { id: "replay", label: "重播", icon: <RotateCcw aria-hidden="true" />, onSelect: () => setReload(n => n + 1) },
         ...(e.referencePreview ? [{ id: "compare", label: compare ? "退出对照" : "原站对照", reserve: ["原站对照", "退出对照"], icon: <Columns2 aria-hidden="true" />, onSelect: () => navigate(withParams(route, { ref: compare ? null : "1" }), { replace: true }) }] : []),
         { id: "open", label: "新标签页", icon: <ExternalLink aria-hidden="true" />, onSelect: () => window.open(e.demo, "_blank", "noopener") },
@@ -244,7 +244,7 @@ function PatternStage({ e, sources }: { e: Entry; sources: { caseId: string; foc
   if (!src) return null;
   return (
     <div className="stage">
-      <StageToolbar viewport={<ViewportControl value={viewport} onChange={setViewport} />} content={sources.length > 1 ? (
+      <StageToolbar viewport={compact => <ViewportControl value={viewport} onChange={setViewport} compact={compact} />} content={sources.length > 1 ? (
           <div className="picker picker-source">
             <Select label="来源案例" value={sel.caseId} onValueChange={v => navigate(withParams(route, { source: v, view: null }), { replace: true })} options={sources.map(s => ({ value: s.caseId, label: `来源：${byId(data.cases, s.caseId)?.title ?? s.caseId}` }))} />
           </div>
@@ -337,9 +337,8 @@ function MaterialStage({ e, ctrl }: { e: Entry; ctrl: MaterialDemoController }) 
   const countText = unregistered || i < 0 ? `—/${demos.length}` : `${i + 1}/${demos.length}`;
   return (
     <div className="stage">
-      <StageToolbar viewport={<ViewportControl value={viewport} onChange={setViewport} />} content={demos.length > 1 ? (
+      <StageToolbar viewport={compact => <ViewportControl value={viewport} onChange={setViewport} compact={compact} />} content={demos.length > 1 ? (
           <div className="demo-picker">
-            <Button variant="secondary" size="md" aria-label="上一个样例" disabled={i <= 0} onClick={() => ctrl.selectDemo(demos[i - 1])}><ChevronLeft /></Button>
             <div className="picker picker-demo">
               <Combobox
                 label={`样例（${countText}）`}
@@ -351,7 +350,6 @@ function MaterialStage({ e, ctrl }: { e: Entry; ctrl: MaterialDemoController }) 
               />
             </div>
             <span className="picker-count muted">{countText}</span>
-            <Button variant="secondary" size="md" aria-label="下一个样例" disabled={i < 0 || i >= demos.length - 1} onClick={() => ctrl.selectDemo(demos[i + 1])}><ChevronRight /></Button>
           </div>
         ) : null} items={[
         { id: "replay", label: "重播", icon: <RotateCcw aria-hidden="true" />, onSelect: ctrl.replay },
