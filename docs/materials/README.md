@@ -1,32 +1,34 @@
-# 内容素材使用说明
+# 素材使用索引
 
 [浏览素材库](https://web-atlas-library.mibxranime.chatgpt.site/#/materials) · [Agent 取材](../agent.md#内容素材取材) · [维护规范](../../CONTRIBUTING.md#三类组织规范)
 
-| 素材 | 中文使用说明 |
-| --- | --- |
-| Arc UI | [React 动效组件与源码接入](arc-ui.md) |
-| Material Web | [组件操作与接入](material-web.md) |
-| Wired Elements | [手绘组件与状态联动](wired-elements.md) |
-| 98.css | [桌面控件与业务状态](98-css.md) |
-| Recursive | [可变字体试排](recursive.md) |
-| Reacticle | [文章主题与样文](reacticle.md) |
-| three-html-render | [HTML 与三维光照](three-html-render.md) |
-| Shaders | [图层与参数](shaders.md) |
-| Beautiful Article | [阅读文章工作流资料](beautiful-article.md) |
-| Web Design Engineer | [阅读网页设计资料](web-design-engineer.md) |
-| Hallmark | [阅读与使用资料](hallmark-skill.md) |
-| 歸藏 PPT Skill | [杂志风与瑞士风网页演示资料](guizang-ppt-skill.md) |
-| Vigil | [点彩同心带影像](0010-vigil.md) |
-| Anime.js | [动画引擎与 36 个上游样例](animejs.md) |
-| shadcn/ui | [Base UI 组件与 Vega 区块](shadcn-ui.md) |
-| React Bits | [官方样例索引与限时撤销](react-bits.md) |
-| HeroUI | [React Web 样例与接入](heroui.md) |
-| Modern Web Guidance | [检索指南与体验官方示例](modern-web-guidance.md) |
-| ascii.rest | [动画 ASCII 组件与 Kit 示例](ascii-rest.md) |
-| pixelfx | [代码像素特效、角色动作与精灵表](pixelfx.md) |
-| pixelfx Skill | [像素特效接触表迭代与制作工作流](pixelfx-skill.md) |
-| Taste Skill | [反 AI 套路的网页设计技能与资产套件](taste-skill.md) |
-| sleepy rabbit 学术版画横幅 | [八层叙事版画横幅、原作复刻与双模型迁移验收](rabiarabbit-engraving-editorial.md) |
-| sleepy rabbit 科幻档案海报 | [六层张扬动态海报、微 Live2D 与浅深双主题验证](rabiarabbit-kinetic-poster.md) |
-| Antimomi 双态波纹海报 | [七层双态因果体系、原作复刻与四张跨媒介迁移样张](antimomi-eclipse-telemetry.md) |
-| Liquid Glass UI | [社区开源弹簧玻璃 React 控件库与官网交互文档](liquid-glass.md) |
+| 素材 | 类型 | 中文使用说明 |
+| --- | --- | --- |
+| Shaders · 可调节的 WebGPU 效果 | 组件库 | [图层组合与参数调节](shaders.md) |
+| 98.css · 复古桌面组件 | 组件库 | [带有桌面记忆的 CSS 组件](98-css.md) |
+| Google Material Web · Material 3 官方组件 | 组件库 | [Material 3 官方组件](material-web.md) |
+| Recursive · 五轴可变字体 | 字体 | [从界面到招牌的五轴字体](recursive.md) |
+| Wired Elements · 可操作的手绘草稿 | 组件库 | [有手绘语言的可操作组件](wired-elements.md) |
+| three-html-render · HTML-in-Canvas polyfill | 组件库 | [HTML-in-Canvas polyfill](three-html-render.md) |
+| Beautiful Article · 长文编辑工作流 | Agent Skill | [阅读与使用资料](beautiful-article.md) |
+| Reacticle · 长文排版组件库 | 组件库 | [长文排版组件库](reacticle.md) |
+| Web Design Engineer · 网页设计工作流 | Agent Skill | [阅读与使用资料](web-design-engineer.md) |
+| Arc UI · React 动效组件库（免费部分） | 组件库 | [React 动效组件库](arc-ui.md) |
+| Hallmark · 反 AI 套路的网页设计 skill | Agent Skill | [阅读与使用资料](hallmark-skill.md) |
+| Anime.js · JavaScript 动画引擎 | 组件库 | [JavaScript 动画引擎](animejs.md) |
+| 歸藏 PPT Skill · 杂志风与瑞士风网页演示 | Agent Skill | [阅读与使用资料](guizang-ppt-skill.md) |
+| Vigil · 点彩生成器与家族连画 | 图像 | [点彩生成器与家族连画](0010-vigil.md) |
+| ascii.rest · 动画 ASCII 组件库 | 组件库 | [动画 ASCII 组件库](ascii-rest.md) |
+| shadcn/ui | 组件库 | [React 组件库](shadcn-ui.md) |
+| React Bits | 组件库 | [网页动效与交互组件](react-bits.md) |
+| HeroUI | 组件库 | [React 组件库](heroui.md) |
+| pixelfx · 代码驱动的像素特效与动作库 | 组件库 | [代码驱动的像素特效与动作库](pixelfx.md) |
+| Modern Web Guidance · Web 平台指南 | Agent Skill | [使用说明](modern-web-guidance.md) |
+| pixelfx Skill · 代码像素特效与动作制作工作流 | Agent Skill | [阅读与使用资料](pixelfx-skill.md) |
+| Taste Skill · 反 AI 套路的网页设计 skill 与资产套件 | Agent Skill | [反 AI 套路的网页设计技能与资产套件](taste-skill.md) |
+| sleepy rabbit · 八层学术版画数理横幅 | 图像 | [八层学术版画数理横幅](rabiarabbit-engraving-editorial.md) |
+| sleepy rabbit · 六层科幻档案张扬动态海报 | 图像 | [六层科幻档案张扬动态海报](rabiarabbit-kinetic-poster.md) |
+| Antimomi · 七层双态波纹天文观测海报 | 图像 | [七层双态波纹天文观测海报](antimomi-eclipse-telemetry.md) |
+| See-through + rig-c · 单图二次元拆层、2D 骨骼绑定与纯前端播放工作流 | Agent Skill | [单图二次元拆层、2D 骨骼绑定与纯前端播放工作流](rig-c-skill.md) |
+| Dots Engine · React 点阵加载器与动效引擎 | 组件库 | [React 点阵加载器与动效引擎](dots-engine.md) |
+| Liquid Glass UI · 社区开源弹簧玻璃 React 控件库 | 组件库 | [社区开源弹簧玻璃 React 控件库](liquid-glass.md) |

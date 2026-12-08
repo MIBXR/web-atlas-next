@@ -81,15 +81,29 @@ export function slugify(text: string): string {
   return text.trim().toLowerCase().replace(/[^\p{L}\p{N}\s_-]/gu, "").replace(/\s+/g, "-");
 }
 
+export function isSafeDocumentPath(path: string) {
+  if (!/^(?:README|CONTRIBUTING|AGENTS|(?:docs|prompts|demos|entries)\/.+)\.[mM][dD]$/.test(path)) return false;
+  try {
+    while (/%[\da-f]{2}/i.test(path)) path = decodeURIComponent(path);
+  } catch { return false; }
+  return !/[\\?#\u0000-\u001f\u007f-\u009f]/.test(path) && !path.split("/").includes("..");
+}
+
 export function repositoryDocumentUrl(path: string, anchor?: string | null) {
   if (!/^(README|CONTRIBUTING|AGENTS)\.md$/.test(path)) return;
-  return `https://github.com/MIBXR/web-atlas-next/blob/main/${path}${anchor ? "#" + encodeURIComponent(anchor) : ""}`;
+  return `https://github.com/${REPOSITORY}/blob/${pinnedRepository()?.commit ?? "main"}/${path}${anchor ? "#" + encodeURIComponent(anchor) : ""}`;
+}
+
+function safeUrl(value: string, base = BASE) {
+  const url = URL.parse(value, base);
+  if (url && ["http:", "https:", "mailto:", "tel:"].includes(url.protocol)) return url;
 }
 
 /** 把内容根相对路径转换成工作台里的目标：文档、条目或直接打开的文件。 */
-export function resolveLocal(target: string, fromDoc: string, resource: "link" | "image" = "link"): { kind: "doc" | "entry" | "file" | "external"; url: string } {
-  if (/^(mailto:|tel:|javascript:)/i.test(target)) return { kind: "external", url: target };
-  const u = new URL(target, BASE + fromDoc);
+export function resolveLocal(target: string, fromDoc: string, resource: "link" | "image" = "link"): { kind: "doc" | "entry" | "route" | "file" | "external"; url: string } | undefined {
+  const u = safeUrl(target, BASE + fromDoc);
+  if (!u) return;
+  if (resource === "link" && u.origin === "https://web-atlas-library.mibxranime.chatgpt.site" && u.hash.startsWith("#/")) return { kind: "route", url: u.hash };
   if (u.origin + "/" !== BASE) return { kind: "external", url: u.href };
   let p = decodeURIComponent(u.pathname.slice(1));
   const hash = decodeURIComponent(u.hash.slice(1));
@@ -106,7 +120,7 @@ export function resolveLocal(target: string, fromDoc: string, resource: "link" |
   const entry = /^entries\/(cases|patterns|materials)\/([^/]+)\.json$/.exec(p);
   if (entry) return { kind: "entry", url: href(`/${entry[1]}/${entry[2]}`) };
   if (/^demos\/(cases|materials|patterns)\/[^/]+\/$/.test(p)) p += "index.html";
-  return { kind: "file", url: p + u.search + u.hash };
+  return { kind: "file", url: "./" + p.split("/").map(encodeURIComponent).join("/") + u.search + u.hash };
 }
 
 export function renderMarkdown(md: string, docPath: string): { html: string; toc: TocItem[]; title?: string } {
@@ -116,6 +130,14 @@ export function renderMarkdown(md: string, docPath: string): { html: string; toc
   const raw = marked.parse(body, { async: false, gfm: true }) as string;
   const doc = new DOMParser().parseFromString(`<div>${raw}</div>`, "text/html");
   const root = doc.body.firstElementChild!;
+  root.querySelectorAll("script,iframe,object,embed,form,input,textarea,button,select,style,link,meta,base,template,svg foreignObject").forEach(el => el.remove());
+  for (const el of root.querySelectorAll("*")) {
+    for (const attr of [...el.attributes]) {
+      const name = attr.name.toLowerCase();
+      if (name.startsWith("on") || name === "srcdoc" || name === "formaction" ||
+          (["href", "src", "xlink:href"].includes(name) && !safeUrl(attr.value))) el.removeAttributeNode(attr);
+    }
+  }
   const toc: TocItem[] = [];
   const used = new Map<string, number>();
   root.querySelectorAll("h1,h2,h3,h4").forEach(h => {
@@ -131,11 +153,14 @@ export function renderMarkdown(md: string, docPath: string): { html: string; toc
     const raw = a.getAttribute("href")!;
     if (raw.startsWith("#")) { a.setAttribute("href", href("/docs", { path: docPath, h: decodeURIComponent(raw.slice(1)) })); return; }
     const t = resolveLocal(raw, docPath);
+    if (!t) { a.removeAttribute("href"); return; }
     a.setAttribute("href", t.url);
     if (t.kind === "external" || t.kind === "file") { a.setAttribute("target", "_blank"); a.setAttribute("rel", "noopener"); }
+    else a.removeAttribute("target");
   });
   root.querySelectorAll("img[src]").forEach(img => {
     const t = resolveLocal(img.getAttribute("src")!, docPath, "image");
+    if (!t) { img.removeAttribute("src"); return; }
     img.setAttribute("src", t.kind === "external" ? t.url : t.url.replace(/#.*$/, ""));
     img.setAttribute("loading", "lazy");
   });

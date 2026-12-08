@@ -1,4 +1,4 @@
-# Modern Web Guidance 使用说明
+# Modern Web Guidance · 使用说明
 
 可从 [SKILL.md](../../demos/materials/modern-web-guidance/SKILL.md) 开始，按任务阅读快照中的 209 篇指南。上游的主题索引见 [README](../../demos/materials/modern-web-guidance/README.md)。
 

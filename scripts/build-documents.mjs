@@ -11,11 +11,11 @@ function walkMd(sourceRoot, relative, files) {
     if (item.name === 'node_modules' || item.name === '.git') continue;
     const child = relative + '/' + item.name;
     if (item.isDirectory() || item.isSymbolicLink() && fs.statSync(path.join(sourceRoot, child)).isDirectory()) walkMd(sourceRoot, child, files);
-    else if (item.name.toLowerCase().endsWith('.md')) files.push(child);
+    else if (item.name.toLowerCase().endsWith('.md')) files.add(child);
   }
 }
 
-function docTitle(text, file) {
+export function docTitle(text, file) {
   let body = text.replace(/^[﻿​-‍⁠]+/, '').replace(/\r\n?/g, '\n');
   const front = {};
   const fm = /^---\n([\s\S]*?)\n---\n?/.exec(body);
@@ -26,10 +26,8 @@ function docTitle(text, file) {
       if (match) front[match[1]] = match[2].replace(/^["']|["']$/g, '').trim();
     }
   }
-  const h1 = /^#\s+(.+?)\s*#*\s*$/m.exec(body)?.[1];
-  let title = h1 ?? front.title ?? front.name ?? path.basename(file).replace(/\.md$/i, '');
-  title = title.replace(/\[([^\]]*)\]\([^)]*\)/g, '$1').replace(/<[^>]+>/g, '').replace(/[*`]/g, '').trim();
-  return title || path.basename(file);
+  body = body.replace(/<!--[\s\S]*?-->|```[\s\S]*?```/g, '');
+  return /^#\s+(.+)$/m.exec(body)?.[1].trim() || front.title || front.name || path.basename(file).replace(/\.md$/i, '');
 }
 
 function groupOf(relative, labels) {
@@ -40,16 +38,27 @@ function groupOf(relative, labels) {
   return best ? rules[best] : '其他';
 }
 
-export function documentCatalog(sourceRoot = root, labels = JSON.parse(fs.readFileSync(path.join(sourceRoot, 'entries/labels.json'), 'utf8'))) {
-  const files = [];
+export function documentCatalog(sourceRoot = root, labels = JSON.parse(fs.readFileSync(path.join(sourceRoot, 'entries/labels.json'), 'utf8')), outputs = new Map()) {
+  const files = new Set();
   walkMd(sourceRoot, 'docs', files);
-  const docs = files.filter(file => file !== 'docs/review.md').map(file => ({
-    path:file, title:docTitle(fs.readFileSync(path.join(sourceRoot, file), 'utf8'), file), group:groupOf(file, labels),
+  for (const file of outputs.keys()) if (file.startsWith('docs/') && file.endsWith('.md')) files.add(file);
+  files.delete('docs/review.md');
+  const docs = [...files].map(file => ({
+    path: file, title: docTitle(outputs.get(file) ?? fs.readFileSync(path.join(sourceRoot, file), 'utf8'), file), group: groupOf(file, labels),
   }));
-  const collator = new Intl.Collator('zh-CN');
-  const pinned = ['docs/guide.md', 'docs/architecture.md', 'docs/agent.md'];
-  const rank = file => { const index = pinned.indexOf(file); return index < 0 ? pinned.length : index; };
-  return docs.sort((a, b) => rank(a.path) - rank(b.path) || collator.compare(a.title, b.title) || a.path.localeCompare(b.path));
+  const groups = [...new Set(Object.values(labels.groups.path))];
+  const pinned = {
+    '项目指南': ['docs/guide.md', 'docs/agent.md', 'docs/architecture.md'],
+    '方法与研究': ['docs/overview.md', 'docs/foundations.md', 'docs/country-comparison.md', 'docs/pattern-experiences.md'],
+  };
+  const rank = doc => {
+    const paths = pinned[doc.group];
+    if (!paths) return doc.path.endsWith('/README.md') ? 0 : 1;
+    const index = paths.indexOf(doc.path);
+    return index < 0 ? paths.length : index;
+  };
+  return docs.sort((a, b) => groups.indexOf(a.group) - groups.indexOf(b.group)
+    || rank(a) - rank(b) || a.title.localeCompare(b.title, 'zh-Hans-CN') || a.path.localeCompare(b.path));
 }
 
 export function buildDocuments() {

@@ -1,4 +1,4 @@
-# Clawd on Desk：把产品体验放进宣传网页
+# Clawd on Desk · 把产品体验放进宣传网页
 
 ## 页面任务与结构
 

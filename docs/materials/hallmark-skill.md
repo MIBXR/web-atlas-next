@@ -1,4 +1,4 @@
-# Hallmark：阅读与使用资料
+# Hallmark · 阅读与使用资料
 
 [结构化条目](../../entries/materials/hallmark-skill.json) 提供固定版本、安装方式、六步工作流、适用范围和关联案例。
 

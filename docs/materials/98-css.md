@@ -1,4 +1,4 @@
-# 98.css：带有桌面记忆的 CSS 组件
+# 98.css · 带有桌面记忆的 CSS 组件
 
 [来源、版本、许可与使用边界](../../entries/materials/98-css.json)
 

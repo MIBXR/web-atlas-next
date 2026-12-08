@@ -1,4 +1,4 @@
-# Shaders：图层组合与参数调节
+# Shaders · 图层组合与参数调节
 
 [结构化条目](../../entries/materials/shaders.json) · [打开演示](../../demos/materials/shaders/index.html)
 

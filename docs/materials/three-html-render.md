@@ -1,4 +1,4 @@
-# three-html-render：HTML-in-Canvas polyfill
+# three-html-render · HTML-in-Canvas polyfill
 
 [来源、版本、许可与使用边界](../../entries/materials/three-html-render.json)
 

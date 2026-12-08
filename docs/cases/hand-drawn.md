@@ -1,4 +1,4 @@
-# 手绘：受控的不完美
+# 手绘 · 受控的不完美
 
 核验日期：2026-10-07。主案例是 [Excalidraw Plus 官方网站](https://plus.excalidraw.com/)；制作机制依据 [Rough.js 官方说明](https://roughjs.com/)。本条采用局部对应与原创风格迁移。
 

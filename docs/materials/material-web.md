@@ -1,4 +1,4 @@
-# Google Material Web：Material 3 官方组件
+# Google Material Web · Material 3 官方组件
 
 [来源、版本、许可与使用边界](../../entries/materials/material-web.json)
 

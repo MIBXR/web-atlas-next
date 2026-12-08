@@ -1,4 +1,4 @@
-# Taste Skill：反 AI 套路的网页设计技能与资产套件
+# Taste Skill · 反 AI 套路的网页设计技能与资产套件
 
 [结构化条目](../../entries/materials/taste-skill.json) 提供固定版本（`v2.5.1` · `f6b76575f949707b4e3c37cd86cb44b0b98643e8`）、安装方式、七步工作流、可运行套件样例与关联官网案例 [Taste Skill 官网研究](../cases/taste-skill-site.md)。
 

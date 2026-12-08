@@ -1,4 +1,4 @@
-# Recursive：从界面到招牌的五轴字体
+# Recursive · 从界面到招牌的五轴字体
 
 [来源、版本、许可与使用边界](../../entries/materials/recursive.json)
 

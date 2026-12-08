@@ -124,7 +124,7 @@
 
 ### 文档分工与唯一位置
 
-`docs/` 根目录保存使用指南、方法、Prompt 写法、取材说明 `agent.md`、总览、国别比较、基础理论和巧思体验类型等通用文档。单个案例的原作分析和机制观察放在 `docs/cases/<id>.md`，案例索引由构建生成 `docs/cases/README.md`。素材的中文使用说明放在 `docs/materials/<id>.md`，总览为 `docs/materials/README.md`。有单条巧思文档时使用 `docs/patterns/<id>.md`。
+`docs/` 根目录保存使用指南、方法、Prompt 写法、取材说明 `agent.md`、总览、国别比较、基础理论和巧思体验类型等通用文档。单个案例的原作分析和机制观察放在 `docs/cases/<id>.md`，案例索引为 `docs/cases/README.md`。素材的中文使用说明放在 `docs/materials/<id>.md`，素材使用索引为 `docs/materials/README.md`。有单条巧思文档时使用 `docs/patterns/<id>.md`。
 
 | 信息 | 唯一位置 |
 | --- | --- |
@@ -132,7 +132,7 @@
 | 研究分析、机制观察 | `docs/<类>/<id>.md` |
 | 复刻删改、已接受差异、对照结果 | `demos/<类>/<id>/fidelity.md` |
 | 第三方许可原文与索引 | `demos/<类>/<id>/` 内许可原文和 `LICENSES.md` |
-| Prompt 文档、Agent 资料包、站点数据、案例索引 | 构建生成 |
+| Prompt 文档、Agent 资料包、站点数据、案例索引、素材使用索引、`docs/overview.md` 中的案例画廊区块 | 构建生成 |
 
 条目详情与资料包提供 Demo 中的 `fidelity.md`、`LICENSES.md`。文档之间用链接引用已有信息。
 
@@ -219,7 +219,7 @@ Web Atlas 与 Motion Atlas 是姊妹站，内容互不交叉。基础导航、�
 
 页面由文档本身滚动，侧栏、工具栏、舞台与章节条使用吸附定位。每条历史记录保存滚动位置，返回列表时恢复；巧思定位只滚动 iframe 内部。来源列表采用证据标签、标题、日期、行内操作与第二行说明的统一布局。
 
-文档目录使用 Arc tree-view，按标签规则分组。标题取正文一级标题、frontmatter 的 `title/name` 或文件名。切换到目录中的文档时自动展开所在分组并定位。分组标题在目录顶部吸附，支持方向键、Home、End、Enter 和空格操作。宽屏提供目录、正文和章节三栏，较窄屏幕在正文上方用 Arc Accordion 展示章节目录。手机文档页随页面滚动，分组标题吸附在顶栏下方。阅读后返回目录时，目录保留当前文档的高亮和位置。Markdown 相对链接与图片以当前文档路径解析，三份根目录文档的链接指向 GitHub。收藏页统一导入、导出三类收藏，导入时合并本库有效 id。
+文档目录使用 Arc tree-view，按标签规则分组。标题取正文一级标题、frontmatter 的 `title/name` 或文件名。切换到目录中的文档时自动展开所在分组并定位。分组标题在目录顶部吸附，支持方向键、Home、End、Enter 和空格操作。宽屏提供目录、正文和章节三栏，较窄屏幕通过底部抽屉分别打开文档目录和章节目录。手机文档页随页面滚动，分组标题吸附在顶栏下方。阅读后返回目录时，目录保留当前文档的高亮和位置。Markdown 相对链接与图片以当前文档路径解析，三份根目录文档的链接指向 GitHub。收藏页统一导入、导出三类收藏，导入时合并本库有效 id。
 
 ## 观察与实现
 
@@ -262,7 +262,7 @@ Prompt 写明结构、尺度、素材、关键状态及交接、音乐和主题�
 
 `themeBehavior` 包含 `mode`（`fixed`、`system`、`manual`、`system-and-manual`）、`default`（`light`、`dark`、`system`）、`control`、`designReason`；`soundBehavior` 包含 `kind`（`none`、`background`、`video`、`external`、`interactive`）、`control`，可选的 `interactionRole` 说明声音与交互的实际关系。参考库与独立 Demo 分别管理主题。
 
-路径字段为 `research: docs/cases/<id>.md`、`demo`、`preview`，复刻作品另有 `fidelity` 和 `assetManifest`，可有 `referencePreview`。案例右侧“相关文档”集中提供已有的调研、复现对照、素材来源清单与许可索引。预览来自实际浏览器，桌面横向、手机纵向，扩展名与真实编码一致。
+路径字段为 `demo`、`preview`，复刻作品另有 `fidelity` 和 `assetManifest`，可有 `referencePreview`。`research` 为可选字段（有独立研究稿时为 `docs/cases/<id>.md`，无研究稿时自动回落到条目详情页）。案例右侧“相关文档”集中提供已有的调研、复现对照、素材来源清单与许可索引。预览来自实际浏览器，桌面横向、手机纵向，扩展名与真实编码一致。
 
 预览截图使用独立临时浏览器配置目录，禁用扩展并通过 `--hide-scrollbars` 隐藏滚动条；导航前用 `Emulation.setEmulatedMedia` 传递 `prefers-color-scheme: light`，保留 Demo 自身的固定主题与主题行为。等待页面资源、字体、可见图片解码和视频首帧就绪，有 `CaseLoading.ready` 时等待其完成，再等加载层退出、入场动画完成后截图；循环动画选择能完整展示内容的时刻。截图前查看实际画面，不以固定延时作为加载完成的依据。
 
@@ -333,7 +333,7 @@ npm run build
 npm run check
 ```
 
-`npm run build` 生成 `data/` 下的案例、巧思、素材、文档目录和标签 JSON，三类 `prompts/`、`agent/` 资料包及分类索引、`agent/catalog.json`、`docs/cases/README.md` 和根目录 README 计数块；首次构建还会创建本地空素材映射 `data/asset-sources.js`。取材接口见 [Agent 工作流](docs/agent.md)。
+`npm run build` 生成 `data/` 下的案例、巧思、素材、文档目录和标签 JSON，三类 `prompts/`、`agent/` 资料包及分类索引、`agent/catalog.json`、`docs/cases/README.md`、`docs/materials/README.md`、`docs/overview.md` 中的案例画廊区块和根目录 README 计数块；首次构建还会创建本地空素材映射 `data/asset-sources.js`。取材接口见 [Agent 工作流](docs/agent.md)。
 
 `npm run check` 执行基础校验（LF 换行、已跟踪的忽略类型文件、单文件 50 MiB 上限）与 8 项零例外静态防回归门禁：
 
@@ -342,7 +342,7 @@ npm run check
 3. `demo-tree-hygiene`：非快照运行目录禁止 `.map`、子目录 `.gitignore`／`.gitattributes`、`node_modules/`、`out/`，且 `vendor/*` 严格遵循 `<pkg>@<ver>`（或 `@scope/<pkg>@<ver>`）命名；
 4. `entry-and-orphan-parity`：三库 `order` 整数唯一性、案例／巧思双向引用、素材 `relatedEntries` 可达性以及 `entries/` 与 `demos/`、`previews/`、`docs/` 零孤立文件／目录对齐；
 5. `html-css-and-markdown-links`：所有非快照 HTML／CSS 局部静态引用与 `docs/`、`prompts/`、`fidelity.md`、`LICENSES.md` 相对链接存在且符合线上发布路由契约；
-6. `no-stale-generated-artifacts`：内存中比对 `data/`、`prompts/`、`agent/`、`docs/cases/README.md` 与 `README.md` 计数块，确保与真源同步；
+6. `no-stale-generated-artifacts`：内存中比对 `data/`、`prompts/`、`agent/`、`docs/cases/README.md`、`docs/materials/README.md`、`docs/overview.md` 中的案例画廊区块与 `README.md` 计数块，确保与真源同步；
 7. `no-monkey-patch-or-whitelist`：防止构建或运行脚本回潮硬编码白名单与源码热补丁；
 8. `repro-script-inputs`：校验 `fidelity.md` 与 `source/` 复现脚本显式声明的本地输入文件真实存在。
 
