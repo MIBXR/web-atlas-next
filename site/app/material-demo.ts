@@ -254,8 +254,8 @@ export function useMaterialDemoController(e: Entry): MaterialDemoController {
   }, [clearPending, commitDisplayed]);
 
   const requestDemo = useCallback((targetDemo: MaterialDemoEntry, source: "picker" | "history") => {
+    if (!pendingRef.current && !displayedRef.current.unregistered && displayedRef.current.demoId === targetDemo.id) return;
     clearPending();
-    if (!displayedRef.current.unregistered && displayedRef.current.demoId === targetDemo.id) return;
 
     const watcher = watcherRef.current;
     const proto = protocolRef.current;
@@ -383,11 +383,12 @@ export function useMaterialDemoController(e: Entry): MaterialDemoController {
         if (packet.payload.status === "done") {
           const { targetDemo } = pending;
           clearPending();
-          const rawHref = packet.payload.state?.href;
-          const baseUrl = watcherRef.current?.getLiveUrl() ?? displayedRef.current.href;
-          const resolvedHref = (rawHref && resolveMaterialHref(e.id, rawHref, baseUrl)) || targetDemo.entrypoint;
-          commitDisplayed({ demoId: targetDemo.id, href: resolvedHref, unregistered: null });
-          syncParentRoute(targetDemo.id);
+          if (packet.payload.state) {
+            applyReportedState(packet.payload.state);
+          } else {
+            commitDisplayed({ demoId: targetDemo.id, href: targetDemo.entrypoint, unregistered: null });
+            syncParentRoute(targetDemo.id);
+          }
           return;
         }
         if (packet.payload.status === "rejected") {

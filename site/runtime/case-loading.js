@@ -176,7 +176,7 @@
  }
  function rememberReady(results){
   const urls=results.filter(item=>item.ok&&item.key.startsWith('image:')).map(item=>resolve(item.key.slice(6)));
-  if(assetRuntime()?.mode==='github')for(const [path,entry] of Object.entries(window.AtlasAssetSources?.assets||{}))if(path.startsWith('demos/cases/'+id+'/')&&/\.(woff2?|ttf|otf)$/i.test(path))urls.push(resolve(typeof entry==='string'?entry:entry.url));
+  if(assetRuntime()?.mode==='github')for(const path of Object.keys(window.AtlasAssetSources?.assets||{}))if(path.startsWith('demos/cases/'+id+'/')&&/\.(woff2?|ttf|otf)$/i.test(path))urls.push(window.AtlasAssetSources.baseUrl+path.split('/').map(encodeURIComponent).join('/'));
   window.AtlasAssetCache?.remember?.([...new Set(urls)]);
  }
  function showHint(message,failed=false,again){if(!hint){hint=document.createElement('div');hint.className='case-load-hint';hint.setAttribute('role','status');document.body.append(hint);}clearTimeout(hintTimer);hint.hidden=false;hint.textContent=message;if(again){const b=document.createElement('button');b.textContent='重试';b.onclick=again;hint.append(b);}if(failed)hintTimer=setTimeout(()=>hint.hidden=true,8000);}

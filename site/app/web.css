@@ -33,14 +33,9 @@
 @keyframes stage-load-sweep { from { transform: translateX(-100%); } to { transform: translateX(315%); } }
 .locate-box { position: absolute; z-index: 2; pointer-events: none; border: 2px solid var(--accent); border-radius: 8px; box-shadow: 0 0 0 9999px oklch(0% 0 0 / .18); transition: all .08s linear; }
 .locate-box span { position: absolute; left: -2px; bottom: 100%; margin-bottom: 4px; padding: 2px 8px; border-radius: 6px; background: var(--accent); color: var(--accent-foreground); font-size: var(--ui-xs); white-space: nowrap; }
-.locate-note { display: flex; gap: var(--space-3); padding: var(--space-3) var(--space-4); border-radius: 14px; background: var(--accent-subtle); font-size: 13px; }
-.locate-note > svg { color: var(--accent-strong); margin-top: 3px; }
-.locate-note > div { display: grid; gap: 2px; }
-.locate-note a { color: var(--accent-strong); font-size: var(--ui-xs); }
 .reference-shot { margin: 0; display: grid; gap: 4px; min-width: 0; grid-template-rows: auto 1fr auto; }
 .reference-scroll { height: clamp(420px, calc(100svh - 230px), 1100px); overflow-y: auto; border: 1px solid var(--border); border-radius: 16px; background: var(--surface-muted); }
 .reference-scroll img { display: block; width: 100%; }
-.demo-picker { display: flex; align-items: center; gap: 4px; min-width: 0; max-width: 100%; flex: 1 1 360px; }
 .gallery .demo-load-notice { border-radius: 12px; padding: var(--space-2); }
 .gallery .stage-load-panel { gap: var(--space-1); }
 .gallery .stage-load-detail:empty { display: none; }
@@ -54,6 +49,14 @@
 .vigil-pair .detail-media { min-height: 120px; border-radius: 10px; overflow: hidden; background: #000; }
 .vigil-pair video, .vigil-pair img, .vigil-pair canvas { display: block; width: 100%; max-height: calc(100dvh - 253px); object-fit: contain; }
 .vigil-video-buffering { position: absolute; inset: auto 0 0; padding: 6px var(--space-2); color: #fff; background: #000a; font-size: 12px; text-align: center; pointer-events: none; }
+
+@media (max-width: 640px) {
+  .vigil-dialog[role="dialog"] { width: calc(100% - var(--space-4)); }
+}
+
+@container workspace (max-width: 980px) {
+  .demo-frame, .reference-scroll { height: clamp(380px, 68svh, 820px); }
+}
 
 @container workspace (max-width: 600px) {
   .stage-split { grid-template-columns: minmax(0, 1fr); }

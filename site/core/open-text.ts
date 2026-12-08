@@ -21,9 +21,9 @@ export async function openText(event: React.MouseEvent, anchor = event.currentTa
     const type = new URL(href).pathname.toLowerCase().endsWith(".json") ? "application/json;charset=utf-8" : "text/plain;charset=utf-8";
     const url = URL.createObjectURL(new Blob([text], { type }));
     window.setTimeout(() => URL.revokeObjectURL(url), 60_000);
-    tab.location.href = url;
+    tab.location.replace(url);
   } catch (error) {
     tab.close();
-    console.error(error);
+    notify(error instanceof Error ? error.message : String(error), "error");
   }
 }

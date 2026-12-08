@@ -40,11 +40,11 @@ export function buildAssetSources(sourceRoot = root, commit) {
     if (stat.isDirectory()) {
       for (const name of fs.readdirSync(absolute).sort()) collect(relative + '/' + name);
     } else if (stat.isFile() && mediaExtensions.has(path.posix.extname(relative).toLowerCase()) && stat.size >= ASSET_THRESHOLD) {
-      assets[relative] = {url:baseUrl + relative.split('/').map(encodeURIComponent).join('/'), bytes:stat.size};
+      assets[relative] = stat.size;
     }
   }
   for (const relative of contentPaths) collect(relative);
-  return {commit, baseUrl, thresholdBytes:ASSET_THRESHOLD, assets};
+  return {commit, baseUrl, assets};
 }
 
 export function serializeAssetSources(sources) {

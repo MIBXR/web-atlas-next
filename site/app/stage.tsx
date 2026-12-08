@@ -4,6 +4,7 @@ import type { CSSProperties, RefObject } from "react";
 import { Button } from "@/registry/components/button/button";
 import SegmentedControl from "@/registry/components/segmented-control/segmented-control";
 import { effectiveTheme, useEffectiveTheme, useTheme } from "@/core/store";
+import { bindDemoScrollbars, syncDemoScrollbars } from "@/core/demo-scrollbars";
 import { watchFrame, type DemoIncomingPacket, type EmbedProgress, type EmbedStatus, type FrameWatcher } from "@/runtime/embed-loading.js";
 import { LinkButton } from "@/ui/LinkButton";
 import type { DemoSyncBridge } from "./material-demo";
@@ -122,6 +123,18 @@ function DemoPreview({ frame, src, title, style, onFrame, onRetry, expectsUi, de
     native.current = false;
     shown.current = false;
     setMounted(true);
+    let boundDoc: Document | null = null;
+    let unbindScrollbars: (() => void) | null = null;
+    const syncScrollbars = () => {
+      try {
+        const doc = iframe.contentDocument;
+        if (!doc || doc.URL === "about:blank" || doc === boundDoc) return;
+        unbindScrollbars?.();
+        boundDoc = doc;
+        unbindScrollbars = bindDemoScrollbars(doc, { injectStylesheet: true });
+      } catch { /* 忽略跨域或已卸载文档。 */ }
+    };
+    iframe.addEventListener("load", syncScrollbars);
     const control = watchFrame(iframe, src, {
       expectsUi,
       hostManaged: true,
@@ -135,6 +148,7 @@ function DemoPreview({ frame, src, title, style, onFrame, onRetry, expectsUi, de
           setLoad(undefined);
         } else if (next === "ready" || next === "degraded") {
           softRetries.current = 0;
+          syncScrollbars();
         } else {
           shown.current = true;
         }
@@ -142,7 +156,7 @@ function DemoPreview({ frame, src, title, style, onFrame, onRetry, expectsUi, de
         handleDemoStatus(next);
       },
       onProgress: setLoad,
-      onLoaded: () => loaded(iframe),
+      onLoaded: () => { syncScrollbars(); loaded(iframe); },
       onNative: () => { native.current = true; setMounted(false); },
       onDemoMessage: demoSyncEnabled ? handleDemoMessage : undefined,
       onDocumentChange: demoSyncEnabled ? handleDocumentChange : undefined,
@@ -151,6 +165,10 @@ function DemoPreview({ frame, src, title, style, onFrame, onRetry, expectsUi, de
     watcher.current = control;
     handleWatcher(control);
     return () => {
+      iframe.removeEventListener("load", syncScrollbars);
+      unbindScrollbars?.();
+      unbindScrollbars = null;
+      boundDoc = null;
       handleWatcher(null);
       watcher.current = null;
       control.dispose();
@@ -158,7 +176,19 @@ function DemoPreview({ frame, src, title, style, onFrame, onRetry, expectsUi, de
   }, [frame, src, expectsUi, demoSyncEnabled]);
   useEffect(() => {
     watcher.current?.setTheme(theme, themePreference);
-  }, [theme, themePreference]);
+    const sync = () => {
+      try {
+        const doc = frame.current?.contentDocument;
+        if (doc && doc.URL !== "about:blank") syncDemoScrollbars(doc);
+      } catch { /* 忽略跨域或已卸载文档。 */ }
+    };
+    const raf = window.requestAnimationFrame(sync);
+    const timer = window.setTimeout(sync, 260);
+    return () => {
+      window.cancelAnimationFrame(raf);
+      window.clearTimeout(timer);
+    };
+  }, [frame, theme, themePreference]);
   const ready = status === "ready" || status === "degraded";
   useEffect(() => {
     if (!ready) { setMounted(true); return; }

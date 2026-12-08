@@ -2,13 +2,12 @@ import { Button } from "@/registry/components/button/button";
 import { LinkButton } from "@/ui/LinkButton";
 import { useEffect, useEffectEvent, useMemo, useRef, useState } from "react";
 import type { RefObject } from "react";
-import { Pause, Play } from "lucide-react";
 import Badge from "@/registry/components/badge/badge";
 import { Carousel } from "@/registry/components/carousel/carousel";
 import { Dialog, DialogContent } from "@/registry/components/dialog/dialog";
 import { Combobox } from "@/registry/components/combobox/combobox";
 import { Select } from "@/registry/components/select/select";
-import { ChevronLeft, ChevronRight, Columns2, Crosshair, ExternalLink, RotateCcw, Volume2, VolumeX } from "@/ui/icons";
+import { ChevronLeft, ChevronRight, Columns2, Crosshair, ExternalLink, Pause, Play, RotateCcw, Volume2, VolumeX } from "@/ui/icons";
 import { StageToolbar } from "@/ui/StageToolbar";
 import { href, navigate, useRoute, withParams } from "@/core/router";
 import { openText, TEXT_FILE } from "@/core/open-text";
@@ -69,7 +68,13 @@ function DetailImage({ src, alt, label, className, lazy, active = true, onOpen }
   const [attempt, setAttempt] = useState(0);
   const [nearViewport, setNearViewport] = useState(false);
   const [status, setStatus] = useMediaStatus(active && (!lazy || nearViewport));
-  const source = useMemo(() => assetRuntime()?.resolve(src) ?? src, [src, attempt]);
+  const source = useMemo(() => {
+    const resolved = assetRuntime()?.resolve(src) ?? src;
+    if (!attempt) return resolved;
+    const url = new URL(resolved, document.baseURI);
+    url.searchParams.set("_retry", String(attempt));
+    return url.href;
+  }, [src, attempt]);
   useEffect(() => {
     if (!lazy || nearViewport) return;
     const observer = new IntersectionObserver(([entry]) => {
@@ -81,11 +86,9 @@ function DetailImage({ src, alt, label, className, lazy, active = true, onOpen }
     return () => observer.disconnect();
   }, [attempt, lazy, nearViewport]);
   function retry() {
-    const img = image.current!;
-    const failed = img.complete && !img.naturalWidth;
     setStatus("pending");
-    assetRuntime()?.retry(img);
-    if (!failed || (img.complete && !img.naturalWidth)) setAttempt(n => n + 1);
+    assetRuntime()?.retry(image.current!);
+    setAttempt(n => n + 1);
   }
   const picture = <img key={attempt} ref={image} src={source} alt={alt} loading={lazy ? "lazy" : undefined}
     data-ready={status === "ready" ? "" : undefined} onLoad={() => setStatus("ready")} onError={() => setStatus("failed")} />;
@@ -99,7 +102,8 @@ function DetailImage({ src, alt, label, className, lazy, active = true, onOpen }
 
 function CaseStage({ e }: { e: Entry }) {
   const route = useRoute();
-  const [viewport, setViewport] = useViewport(e.id === "chatgpt-platform" ? "wide" : "fit");
+  const defaultViewport: Viewport = e.defaultViewport === "wide" || e.defaultViewport === "mobile" ? e.defaultViewport : "fit";
+  const [viewport, setViewport] = useViewport(defaultViewport);
   const [reload, setReload] = useState(0);
   const compare = route.params.get("ref") === "1" && !!e.referencePreview;
   return (

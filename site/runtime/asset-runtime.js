@@ -18,9 +18,9 @@
   const baseMirror = typeof registry.baseUrl === 'string' ? registry.baseUrl : '';
   const pinned = /^[0-9a-f]{40}$/i.test(registry.commit || '') && /^https:\/\/(?:raw|media)\.githubusercontent\.com\//.test(baseMirror) && baseMirror.includes('/' + registry.commit + '/');
   const baseMirrorPathname = pinned ? new URL(baseMirror).pathname : '';
-  if (pinned) for (const [key, value] of Object.entries(registry.assets || {})) {
-    const url = typeof value === 'string' ? value : value?.url;
-    if (!key.startsWith('/') && !key.split('/').includes('..') && typeof url === 'string' && url.startsWith(baseMirror)) {
+  if (pinned) for (const key of Object.keys(registry.assets || {})) {
+    if (!key.startsWith('/') && !key.split('/').includes('..')) {
+      const url = baseMirror + key.split('/').map(encodeURIComponent).join('/');
       sources.set(key, url); reverse.set(new URL(url).href, key);
     }
   }
@@ -335,7 +335,7 @@
   }
   function rewriteStyleUrls(value, base = document.baseURI) {
     if (typeof value !== 'string' || !/url\s*\(/i.test(value)) return value;
-    return value.replace(/url\(\s*(['"]?)(.*?)\1\s*\)/gi, (token, quote, url) => {
+    return value.replace(/url\s*\(\s*(['"]?)(.*?)\1\s*\)/gi, (token, quote, url) => {
       const trimmed = url.trim();
       const next = resolve(trimmed, base);
       return next === trimmed ? token : `url("${next}")`;
@@ -567,7 +567,7 @@
               }
             }
             const style = el.getAttribute('style');
-            if (style?.includes('url(')) {
+            if (/url\s*\(/i.test(style)) {
               const next = rewriteStyleUrls(style, base);
               if (next !== style) {
                 nativeSetAttribute.call(el, 'style', next);
@@ -584,17 +584,17 @@
 
   function css(el) {
     const style = rawStyle(el);
-    if (!style?.length || !el.getAttribute('style')?.includes('url(')) return;
+    if (!style?.length || !/url\s*\(/i.test(el.getAttribute('style'))) return;
     const state = record(el);
     const styles = state.styles ??= new Map();
-    const urls = /url\(\s*(['"]?)(.*?)\1\s*\)/g;
+    const urls = /url\s*\(\s*(['"]?)(.*?)\1\s*\)/gi;
     for (const property of Array.from(style)) {
       const value = style.getPropertyValue(property);
       const priority = style.getPropertyPriority(property);
       const previous = styles.get(property);
       if (previous?.current === value && previous.priority === priority) continue;
       styles.delete(property);
-      if (!value.includes('url(')) continue;
+      if (!/url\s*\(/i.test(value)) continue;
       const setting = { original: value, current: value, priority };
       const apply = next => {
         if (next === setting.current) return;

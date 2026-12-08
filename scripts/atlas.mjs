@@ -59,17 +59,16 @@ function patternEntrypoints(bundle) {
       .map(source => source.focus?.entrypoint || paths.demo);
     return [...new Set(targets)].map(path => ({caseId:id, path}));
   });
-  return {entrypoint:entrypoints[0].path, entrypoints};
+  return {entrypoint:entrypoints[0]?.path, entrypoints};
 }
 
 export function exportBundle(bundle, directory, {codeOnly = false, base = root} = {}) {
   const targets = bundle.pattern ? patternEntrypoints(bundle) : {
     entrypoint:bundle.entry?.demo || bundle.material?.demo || (bundle.material?.snapshotPath && bundle.material.snapshotPath + bundle.material.snapshotEntry),
   };
-  const out = path.resolve(directory);
+  const requested = path.resolve(directory);
+  const out = path.join(fs.realpathSync(path.dirname(requested)), path.basename(requested));
   if (fs.existsSync(out)) throw new Error('Choose a new output directory; existing directories are preserved.');
-  const parent = path.dirname(out);
-  if (!fs.existsSync(parent) || fs.realpathSync(parent) !== parent) throw new Error('Output parent must exist and contain no symlinks.');
   const selected = bundle.files.filter(file => !codeOnly || (['source','context','vendor','license'].includes(file.role) || file.role === 'process' && /\.(?:md|txt|json|css|js|mjs)$/i.test(file.path)));
   fs.mkdirSync(out);
   const omitted = bundle.files.filter(file => !selected.includes(file)).map(file => file.path);
