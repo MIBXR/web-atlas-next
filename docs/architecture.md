@@ -67,7 +67,7 @@ Web Atlas 采用自底向上的**四层纯静态架构**，每一层的职责与
    - **本地全量模式（`--assets=local`）**：将工作台打包产物与全部 `demos/`、`previews/` 等内容目录完整拷贝到 `dist/`，零外网依赖。
    - **线上轻量模式（`--assets=github --commit <40位SHA>`）**：剔除所有 `demos/*/*/source/`、纯快照素材目录、`taste-skill` 非运行上游文件以及已内联的 `data/*.json` 与 `entries/`（`dist/data/` 仅保留 `asset-sources.js`）；扫描保留目录中 `>= 32 KiB` 的媒体文件（排除工作区未提交改动），从 `dist/` 中剥离并改写 HTML/CSS 指向该不可变 Git Commit 的 `raw.githubusercontent.com` 地址，注入 `site/runtime/asset-runtime.js`，收尾执行第 9 项门禁 `dist-publish-contract` 硬断言。
 4. **运行期双源回退、远端文档路由与 Service Worker 缓存**：
-   - `site/runtime/asset-runtime.js` 同步拦截 `fetch`、`Image`、`HTMLMediaElement`、`FontFace` 与 `a[href]`，并对映射到 GitHub Raw 的图片自动补齐 `crossOrigin="anonymous"` 以保障 Canvas/WebGL 像素读取（无需条目白名单或源码热补丁）；默认按 `auto` 策略优先读本地并在失败时切至固定 Commit 镜像（保留视频播放进度），支持 `?assets=local|github|auto`。
+   - `site/runtime/asset-runtime.js` 同步拦截 `fetch`、`Image`、`HTMLMediaElement`、`FontFace`、`Element.setAttribute`、`innerHTML`、`a[href]` 以及行内 `style`／`CSSStyleDeclaration`（通过同源根窗口共享的双向 `WeakMap` 透明 `Proxy` 保证 WebIDL 原型透明性，跨文档写入一律按接收元素所属文档 `baseURI` 解析相对路径），并对映射到 GitHub Raw 的图片自动补齐 `crossOrigin="anonymous"` 以保障 Canvas/WebGL 像素读取（无需条目白名单或源码热补丁）；本地模式默认 `auto` 策略优先读本地并在失败时切至固定 Commit 镜像（保留视频播放进度），线上 `build:site` 模式注入 `github` 策略直连固定 Commit 镜像消除本地 404，均支持 `?assets=local|github|auto` 按需覆盖。
    - `site/core/markdown.ts` 在发布模式下将指向 `source/`、纯快照归档与 `site/`/`scripts/` 仓库源码的相对链接自动路由至固定 Commit 的 GitHub Raw/Blob/Tree 地址，文档页“原文”按钮直接链接对应远端地址。
    - 根目录 `asset-cache-worker.js` 由 `site/runtime/asset-cache.js` 注册，使用浏览器 Cache Storage 缓存固定 Commit 的远端媒体（上限 **256 MiB**，按存入顺序淘汰，且支持完整视频的字节区间 Range 拖动）；同一站点下嵌入预览与独立打开的页面共享此缓存，而 HTML / JS / CSS 始终走网络获取最新代码。
 
@@ -141,7 +141,7 @@ web-atlas-next/
 │   ├── tools/               # 交互实验工具：设计实验室（lab/）与 Agent 工作流（workflow/）
 │   ├── registry/            # Arc UI 组件库原件与基础样式 Token
 │   └── runtime/             # 共享运行时（embed-loading / embed-theme / embed-demo / asset-runtime）
-├── scripts/                 # build / check / build-static / atlas CLI / 制作模板
+├── scripts/                 # build / check / build-static / export-site / atlas CLI / 制作模板
 ├── asset-cache-worker.js    # 固定 Commit 媒体 Service Worker 缓存（256 MiB）
 └── data/ · prompts/ · agent/ # [构建生成] 站点数据、复用 Prompt 与 Agent 资料包
 ```
