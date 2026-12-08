@@ -1,4 +1,4 @@
-# Taste Skill：AI 编码 Agent 的网页设计 skill 官网研究
+# Taste Skill · AI 编码 Agent 的网页设计 skill 官网研究
 
 ## 来源与范围
 

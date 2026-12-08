@@ -1,4 +1,4 @@
-# DeepSeek Harness：可观察的产品演示
+# DeepSeek Harness · 可观察的产品演示
 
 来源：[官方中文页](https://www.deepseek.com/harness/)、[英文页](https://www.deepseek.com/en/harness/)，2026-10-11完整落地页快照。四张卡片均为 DOM/CSS 演示，首屏与页尾另有 GPU 视觉层，页面没有视频。
 

@@ -1,4 +1,4 @@
-# 莱茵生命：官方影像的网页转译
+# 莱茵生命 · 官方影像的网页转译
 
 采集／复核日期：2026-10-09。主要来源为 [官方特别映像《莱茵生命：访问》](https://www.bilibili.com/video/BV1rr4y1b7sz/)，由明日方舟官方UID161775300于2022-04-26发布。辅助来源为 [2023四周年官方专题](https://ak.hypergryph.com/special/4th-anniversary/index.html) 的孤星活动章节。作品日期与访问日期分别记录。
 

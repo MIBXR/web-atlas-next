@@ -53,8 +53,19 @@ function readSource(base, file) {
   return fs.readFileSync(safePath(base, file.path));
 }
 
+function patternEntrypoints(bundle) {
+  const entrypoints = bundle.sourceCases.flatMap(({id, paths}) => {
+    const targets = bundle.pattern.sources.filter(source => source.caseId === id)
+      .map(source => source.focus?.entrypoint || paths.demo);
+    return [...new Set(targets)].map(path => ({caseId:id, path}));
+  });
+  return {entrypoint:entrypoints[0].path, entrypoints};
+}
+
 export function exportBundle(bundle, directory, {codeOnly = false, base = root} = {}) {
-  const entrypoint = bundle.entry?.demo || bundle.material?.demo || (bundle.material?.snapshotPath && bundle.material.snapshotPath + bundle.material.snapshotEntry) || bundle.sourceCases?.[0].paths.demo;
+  const targets = bundle.pattern ? patternEntrypoints(bundle) : {
+    entrypoint:bundle.entry?.demo || bundle.material?.demo || (bundle.material?.snapshotPath && bundle.material.snapshotPath + bundle.material.snapshotEntry),
+  };
   const out = path.resolve(directory);
   if (fs.existsSync(out)) throw new Error('Choose a new output directory; existing directories are preserved.');
   const parent = path.dirname(out);
@@ -69,12 +80,12 @@ export function exportBundle(bundle, directory, {codeOnly = false, base = root} 
       fs.mkdirSync(path.dirname(target), {recursive:true});
       fs.writeFileSync(target, bytes, {flag:'wx'});
     }
-    fs.writeFileSync(path.join(out,'atlas-export.json'), JSON.stringify({schemaVersion:1,id:bundle.id,codeOnly,files:selected,omitted,bundle,entrypoint},null,2)+'\n', {flag:'wx'});
+    fs.writeFileSync(path.join(out,'atlas-export.json'), JSON.stringify({schemaVersion:1,id:bundle.id,codeOnly,files:selected,omitted,bundle,...targets},null,2)+'\n', {flag:'wx'});
   } catch (error) {
     fs.rmSync(out, {recursive:true, force:true});
     throw error;
   }
-  return {id:bundle.id,directory:out,files:selected.length,omitted,entrypoint};
+  return {id:bundle.id,directory:out,files:selected.length,omitted,...targets};
 }
 
 function main() {
@@ -115,6 +126,7 @@ function main() {
     const bundle = readBundle(catalog,positionals[0],root,kind);
     if (command === 'show') {
       result = options.source ? {...bundle,source:bundle.files.filter(f => ['source','vendor'].includes(f.role) && /\.(?:html|js|mjs|css)$/i.test(f.path)).map(f => ({...f,content:readSource(root,f).toString('utf8')}))} : bundle;
+      if (bundle.pattern) result = {...result, ...patternEntrypoints(bundle)};
     } else {
       if (!options.out) throw new Error('Export requires --out <new-directory>.');
       result = exportBundle(bundle,options.out,{codeOnly:options['code-only']});

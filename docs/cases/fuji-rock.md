@@ -1,4 +1,4 @@
-# Fuji Rock：现场照片与节日导览
+# Fuji Rock · 现场照片与节日导览
 
 观察：**2026-10-07**。[真实页面](https://www.fujirockfestival.com/)。国家／地区按参考机构来源记录。
 

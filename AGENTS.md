@@ -10,7 +10,7 @@
 
 向仓库新增测试代码、测试数据、测试框架、自动检查脚本或额外完整性校验，须先获仓库所有者明确授权。
 
-`prompts/`、`agent/`、`data/`、`docs/cases/README.md` 和 README 计数块由构建生成，不手改；预览和原文素材按 CONTRIBUTING 管理。
+`prompts/`、`agent/`、`data/`、`docs/cases/README.md`、`docs/materials/README.md`、`docs/overview.md` 中的案例画廊区块和 README 计数块由构建生成，不手改；预览和原文素材按 CONTRIBUTING 管理。
 
 修改站点页面、组件或交互前，阅读 [站点](CONTRIBUTING.md#站点)，查看现有页面与 `site/app/`、`site/ui/`、`site/core/`、`site/tools/`、`site/registry/` 的实际样式与组件；按 [验收与交付](CONTRIBUTING.md#验收与交付) 对照原作、既有页面和干净副本。
 

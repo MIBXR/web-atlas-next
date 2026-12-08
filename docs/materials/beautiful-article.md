@@ -1,4 +1,4 @@
-# Beautiful Article：阅读与使用资料
+# Beautiful Article · 阅读与使用资料
 
 [结构化条目](../../entries/materials/beautiful-article.json) 提供来源、版本、许可、中文工作流、安装方式、适用范围与关联作品。
 

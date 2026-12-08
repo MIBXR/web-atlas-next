@@ -1,4 +1,4 @@
-# See-through + rig-c：单图二次元拆层、2D 骨骼绑定与纯前端播放工作流
+# See-through + rig-c · 单图二次元拆层、2D 骨骼绑定与纯前端播放工作流
 
 [结构化条目](../../entries/materials/rig-c-skill.json) 收录面向 AI Agent 的单图二次元 2D 骨骼动画完整工作流、7 份 `rig-c` 官方上游 Skill 原文、PSD 拆层桥接脚本与 MIT 协议的 `@rig-c/play` 纯前端运行库。
 

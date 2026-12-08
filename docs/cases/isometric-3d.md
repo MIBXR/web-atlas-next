@@ -1,4 +1,4 @@
-# 等轴 3D：空间作为解释工具
+# 等轴 3D · 空间作为解释工具
 
 核验日期：2026-10-07。案例为 [Monument Valley 系列官网](https://www.monumentvalleygame.com/) 及 [ustwo 的 Monument Valley 3 页面](https://ustwogames.co.uk/our-games/monument-valley-3/)；制图依据 [Adobe Isometric art](https://www.adobe.com/products/photoshop/isometric-art.html)。
 

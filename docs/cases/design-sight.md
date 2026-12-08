@@ -1,4 +1,4 @@
-# 21_21 DESIGN SIGHT：海报与四列档案
+# 21_21 DESIGN SIGHT · 海报与四列档案
 
 观察：**2026-10-07**。[真实页面](https://www.2121designsight.jp/)。国家／地区记录参考机构来源。
 

@@ -1,4 +1,4 @@
-# Wired Elements：有手绘语言的可操作组件
+# Wired Elements · 有手绘语言的可操作组件
 
 [来源、版本、许可与使用边界](../../entries/materials/wired-elements.json)
 

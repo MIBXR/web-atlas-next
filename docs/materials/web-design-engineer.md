@@ -1,4 +1,4 @@
-# Web Design Engineer：阅读与使用资料
+# Web Design Engineer · 阅读与使用资料
 
 [结构化条目](../../entries/materials/web-design-engineer.json) 提供来源、版本、许可、中文工作流、安装方式、适用范围与关联作品。
 

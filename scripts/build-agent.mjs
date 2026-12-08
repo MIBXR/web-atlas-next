@@ -83,8 +83,8 @@ function makeBundle(root, entry, entryPath, patternIds = []) {
   if (entryPath !== `entries/cases/${entry.id}.json`) throw new Error(`Entry filename does not match id: ${entryPath}`);
   if (entry.demo !== `demos/cases/${entry.id}/index.html`) throw new Error(`Unexpected demo path for ${entry.id}: ${entry.demo}`);
   const definitions = [
-    [entry.research, 'research'],
-    [`prompts/cases/${entry.id}.md`, 'prompt'],
+    [entry.research || undefined, 'research'],
+    [entry.prompt ? `prompts/cases/${entry.id}.md` : undefined, 'prompt'],
     [entry.fidelity, 'fidelity'],
     [entry.assetManifest, 'asset-manifest'],
   ].filter(([relative]) => relative !== undefined);

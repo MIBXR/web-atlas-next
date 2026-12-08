@@ -1,5 +1,5 @@
 import { LinkButton } from "@/ui/LinkButton";
-import { memo, useEffect, useId, useMemo, useRef, useState } from "react";
+import { memo, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { motion, useReducedMotion } from "motion/react";
 import { motionTokens } from "@/lib/motion-tokens";
 import { Button } from "@/registry/components/button/button";
@@ -12,12 +12,12 @@ import { EmptyState } from "@/registry/components/empty-state/empty-state";
 import { DocumentDirectory } from "./DocumentDirectory";
 import { ChevronDown, ExternalLink, FileText, FolderTree, ListTree } from "./icons";
 import { href, navigate, useRoute, withParams } from "../core/router";
-import { publishedSourceRawUrl, publishedSourceRepositoryUrl, renderMarkdown, repositoryDocumentUrl, type TocItem } from "../core/markdown";
+import { isSafeDocumentPath, publishedSourceRawUrl, publishedSourceRepositoryUrl, renderMarkdown, repositoryDocumentUrl, type TocItem } from "../core/markdown";
 import { allowScroll } from "../core/scroll-guard";
 import { openText, TEXT_FILE } from "../core/open-text";
 import { terms } from "../core/search";
-import type { DocInfo } from "../core/types";
-import { useAtlas } from "./context";
+import { KINDS, KIND_NAME, type DocInfo, type Kind } from "../core/types";
+import { byId, useAtlas } from "./context";
 import { useFitTop } from "./use-fit-top";
 
 function useGroups() {
@@ -48,12 +48,12 @@ const Directory = memo(function Directory({ current, query, viewportRef }: { cur
   return (
     <div className="doc-dir">
       {hits ? <p className="muted doc-dir-count">找到 {hits.length} 份文档</p> : null}
-      <DocumentDirectory nodes={nodes} defaultExpandedIds={groups.map(g => g.name)} selectedId={current} viewportRef={viewportRef} onSelect={node => { if (!node.children) navigate(href("/docs", { path: node.id, dq: query })); }} />
+      <DocumentDirectory nodes={nodes} defaultExpandedIds={groups.map(g => g.name)} selectedId={current} viewportRef={viewportRef} onSelect={node => { if (!node.children) navigate(href("/docs", { path: node.id, dq: query || undefined })); }} />
     </div>
   );
 });
 
-function Toc({ toc, path, active, onPick, viewportRef }: { toc: TocItem[]; path: string; active?: string; onPick: (id: string) => void; viewportRef?: RefObject<HTMLDivElement | null> }) {
+function Toc({ toc, path, query, active, onPick, viewportRef }: { toc: TocItem[]; path: string; query: string; active?: string; onPick: (id: string) => void; viewportRef?: RefObject<HTMLDivElement | null> }) {
   const nav = useRef<HTMLElement>(null);
   const markerId = `toc-marker-${useId()}`;
   const reduced = useReducedMotion() ?? false;
@@ -68,7 +68,7 @@ function Toc({ toc, path, active, onPick, viewportRef }: { toc: TocItem[]; path:
   return (
     <nav ref={nav} className="toc" aria-label="章节目录">
       <p className="toc-title"><ListTree aria-hidden="true" /> 章节</p>
-      <ul>{toc.map(t => <li key={t.id} data-level={t.level}>{t.id === active ? <motion.span aria-hidden="true" layoutId={markerId} className="toc-marker" transition={reduced ? { duration: 0 } : motionTokens.spring.morph} /> : null}<a href={href("/docs", { path, h: t.id })} aria-current={t.id === active ? "location" : undefined}
+      <ul>{toc.map(t => <li key={t.id} data-level={t.level}>{t.id === active ? <motion.span aria-hidden="true" layoutId={markerId} className="toc-marker" transition={reduced ? { duration: 0 } : motionTokens.spring.morph} /> : null}<a href={href("/docs", { path, h: t.id, dq: query || undefined })} aria-current={t.id === active ? "location" : undefined}
         onClick={ev => { if (ev.ctrlKey || ev.metaKey || ev.shiftKey || ev.altKey || ev.button !== 0) return; ev.preventDefault(); onPick(t.id); }}>{t.text}</a></li>)}</ul>
     </nav>
   );
@@ -78,6 +78,20 @@ function Article({ path, anchor, query, onShown }: { path: string; anchor: strin
   const { data } = useAtlas();
   const route = useRoute();
   const info = data.docs.find(d => d.path === path);
+  const owner = useMemo(() => {
+    if (info) return;
+    const source = /^prompts\/(cases|patterns|materials)\/([^/]+)\.md$/.exec(path)
+      ?? /^demos\/(cases|patterns|materials)\/([^/]+)\//.exec(path);
+    if (source) {
+      const kind = source[1] as Kind;
+      const entry = byId(data[kind], source[2]);
+      if (entry) return { kind, entry };
+    }
+    for (const kind of KINDS) {
+      const entry = data[kind].find(e => [e.$.research, e.$.fidelity, e.$.licenses, e.assetManifest, e.$.snapshot, e.snapshotEntry, e.licenses].includes(path));
+      if (entry) return { kind, entry };
+    }
+  }, [data, info, path]);
   const repositoryUrl = repositoryDocumentUrl(path, anchor);
   const documentUrl = (/\.md$/i.test(path) && publishedSourceRawUrl(path)) || path;
   const sourceUrl = /\.md$/i.test(path) ? publishedSourceRepositoryUrl(path) : undefined;
@@ -94,6 +108,16 @@ function Article({ path, anchor, query, onShown }: { path: string; anchor: strin
   const panelDirectory = useRef<HTMLDivElement>(null);
   const panelToc = useRef<HTMLDivElement>(null);
   const pending = useRef<string | null>(null);
+  const current = state?.path === path ? state : null;
+  const article = current && "html" in current ? current : null;
+  const markup = useMemo(() => article ? { __html: article.html } : undefined, [article]);
+  useLayoutEffect(() => {
+    const prefix = "#/docs?";
+    readerRef.current?.querySelectorAll(`.markdown a[href^="${prefix}"]`).forEach(link => {
+      const params = new URLSearchParams(link.getAttribute("href")!.slice(prefix.length));
+      if (params.get("path") === path && params.has("h")) link.setAttribute("href", href("/docs", { path, h: params.get("h"), dq: query || undefined }));
+    });
+  }, [markup, path, query]);
   useEffect(() => setDocsOpen(false), [path]);
   function scrollToAnchor(id: string | null, smooth: boolean) {
     allowScroll(2000);
@@ -104,10 +128,14 @@ function Article({ path, anchor, query, onShown }: { path: string; anchor: strin
   }
   function onPick(id: string) {
     if (id === anchor) scrollToAnchor(id, true);
-    else navigate(href("/docs", { path, h: id }));
+    else navigate(href("/docs", { path, h: id, dq: query || undefined }));
   }
   function pickFromPanel(id: string) { pending.current = id; setTocOpen(false); }
   useEffect(() => {
+    if (!isSafeDocumentPath(path)) {
+      setState({ path, error: "无效的文档路径，仅支持打开仓库内的 Markdown 文档。" });
+      return;
+    }
     if (repositoryUrl) {
       location.replace(repositoryUrl);
       return;
@@ -115,7 +143,7 @@ function Article({ path, anchor, query, onShown }: { path: string; anchor: strin
     let live = true;
     fetch(documentUrl).then(r => { if (!r.ok) throw new Error(`HTTP ${r.status}`); return r.text(); })
       .then(text => { if (live) setState({ path, ...renderMarkdown(text, path) }); })
-      .catch(err => { if (live) setState({ path, error: String(err.message ?? err) }); });
+      .catch(err => { if (live) setState({ path, error: `${path}：${err.message ?? err}` }); });
     return () => { live = false; };
   }, [path, repositoryUrl, documentUrl]);
   useEffect(() => {
@@ -159,43 +187,46 @@ function Article({ path, anchor, query, onShown }: { path: string; anchor: strin
     };
   }, [state, path]);
 
-  if (!state || state.path !== path) return <div className="doc-article"><Skeleton lines={8} label="正在读取文档" /></div>;
-  if ("error" in state) return <div className="doc-article"><EmptyState title="文档读取失败" description={`${path}：${state.error}`} /></div>;
-  const currentText = state.toc.find(t => t.id === active)?.text ?? state.toc[0]?.text;
+  const toc = article?.toc ?? [];
+  const currentText = toc.find(t => t.id === active)?.text ?? toc[0]?.text;
   return (
     <div ref={readerRef} className="doc-reader">
       <article className="doc-article">
         <div ref={docBarRef} className="doc-bar">
           <Button variant="secondary" size="sm" className="doc-bar-dir" aria-label="文档目录" title="文档目录" onClick={() => setDocsOpen(true)}><FolderTree /></Button>
-          <span className="doc-bar-title" title={path}>{info?.title || state.title || path.split("/").at(-1)?.replace(/\.md$/i, "")}</span>
-          {state.toc.length > 1 ? <Button variant="secondary" size="sm" className="doc-bar-toc" aria-label={`本节目录：${currentText}`} onClick={() => setTocOpen(true)}><ListTree /><span>{currentText}</span><ChevronDown /></Button> : null}
-          <LinkButton variant="ghost" size="sm" href={rawHref} target="_blank" rel="noopener" aria-label="原文" title="原文" onClick={isRemoteRaw ? undefined : openText}><ExternalLink /></LinkButton>
+          <span className="doc-bar-title" title={path}>{info?.title || article?.title || path.split("/").at(-1)?.replace(/\.md$/i, "")}</span>
+          {toc.length > 1 ? <Button variant="secondary" size="sm" className="doc-bar-toc" aria-label={`本节目录：${currentText}`} onClick={() => setTocOpen(true)}><ListTree /><span>{currentText}</span><ChevronDown /></Button> : null}
+          {article && <LinkButton variant="ghost" size="sm" href={rawHref} target="_blank" rel="noopener" aria-label="原文" title="原文" onClick={isRemoteRaw ? undefined : openText}><ExternalLink /></LinkButton>}
         </div>
         <Drawer open={docsOpen} onOpenChange={setDocsOpen}><DrawerContent title="文档目录" side="bottom" className="filter-drawer">
           <div className="search-wrap"><SearchField label="搜索文档标题与路径" placeholder="搜索文档" value={query} onValueChange={v => navigate(withParams(route, { dq: v }), { replace: true })} /></div>
           <ScrollArea orientation="vertical" className="doc-dir-panel" maxHeight="60dvh" label="文档目录" fade={24} viewportRef={panelDirectory}><Directory current={path} query={query} viewportRef={panelDirectory} /></ScrollArea>
         </DrawerContent></Drawer>
-        <Drawer open={tocOpen} onOpenChange={setTocOpen}><DrawerContent title={`本节目录（${state.toc.length}）`} side="bottom" className="filter-drawer" onCloseAutoFocus={event => {
+        {article && <Drawer open={tocOpen} onOpenChange={setTocOpen}><DrawerContent title={`本节目录（${toc.length}）`} side="bottom" className="filter-drawer" onCloseAutoFocus={event => {
           if (!pending.current) return;
           event.preventDefault();
           const id = pending.current;
           pending.current = null;
           onPick(id);
         }}>
-          <ScrollArea orientation="vertical" maxHeight="60dvh" label="本节目录" fade={24} viewportRef={panelToc}><Toc toc={state.toc} path={path} active={active} onPick={pickFromPanel} viewportRef={panelToc} /></ScrollArea>
-        </DrawerContent></Drawer>
-        <div className="doc-article-head">
-          <span className="doc-path"><FileText aria-hidden="true" /> {path}{info ? ` · ${info.group}` : ""}</span>
-          <LinkButton variant="ghost" size="sm" href={rawHref} target="_blank" rel="noopener" onClick={isRemoteRaw ? undefined : openText}>原文 <ExternalLink aria-hidden="true" /></LinkButton>
-        </div>
-        <div className="markdown" onClick={event => {
-          const anchor = (event.target as Element).closest<HTMLAnchorElement>("a");
-          if (!anchor || anchor.hasAttribute("download") || anchor.getAttribute("href")?.startsWith("#/")) return;
-          const url = new URL(anchor.href);
-          if (url.origin === location.origin && TEXT_FILE.test(url.pathname)) openText(event, anchor);
-        }} dangerouslySetInnerHTML={{ __html: state.html }} />
+          <ScrollArea orientation="vertical" maxHeight="60dvh" label="本节目录" fade={24} viewportRef={panelToc}><Toc toc={toc} path={path} query={query} active={active} onPick={pickFromPanel} viewportRef={panelToc} /></ScrollArea>
+        </DrawerContent></Drawer>}
+        {!current ? <Skeleton lines={8} label="正在读取文档" /> : "error" in current ? <EmptyState title="文档读取失败" description={current.error} /> : <>
+          <div className="doc-article-head">
+            <span className="doc-path"><FileText aria-hidden="true" /> {path}{info ? ` · ${info.group}` : ""}</span>
+            <LinkButton variant="ghost" size="sm" href={rawHref} target="_blank" rel="noopener" onClick={isRemoteRaw ? undefined : openText}>原文 <ExternalLink aria-hidden="true" /></LinkButton>
+          </div>
+          {owner && <p className="doc-path"><a href={href(`/${owner.kind}/${owner.entry.id}`)}>来自{KIND_NAME[owner.kind]}：{owner.entry.title}</a></p>}
+          {!info && path === "docs/review.md" && <p className="doc-path">维护文档 · 内容与页面审查清单 <a href={repositoryDocumentUrl("CONTRIBUTING.md", "验收与交付")} target="_blank" rel="noopener">验收与交付</a></p>}
+          <div className="markdown" onClick={event => {
+            const anchor = (event.target as Element).closest("a[href]");
+            if (!(anchor instanceof HTMLAnchorElement) || anchor.hasAttribute("download") || anchor.getAttribute("href")?.startsWith("#/")) return;
+            const url = new URL(anchor.href);
+            if (url.origin === location.origin && TEXT_FILE.test(url.pathname)) openText(event, anchor);
+          }} dangerouslySetInnerHTML={markup} />
+        </>}
       </article>
-      <aside className="doc-toc-column"><ScrollArea orientation="vertical" maxHeight="calc(100dvh - var(--sticky-top) - 48px)" label="章节目录" fade={24} viewportRef={tocViewport}><Toc toc={state.toc} path={path} active={active} onPick={onPick} viewportRef={tocViewport} /></ScrollArea></aside>
+      {article && <aside className="doc-toc-column"><ScrollArea orientation="vertical" maxHeight="calc(100dvh - var(--sticky-top) - 48px)" label="章节目录" fade={24} viewportRef={tocViewport}><Toc toc={toc} path={path} query={query} active={active} onPick={onPick} viewportRef={tocViewport} /></ScrollArea></aside>}
     </div>
   );
 }

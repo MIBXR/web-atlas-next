@@ -1,4 +1,4 @@
-# pixelfx Skill：阅读与使用资料
+# pixelfx Skill · 阅读与使用资料
 
 [结构化条目](../../entries/materials/pixelfx-skill.json) 提供来源、固定版本、六步工作流、适用范围与关联素材；可运行特效库与在线画廊见 [pixelfx 组件库说明](pixelfx.md)。
 

@@ -1,4 +1,4 @@
-# Apple iPhone 18 Pro：当前页面的设计与交互
+# Apple iPhone 18 Pro · 当前页面的设计与交互
 
 ## 触发、视觉响应与用途
 

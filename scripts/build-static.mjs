@@ -236,8 +236,10 @@ function injectAssets(text, documentPath, assetsMode) {
   if (!/<head\b[^>]*>/i.test(text)) throw new Error('Asset runtime requires a head element: ' + documentPath);
   // Resolve the library theme before asset loading can delay the first paint.
   const head = /<head\b[^>]*>[\s\S]*?<\/head\s*>/i.exec(text)?.[0] || '';
-  const themeBoot = /<script src="[^"]*\/theme\.js"><\/script>/i.exec(head)?.[0];
-  if (themeBoot) return text.replace(themeBoot, themeBoot + setup);
+  const themeBoot = /<script src="[^"]*\/theme\.js"><\/script>/i.exec(head);
+  const metadata = /<meta\b[^>]*\bcharset\s*=[^>]*>(?:\s*<meta\b[^>]*\bname\s*=\s*["']?viewport\b[^>]*>)?/i.exec(head);
+  const anchor = themeBoot && (!metadata || themeBoot.index > metadata.index) ? themeBoot : metadata;
+  if (anchor) return text.replace(anchor[0], match => match + setup);
   return text.replace(/<head\b[^>]*>/i, head => head + setup);
 }
 
@@ -293,18 +295,15 @@ export function prepareStatic(assetsMode = 'local', commit) {
   const snapshotPaths = loadMaterials({root}).filter(material => material.snapshotPath).map(material => material.snapshotPath);
   const pureSnapshots = pureSnapshotPrefixes(root);
   for (const relative of contentPaths) {
-    const filter = assetsMode === 'github' && relative === 'demos'
-      ? filename => !isSourceArchivePath(repositoryPath(root, filename), pureSnapshots, {includeRuntimeParents:true})
-      : undefined;
+    const filter = assetsMode === 'github' ? filename => {
+      const canonical = repositoryPath(root, filename);
+      return !sources.assets[canonical] && !isSourceArchivePath(canonical, pureSnapshots, {includeRuntimeParents:true});
+    } : undefined;
     fs.cpSync(path.join(root, relative), path.join(output, relative), {recursive:true, filter});
   }
   normalizeEncodedAt();
-  const omitted = Object.entries(sources.assets);
-  let omittedBytes = 0;
-  for (const [relative, asset] of omitted) {
-    fs.unlinkSync(path.join(output, relative));
-    omittedBytes += asset.bytes;
-  }
+  const omitted = Object.values(sources.assets);
+  const omittedBytes = omitted.reduce((sum, asset) => sum + asset.bytes, 0);
   fs.mkdirSync(path.join(output, 'data'), {recursive:true});
   if (assetsMode === 'github') {
     fs.writeFileSync(path.join(output, 'data/asset-sources.js'), serializeAssetSources(sources), 'utf8');

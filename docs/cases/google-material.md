@@ -1,4 +1,4 @@
-# Google Material：表现力与组件秩序
+# Google Material · 表现力与组件秩序
 
 观察：**2026-10-07**。[真实页面](https://m3.material.io/)。国家／地区按参考机构来源记录。
 

@@ -1,4 +1,4 @@
-# 线描：用绘制顺序解释组成
+# 线描 · 用绘制顺序解释组成
 
 核验日期：2026-10-07。真实案例为 [Vivus 官方示范站](https://maxwellito.github.io/vivus/) 和 [Codrops 原作者 SVG Drawing Animation](https://tympanus.net/codrops/2013/12/30/svg-drawing-animation/)。它们是开发者与设计师的示范作品。
 

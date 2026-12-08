@@ -1,4 +1,4 @@
-# 几何形状变化：让单元保持连续
+# 几何形状变化 · 让单元保持连续
 
 核验日期：2026-10-07。将用户的“集合形状变化”解释为几何单元的组成和变形。依据为 [Bryan James 原作者制作文章](https://www.smashingmagazine.com/2015/06/the-making-of-in-pieces/) 与 [CSSconf EU 原作者访谈](https://blog.cssconf.eu/2015/09/24/introducing-bryan-james/)；原作 [In Pieces](https://species-in-pieces.com/) 的当日视觉与实时交互未验证。
 
