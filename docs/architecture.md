@@ -69,7 +69,7 @@ Web Atlas 采用自底向上的**四层纯静态架构**，每一层的职责与
 4. **运行期双源回退、远端文档路由与 Service Worker 缓存**：
    - `site/runtime/asset-runtime.js` 同步拦截 `fetch`、`Image`、`HTMLMediaElement`、`FontFace`、`Element.setAttribute`、`innerHTML`、`a[href]` 以及行内 `style`／`CSSStyleDeclaration`（通过同源根窗口共享的双向 `WeakMap` 透明 `Proxy` 保证 WebIDL 原型透明性，跨文档写入一律按接收元素所属文档 `baseURI` 解析相对路径），并对映射到 GitHub Raw 的图片自动补齐 `crossOrigin="anonymous"` 以保障 Canvas/WebGL 像素读取（无需条目白名单或源码热补丁）；本地模式默认 `auto` 策略优先读本地并在失败时切至固定 Commit 镜像（保留视频播放进度），线上 `build:site` 模式注入 `github` 策略直连固定 Commit 镜像消除本地 404，均支持 `?assets=local|github|auto` 按需覆盖。
    - `site/core/markdown.ts` 在发布模式下将指向 `source/`、纯快照归档与 `site/`/`scripts/` 仓库源码的相对链接自动路由至固定 Commit 的 GitHub Raw/Blob/Tree 地址，文档页“原文”按钮直接链接对应远端地址。
-   - 根目录 `asset-cache-worker.js` 由 `site/runtime/asset-cache.js` 注册，使用浏览器 Cache Storage 缓存固定 Commit 的远端媒体（上限 **256 MiB**，按存入顺序淘汰，且支持完整视频的字节区间 Range 拖动）；同一站点下嵌入预览与独立打开的页面共享此缓存，而 HTML / JS / CSS 始终走网络获取最新代码。
+   - 根目录 `asset-cache-worker.js` 由 `site/runtime/asset-cache.js` 注册，按 `asset-sources.js` 的顶层 `baseUrl` 和仓库路径定位固定提交的媒体，响应体字节数与 `assets[path]` 一致才写入 Cache Storage（上限 **256 MiB**，按存入顺序淘汰）。视频和带 Range 请求头的资源走网络透传（`networkOnly`），不写入持久缓存。同一站点下嵌入预览与独立打开的页面共享此缓存，而 HTML / JS / CSS 始终走网络获取最新代码。
 
 ---
 
@@ -105,7 +105,7 @@ Web Atlas 最具工程特色的部分是工作台宿主与内嵌 `<iframe>` 之�
 
 ### 5.3 样例下拉框双向热切协议
 
-- **定位**：用于包含多个内部样例的素材详情页（目前已覆盖 17 个核心多样例素材；其余 3 个多页海报素材走独立子页结构，20 个可运行素材均统一纳入运行时契约），让外层下拉框、上下翻页、父地址栏 `?demo=`、右侧参数表、重播与新标签页与 Demo 内部导航保持实时双向同步。
+- **定位**：用于包含多个内部样例的素材详情页（21 个可运行素材共用运行时契约，多页海报素材保留独立子页），让外层下拉框、上下翻页、父地址栏 `?demo=`、右侧参数表、重播与新标签页与 Demo 内部导航保持实时双向同步。
 - **关键机制**（[`site/runtime/embed-demo.js`](../site/runtime/embed-demo.js) + [`site/app/material-demo.ts`](../site/app/material-demo.ts)）：
   - **文档身份锁**：每份 HTML 文档启动时生成唯一 `documentId`（UUID），跨页跳转（如 `0010-vigil` 切换到 `demo/space/index.html`）自动换新锁并重握手。
   - **同文档零重载热切与两段确认**：外层切样例时先发 `demo-select`（400ms 存活超时）；若 Demo 需异步加载模块，立即回 `demo-ack (accepted)` 将超时延至 8000ms，渲染完成后再回 `done`；快速连续点击由 `AbortController` 自动取消旧请求（Latest-Wins）；超时或 `rejected` 时无缝退回冷加载 `iframe.src`。

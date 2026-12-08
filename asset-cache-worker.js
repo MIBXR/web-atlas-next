@@ -1,14 +1,16 @@
 /* The media cache contains complete responses from the fixed-commit manifest. */
-importScripts('data/asset-sources.js');
+try { importScripts('data/asset-sources.js'); } catch { /* Media caching is optional. */ }
 const manifest = globalThis.AtlasAssetSources;
+const assets = manifest?.baseUrl && manifest.assets || {};
+const mirrorURL = key => manifest.baseUrl + key.split('/').map(encodeURIComponent).join('/');
 const prefix = 'design-atlas-media-';
-const version = manifest.commit || 'dev';
+const version = manifest?.commit || 'dev';
 const cacheName = prefix + 'v2-' + version;
 const limit = 256 * 1024 * 1024;
 const fileLimit = 16 * 1024 * 1024;
 const video = /\.(mp4|webm|m4v|mov|m3u8)(\?|$)/i;
 const entry = /\.(?:html?|m?js)$/i;
-const allowed = new Map(Object.values(manifest.assets).map(asset => [asset.url, asset.bytes]));
+const allowed = new Map(Object.entries(assets).map(([key, bytes]) => [mirrorURL(key), bytes]));
 const workerRoot = new URL('.', self.location.href);
 const clientModes = new Map();
 const pendingWrites = new Map();
@@ -26,14 +28,17 @@ self.addEventListener('activate', event => event.waitUntil((async () => {
 function mirrorOf(url) {
   if (allowed.has(url.href)) return url.href;
   if (url.origin === workerRoot.origin && url.pathname.startsWith(workerRoot.pathname)) {
-    try { return manifest.assets[decodeURIComponent(url.pathname.slice(workerRoot.pathname.length))]?.url; }
+    try {
+      const key = decodeURIComponent(url.pathname.slice(workerRoot.pathname.length));
+      if (Object.hasOwn(assets, key)) return mirrorURL(key);
+    }
     catch { return undefined; }
   }
 }
 
 function cacheable(url) {
   const bytes = allowed.get(url);
-  return manifest.commit && bytes > 0 && bytes <= fileLimit && !video.test(url) && !entry.test(new URL(url).pathname);
+  return manifest?.commit && bytes > 0 && bytes <= fileLimit && !video.test(url) && !entry.test(new URL(url).pathname);
 }
 
 function mutate(job) {
@@ -129,7 +134,7 @@ async function remote(event, url, bypass, networkOnly, requestedGeneration) {
 self.addEventListener('fetch', event => {
   const request = event.request;
   const url = new URL(request.url);
-  if (request.method !== 'GET' || request.mode === 'navigate' || request.destination === 'script' || entry.test(url.pathname)) return;
+  if (request.cache === 'no-store' || request.method !== 'GET' || request.mode === 'navigate' || request.destination === 'script' || entry.test(url.pathname)) return;
   const mirror = mirrorOf(url);
   if (!mirror) return;
   const networkOnly = request.headers.has('Range') || video.test(request.url) || !cacheable(mirror);
@@ -158,7 +163,18 @@ async function status() {
 self.addEventListener('message', event => {
   const data = event.data;
   if (data?.type === 'atlas-cache-mode') {
-    if (event.source?.id && ['auto','github','local'].includes(data.mode)) clientModes.set(event.source.id, data.mode);
+    const id = event.source?.id;
+    if (id && ['auto','github','local'].includes(data.mode)) {
+      if (data.mode === 'local') clientModes.set(id, 'local');
+      else clientModes.delete(id);
+      if (clientModes.size > 128) {
+        const candidates = [...clientModes.keys()];
+        event.waitUntil(self.clients.matchAll({includeUncontrolled:true}).then(clients => {
+          const active = new Set(clients.map(client => client.id));
+          for (const key of candidates) if (!active.has(key)) clientModes.delete(key);
+        }));
+      }
+    }
     return;
   }
   if (data?.type === 'atlas-cache-remember') {

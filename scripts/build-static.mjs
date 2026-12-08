@@ -5,7 +5,7 @@ import {createHash} from 'node:crypto';
 import {fileURLToPath} from 'node:url';
 import ts from 'typescript';
 import {loadMaterials} from './build-materials.mjs';
-import {buildAssetSources, contentPaths, isSourceArchivePath, pureSnapshotPrefixes, serializeAssetSources} from './build-asset-sources.mjs';
+import {ASSET_THRESHOLD, buildAssetSources, contentPaths, isSourceArchivePath, pureSnapshotPrefixes, serializeAssetSources} from './build-asset-sources.mjs';
 import {assertRepositoryLineEndings} from './check-line-endings.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -23,11 +23,23 @@ function localReference(value, documentPath) {
   } catch { return null; }
 }
 
+function stripMissingSourceMap(text, filename) {
+  const pattern = filename.endsWith('.css')
+    ? /^[\t ]*\/\*#[\t ]*sourceMappingURL=(\S+?)[\t ]*\*\/[\t ]*$/gm
+    : /(?:^|\n)[\t ]*\/\/#[\t ]*sourceMappingURL=(\S+)\s*$/;
+  return text.replace(pattern, (directive, value) => {
+    const target = localReference(value, filename)?.canonical;
+    return target && /\.map$/i.test(target) && !fs.existsSync(path.join(output, target)) ? '\n' : directive;
+  });
+}
+
 export function rewriteAssetURL(value, documentPath, sources) {
   const reference = localReference(value, documentPath);
   if (!reference) return value;
-  const asset = sources.assets[reference.canonical];
-  return asset ? asset.url + reference.suffix : sources.vendor?.(reference, documentPath) ?? value;
+  if (Object.hasOwn(sources.assets, reference.canonical)) {
+    return sources.baseUrl + reference.canonical.split('/').map(encodeURIComponent).join('/') + reference.suffix;
+  }
+  return sources.vendor?.(reference, documentPath) ?? value;
 }
 
 export function rewriteCSS(text, documentPath, sources) {
@@ -303,7 +315,7 @@ export function prepareStatic(assetsMode = 'local', commit) {
   }
   normalizeEncodedAt();
   const omitted = Object.values(sources.assets);
-  const omittedBytes = omitted.reduce((sum, asset) => sum + asset.bytes, 0);
+  const omittedBytes = omitted.reduce((sum, bytes) => sum + bytes, 0);
   fs.mkdirSync(path.join(output, 'data'), {recursive:true});
   if (assetsMode === 'github') {
     fs.writeFileSync(path.join(output, 'data/asset-sources.js'), serializeAssetSources(sources), 'utf8');
@@ -322,10 +334,16 @@ export function prepareStatic(assetsMode = 'local', commit) {
           compactJSON(target, canonical, commit);
           continue;
         }
+        if (/\.m?js$/i.test(item.name)) {
+          const original = fs.readFileSync(target, 'utf8');
+          const text = stripMissingSourceMap(original, canonical);
+          if (text !== original) fs.writeFileSync(target, text);
+          continue;
+        }
         if (snapshotPaths.some(prefix => canonical.startsWith(prefix)) && !/\.(?:html|css)$/.test(item.name)) continue;
         if (item.name.endsWith('.html') || item.name.endsWith('.css')) {
           const original = fs.readFileSync(target, 'utf8');
-          let text = original;
+          let text = item.name.endsWith('.css') ? stripMissingSourceMap(original, canonical) : original;
           if (assetsMode === 'github') text = item.name.endsWith('.html') ? rewriteHTML(text, canonical, sources) : rewriteCSS(text, canonical, sources);
           if (item.name.endsWith('.html') && /<head\b[^>]*>/i.test(text)) text = injectAssets(text, canonical, assetsMode);
           if (text !== original) { fs.writeFileSync(target, text, 'utf8'); rewrittenDocuments++; }
@@ -422,6 +440,11 @@ export function assertDistPublishContract(distDir, pureSnapshots, expectedCommit
     }
     if (catalogBaseUrl !== expectedBaseUrl || assetBaseUrl !== expectedBaseUrl) {
       violations.push(`baseUrl mismatch: expected=${expectedBaseUrl}, catalog=${catalogBaseUrl}, asset-sources=${assetBaseUrl}`);
+    }
+    if (!assetData?.assets || typeof assetData.assets !== 'object' || Array.isArray(assetData.assets)) {
+      violations.push('Missing or invalid assets map');
+    } else if (Object.values(assetData.assets).some(bytes => !Number.isSafeInteger(bytes) || bytes < ASSET_THRESHOLD)) {
+      violations.push('Mapped media sizes must be integers at least 32 KiB');
     }
     if (expectedCommit && /^[0-9a-f]{40}$/i.test(expectedCommit)) {
       let commitExists = false;

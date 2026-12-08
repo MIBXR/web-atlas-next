@@ -124,15 +124,19 @@ export function loadMaterials({ root = defaultRoot } = {}) {
   }).sort((a, b) => a.order - b.order);
 }
 
-export function embedRuntimeFiles(html) {
-  const usesPosterShell = html.includes('site/runtime/poster-shell.js');
-  const files = usesPosterShell || html.includes('site/runtime/embed-loading.css')
+export function embedRuntimeFiles(source) {
+  const usesPosterShell = source.includes('site/runtime/poster-shell.js');
+  const files = usesPosterShell || source.includes('site/runtime/embed-loading.css')
     ? ['site/runtime/embed-loading.js', 'site/runtime/embed-loading.css', 'site/runtime/case-loading.css']
     : [];
+  const usesMaterialLoading = source.includes('site/runtime/material-loading.js');
+  if (usesMaterialLoading) files.push('site/runtime/material-loading.js');
+  if (source.includes('site/runtime/case-loading.css')) files.push('site/runtime/case-loading.css');
+  if (usesMaterialLoading || source.includes('site/runtime/embed-loading.js')) files.push('site/runtime/embed-loading.js');
   if (usesPosterShell) files.push('site/runtime/poster-shell.js');
-  if (usesPosterShell || html.includes('site/runtime/embed-theme.js')) files.push('site/runtime/embed-theme.js');
-  if (html.includes('site/runtime/embed-demo.js')) files.push('site/runtime/embed-demo.js');
-  if (html.includes('site/runtime/material-shell.css')) files.push('site/runtime/material-shell.css');
+  if (usesPosterShell || source.includes('site/runtime/embed-theme.js')) files.push('site/runtime/embed-theme.js');
+  if (source.includes('site/runtime/embed-demo.js')) files.push('site/runtime/embed-demo.js');
+  if (source.includes('site/runtime/material-shell.css')) files.push('site/runtime/material-shell.css');
   return files;
 }
 
@@ -149,17 +153,13 @@ export function buildMaterials({ root = defaultRoot, materials, write = true } =
       new TextDecoder('utf-8', { fatal: true }).decode(bytes);
       return { path: relative, role: relative === material.research ? 'research' : relative === promptPath ? 'prompt' : isLicense(relative) ? 'license' : relative.includes('/source/') ? 'process' : relative.endsWith('/fidelity.md') ? 'fidelity' : 'context', content: bytes.toString('utf8') };
     });
-    const htmlFiles = new Set([
+    const runtimeSources = new Set([
       ...(material.demo ? [material.demo.split(/[?#]/)[0]] : []),
       ...(material.demos || []).map(demo => demo.entrypoint.split(/[?#]/)[0]),
-      ...contentFiles.filter(relative => relative.endsWith('.html')),
+      ...contentFiles.filter(relative => /\.(?:html|m?js)$/i.test(relative)),
     ]);
-    const runtimeFiles = [...new Set([...htmlFiles].flatMap(relative => embedRuntimeFiles(readFile(root, relative))))];
-    if (material.id === '0010-vigil' && !runtimeFiles.includes('site/runtime/embed-loading.js')) runtimeFiles.push('site/runtime/embed-loading.js');
-    if (runtimeFiles.length && [...htmlFiles].some(relative => readFile(root, relative).includes('site/runtime/material-loading.js'))) {
-      runtimeFiles.push('site/runtime/material-loading.js');
-    }
-    const paths = new Set([`entries/materials/${material.id}.json`, material.preview, ...(material.demo ? ['site/runtime/demo-scrollbars.css'] : []), ...runtimeFiles, ...documentPaths, ...contentFiles, ...(material.gallery || []).flatMap(picture => [picture.path, picture.replicaPage?.split('?')[0]].filter(Boolean))]);
+    const runtimeFiles = [...runtimeSources].flatMap(relative => embedRuntimeFiles(readFile(root, relative)));
+    const paths = new Set([`entries/materials/${material.id}.json`, material.preview, ...(material.demo ? ['site/runtime/demo-scrollbars.css'] : []), ...runtimeFiles, ...documentPaths, ...contentFiles, ...(material.gallery || []).map(picture => picture.path)]);
     const files = [...paths].sort().map(relative => {
       const role = relative === material.preview ? 'preview' : isLicense(relative) ? 'license' : relative.includes('/source/') ? 'process' : material.sourceFiles.includes(relative) ? 'source' : relative.includes('/fonts/') ? 'font' : relative.includes('/vendor/') && !documentPaths.includes(relative) ? 'vendor' : documentPaths.includes(relative) || relative === `entries/materials/${material.id}.json` || /\.(?:md|txt|json)$/i.test(relative) ? 'context' : /\.(?:html|js|mjs|css|svg)$/i.test(relative) ? 'source' : 'asset';
       return { path: relative, role };

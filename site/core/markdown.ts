@@ -1,6 +1,6 @@
 // Markdown 渲染：相对链接与图片以当前文档路径为基准。
 import { marked } from "marked";
-import { href } from "./router";
+import { href, safeDecode } from "./router";
 import { KIND_NAME, type Entry, type Kind } from "./types";
 
 export interface TocItem { id: string; text: string; level: number }
@@ -84,7 +84,10 @@ export function slugify(text: string): string {
 export function isSafeDocumentPath(path: string) {
   if (!/^(?:README|CONTRIBUTING|AGENTS|(?:docs|prompts|demos|entries)\/.+)\.[mM][dD]$/.test(path)) return false;
   try {
-    while (/%[\da-f]{2}/i.test(path)) path = decodeURIComponent(path);
+    for (let depth = 0; /%[\da-f]{2}/i.test(path); depth++) {
+      if (depth === 8) return false;
+      path = decodeURIComponent(path);
+    }
   } catch { return false; }
   return !/[\\?#\u0000-\u001f\u007f-\u009f]/.test(path) && !path.split("/").includes("..");
 }
@@ -105,8 +108,8 @@ export function resolveLocal(target: string, fromDoc: string, resource: "link" |
   if (!u) return;
   if (resource === "link" && u.origin === "https://web-atlas-library.mibxranime.chatgpt.site" && u.hash.startsWith("#/")) return { kind: "route", url: u.hash };
   if (u.origin + "/" !== BASE) return { kind: "external", url: u.href };
-  let p = decodeURIComponent(u.pathname.slice(1));
-  const hash = decodeURIComponent(u.hash.slice(1));
+  let p = safeDecode(u.pathname.slice(1));
+  const hash = safeDecode(u.hash.slice(1));
   const repositoryUrl = repositoryDocumentUrl(p, hash);
   if (repositoryUrl) return { kind: "external", url: repositoryUrl };
   if (resource === "image") {
@@ -130,7 +133,7 @@ export function renderMarkdown(md: string, docPath: string): { html: string; toc
   const raw = marked.parse(body, { async: false, gfm: true }) as string;
   const doc = new DOMParser().parseFromString(`<div>${raw}</div>`, "text/html");
   const root = doc.body.firstElementChild!;
-  root.querySelectorAll("script,iframe,object,embed,form,input,textarea,button,select,style,link,meta,base,template,svg foreignObject").forEach(el => el.remove());
+  root.querySelectorAll("script, iframe, object, embed, form, input, textarea, button, select, style, link, meta, base, template, noscript, svg foreignObject, svg animate, svg set, svg animateTransform, svg animateMotion").forEach(el => el.remove());
   for (const el of root.querySelectorAll("*")) {
     for (const attr of [...el.attributes]) {
       const name = attr.name.toLowerCase();
@@ -151,7 +154,7 @@ export function renderMarkdown(md: string, docPath: string): { html: string; toc
   });
   root.querySelectorAll("a[href]").forEach(a => {
     const raw = a.getAttribute("href")!;
-    if (raw.startsWith("#")) { a.setAttribute("href", href("/docs", { path: docPath, h: decodeURIComponent(raw.slice(1)) })); return; }
+    if (raw.startsWith("#")) { a.setAttribute("href", href("/docs", { path: docPath, h: safeDecode(raw.slice(1)) })); return; }
     const t = resolveLocal(raw, docPath);
     if (!t) { a.removeAttribute("href"); return; }
     a.setAttribute("href", t.url);

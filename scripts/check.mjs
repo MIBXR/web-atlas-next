@@ -256,6 +256,9 @@ trackGate('entry-and-orphan-parity', () => {
         fail('entry-and-orphan-parity', `${entry._file}: missing ${key} -> ${entry[key]}`);
       }
     }
+    if (entry.defaultViewport !== undefined && !['fit', 'wide', 'mobile'].includes(entry.defaultViewport)) {
+      fail('entry-and-orphan-parity', `${entry._file}: defaultViewport must be fit, wide, or mobile (got ${entry.defaultViewport})`);
+    }
     if (entry.patternIds !== undefined) {
       for (const id of entry.patternIds) {
         const pattern = byKind.pattern.get(id);
@@ -394,6 +397,7 @@ trackGate('html-css-and-markdown-links', () => {
     return false;
   };
   const mdFiles = [
+    ...['README.md', 'CONTRIBUTING.md', 'AGENTS.md'].map(name => path.join(root, name)),
     ...walkFiles(path.join(root, 'docs')).filter(f => f.endsWith('.md')),
     ...walkFiles(path.join(root, 'prompts')).filter(f => f.endsWith('.md')),
     ...walkFiles(path.join(root, 'demos')).filter(f => /^demos\/(?:cases|patterns|materials)\/[^/]+\/(?:fidelity|LICENSES)\.md$/.test(repoRel(f))),
@@ -413,11 +417,11 @@ trackGate('html-css-and-markdown-links', () => {
       try { decoded = decodeURIComponent(clean); } catch { decoded = clean; }
       const targetAbs = decoded.startsWith('/') ? path.join(root, decoded.slice(1)) : path.resolve(dir, decoded);
       const targetRel = repoRel(targetAbs);
-      if (targetRel.startsWith('..')) {
+      if (targetRel === '..' || targetRel.startsWith('../') || path.isAbsolute(targetRel)) {
         fail('html-css-and-markdown-links', `${rel}: relative link escapes repo: ${raw}`);
       } else if (!fs.existsSync(targetAbs)) {
         fail('html-css-and-markdown-links', `${rel}: broken Markdown link ${raw} -> ${targetRel}`);
-      } else if (!isOnlineReachable(targetRel)) {
+      } else if (dir !== root && !isOnlineReachable(targetRel)) {
         fail('html-css-and-markdown-links', `${rel}: Markdown link ${raw} -> ${targetRel} is unreachable in published dist/`);
       }
     }

@@ -60,7 +60,7 @@
 
 内容分为案例 `cases`、巧思 `patterns`、素材 `materials`，同一条目在各目录使用相同英文 kebab-case id。目录按实际内容建立。
 
-三库分别维护内部收录编号 `order`，正序按收录先后递增。新条目使用所属库现有最大编号加一；修改条目或为已有巧思补充来源时保留编号。编号仅用于排序，不在卡片上显示。
+三库分别维护内部收录编号 `order`，正序按收录先后递增。新条目使用所属库现有最大编号加一；修改条目或为已有巧思补充来源时保留编号。卡片左上角显示三位数编号，例如 001。
 
 | 一级目录 | 角色 | 组织 |
 | --- | --- | --- |
@@ -143,9 +143,7 @@
 
 Web Atlas 与 Motion Atlas 是姊妹站，内容互不交叉。基础导航、页脚、侧栏、筛选、收藏、素材缓存和控件保持共同的视觉层级与操作习惯。内容区域按载体组织：Web 保留网页浏览、来源定位与对照，Motion 保留时间线、画幅和播放控制。调整公共界面时对照另一站的同一位置，保留这些功能差异。
 
-品牌层保留各自的主题色（Motion 橙、Web 绿）、标志、圆角大小（Motion 偏大、Web 偏小）与底色色相；卡片按内容提供能量曲线、来源标签或比较入口。
-
-配色：浅色模式下，底色带主题色，卡片与侧栏为白色；深色模式下，底色接近中性黑，卡片与侧栏带少量主题色。页面上的内容放在有圆角和内边距的卡片里，卡片内的子项用与卡片区分的次级面底色。
+两站共用 `site/registry/foundation.css` 的圆角与浅深色表面样式，各自保留品牌标志与主题色（Motion 橙、Web 绿）。卡片按内容提供能量曲线、来源标签或比较入口。
 
 ## 站点
 
@@ -385,16 +383,16 @@ npm run check
 | 命令 | 用途 |
 | --- | --- |
 | `npm run dev` | 本地开发，资源从本地内容目录加载；打开终端显示的地址，`Ctrl+C` 结束服务 |
-| `npm run build:local` | 生成数据、检查 TypeScript、构建站点，并把全部本地内容复制到 `dist/` |
+| `npm run build:local` | 生成数据、检查 TypeScript、构建站点，并把本地内容和素材映射复制到 `dist/` |
 | `npm run build:site -- --commit <已推送提交的完整 SHA>` | 生成数据、检查 TypeScript、构建站点，并按指定提交生成 GitHub 素材映射与部署目录 |
 
-本地模式（`build:local`）的 `dist/` 包含 Vite 生成的站点入口、打包后的 JS／CSS、`site/public/` 的兼容入口与图标，以及仓库的全部 `demos/`、`previews/`、`docs/`、`prompts/`、`entries/`、`data/`、`agent/`、`site/runtime/`、`site/icons/` 和 `asset-cache-worker.js`。
+本地模式（`build:local`）的 `dist/` 包含 Vite 生成的站点入口、打包后的 JS／CSS、`site/public/` 的兼容入口与图标。构建按 `contentPaths` 复制 `demos/`、`previews/`、`docs/`、`prompts/`、`agent/`、`site/runtime/`、`site/icons/` 和 `asset-cache-worker.js`，另复制 `data/asset-sources.js`。
 
 线上发布模式（`build:site -- --commit <SHA>`）遵循最小发布面契约：`dist/` 不再复制已被 Vite 内联的 `data/*.json`（`dist/data/` 仅保留 `asset-sources.js`）与 `entries/`，并彻底剥离所有 `demos/*/*/source/` 目录、纯快照素材归档目录以及 `taste-skill` 除 `assets/`、`library/type.json`、`LICENSES.md` 之外的上游文件；在线文档阅读器（`site/core/markdown.ts`）与条目页面自动将这些归档路径及 `site/`／`scripts/` 仓库源码链接路由至固定提交的 GitHub 地址。
 
-GitHub 模式按工作区文件清单与大小生成 `dist/data/asset-sources.js`。映射范围为进入 `dist/` 内容中至少 32768 字节（32 KiB）的媒体文件，扩展名为：图像 `.png/.jpg/.jpeg/.webp/.avif/.gif/.svg`；音视频 `.mp4/.webm/.mp3/.wav/.ogg/.m4a/.aac/.flac`；字体 `.woff/.woff2/.otf/.ttf`；三维及制作文件 `.glb/.gltf/.bin/.blend/.hdr/.ply`。映射中的文件由固定 GitHub 提交加载，其余文件随站点部署。在有未提交改动的工作树中预览 `build:site` 时，新增或修改的媒体保留在 `dist/` 本地交付，避免指向尚未推送的远端 SHA。映射的键使用仓库内原路径，URL 形如 `https://raw.githubusercontent.com/MIBXR/web-atlas-next/<commit>/<path>`，路径各段按 URL 编码。
+GitHub 模式按工作区文件清单与大小生成 `dist/data/asset-sources.js`。映射范围为进入 `dist/` 内容中至少 32768 字节（32 KiB）的媒体文件，扩展名为：图像 `.png/.jpg/.jpeg/.webp/.avif/.gif/.svg`；音视频 `.mp4/.webm/.mp3/.wav/.ogg/.m4a/.aac/.flac`；字体 `.woff/.woff2/.otf/.ttf`；三维及制作文件 `.glb/.gltf/.bin/.blend/.hdr/.ply`。映射中的文件由固定 GitHub 提交加载，其余文件随站点部署。在有未提交改动的工作树中预览 `build:site` 时，新增或修改的媒体保留在 `dist/` 本地交付，避免指向尚未推送的远端 SHA。清单格式为 `{ commit, baseUrl, assets: { [path]: bytes } }`。顶层 `baseUrl` 指向该提交的 GitHub Raw 根地址，`assets` 以仓库路径为键、文件字节数为值。资源 URL 形如 `https://raw.githubusercontent.com/MIBXR/web-atlas-next/<commit>/<path>`，路径各段按 URL 编码。
 
-发布副本的 HTML／CSS 引用指向映射地址，并统一接入 `site/runtime/asset-runtime.js`；该共享运行时同步拦截 `fetch`、`Image`、`HTMLMediaElement`、`FontFace`、`Element.setAttribute`、`innerHTML`、`a[href]` 与行内 `style`／`CSSStyleDeclaration`（通过同源根窗口共享的双向 `WeakMap` 透明 `Proxy` 兼容 WebIDL 原型借用与跨 iframe 写入，并按接收元素所属文档 `baseURI` 解析相对路径），同时对映射到 GitHub Raw 的图片自动补齐 `crossOrigin="anonymous"`，使 2D Canvas／WebGL 像素读取与双源回退、浏览器缓存无需任何条目白名单或源码热补丁即可工作。构建收尾自动执行 `dist-publish-contract` 硬断言（校验 0 `source/`、0 纯快照、无 `entries/` 或冗余 `data/*.json`，核验全部卸载资产均真实存在于目标 Git 提交树，且 `dist/agent/catalog.json` 与 `dist/data/asset-sources.js` 的 `commit`、`repository`、`baseUrl` 严格一致），并报告部署目录实际体积（超过 200 MB 时发出警告）。发布使用已通过 PR 合并并推送的源提交。
+发布副本的 HTML／CSS 引用指向映射地址，并统一接入 `site/runtime/asset-runtime.js`；该共享运行时同步拦截 `fetch`、`Image`、`HTMLMediaElement`、`FontFace`、`Element.setAttribute`、`innerHTML`、`a[href]` 与行内 `style`／`CSSStyleDeclaration`（通过同源根窗口共享的双向 `WeakMap` 透明 `Proxy` 兼容 WebIDL 原型借用与跨 iframe 写入，并按接收元素所属文档 `baseURI` 解析相对路径），同时对映射到 GitHub Raw 的图片自动补齐 `crossOrigin="anonymous"`，使 2D Canvas／WebGL 像素读取与双源回退、浏览器缓存无需任何条目白名单或源码热补丁即可工作。构建收尾自动执行 `dist-publish-contract` 硬断言（校验 0 `source/`、0 纯快照、无 `entries/` 或冗余 `data/*.json`，核验全部卸载资产均真实存在于目标 Git 提交树，且 `dist/agent/catalog.json` 与 `dist/data/asset-sources.js` 的 `commit`、`baseUrl` 一致，目录中的 `source.repository` 与发布仓库匹配），并报告部署目录实际体积（超过 200 MB 时发出警告）。发布使用已通过 PR 合并并推送的源提交。
 
 仓库内的 `data/asset-sources.js` 用于本地素材回退，可执行 `node scripts/build-asset-sources.mjs --commit <sha>` 生成，`<sha>` 为 40 位十六进制完整提交。发布构建独立生成部署目录中的映射。
 
