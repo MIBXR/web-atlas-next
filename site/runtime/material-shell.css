@@ -67,6 +67,7 @@
 html {
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
 }
 
 body {
@@ -80,7 +81,6 @@ body {
 }
 
 button, input, select, textarea, summary { font: inherit; color: inherit; }
-button, a, input, select, summary { -webkit-tap-highlight-color: transparent; }
 
 h1, h2, h3, h4 {
   margin: 0;
@@ -98,7 +98,7 @@ a {
   text-underline-offset: 3px;
 }
 
-a:hover { text-decoration: underline; }
+@media (hover: hover) and (pointer: fine) { a:hover { text-decoration: underline; } }
 
 :focus:not(:focus-visible) { outline: none; }
 :focus-visible {
@@ -210,7 +210,14 @@ a:hover { text-decoration: underline; }
   transition: background var(--ms-duration) var(--ms-ease), color var(--ms-duration) var(--ms-ease), border-color var(--ms-duration) var(--ms-ease), box-shadow var(--ms-duration) var(--ms-ease);
 }
 
-.ms-tab:hover {
+@media (hover: hover) and (pointer: fine) {
+  .ms-tab:hover {
+    color: var(--ms-fg);
+    text-decoration: none;
+  }
+}
+
+.ms-tab:active:where(:not(:disabled)) {
   color: var(--ms-fg);
   text-decoration: none;
 }
@@ -320,7 +327,15 @@ a:hover { text-decoration: underline; }
   transition: background var(--ms-duration) var(--ms-ease), border-color var(--ms-duration) var(--ms-ease), color var(--ms-duration) var(--ms-ease), opacity var(--ms-duration) var(--ms-ease);
 }
 
-.ms-btn:hover:not(:disabled) {
+@media (hover: hover) and (pointer: fine) {
+  .ms-btn:hover:not(:disabled) {
+    border-color: var(--ms-border-strong);
+    background: var(--ms-surface-muted);
+    text-decoration: none;
+  }
+}
+
+.ms-btn:active:not(:disabled) {
   border-color: var(--ms-border-strong);
   background: var(--ms-surface-muted);
   text-decoration: none;
@@ -337,7 +352,14 @@ a:hover { text-decoration: underline; }
   color: var(--ms-accent-fg);
 }
 
-.ms-btn-primary:hover:not(:disabled) {
+@media (hover: hover) and (pointer: fine) {
+  .ms-btn-primary:hover:not(:disabled) {
+    background: color-mix(in oklab, var(--ms-accent) 90%, var(--ms-fg));
+    border-color: color-mix(in oklab, var(--ms-accent) 90%, var(--ms-fg));
+  }
+}
+
+.ms-btn-primary:active:not(:disabled) {
   background: color-mix(in oklab, var(--ms-accent) 90%, var(--ms-fg));
   border-color: color-mix(in oklab, var(--ms-accent) 90%, var(--ms-fg));
 }
@@ -349,7 +371,15 @@ a:hover { text-decoration: underline; }
   padding-inline: 10px;
 }
 
-.ms-btn-ghost:hover:not(:disabled) {
+@media (hover: hover) and (pointer: fine) {
+  .ms-btn-ghost:hover:not(:disabled) {
+    background: var(--ms-surface-muted);
+    border-color: transparent;
+    color: var(--ms-fg);
+  }
+}
+
+.ms-btn-ghost:active:not(:disabled) {
   background: var(--ms-surface-muted);
   border-color: transparent;
   color: var(--ms-fg);
@@ -416,8 +446,10 @@ a:hover { text-decoration: underline; }
   transition: transform 120ms var(--ms-ease);
 }
 
-.ms-shell input[type="range"]:hover::-webkit-slider-thumb {
-  transform: scale(1.08);
+@media (hover: hover) and (pointer: fine) {
+  .ms-shell input[type="range"]:hover::-webkit-slider-thumb {
+    transform: scale(1.08);
+  }
 }
 
 .ms-shell input[type="range"]::-moz-range-track {
@@ -535,8 +567,10 @@ a:hover { text-decoration: underline; }
   color: var(--ms-text-secondary);
 }
 
-.ms-footer-links a:hover {
-  color: var(--ms-accent);
+@media (hover: hover) and (pointer: fine) {
+  .ms-footer-links a:hover {
+    color: var(--ms-accent);
+  }
 }
 
 /* ---------- 响应式 ---------- */
