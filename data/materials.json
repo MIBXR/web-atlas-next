@@ -18085,5 +18085,269 @@
       "prompt": "prompts/materials/liquid-glass.md",
       "agent": "agent/materials/liquid-glass.json"
     }
+  },
+  {
+    "id": "libraries-dev",
+    "order": 29,
+    "title": "Libraries.dev · React 界面特效与状态反馈",
+    "type": "component-library",
+    "category": "组件与效果",
+    "summary": "给现有控件加流光、液态形变和金属反射，用思考球、语音光环和头像表达助手状态。九个官网交互样例可在本地调参并复制对应的 React 代码片段。",
+    "tags": [
+      "React",
+      "TypeScript",
+      "AI 界面",
+      "微动效",
+      "状态反馈",
+      "加载",
+      "语音输入",
+      "流光边框",
+      "液态金属",
+      "波纹转场",
+      "Canvas",
+      "WebGL",
+      "SVG"
+    ],
+    "demo": "demos/materials/libraries-dev/index.html",
+    "preview": "previews/materials/libraries-dev.png",
+    "research": "docs/materials/libraries-dev.md",
+    "fidelity": "demos/materials/libraries-dev/fidelity.md",
+    "demoNote": "从目录选择效果，点「调节参数」跳到 Playground。动画用 Play 启动，Gooey 可直接点击或拖拽，Distortion waves 可直接点示例按钮。语音默认使用模拟音量。",
+    "upstream": {
+      "url": "https://libraries.dev/#components",
+      "repository": "Jakubantalik/Libraries.dev",
+      "commit": "9194b0e215390773abbc753da506b35a081ad501",
+      "verifiedAt": "2026-12-12"
+    },
+    "license": {
+      "name": "MIT · 另含 Apache-2.0、OFL-1.1",
+      "url": "https://github.com/Jakubantalik/Libraries.dev/blob/9194b0e215390773abbc753da506b35a081ad501/LICENSE",
+      "scope": "Jakub Antalik 的公开网页组件和示例代码采用 MIT 许可。沿用或分发时保留版权声明及许可原文。",
+      "notes": "Metal 的 Paper Shaders 着色器采用 Apache-2.0。字体与运行依赖的许可见许可索引。Studio、Pro 专属内容、模型及配套工具均不在收录范围内。"
+    },
+    "useCases": [
+      "给等待中的按钮、搜索框或输入区标出当前任务",
+      "区分助手正在听、检索、处理和回答的状态",
+      "在确认操作后保持触发点与结果页的空间联系",
+      "用真实图片接替加载占位，避免结果突然跳入"
+    ],
+    "avoid": [
+      "只靠动效表达错误、是否录音或任务是否完成",
+      "把循环动画当作真实进度，或让装饰效果遮挡正文与操作目标"
+    ],
+    "constraints": [
+      "九个包独立使用，网页组件需要 React 18 或更高版本。图片显现还需要 three。",
+      "调参区只展示官网公开可选项。代码片段中的业务组件、音量来源及图片路径由使用者提供。",
+      "语音演示默认无声。真实输入需要安全上下文与麦克风授权，不包含语音识别或模型推断。",
+      "金属效果使用 WebGL 2，图片显现使用 WebGL。波纹在缺少 WebGL 2 或开启减少动态效果时淡入淡出。"
+    ],
+    "demos": [
+      {
+        "id": "beam",
+        "title": "流光边框",
+        "component": "BorderBeam",
+        "summary": "让光沿着输入框边缘行进，或在卡片内外呼吸。切换 Glow 和 Dither 查看连续光带与颗粒的区别。",
+        "entrypoint": "demos/materials/libraries-dev/index.html?demo=beam",
+        "parameters": [
+          {
+            "name": "size",
+            "value": "md / line / pulse-inner / pulse-outside",
+            "note": "Rotate 与 Pulse 分别提供两种形态。"
+          }
+        ]
+      },
+      {
+        "id": "orbs",
+        "title": "思考球",
+        "component": "ThinkingOrb",
+        "summary": "对照搜索、倾听和编排等状态的粒子轨迹。用小号球放在文字旁，大号球单独显示。",
+        "entrypoint": "demos/materials/libraries-dev/index.html?demo=orbs",
+        "parameters": [
+          {
+            "name": "size",
+            "value": "64 / 20",
+            "note": "上方示例展示九种状态，调参区提供七种。"
+          }
+        ]
+      },
+      {
+        "id": "gooey",
+        "title": "液态菜单与拖拽",
+        "component": "Liquid",
+        "summary": "点开加号菜单，拖动滑块、文件卡和两张照片。观察背景粘连时文字和图标如何保持清晰。",
+        "entrypoint": "demos/materials/libraries-dev/index.html?demo=gooey",
+        "parameters": [
+          {
+            "name": "blur / contrast",
+            "value": "0–16 / 4–40",
+            "note": "前面三种效果可调模糊与对比度。选 Melt 后拖动照片使边缘相接。"
+          }
+        ]
+      },
+      {
+        "id": "voice",
+        "title": "语音光带",
+        "component": "VoiceBeam",
+        "summary": "在聊天输入框和手机底边对照同一段模拟音量，观察光带和颗粒如何随声音起伏。",
+        "entrypoint": "demos/materials/libraries-dev/index.html?demo=voice",
+        "parameters": [
+          {
+            "name": "level",
+            "value": "0–1",
+            "note": "Demo voice 用数值驱动画面。选 Microphone 时由浏览器请求麦克风许可。"
+          }
+        ]
+      },
+      {
+        "id": "voice-ring",
+        "title": "语音光环",
+        "component": "VoiceRing",
+        "summary": "在彩色光环和单色线圈之间切换，对比待机、倾听、说话和处理四个状态。",
+        "entrypoint": "demos/materials/libraries-dev/index.html?demo=voice-ring",
+        "parameters": [
+          {
+            "name": "state",
+            "value": "idle / listening / speaking / processing",
+            "note": "状态由应用指定。光环本身不判断语义、情绪或声源方向。"
+          }
+        ]
+      },
+      {
+        "id": "waves",
+        "title": "波纹转场",
+        "component": "DistortionWave",
+        "summary": "点 Confirm 让波纹从按钮向上扫过确认页，或选 Center 让圆环从图标向外展开。可用 Play 循环查看。",
+        "entrypoint": "demos/materials/libraries-dev/index.html?demo=waves",
+        "parameters": [
+          {
+            "name": "type",
+            "value": "vertical / center",
+            "note": "两种操作均为本地界面演示，不发生交易。"
+          }
+        ]
+      },
+      {
+        "id": "bots",
+        "title": "助手头像",
+        "component": "BotAvatar",
+        "summary": "把指针移到头像上观察回应。用同一外形对照空闲与工作状态，再切换绒面或塑料质感。",
+        "entrypoint": "demos/materials/libraries-dev/index.html?demo=bots",
+        "parameters": [
+          {
+            "name": "size",
+            "value": "96 / 64 / 32",
+            "note": "调参区提供八种外形。缩到行内尺寸时检查眼睛和轮廓是否仍能辨认。"
+          }
+        ]
+      },
+      {
+        "id": "metal",
+        "title": "液态金属",
+        "component": "MetalFx / MetalText",
+        "summary": "在圆形按钮和文字上观察高光。分别关闭光晕与反射，查看哪些变化来自周围元素。",
+        "entrypoint": "demos/materials/libraries-dev/index.html?demo=metal",
+        "parameters": [
+          {
+            "name": "disableGlow / disableReflection",
+            "value": "开启或关闭",
+            "note": "在圆形按钮上对照两项开关。光标反射使用 macOS 指针图像。"
+          }
+        ]
+      },
+      {
+        "id": "image",
+        "title": "图片逐步显现",
+        "component": "ImageGeneration",
+        "summary": "点 Play 后用 Reveal image 显示照片，再用 Regenerate 让图片散成像素并重新聚合。",
+        "entrypoint": "demos/materials/libraries-dev/index.html?demo=image",
+        "parameters": [
+          {
+            "name": "strength",
+            "value": "0–1",
+            "note": "Strength 滑块显示 0% 至 100%。三种效果都使用本地照片，不调用图像生成服务。"
+          }
+        ]
+      }
+    ],
+    "relatedEntries": [
+      {
+        "kind": "material",
+        "id": "dots-engine",
+        "note": "需要用已知进度值绘制点阵或展示完成、失败时，参照点阵引擎的状态样例。"
+      },
+      {
+        "kind": "material",
+        "id": "react-bits",
+        "note": "查找按钮、文字和背景的其他局部动效。"
+      }
+    ],
+    "sources": [
+      {
+        "title": "Libraries.dev 组件目录",
+        "url": "https://libraries.dev/#components",
+        "note": "九个网页效果的分类与原始入口。",
+        "evidence": "observed"
+      },
+      {
+        "title": "官网 Preview 源码",
+        "url": "https://github.com/Jakubantalik/Libraries.dev/tree/9194b0e215390773abbc753da506b35a081ad501/sites/home/src",
+        "note": "示例布局、可操作选项、播放逻辑与动态代码片段。",
+        "evidence": "source"
+      },
+      {
+        "title": "九个效果包的 React 源码",
+        "url": "https://github.com/Jakubantalik/Libraries.dev/tree/9194b0e215390773abbc753da506b35a081ad501/packages",
+        "note": "各包的组件接口、渲染实现、独立版本与许可。",
+        "evidence": "source"
+      },
+      {
+        "title": "Libraries.dev 使用条款",
+        "url": "https://libraries.dev/terms",
+        "note": "公开软件的商用与分发条件，以及付费内容的授权边界。",
+        "evidence": "source"
+      },
+      {
+        "title": "模型与配套工具许可",
+        "url": "https://github.com/Jakubantalik/Libraries.dev/blob/9194b0e215390773abbc753da506b35a081ad501/LICENSE-MODEL.md",
+        "note": "第 2 至 4 节规定免费使用、商业发布及单独再分发限制。",
+        "evidence": "source"
+      }
+    ],
+    "sourceFiles": [
+      "demos/materials/libraries-dev/index.html",
+      "demos/materials/libraries-dev/source/preview/main.tsx",
+      "demos/materials/libraries-dev/source/preview/beam.tsx",
+      "demos/materials/libraries-dev/source/upstream/border-beam/src/BorderBeam.tsx",
+      "demos/materials/libraries-dev/source/preview/orbs.tsx",
+      "demos/materials/libraries-dev/source/upstream/thinking-orbs/src/ThinkingOrb.tsx",
+      "demos/materials/libraries-dev/source/preview/gooey.tsx",
+      "demos/materials/libraries-dev/source/upstream/liquid-gooey/src/Gooey.tsx",
+      "demos/materials/libraries-dev/source/preview/voice.tsx",
+      "demos/materials/libraries-dev/source/upstream/voice-glow/src/VoiceBeam.tsx",
+      "demos/materials/libraries-dev/source/preview/voice-ring.tsx",
+      "demos/materials/libraries-dev/source/upstream/voice-ring/src/VoiceRing.tsx",
+      "demos/materials/libraries-dev/source/preview/distortion-waves.tsx",
+      "demos/materials/libraries-dev/source/upstream/distortion-waves/src/DistortionWave.tsx",
+      "demos/materials/libraries-dev/source/preview/avatars.tsx",
+      "demos/materials/libraries-dev/source/upstream/bot-avatars/src/BotAvatar.tsx",
+      "demos/materials/libraries-dev/source/preview/metal.tsx",
+      "demos/materials/libraries-dev/source/upstream/metal-fx/src/MetalFx.tsx",
+      "demos/materials/libraries-dev/source/preview/image.tsx",
+      "demos/materials/libraries-dev/source/upstream/img-fx/src/ImageGeneration.tsx",
+      "demos/materials/libraries-dev/source/preview/examples/gooey-demos.tsx",
+      "demos/materials/libraries-dev/source/preview/examples/wave-components.tsx",
+      "demos/materials/libraries-dev/demo/playground.css",
+      "demos/materials/libraries-dev/demo/examples.css",
+      "demos/materials/libraries-dev/demo/demo.css",
+      "demos/materials/libraries-dev/source/build.mjs",
+      "demos/materials/libraries-dev/source/package.json"
+    ],
+    "$": {
+      "preview": "previews/materials/libraries-dev.png",
+      "research": "docs/materials/libraries-dev.md",
+      "fidelity": "demos/materials/libraries-dev/fidelity.md",
+      "licenses": "demos/materials/libraries-dev/LICENSES.md",
+      "agent": "agent/materials/libraries-dev.json"
+    }
   }
 ]

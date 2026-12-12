@@ -1,0 +1,1291 @@
+{
+  "schemaVersion": 1,
+  "id": "libraries-dev",
+  "material": {
+    "id": "libraries-dev",
+    "order": 29,
+    "title": "Libraries.dev · React 界面特效与状态反馈",
+    "type": "component-library",
+    "category": "组件与效果",
+    "summary": "给现有控件加流光、液态形变和金属反射，用思考球、语音光环和头像表达助手状态。九个官网交互样例可在本地调参并复制对应的 React 代码片段。",
+    "tags": [
+      "React",
+      "TypeScript",
+      "AI 界面",
+      "微动效",
+      "状态反馈",
+      "加载",
+      "语音输入",
+      "流光边框",
+      "液态金属",
+      "波纹转场",
+      "Canvas",
+      "WebGL",
+      "SVG"
+    ],
+    "demo": "demos/materials/libraries-dev/index.html",
+    "preview": "previews/materials/libraries-dev.png",
+    "research": "docs/materials/libraries-dev.md",
+    "fidelity": "demos/materials/libraries-dev/fidelity.md",
+    "demoNote": "从目录选择效果，点「调节参数」跳到 Playground。动画用 Play 启动，Gooey 可直接点击或拖拽，Distortion waves 可直接点示例按钮。语音默认使用模拟音量。",
+    "upstream": {
+      "url": "https://libraries.dev/#components",
+      "repository": "Jakubantalik/Libraries.dev",
+      "commit": "9194b0e215390773abbc753da506b35a081ad501",
+      "verifiedAt": "2026-12-12"
+    },
+    "license": {
+      "name": "MIT · 另含 Apache-2.0、OFL-1.1",
+      "url": "https://github.com/Jakubantalik/Libraries.dev/blob/9194b0e215390773abbc753da506b35a081ad501/LICENSE",
+      "scope": "Jakub Antalik 的公开网页组件和示例代码采用 MIT 许可。沿用或分发时保留版权声明及许可原文。",
+      "notes": "Metal 的 Paper Shaders 着色器采用 Apache-2.0。字体与运行依赖的许可见许可索引。Studio、Pro 专属内容、模型及配套工具均不在收录范围内。"
+    },
+    "useCases": [
+      "给等待中的按钮、搜索框或输入区标出当前任务",
+      "区分助手正在听、检索、处理和回答的状态",
+      "在确认操作后保持触发点与结果页的空间联系",
+      "用真实图片接替加载占位，避免结果突然跳入"
+    ],
+    "avoid": [
+      "只靠动效表达错误、是否录音或任务是否完成",
+      "把循环动画当作真实进度，或让装饰效果遮挡正文与操作目标"
+    ],
+    "constraints": [
+      "九个包独立使用，网页组件需要 React 18 或更高版本。图片显现还需要 three。",
+      "调参区只展示官网公开可选项。代码片段中的业务组件、音量来源及图片路径由使用者提供。",
+      "语音演示默认无声。真实输入需要安全上下文与麦克风授权，不包含语音识别或模型推断。",
+      "金属效果使用 WebGL 2，图片显现使用 WebGL。波纹在缺少 WebGL 2 或开启减少动态效果时淡入淡出。"
+    ],
+    "demos": [
+      {
+        "id": "beam",
+        "title": "流光边框",
+        "component": "BorderBeam",
+        "summary": "让光沿着输入框边缘行进，或在卡片内外呼吸。切换 Glow 和 Dither 查看连续光带与颗粒的区别。",
+        "entrypoint": "demos/materials/libraries-dev/index.html?demo=beam",
+        "parameters": [
+          {
+            "name": "size",
+            "value": "md / line / pulse-inner / pulse-outside",
+            "note": "Rotate 与 Pulse 分别提供两种形态。"
+          }
+        ]
+      },
+      {
+        "id": "orbs",
+        "title": "思考球",
+        "component": "ThinkingOrb",
+        "summary": "对照搜索、倾听和编排等状态的粒子轨迹。用小号球放在文字旁，大号球单独显示。",
+        "entrypoint": "demos/materials/libraries-dev/index.html?demo=orbs",
+        "parameters": [
+          {
+            "name": "size",
+            "value": "64 / 20",
+            "note": "上方示例展示九种状态，调参区提供七种。"
+          }
+        ]
+      },
+      {
+        "id": "gooey",
+        "title": "液态菜单与拖拽",
+        "component": "Liquid",
+        "summary": "点开加号菜单，拖动滑块、文件卡和两张照片。观察背景粘连时文字和图标如何保持清晰。",
+        "entrypoint": "demos/materials/libraries-dev/index.html?demo=gooey",
+        "parameters": [
+          {
+            "name": "blur / contrast",
+            "value": "0–16 / 4–40",
+            "note": "前面三种效果可调模糊与对比度。选 Melt 后拖动照片使边缘相接。"
+          }
+        ]
+      },
+      {
+        "id": "voice",
+        "title": "语音光带",
+        "component": "VoiceBeam",
+        "summary": "在聊天输入框和手机底边对照同一段模拟音量，观察光带和颗粒如何随声音起伏。",
+        "entrypoint": "demos/materials/libraries-dev/index.html?demo=voice",
+        "parameters": [
+          {
+            "name": "level",
+            "value": "0–1",
+            "note": "Demo voice 用数值驱动画面。选 Microphone 时由浏览器请求麦克风许可。"
+          }
+        ]
+      },
+      {
+        "id": "voice-ring",
+        "title": "语音光环",
+        "component": "VoiceRing",
+        "summary": "在彩色光环和单色线圈之间切换，对比待机、倾听、说话和处理四个状态。",
+        "entrypoint": "demos/materials/libraries-dev/index.html?demo=voice-ring",
+        "parameters": [
+          {
+            "name": "state",
+            "value": "idle / listening / speaking / processing",
+            "note": "状态由应用指定。光环本身不判断语义、情绪或声源方向。"
+          }
+        ]
+      },
+      {
+        "id": "waves",
+        "title": "波纹转场",
+        "component": "DistortionWave",
+        "summary": "点 Confirm 让波纹从按钮向上扫过确认页，或选 Center 让圆环从图标向外展开。可用 Play 循环查看。",
+        "entrypoint": "demos/materials/libraries-dev/index.html?demo=waves",
+        "parameters": [
+          {
+            "name": "type",
+            "value": "vertical / center",
+            "note": "两种操作均为本地界面演示，不发生交易。"
+          }
+        ]
+      },
+      {
+        "id": "bots",
+        "title": "助手头像",
+        "component": "BotAvatar",
+        "summary": "把指针移到头像上观察回应。用同一外形对照空闲与工作状态，再切换绒面或塑料质感。",
+        "entrypoint": "demos/materials/libraries-dev/index.html?demo=bots",
+        "parameters": [
+          {
+            "name": "size",
+            "value": "96 / 64 / 32",
+            "note": "调参区提供八种外形。缩到行内尺寸时检查眼睛和轮廓是否仍能辨认。"
+          }
+        ]
+      },
+      {
+        "id": "metal",
+        "title": "液态金属",
+        "component": "MetalFx / MetalText",
+        "summary": "在圆形按钮和文字上观察高光。分别关闭光晕与反射，查看哪些变化来自周围元素。",
+        "entrypoint": "demos/materials/libraries-dev/index.html?demo=metal",
+        "parameters": [
+          {
+            "name": "disableGlow / disableReflection",
+            "value": "开启或关闭",
+            "note": "在圆形按钮上对照两项开关。光标反射使用 macOS 指针图像。"
+          }
+        ]
+      },
+      {
+        "id": "image",
+        "title": "图片逐步显现",
+        "component": "ImageGeneration",
+        "summary": "点 Play 后用 Reveal image 显示照片，再用 Regenerate 让图片散成像素并重新聚合。",
+        "entrypoint": "demos/materials/libraries-dev/index.html?demo=image",
+        "parameters": [
+          {
+            "name": "strength",
+            "value": "0–1",
+            "note": "Strength 滑块显示 0% 至 100%。三种效果都使用本地照片，不调用图像生成服务。"
+          }
+        ]
+      }
+    ],
+    "relatedEntries": [
+      {
+        "kind": "material",
+        "id": "dots-engine",
+        "note": "需要用已知进度值绘制点阵或展示完成、失败时，参照点阵引擎的状态样例。"
+      },
+      {
+        "kind": "material",
+        "id": "react-bits",
+        "note": "查找按钮、文字和背景的其他局部动效。"
+      }
+    ],
+    "sources": [
+      {
+        "title": "Libraries.dev 组件目录",
+        "url": "https://libraries.dev/#components",
+        "note": "九个网页效果的分类与原始入口。",
+        "evidence": "observed"
+      },
+      {
+        "title": "官网 Preview 源码",
+        "url": "https://github.com/Jakubantalik/Libraries.dev/tree/9194b0e215390773abbc753da506b35a081ad501/sites/home/src",
+        "note": "示例布局、可操作选项、播放逻辑与动态代码片段。",
+        "evidence": "source"
+      },
+      {
+        "title": "九个效果包的 React 源码",
+        "url": "https://github.com/Jakubantalik/Libraries.dev/tree/9194b0e215390773abbc753da506b35a081ad501/packages",
+        "note": "各包的组件接口、渲染实现、独立版本与许可。",
+        "evidence": "source"
+      },
+      {
+        "title": "Libraries.dev 使用条款",
+        "url": "https://libraries.dev/terms",
+        "note": "公开软件的商用与分发条件，以及付费内容的授权边界。",
+        "evidence": "source"
+      },
+      {
+        "title": "模型与配套工具许可",
+        "url": "https://github.com/Jakubantalik/Libraries.dev/blob/9194b0e215390773abbc753da506b35a081ad501/LICENSE-MODEL.md",
+        "note": "第 2 至 4 节规定免费使用、商业发布及单独再分发限制。",
+        "evidence": "source"
+      }
+    ],
+    "sourceFiles": [
+      "demos/materials/libraries-dev/index.html",
+      "demos/materials/libraries-dev/source/preview/main.tsx",
+      "demos/materials/libraries-dev/source/preview/beam.tsx",
+      "demos/materials/libraries-dev/source/upstream/border-beam/src/BorderBeam.tsx",
+      "demos/materials/libraries-dev/source/preview/orbs.tsx",
+      "demos/materials/libraries-dev/source/upstream/thinking-orbs/src/ThinkingOrb.tsx",
+      "demos/materials/libraries-dev/source/preview/gooey.tsx",
+      "demos/materials/libraries-dev/source/upstream/liquid-gooey/src/Gooey.tsx",
+      "demos/materials/libraries-dev/source/preview/voice.tsx",
+      "demos/materials/libraries-dev/source/upstream/voice-glow/src/VoiceBeam.tsx",
+      "demos/materials/libraries-dev/source/preview/voice-ring.tsx",
+      "demos/materials/libraries-dev/source/upstream/voice-ring/src/VoiceRing.tsx",
+      "demos/materials/libraries-dev/source/preview/distortion-waves.tsx",
+      "demos/materials/libraries-dev/source/upstream/distortion-waves/src/DistortionWave.tsx",
+      "demos/materials/libraries-dev/source/preview/avatars.tsx",
+      "demos/materials/libraries-dev/source/upstream/bot-avatars/src/BotAvatar.tsx",
+      "demos/materials/libraries-dev/source/preview/metal.tsx",
+      "demos/materials/libraries-dev/source/upstream/metal-fx/src/MetalFx.tsx",
+      "demos/materials/libraries-dev/source/preview/image.tsx",
+      "demos/materials/libraries-dev/source/upstream/img-fx/src/ImageGeneration.tsx",
+      "demos/materials/libraries-dev/source/preview/examples/gooey-demos.tsx",
+      "demos/materials/libraries-dev/source/preview/examples/wave-components.tsx",
+      "demos/materials/libraries-dev/demo/playground.css",
+      "demos/materials/libraries-dev/demo/examples.css",
+      "demos/materials/libraries-dev/demo/demo.css",
+      "demos/materials/libraries-dev/source/build.mjs",
+      "demos/materials/libraries-dev/source/package.json"
+    ]
+  },
+  "documents": [
+    {
+      "path": "docs/materials/libraries-dev.md",
+      "role": "research",
+      "content": "# Libraries.dev 界面特效取用指南\n\n先确定用户在等什么。操作刚提交时，沿按钮边缘移动的光带可以标明正在处理哪一项。结果要接替当前内容时，波纹可以从刚按下的按钮出发。若结果是一张图片，直接让占位区域里的色块收拢成图片，视线就能留在原处。\n\n## 从一次语音对话开始\n\n1. 选择 [Voice](../../demos/materials/libraries-dev/index.html?demo=voice)，点「调节参数」和 Play。把 Type 从 Chat input 换到 Mobile，观察相同音量信号在两种容器里占用的空间。Demo voice 是数值曲线，没有声音。\n2. 在 [Voice ring](../../demos/materials/libraries-dev/index.html?demo=voice-ring) 切换 Listening、Processing 和 Speaking。Listening 与 Speaking 都能跟随音量，两者在视觉上很接近。接入产品时，让“正在听”和“正在回答”的文字同时随状态切换。\n3. 没有稳定音量信号的等待阶段，可以用 [Thinking orbs](../../demos/materials/libraries-dev/index.html?demo=orbs) 的 Searching。切成 20px 放到状态文字旁，任务结束时用结果替换它。已有助手身份时，也可用 [Bot avatars](../../demos/materials/libraries-dev/index.html?demo=bots) 的 Working 代替小球。\n\n两个语音样例都可以直接用模拟输入。选择 Microphone 才会请求访问麦克风，暂停或切回 Demo voice 可停止采集。预览中的句子是固定演示文案。接入自己的播放器时，可把实时音量归一到 0–1，经 `level` 传给组件。\n\n## 看清触发与结果\n\n| 要解决的问题 | 在样例中试一次 | 取用时保留什么 |\n| --- | --- | --- |\n| 标记正在处理的输入区 | [Border beam](../../demos/materials/libraries-dev/index.html?demo=beam) 选 Rotate → Line，再对照 Pulse → Pulse Inner | 原有输入框与焦点环，任务结束时关闭光带 |\n| 让同组操作展开、合拢 | [Gooey](../../demos/materials/libraries-dev/index.html?demo=gooey) 点加号，再拖动 Move、Bend 和 Melt | 对背景轮廓做融合，让文字与点击区域保持清晰 |\n| 让结果从操作处出现 | [Distortion waves](../../demos/materials/libraries-dev/index.html?demo=waves) 先点 Confirm，再选 Center 并点 Buy | 真实触发元素的引用、结果内容和可反向切换的状态 |\n| 让按钮映亮邻近元素 | [Metal](../../demos/materials/libraries-dev/index.html?demo=metal) 切换 No Glow 和 No Reflection | 需要接收反光的相邻元素引用 |\n| 让占位自然过渡到结果 | [Image](../../demos/materials/libraries-dev/index.html?demo=image) 点 Play、Reveal image、Regenerate | 图片实际就绪信号、稳定的卡片尺寸和静态原图 |\n\n## 从预览取代码\n\n调参区下方的复制按钮取得当前 JSX 片段。片段里的 `Card`、`Review`、`yourLevel` 等由使用页面提供。要连同事件、计时和素材一起迁移，打开[源码版本与入口表](../../demos/materials/libraries-dev/source/README.md)，从对应的 TSX 文件开始。\n\n官网和 npm 的版本可能不同。以边框为例，官网源码 `border-beam@1.6.0` 支持 `look=\"dither\"`，npm 的 `1.4.1` 没有这个选项。需要与预览一致时，使用条目内的源码。各项授权见[许可索引](../../demos/materials/libraries-dev/LICENSES.md)。\n"
+    },
+    {
+      "path": "demos/materials/libraries-dev/LICENSES.md",
+      "role": "license",
+      "content": "# Libraries.dev 许可索引\n\n[官网公开演示源码与配套素材](https://github.com/Jakubantalik/Libraries.dev/tree/9194b0e215390773abbc753da506b35a081ad501/sites/home)来自 Jakub Antalik 的 Libraries.dev 仓库。仓库附带 [MIT 许可](licenses/libraries-dev/LICENSE)。本地预览使用公开的 React 示例、图标和图片。示例图片及标志的权利归各自权利人，仓库没有逐图列出独立许可。\n\n## 效果包\n\n| 包 | 许可原文 |\n| --- | --- |\n| `border-beam` | [MIT](licenses/border-beam/LICENSE) |\n| `thinking-orbs` | [MIT](licenses/thinking-orbs/LICENSE) |\n| `liquid-gooey` | [MIT](licenses/liquid-gooey/LICENSE) |\n| `voice-glow` | [MIT](licenses/voice-glow/LICENSE) |\n| `voice-ring` | [MIT](licenses/voice-ring/LICENSE) |\n| `distortion-waves` | [MIT](licenses/distortion-waves/LICENSE) |\n| `bot-avatars` | [MIT](licenses/bot-avatars/LICENSE) |\n| `metal-fx` | [MIT](licenses/metal-fx/LICENSE) · [NOTICE](licenses/metal-fx/NOTICE) |\n| `img-fx` | [MIT](licenses/img-fx/LICENSE) |\n\n## 运行依赖与字体\n\n- [React](licenses/react/LICENSE)、[React DOM](licenses/react-dom/LICENSE)、[Scheduler](licenses/scheduler/LICENSE) 与 [Three.js](licenses/three/LICENSE) 采用 MIT 许可。\n- Metal 使用 Paper Design 的 Paper Shaders。保留 [Apache-2.0 原文](licenses/shaders/LICENSE)及 [Paper Shaders NOTICE](licenses/shaders/NOTICE)。\n- [Inter](fonts/inter-OFL.txt) 和 [Roboto Mono](fonts/roboto-mono-OFL.txt) 为 SIL Open Font License 1.1。拉丁字形来自 [Fontsource Inter 5.3.0](https://www.npmjs.com/package/@fontsource-variable/inter/v/5.3.0) 和 [Fontsource Roboto Mono 5.3.1](https://www.npmjs.com/package/@fontsource-variable/roboto-mono/v/5.3.1)。\n\n分发组件或运行包时随附相关版权、许可和声明。\n"
+    },
+    {
+      "path": "demos/materials/libraries-dev/fidelity.md",
+      "role": "fidelity",
+      "content": "# Libraries.dev 公开预览对照\n\n对照对象为[组件目录](https://libraries.dev/#components)中九个 Library 页面在 React 平台下的 Preview。基准提交与日期见[素材条目](../../../entries/materials/libraries-dev.json)。桌面 1440 × 950、手机 390 × 844，均以 Edge 观察。原作与本地的示例区使用相同的深色背景和响应式布局。桌面预览内容宽 936 像素，调参面板宽 244 像素。窄屏上目录横向滑动，控件排到舞台下方。\n\n| 原站与本地样例 | 触发与可见响应 | 对照结果 |\n| --- | --- | --- |\n| [Border beam](https://libraries.dev/beam) · `beam` | Play 后切换 Rotate、Pulse、Glow、Dither 与两种配色，观察光带沿边移动或原位呼吸。 | 提示框、图标、搜索栏与可调卡片使用原组件。 |\n| [Thinking orbs](https://libraries.dev/orbs) · `orbs` | 上方九种示例自行播放。下方 Play 后切换任务与两种尺寸，轨迹跟着改变。 | 保留七个公开状态选项。指针引力沿用 macOS 限制，Windows 下可见提示，未在 Mac 实测。 |\n| [Gooey](https://libraries.dev/gooey) · `gooey` | 点加号展开菜单，拖动滑块、文件卡、照片，调节背景模糊和对比度。 | 四种手动交互与原型一致，Melt 使用原图。 |\n| [Voice](https://libraries.dev/voice) · `voice` | 在 Chat input 与 Mobile 之间切换，模拟音量驱动光带和颗粒。 | 保留手机裁切、输入框和演示文案。 |\n| [Voice ring](https://libraries.dev/voice-ring) · `voice-ring` | Play 后切换 Ring、Mono 和四种状态。语音起伏与处理动画分别由输入和状态驱动。 | 四个示例及可调光环使用原绘制逻辑。 |\n| [Distortion waves](https://libraries.dev/waves) · `waves` | Confirm 后波纹向上扫过卡片，头像变为勾号。Center 下点 Buy，经过处理态后从图标向外扩散，完成后复位。 | 使用原转场、徽标绘制与计时，支持手动触发和 Play 循环。 |\n| [Bot avatars](https://libraries.dev/bots) · `bots` | 指针进入头像时切到工作状态。下方切换外形、两种状态、三种尺寸和两种材质。 | 保留队列、对话、四个大头像和八个可选外形。 |\n| [Metal](https://libraries.dev/metal) · `metal` | 切换圆形按钮和文字，开关光晕与相邻反射。 | 保留光照、形变和原光标选项。macOS 光标效果未在 Mac 实测。 |\n| [Image](https://libraries.dev/image) · `image` | Play 后在三种效果间切换，调节强度，显现、隐藏和重新生成图片。 | 使用原版着色器及三张照片，随机选图与播放相位随运行变化。 |\n\n## 本地范围\n\n- 保留示例、Playground、可用控件和随选择更新的代码片段。仅展示 React 网页部分，不接入平台切换、使用与安装指南、定价、账号、工作台、付费选项、开发面板、分析脚本及三款模型。移除推广区后，调参面板由剩余控件和舞台最小高度决定。\n- 目录仅列出九个样例，与外层样例菜单同步。「调节参数」直达 Playground。预览使用 Inter 与 Roboto Mono 的本地拉丁字形，中文使用系统字体。\n- 语音默认使用官网模拟输入。真实麦克风由用户选择并授权，暂停和退出时停止采集。图片显现在 WebGL 不可用时展示原图。\n"
+    },
+    {
+      "path": "demos/materials/libraries-dev/fonts/inter-OFL.txt",
+      "role": "license",
+      "content": "Copyright 2016 The Inter Project Authors (https://github.com/rsms/inter) Inter-Italic[opsz,wght].ttf: Copyright 2016 The Inter Project Authors (https://github.com/rsms/inter)\n\nThis Font Software is licensed under the SIL Open Font License, Version 1.1.\nThis license is copied below, and is also available with a FAQ at:\nhttp://scripts.sil.org/OFL\n\n\n-----------------------------------------------------------\nSIL OPEN FONT LICENSE Version 1.1 - 26 February 2007\n-----------------------------------------------------------\n\nPREAMBLE\nThe goals of the Open Font License (OFL) are to stimulate worldwide\ndevelopment of collaborative font projects, to support the font creation\nefforts of academic and linguistic communities, and to provide a free and\nopen framework in which fonts may be shared and improved in partnership\nwith others.\n\nThe OFL allows the licensed fonts to be used, studied, modified and\nredistributed freely as long as they are not sold by themselves. The\nfonts, including any derivative works, can be bundled, embedded,\nredistributed and/or sold with any software provided that any reserved\nnames are not used by derivative works. The fonts and derivatives,\nhowever, cannot be released under any other type of license. The\nrequirement for fonts to remain under this license does not apply\nto any document created using the fonts or their derivatives.\n\nDEFINITIONS\n\"Font Software\" refers to the set of files released by the Copyright\nHolder(s) under this license and clearly marked as such. This may\ninclude source files, build scripts and documentation.\n\n\"Reserved Font Name\" refers to any names specified as such after the\ncopyright statement(s).\n\n\"Original Version\" refers to the collection of Font Software components as\ndistributed by the Copyright Holder(s).\n\n\"Modified Version\" refers to any derivative made by adding to, deleting,\nor substituting -- in part or in whole -- any of the components of the\nOriginal Version, by changing formats or by porting the Font Software to a\nnew environment.\n\n\"Author\" refers to any designer, engineer, programmer, technical\nwriter or other person who contributed to the Font Software.\n\nPERMISSION & CONDITIONS\nPermission is hereby granted, free of charge, to any person obtaining\na copy of the Font Software, to use, study, copy, merge, embed, modify,\nredistribute, and sell modified and unmodified copies of the Font\nSoftware, subject to the following conditions:\n\n1) Neither the Font Software nor any of its individual components,\nin Original or Modified Versions, may be sold by itself.\n\n2) Original or Modified Versions of the Font Software may be bundled,\nredistributed and/or sold with any software, provided that each copy\ncontains the above copyright notice and this license. These can be\nincluded either as stand-alone text files, human-readable headers or\nin the appropriate machine-readable metadata fields within text or\nbinary files as long as those fields can be easily viewed by the user.\n\n3) No Modified Version of the Font Software may use the Reserved Font\nName(s) unless explicit written permission is granted by the corresponding\nCopyright Holder. This restriction only applies to the primary font name as\npresented to the users.\n\n4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font\nSoftware shall not be used to promote, endorse or advertise any\nModified Version, except to acknowledge the contribution(s) of the\nCopyright Holder(s) and the Author(s) or with their explicit written\npermission.\n\n5) The Font Software, modified or unmodified, in part or in whole,\nmust be distributed entirely under this license, and must not be\ndistributed under any other license. The requirement for fonts to\nremain under this license does not apply to any document created\nusing the Font Software.\n\nTERMINATION\nThis license becomes null and void if any of the above conditions are\nnot met.\n\nDISCLAIMER\nTHE FONT SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND,\nEXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF\nMERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT\nOF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE\nCOPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,\nINCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL\nDAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING\nFROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM\nOTHER DEALINGS IN THE FONT SOFTWARE.\n"
+    },
+    {
+      "path": "demos/materials/libraries-dev/fonts/roboto-mono-OFL.txt",
+      "role": "license",
+      "content": "Copyright 2015 The Roboto Mono Project Authors (https://github.com/googlefonts/robotomono) RobotoMono-Italic[wght].ttf: Copyright 2015 The Roboto Mono Project Authors (https://github.com/googlefonts/robotomono)\n\nThis Font Software is licensed under the SIL Open Font License, Version 1.1.\nThis license is copied below, and is also available with a FAQ at:\nhttp://scripts.sil.org/OFL\n\n\n-----------------------------------------------------------\nSIL OPEN FONT LICENSE Version 1.1 - 26 February 2007\n-----------------------------------------------------------\n\nPREAMBLE\nThe goals of the Open Font License (OFL) are to stimulate worldwide\ndevelopment of collaborative font projects, to support the font creation\nefforts of academic and linguistic communities, and to provide a free and\nopen framework in which fonts may be shared and improved in partnership\nwith others.\n\nThe OFL allows the licensed fonts to be used, studied, modified and\nredistributed freely as long as they are not sold by themselves. The\nfonts, including any derivative works, can be bundled, embedded,\nredistributed and/or sold with any software provided that any reserved\nnames are not used by derivative works. The fonts and derivatives,\nhowever, cannot be released under any other type of license. The\nrequirement for fonts to remain under this license does not apply\nto any document created using the fonts or their derivatives.\n\nDEFINITIONS\n\"Font Software\" refers to the set of files released by the Copyright\nHolder(s) under this license and clearly marked as such. This may\ninclude source files, build scripts and documentation.\n\n\"Reserved Font Name\" refers to any names specified as such after the\ncopyright statement(s).\n\n\"Original Version\" refers to the collection of Font Software components as\ndistributed by the Copyright Holder(s).\n\n\"Modified Version\" refers to any derivative made by adding to, deleting,\nor substituting -- in part or in whole -- any of the components of the\nOriginal Version, by changing formats or by porting the Font Software to a\nnew environment.\n\n\"Author\" refers to any designer, engineer, programmer, technical\nwriter or other person who contributed to the Font Software.\n\nPERMISSION & CONDITIONS\nPermission is hereby granted, free of charge, to any person obtaining\na copy of the Font Software, to use, study, copy, merge, embed, modify,\nredistribute, and sell modified and unmodified copies of the Font\nSoftware, subject to the following conditions:\n\n1) Neither the Font Software nor any of its individual components,\nin Original or Modified Versions, may be sold by itself.\n\n2) Original or Modified Versions of the Font Software may be bundled,\nredistributed and/or sold with any software, provided that each copy\ncontains the above copyright notice and this license. These can be\nincluded either as stand-alone text files, human-readable headers or\nin the appropriate machine-readable metadata fields within text or\nbinary files as long as those fields can be easily viewed by the user.\n\n3) No Modified Version of the Font Software may use the Reserved Font\nName(s) unless explicit written permission is granted by the corresponding\nCopyright Holder. This restriction only applies to the primary font name as\npresented to the users.\n\n4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font\nSoftware shall not be used to promote, endorse or advertise any\nModified Version, except to acknowledge the contribution(s) of the\nCopyright Holder(s) and the Author(s) or with their explicit written\npermission.\n\n5) The Font Software, modified or unmodified, in part or in whole,\nmust be distributed entirely under this license, and must not be\ndistributed under any other license. The requirement for fonts to\nremain under this license does not apply to any document created\nusing the Font Software.\n\nTERMINATION\nThis license becomes null and void if any of the above conditions are\nnot met.\n\nDISCLAIMER\nTHE FONT SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND,\nEXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF\nMERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT\nOF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE\nCOPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,\nINCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL\nDAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING\nFROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM\nOTHER DEALINGS IN THE FONT SOFTWARE.\n"
+    },
+    {
+      "path": "demos/materials/libraries-dev/licenses/border-beam/LICENSE",
+      "role": "license",
+      "content": "MIT License\n\nCopyright (c) 2026 Jakub Antalik\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n"
+    },
+    {
+      "path": "demos/materials/libraries-dev/licenses/bot-avatars/LICENSE",
+      "role": "license",
+      "content": "MIT License\n\nCopyright (c) 2026 Jakub Antalik\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n"
+    },
+    {
+      "path": "demos/materials/libraries-dev/licenses/distortion-waves/LICENSE",
+      "role": "license",
+      "content": "MIT License\n\nCopyright (c) 2026 Jakub Antalik\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n"
+    },
+    {
+      "path": "demos/materials/libraries-dev/licenses/img-fx/LICENSE",
+      "role": "license",
+      "content": "MIT License\n\nCopyright (c) 2026 Jakub Antalik\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n"
+    },
+    {
+      "path": "demos/materials/libraries-dev/licenses/libraries-dev/LICENSE",
+      "role": "license",
+      "content": "MIT License\n\nCopyright (c) 2026 Jakub Antalik\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n"
+    },
+    {
+      "path": "demos/materials/libraries-dev/licenses/liquid-gooey/LICENSE",
+      "role": "license",
+      "content": "MIT License\n\nCopyright (c) 2026 Jakub\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n"
+    },
+    {
+      "path": "demos/materials/libraries-dev/licenses/metal-fx/LICENSE",
+      "role": "license",
+      "content": "MIT License\n\nCopyright (c) 2026 Jakub Antalik\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n"
+    },
+    {
+      "path": "demos/materials/libraries-dev/licenses/react/LICENSE",
+      "role": "license",
+      "content": "MIT License\n\nCopyright (c) Facebook, Inc. and its affiliates.\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n"
+    },
+    {
+      "path": "demos/materials/libraries-dev/licenses/react-dom/LICENSE",
+      "role": "license",
+      "content": "MIT License\n\nCopyright (c) Facebook, Inc. and its affiliates.\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n"
+    },
+    {
+      "path": "demos/materials/libraries-dev/licenses/scheduler/LICENSE",
+      "role": "license",
+      "content": "MIT License\n\nCopyright (c) Facebook, Inc. and its affiliates.\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n"
+    },
+    {
+      "path": "demos/materials/libraries-dev/licenses/shaders/LICENSE",
+      "role": "license",
+      "content": "                                 Apache License\n                           Version 2.0, January 2004\n                        http://www.apache.org/licenses/\n\n   TERMS AND CONDITIONS FOR USE, REPRODUCTION, AND DISTRIBUTION\n\n   1. Definitions.\n\n      \"License\" shall mean the terms and conditions for use, reproduction,\n      and distribution as defined by Sections 1 through 9 of this document.\n\n      \"Licensor\" shall mean the copyright owner or entity authorized by\n      the copyright owner that is granting the License.\n\n      \"Legal Entity\" shall mean the union of the acting entity and all\n      other entities that control, are controlled by, or are under common\n      control with that entity. For the purposes of this definition,\n      \"control\" means (i) the power, direct or indirect, to cause the\n      direction or management of such entity, whether by contract or\n      otherwise, or (ii) ownership of fifty percent (50%) or more of the\n      outstanding shares, or (iii) beneficial ownership of such entity.\n\n      \"You\" (or \"Your\") shall mean an individual or Legal Entity\n      exercising permissions granted by this License.\n\n      \"Source\" form shall mean the preferred form for making modifications,\n      including but not limited to software source code, documentation\n      source, and configuration files.\n\n      \"Object\" form shall mean any form resulting from mechanical\n      transformation or translation of a Source form, including but\n      not limited to compiled object code, generated documentation,\n      and conversions to other media types.\n\n      \"Work\" shall mean the work of authorship, whether in Source or\n      Object form, made available under the License, as indicated by a\n      copyright notice that is included in or attached to the work\n      (an example is provided in the Appendix below).\n\n      \"Derivative Works\" shall mean any work, whether in Source or Object\n      form, that is based on (or derived from) the Work and for which the\n      editorial revisions, annotations, elaborations, or other modifications\n      represent, as a whole, an original work of authorship. For the purposes\n      of this License, Derivative Works shall not include works that remain\n      separable from, or merely link (or bind by name) to the interfaces of,\n      the Work and Derivative Works thereof.\n\n      \"Contribution\" shall mean any work of authorship, including\n      the original version of the Work and any modifications or additions\n      to that Work or Derivative Works thereof, that is intentionally\n      submitted to Licensor for inclusion in the Work by the copyright owner\n      or by an individual or Legal Entity authorized to submit on behalf of\n      the copyright owner. For the purposes of this definition, \"submitted\"\n      means any form of electronic, verbal, or written communication sent\n      to the Licensor or its representatives, including but not limited to\n      communication on electronic mailing lists, source code control systems,\n      and issue tracking systems that are managed by, or on behalf of, the\n      Licensor for the purpose of discussing and improving the Work, but\n      excluding communication that is conspicuously marked or otherwise\n      designated in writing by the copyright owner as \"Not a Contribution.\"\n\n      \"Contributor\" shall mean Licensor and any individual or Legal Entity\n      on behalf of whom a Contribution has been received by Licensor and\n      subsequently incorporated within the Work.\n\n   2. Grant of Copyright License. Subject to the terms and conditions of\n      this License, each Contributor hereby grants to You a perpetual,\n      worldwide, non-exclusive, no-charge, royalty-free, irrevocable\n      copyright license to reproduce, prepare Derivative Works of,\n      publicly display, publicly perform, sublicense, and distribute the\n      Work and such Derivative Works in Source or Object form.\n\n   3. Grant of Patent License. Subject to the terms and conditions of\n      this License, each Contributor hereby grants to You a perpetual,\n      worldwide, non-exclusive, no-charge, royalty-free, irrevocable\n      (except as stated in this section) patent license to make, have made,\n      use, offer to sell, sell, import, and otherwise transfer the Work,\n      where such license applies only to those patent claims licensable\n      by such Contributor that are necessarily infringed by their\n      Contribution(s) alone or by combination of their Contribution(s)\n      with the Work to which such Contribution(s) was submitted. If You\n      institute patent litigation against any entity (including a\n      cross-claim or counterclaim in a lawsuit) alleging that the Work\n      or a Contribution incorporated within the Work constitutes direct\n      or contributory patent infringement, then any patent licenses\n      granted to You under this License for that Work shall terminate\n      as of the date such litigation is filed.\n\n   4. Redistribution. You may reproduce and distribute copies of the\n      Work or Derivative Works thereof in any medium, with or without\n      modifications, and in Source or Object form, provided that You\n      meet the following conditions:\n\n      (a) You must give any other recipients of the Work or\n          Derivative Works a copy of this License; and\n\n      (b) You must cause any modified files to carry prominent notices\n          stating that You changed the files; and\n\n      (c) You must retain, in the Source form of any Derivative Works\n          that You distribute, all copyright, patent, trademark, and\n          attribution notices from the Source form of the Work,\n          excluding those notices that do not pertain to any part of\n          the Derivative Works; and\n\n      (d) If the Work includes a \"NOTICE\" text file as part of its\n          distribution, then any Derivative Works that You distribute must\n          include a readable copy of the attribution notices contained\n          within such NOTICE file, excluding those notices that do not\n          pertain to any part of the Derivative Works, in at least one\n          of the following places: within a NOTICE text file distributed\n          as part of the Derivative Works; within the Source form or\n          documentation, if provided along with the Derivative Works; or,\n          within a display generated by the Derivative Works, if and\n          wherever such third-party notices normally appear. The contents\n          of the NOTICE file are for informational purposes only and\n          do not modify the License. You may add Your own attribution\n          notices within Derivative Works that You distribute, alongside\n          or as an addendum to the NOTICE text from the Work, provided\n          that such additional attribution notices cannot be construed\n          as modifying the License.\n\n      You may add Your own copyright statement to Your modifications and\n      may provide additional or different license terms and conditions\n      for use, reproduction, or distribution of Your modifications, or\n      for any such Derivative Works as a whole, provided Your use,\n      reproduction, and distribution of the Work otherwise complies with\n      the conditions stated in this License.\n\n   5. Submission of Contributions. Unless You explicitly state otherwise,\n      any Contribution intentionally submitted for inclusion in the Work\n      by You to the Licensor shall be under the terms and conditions of\n      this License, without any additional terms or conditions.\n      Notwithstanding the above, nothing herein shall supersede or modify\n      the terms of any separate license agreement you may have executed\n      with Licensor regarding such Contributions.\n\n   6. Trademarks. This License does not grant permission to use the trade\n      names, trademarks, service marks, or product names of the Licensor,\n      except as required for reasonable and customary use in describing the\n      origin of the Work and reproducing the content of the NOTICE file.\n\n   7. Disclaimer of Warranty. Unless required by applicable law or\n      agreed to in writing, Licensor provides the Work (and each\n      Contributor provides its Contributions) on an \"AS IS\" BASIS,\n      WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or\n      implied, including, without limitation, any warranties or conditions\n      of TITLE, NON-INFRINGEMENT, MERCHANTABILITY, or FITNESS FOR A\n      PARTICULAR PURPOSE. You are solely responsible for determining the\n      appropriateness of using or redistributing the Work and assume any\n      risks associated with Your exercise of permissions under this License.\n\n   8. Limitation of Liability. In no event and under no legal theory,\n      whether in tort (including negligence), contract, or otherwise,\n      unless required by applicable law (such as deliberate and grossly\n      negligent acts) or agreed to in writing, shall any Contributor be\n      liable to You for damages, including any direct, indirect, special,\n      incidental, or consequential damages of any character arising as a\n      result of this License or out of the use or inability to use the\n      Work (including but not limited to damages for loss of goodwill,\n      work stoppage, computer failure or malfunction, or any and all\n      other commercial damages or losses), even if such Contributor\n      has been advised of the possibility of such damages.\n\n   9. Accepting Warranty or Additional Liability. While redistributing\n      the Work or Derivative Works thereof, You may choose to offer,\n      and charge a fee for, acceptance of support, warranty, indemnity,\n      or other liability obligations and/or rights consistent with this\n      License. However, in accepting such obligations, You may act only\n      on Your own behalf and on Your sole responsibility, not on behalf\n      of any other Contributor, and only if You agree to indemnify,\n      defend, and hold each Contributor harmless for any liability\n      incurred by, or claims asserted against, such Contributor by reason\n      of your accepting any such warranty or additional liability.\n\n   END OF TERMS AND CONDITIONS\n\n   APPENDIX: How to apply the Apache License to your work.\n\n      To apply the Apache License to your work, attach the following\n      boilerplate notice, with the fields enclosed by brackets \"[]\"\n      replaced with your own identifying information. (Don't include\n      the brackets!)  The text should be enclosed in the appropriate\n      comment syntax for the file format. We also recommend that a\n      file or class name and description of purpose be included on the\n      same \"printed page\" as the copyright notice for easier\n      identification within third-party archives.\n\n   Copyright [yyyy] [name of copyright owner]\n\n   Licensed under the Apache License, Version 2.0 (the \"License\");\n   you may not use this file except in compliance with the License.\n   You may obtain a copy of the License at\n\n       http://www.apache.org/licenses/LICENSE-2.0\n\n   Unless required by applicable law or agreed to in writing, software\n   distributed under the License is distributed on an \"AS IS\" BASIS,\n   WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\n   See the License for the specific language governing permissions and\n   limitations under the License.\n"
+    },
+    {
+      "path": "demos/materials/libraries-dev/licenses/thinking-orbs/LICENSE",
+      "role": "license",
+      "content": "MIT License\n\nCopyright (c) 2026 Jakub Antalik\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n"
+    },
+    {
+      "path": "demos/materials/libraries-dev/licenses/three/LICENSE",
+      "role": "license",
+      "content": "The MIT License\n\nCopyright © 2010-2023 three.js authors\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in\nall copies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN\nTHE SOFTWARE.\n"
+    },
+    {
+      "path": "demos/materials/libraries-dev/licenses/voice-glow/LICENSE",
+      "role": "license",
+      "content": "MIT License\n\nCopyright (c) 2026 Jakub Antalik\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n"
+    },
+    {
+      "path": "demos/materials/libraries-dev/licenses/voice-ring/LICENSE",
+      "role": "license",
+      "content": "MIT License\n\nCopyright (c) 2026 Jakub Antalik\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n"
+    },
+    {
+      "path": "demos/materials/libraries-dev/source/README.md",
+      "role": "process",
+      "content": "# Libraries.dev 网页预览源码\n\n上游提交、许可范围和原始入口见[素材条目](../../../../entries/materials/libraries-dev.json)。每个 `upstream/<包名>/src/` 对应同一提交下 `packages/<包名>/src/` 的 Web 源文件。预览以这些源文件为构建输入。\n\n| 官网 Preview | 源码版本 | 本地预览入口 |\n| --- | --- | --- |\n| [流光边框](https://libraries.dev/beam) | `border-beam@1.6.0` | [beam.tsx](preview/beam.tsx) |\n| [思考球](https://libraries.dev/orbs) | `thinking-orbs@0.3.2` | [orbs.tsx](preview/orbs.tsx) |\n| [液态菜单与拖拽](https://libraries.dev/gooey) | `liquid-gooey@0.2.2` | [gooey.tsx](preview/gooey.tsx) |\n| [语音光带](https://libraries.dev/voice) | `voice-glow@0.5.0` | [voice.tsx](preview/voice.tsx) |\n| [语音光环](https://libraries.dev/voice-ring) | `voice-ring@0.2.0` | [voice-ring.tsx](preview/voice-ring.tsx) |\n| [波纹转场](https://libraries.dev/waves) | `distortion-waves@0.1.0` | [distortion-waves.tsx](preview/distortion-waves.tsx) |\n| [助手头像](https://libraries.dev/bots) | `bot-avatars@0.2.2` | [avatars.tsx](preview/avatars.tsx) |\n| [液态金属](https://libraries.dev/metal) | `metal-fx@2.0.11` | [metal.tsx](preview/metal.tsx) |\n| [图片逐步显现](https://libraries.dev/image) | `img-fx@0.5.2` | [image.tsx](preview/image.tsx) |\n\n## 文件对应\n\n- [main.tsx](preview/main.tsx) 挂载选中的 React 页面，处理本地目录、样例 URL 及宿主同步。\n- `preview/` 对应 `sites/home/src/` 的九个公开示例入口。`preview/examples/` 保存示例控件及公共逻辑。Gooey 的四个原型取自 `studio/gooey.tsx` 在公开页面使用的分支。波纹示例取自 `distortion-waves/Components.tsx` 的转账与积分卡片，以及 `Desktop.tsx` 的按钮动画。\n- [playground.css](../demo/playground.css) 和 [examples.css](../demo/examples.css) 取自官网 `public/assets/` 的站点、调参、示例样式及各页局部样式。[demo.css](../demo/demo.css) 处理本地入口和各样例舞台尺寸。\n- `../assets/icons/` 和 `../assets/wave-components/` 对应官网 `public/assets/` 下的同名目录。`../assets/images/` 保存 `public/images/` 的两张融合照片与三张显现照片。字体与第三方声明见[许可索引](../LICENSES.md)。\n\n## 重建\n\n在仓库外的临时目录复制整个 `libraries-dev/`，进入副本的 `source/` 运行 `npm ci` 和 `npm run build`。将输出的 `vendor/` 与 `licenses/` 同步到素材目录。构建脚本以本地包源码和锁定的 React、Three.js、Paper Shaders 为输入。站点直接加载构建好的浏览器模块。\n"
+    }
+  ],
+  "files": [
+    {
+      "path": "demos/materials/libraries-dev/LICENSES.md",
+      "role": "license"
+    },
+    {
+      "path": "demos/materials/libraries-dev/assets/icons/chevron-15.svg",
+      "role": "source"
+    },
+    {
+      "path": "demos/materials/libraries-dev/assets/icons/chevron-16.svg",
+      "role": "source"
+    },
+    {
+      "path": "demos/materials/libraries-dev/assets/icons/figma-avatars.svg",
+      "role": "source"
+    },
+    {
+      "path": "demos/materials/libraries-dev/assets/icons/figma-beam.png",
+      "role": "asset"
+    },
+    {
+      "path": "demos/materials/libraries-dev/assets/icons/figma-distortion-waves.svg",
+      "role": "source"
+    },
+    {
+      "path": "demos/materials/libraries-dev/assets/icons/figma-gooey.svg",
+      "role": "source"
+    },
+    {
+      "path": "demos/materials/libraries-dev/assets/icons/figma-image.png",
+      "role": "asset"
+    },
+    {
+      "path": "demos/materials/libraries-dev/assets/icons/figma-metal.png",
+      "role": "asset"
+    },
+    {
+      "path": "demos/materials/libraries-dev/assets/icons/figma-orbs.svg",
+      "role": "source"
+    },
+    {
+      "path": "demos/materials/libraries-dev/assets/icons/figma-voice-ring.svg",
+      "role": "source"
+    },
+    {
+      "path": "demos/materials/libraries-dev/assets/icons/figma-voice.png",
+      "role": "asset"
+    },
+    {
+      "path": "demos/materials/libraries-dev/assets/icons/mic-16.svg",
+      "role": "source"
+    },
+    {
+      "path": "demos/materials/libraries-dev/assets/icons/plus-16.svg",
+      "role": "source"
+    },
+    {
+      "path": "demos/materials/libraries-dev/assets/icons/voice-mic-20.svg",
+      "role": "source"
+    },
+    {
+      "path": "demos/materials/libraries-dev/assets/images/gen-1.jpg",
+      "role": "asset"
+    },
+    {
+      "path": "demos/materials/libraries-dev/assets/images/gen-2.jpg",
+      "role": "asset"
+    },
+    {
+      "path": "demos/materials/libraries-dev/assets/images/gen-3.jpg",
+      "role": "asset"
+    },
+    {
+      "path": "demos/materials/libraries-dev/assets/images/melt-a.jpg",
+      "role": "asset"
+    },
+    {
+      "path": "demos/materials/libraries-dev/assets/images/melt-b.jpg",
+      "role": "asset"
+    },
+    {
+      "path": "demos/materials/libraries-dev/assets/wave-components/avatar.png",
+      "role": "asset"
+    },
+    {
+      "path": "demos/materials/libraries-dev/assets/wave-components/check.svg",
+      "role": "source"
+    },
+    {
+      "path": "demos/materials/libraries-dev/assets/wave-components/coins-stacked.svg",
+      "role": "source"
+    },
+    {
+      "path": "demos/materials/libraries-dev/assets/wave-components/success-glyph.svg",
+      "role": "source"
+    },
+    {
+      "path": "demos/materials/libraries-dev/assets/wave-components/token-usdc-credits.svg",
+      "role": "source"
+    },
+    {
+      "path": "demos/materials/libraries-dev/assets/wave-components/token-usdc.svg",
+      "role": "source"
+    },
+    {
+      "path": "demos/materials/libraries-dev/demo/demo.css",
+      "role": "source"
+    },
+    {
+      "path": "demos/materials/libraries-dev/demo/examples.css",
+      "role": "source"
+    },
+    {
+      "path": "demos/materials/libraries-dev/demo/playground.css",
+      "role": "source"
+    },
+    {
+      "path": "demos/materials/libraries-dev/fidelity.md",
+      "role": "context"
+    },
+    {
+      "path": "demos/materials/libraries-dev/fonts/inter-OFL.txt",
+      "role": "license"
+    },
+    {
+      "path": "demos/materials/libraries-dev/fonts/inter.woff2",
+      "role": "font"
+    },
+    {
+      "path": "demos/materials/libraries-dev/fonts/roboto-mono-OFL.txt",
+      "role": "license"
+    },
+    {
+      "path": "demos/materials/libraries-dev/fonts/roboto-mono.woff2",
+      "role": "font"
+    },
+    {
+      "path": "demos/materials/libraries-dev/index.html",
+      "role": "source"
+    },
+    {
+      "path": "demos/materials/libraries-dev/licenses/border-beam/LICENSE",
+      "role": "license"
+    },
+    {
+      "path": "demos/materials/libraries-dev/licenses/bot-avatars/LICENSE",
+      "role": "license"
+    },
+    {
+      "path": "demos/materials/libraries-dev/licenses/distortion-waves/LICENSE",
+      "role": "license"
+    },
+    {
+      "path": "demos/materials/libraries-dev/licenses/img-fx/LICENSE",
+      "role": "license"
+    },
+    {
+      "path": "demos/materials/libraries-dev/licenses/libraries-dev/LICENSE",
+      "role": "license"
+    },
+    {
+      "path": "demos/materials/libraries-dev/licenses/liquid-gooey/LICENSE",
+      "role": "license"
+    },
+    {
+      "path": "demos/materials/libraries-dev/licenses/metal-fx/LICENSE",
+      "role": "license"
+    },
+    {
+      "path": "demos/materials/libraries-dev/licenses/metal-fx/NOTICE",
+      "role": "asset"
+    },
+    {
+      "path": "demos/materials/libraries-dev/licenses/react-dom/LICENSE",
+      "role": "license"
+    },
+    {
+      "path": "demos/materials/libraries-dev/licenses/react/LICENSE",
+      "role": "license"
+    },
+    {
+      "path": "demos/materials/libraries-dev/licenses/scheduler/LICENSE",
+      "role": "license"
+    },
+    {
+      "path": "demos/materials/libraries-dev/licenses/shaders/LICENSE",
+      "role": "license"
+    },
+    {
+      "path": "demos/materials/libraries-dev/licenses/shaders/NOTICE",
+      "role": "asset"
+    },
+    {
+      "path": "demos/materials/libraries-dev/licenses/thinking-orbs/LICENSE",
+      "role": "license"
+    },
+    {
+      "path": "demos/materials/libraries-dev/licenses/three/LICENSE",
+      "role": "license"
+    },
+    {
+      "path": "demos/materials/libraries-dev/licenses/voice-glow/LICENSE",
+      "role": "license"
+    },
+    {
+      "path": "demos/materials/libraries-dev/licenses/voice-ring/LICENSE",
+      "role": "license"
+    },
+    {
+      "path": "demos/materials/libraries-dev/source/README.md",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/libraries-dev/source/build.mjs",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/libraries-dev/source/package-lock.json",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/libraries-dev/source/package.json",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/libraries-dev/source/preview/avatars.tsx",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/libraries-dev/source/preview/beam.tsx",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/libraries-dev/source/preview/distortion-waves.tsx",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/libraries-dev/source/preview/examples/CodeCopy.tsx",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/libraries-dev/source/preview/examples/PgTabs.tsx",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/libraries-dev/source/preview/examples/avatars-mocks.tsx",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/libraries-dev/source/preview/examples/beam-mocks.tsx",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/libraries-dev/source/preview/examples/gooey-demos.tsx",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/libraries-dev/source/preview/examples/macCursor.ts",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/libraries-dev/source/preview/examples/metal-cursor-sprite.ts",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/libraries-dev/source/preview/examples/metal-examples-v2.tsx",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/libraries-dev/source/preview/examples/useScrollFade.ts",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/libraries-dev/source/preview/examples/useVoiceSource.ts",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/libraries-dev/source/preview/examples/voice-mocks.tsx",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/libraries-dev/source/preview/examples/wave-components.tsx",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/libraries-dev/source/preview/gooey.tsx",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/libraries-dev/source/preview/image.tsx",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/libraries-dev/source/preview/main.tsx",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/libraries-dev/source/preview/metal.tsx",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/libraries-dev/source/preview/orbs.tsx",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/libraries-dev/source/preview/voice-ring.tsx",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/libraries-dev/source/preview/voice.tsx",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/libraries-dev/source/upstream/border-beam/src/BorderBeam.tsx",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/libraries-dev/source/upstream/border-beam/src/dither/engine.ts",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/libraries-dev/source/upstream/border-beam/src/dither/index.ts",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/libraries-dev/source/upstream/border-beam/src/dither/presets.ts",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/libraries-dev/source/upstream/border-beam/src/index.ts",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/libraries-dev/source/upstream/border-beam/src/pulseDriver.ts",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/libraries-dev/source/upstream/border-beam/src/styles.ts",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/libraries-dev/source/upstream/border-beam/src/types.ts",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/libraries-dev/source/upstream/bot-avatars/src/BotAvatar.tsx",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/libraries-dev/source/upstream/bot-avatars/src/color.ts",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/libraries-dev/source/upstream/bot-avatars/src/draw.ts",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/libraries-dev/source/upstream/bot-avatars/src/engine.ts",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/libraries-dev/source/upstream/bot-avatars/src/index.ts",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/libraries-dev/source/upstream/bot-avatars/src/mesh.ts",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/libraries-dev/source/upstream/bot-avatars/src/plastic.ts",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/libraries-dev/source/upstream/bot-avatars/src/presets.ts",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/libraries-dev/source/upstream/bot-avatars/src/shapes.ts",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/libraries-dev/source/upstream/bot-avatars/src/ticker.ts",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/libraries-dev/source/upstream/bot-avatars/src/types.ts",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/libraries-dev/source/upstream/bot-avatars/src/wear.ts",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/libraries-dev/source/upstream/distortion-waves/src/DistortionWave.tsx",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/libraries-dev/source/upstream/distortion-waves/src/capture.ts",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/libraries-dev/source/upstream/distortion-waves/src/controller.ts",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/libraries-dev/source/upstream/distortion-waves/src/index.ts",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/libraries-dev/source/upstream/distortion-waves/src/model.ts",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/libraries-dev/source/upstream/distortion-waves/src/renderer.ts",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/libraries-dev/source/upstream/img-fx/src/ImageGeneration.tsx",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/libraries-dev/source/upstream/img-fx/src/engine/cycle.ts",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/libraries-dev/source/upstream/img-fx/src/engine/index.ts",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/libraries-dev/source/upstream/img-fx/src/engine/palette.ts",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/libraries-dev/source/upstream/img-fx/src/engine/renderer.ts",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/libraries-dev/source/upstream/img-fx/src/engine/reveal.ts",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/libraries-dev/source/upstream/img-fx/src/engine/shaders.ts",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/libraries-dev/source/upstream/img-fx/src/engine/tween.ts",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/libraries-dev/source/upstream/img-fx/src/index.ts",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/libraries-dev/source/upstream/img-fx/src/presets/index.ts",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/libraries-dev/source/upstream/img-fx/src/presets/pixels-mechanic.ts",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/libraries-dev/source/upstream/img-fx/src/presets/pixels-organic.ts",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/libraries-dev/source/upstream/img-fx/src/presets/sweep-gradient.ts",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/libraries-dev/source/upstream/img-fx/src/styles.ts",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/libraries-dev/source/upstream/img-fx/src/types.ts",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/libraries-dev/source/upstream/liquid-gooey/src/Gooey.tsx",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/libraries-dev/source/upstream/liquid-gooey/src/GooeyItem.tsx",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/libraries-dev/source/upstream/liquid-gooey/src/LiquidItem.tsx",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/libraries-dev/source/upstream/liquid-gooey/src/context.ts",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/libraries-dev/source/upstream/liquid-gooey/src/filter.tsx",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/libraries-dev/source/upstream/liquid-gooey/src/geometry.ts",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/libraries-dev/source/upstream/liquid-gooey/src/hooks.ts",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/libraries-dev/source/upstream/liquid-gooey/src/imageMelt.tsx",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/libraries-dev/source/upstream/liquid-gooey/src/index.ts",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/libraries-dev/source/upstream/liquid-gooey/src/observer.ts",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/libraries-dev/source/upstream/liquid-gooey/src/shadow.ts",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/libraries-dev/source/upstream/liquid-gooey/src/spring.ts",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/libraries-dev/source/upstream/metal-fx/src/MetalBadge.tsx",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/libraries-dev/source/upstream/metal-fx/src/MetalFx.tsx",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/libraries-dev/source/upstream/metal-fx/src/MetalText.tsx",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/libraries-dev/source/upstream/metal-fx/src/engine/bend/config.ts",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/libraries-dev/source/upstream/metal-fx/src/engine/color.ts",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/libraries-dev/source/upstream/metal-fx/src/engine/cursor/light.ts",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/libraries-dev/source/upstream/metal-fx/src/engine/glow/bake.ts",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/libraries-dev/source/upstream/metal-fx/src/engine/glow/config.ts",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/libraries-dev/source/upstream/metal-fx/src/engine/glow/geometry.ts",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/libraries-dev/source/upstream/metal-fx/src/engine/glow/glow.ts",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/libraries-dev/source/upstream/metal-fx/src/engine/perfConfig.ts",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/libraries-dev/source/upstream/metal-fx/src/engine/presets.ts",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/libraries-dev/source/upstream/metal-fx/src/engine/reflection/constants.ts",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/libraries-dev/source/upstream/metal-fx/src/engine/reflection/geometry.ts",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/libraries-dev/source/upstream/metal-fx/src/engine/reflection/observers.ts",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/libraries-dev/source/upstream/metal-fx/src/engine/reflection/paint.ts",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/libraries-dev/source/upstream/metal-fx/src/engine/reflection/reflectionScheduler.ts",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/libraries-dev/source/upstream/metal-fx/src/engine/renderer/core.ts",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/libraries-dev/source/upstream/metal-fx/src/engine/renderer/loop.ts",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/libraries-dev/source/upstream/metal-fx/src/engine/renderer/outline.ts",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/libraries-dev/source/upstream/metal-fx/src/engine/renderer/sampling.ts",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/libraries-dev/source/upstream/metal-fx/src/engine/rim.ts",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/libraries-dev/source/upstream/metal-fx/src/engine/shaders.ts",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/libraries-dev/source/upstream/metal-fx/src/engine/textMask.ts",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/libraries-dev/source/upstream/metal-fx/src/engine/tween.ts",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/libraries-dev/source/upstream/metal-fx/src/index.ts",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/libraries-dev/source/upstream/metal-fx/src/styles.ts",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/libraries-dev/source/upstream/metal-fx/src/types.ts",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/libraries-dev/source/upstream/metal-fx/src/useMetalBend.ts",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/libraries-dev/source/upstream/metal-fx/src/useMetalTextReflection.ts",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/libraries-dev/source/upstream/thinking-orbs/src/ThinkingOrb.tsx",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/libraries-dev/source/upstream/thinking-orbs/src/engine/braid.ts",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/libraries-dev/source/upstream/thinking-orbs/src/engine/core.ts",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/libraries-dev/source/upstream/thinking-orbs/src/engine/index.ts",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/libraries-dev/source/upstream/thinking-orbs/src/engine/lattice.ts",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/libraries-dev/source/upstream/thinking-orbs/src/engine/morph.ts",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/libraries-dev/source/upstream/thinking-orbs/src/engine/orbits.ts",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/libraries-dev/source/upstream/thinking-orbs/src/engine/profiles.ts",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/libraries-dev/source/upstream/thinking-orbs/src/engine/registry.ts",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/libraries-dev/source/upstream/thinking-orbs/src/engine/ribbon.ts",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/libraries-dev/source/upstream/thinking-orbs/src/engine/types.ts",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/libraries-dev/source/upstream/thinking-orbs/src/engine/web.ts",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/libraries-dev/source/upstream/thinking-orbs/src/gravity.ts",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/libraries-dev/source/upstream/thinking-orbs/src/index.ts",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/libraries-dev/source/upstream/thinking-orbs/src/presets.ts",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/libraries-dev/source/upstream/thinking-orbs/src/theme.ts",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/libraries-dev/source/upstream/thinking-orbs/src/types.ts",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/libraries-dev/source/upstream/voice-glow/src/VoiceBeam.tsx",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/libraries-dev/source/upstream/voice-glow/src/audio.ts",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/libraries-dev/source/upstream/voice-glow/src/color.ts",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/libraries-dev/source/upstream/voice-glow/src/index.ts",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/libraries-dev/source/upstream/voice-glow/src/look.ts",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/libraries-dev/source/upstream/voice-glow/src/pixel.ts",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/libraries-dev/source/upstream/voice-glow/src/presets.ts",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/libraries-dev/source/upstream/voice-glow/src/styles.ts",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/libraries-dev/source/upstream/voice-glow/src/types.ts",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/libraries-dev/source/upstream/voice-glow/src/useMicrophone.ts",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/libraries-dev/source/upstream/voice-glow/src/voiceDriver.ts",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/libraries-dev/source/upstream/voice-ring/src/VoiceOrb.tsx",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/libraries-dev/source/upstream/voice-ring/src/VoiceRing.tsx",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/libraries-dev/source/upstream/voice-ring/src/audio.ts",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/libraries-dev/source/upstream/voice-ring/src/emotion.ts",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/libraries-dev/source/upstream/voice-ring/src/engine/aura.ts",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/libraries-dev/source/upstream/voice-ring/src/engine/auraMono.ts",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/libraries-dev/source/upstream/voice-ring/src/engine/bend.ts",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/libraries-dev/source/upstream/voice-ring/src/engine/colors.ts",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/libraries-dev/source/upstream/voice-ring/src/engine/core.ts",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/libraries-dev/source/upstream/voice-ring/src/engine/index.ts",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/libraries-dev/source/upstream/voice-ring/src/engine/lean.ts",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/libraries-dev/source/upstream/voice-ring/src/engine/light.ts",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/libraries-dev/source/upstream/voice-ring/src/engine/orbit.ts",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/libraries-dev/source/upstream/voice-ring/src/engine/paint.ts",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/libraries-dev/source/upstream/voice-ring/src/engine/pixel.ts",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/libraries-dev/source/upstream/voice-ring/src/engine/refract.ts",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/libraries-dev/source/upstream/voice-ring/src/engine/registry.ts",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/libraries-dev/source/upstream/voice-ring/src/engine/sash.ts",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/libraries-dev/source/upstream/voice-ring/src/engine/signal.ts",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/libraries-dev/source/upstream/voice-ring/src/engine/swell.ts",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/libraries-dev/source/upstream/voice-ring/src/engine/tube.ts",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/libraries-dev/source/upstream/voice-ring/src/engine/types.ts",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/libraries-dev/source/upstream/voice-ring/src/index.ts",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/libraries-dev/source/upstream/voice-ring/src/presets.ts",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/libraries-dev/source/upstream/voice-ring/src/theme.ts",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/libraries-dev/source/upstream/voice-ring/src/types.ts",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/libraries-dev/source/upstream/voice-ring/src/useMicrophone.ts",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/libraries-dev/source/upstream/voice-ring/src/voice.ts",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/libraries-dev/vendor/libraries-dev@9194b0e/preview.js",
+      "role": "vendor"
+    },
+    {
+      "path": "docs/materials/libraries-dev.md",
+      "role": "context"
+    },
+    {
+      "path": "entries/materials/libraries-dev.json",
+      "role": "context"
+    },
+    {
+      "path": "previews/materials/libraries-dev.png",
+      "role": "preview"
+    },
+    {
+      "path": "site/runtime/demo-scrollbars.css",
+      "role": "source"
+    },
+    {
+      "path": "site/runtime/embed-demo.js",
+      "role": "source"
+    }
+  ],
+  "sourceFiles": [
+    "demos/materials/libraries-dev/index.html",
+    "demos/materials/libraries-dev/source/preview/main.tsx",
+    "demos/materials/libraries-dev/source/preview/beam.tsx",
+    "demos/materials/libraries-dev/source/upstream/border-beam/src/BorderBeam.tsx",
+    "demos/materials/libraries-dev/source/preview/orbs.tsx",
+    "demos/materials/libraries-dev/source/upstream/thinking-orbs/src/ThinkingOrb.tsx",
+    "demos/materials/libraries-dev/source/preview/gooey.tsx",
+    "demos/materials/libraries-dev/source/upstream/liquid-gooey/src/Gooey.tsx",
+    "demos/materials/libraries-dev/source/preview/voice.tsx",
+    "demos/materials/libraries-dev/source/upstream/voice-glow/src/VoiceBeam.tsx",
+    "demos/materials/libraries-dev/source/preview/voice-ring.tsx",
+    "demos/materials/libraries-dev/source/upstream/voice-ring/src/VoiceRing.tsx",
+    "demos/materials/libraries-dev/source/preview/distortion-waves.tsx",
+    "demos/materials/libraries-dev/source/upstream/distortion-waves/src/DistortionWave.tsx",
+    "demos/materials/libraries-dev/source/preview/avatars.tsx",
+    "demos/materials/libraries-dev/source/upstream/bot-avatars/src/BotAvatar.tsx",
+    "demos/materials/libraries-dev/source/preview/metal.tsx",
+    "demos/materials/libraries-dev/source/upstream/metal-fx/src/MetalFx.tsx",
+    "demos/materials/libraries-dev/source/preview/image.tsx",
+    "demos/materials/libraries-dev/source/upstream/img-fx/src/ImageGeneration.tsx",
+    "demos/materials/libraries-dev/source/preview/examples/gooey-demos.tsx",
+    "demos/materials/libraries-dev/source/preview/examples/wave-components.tsx",
+    "demos/materials/libraries-dev/demo/playground.css",
+    "demos/materials/libraries-dev/demo/examples.css",
+    "demos/materials/libraries-dev/demo/demo.css",
+    "demos/materials/libraries-dev/source/build.mjs",
+    "demos/materials/libraries-dev/source/package.json"
+  ]
+}
