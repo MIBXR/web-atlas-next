@@ -1,3 +1,6 @@
+import { useAtlas } from "@/ui/context";
+import { bestField, entryHref, entryIndex, matches, terms } from "@/core/search";
+import { HighlightText, Snippet, documentHref, useDocumentHits } from "@/ui/search-results";
 import { LinkButton } from "@/ui/LinkButton";
 import { useEffect, useRef, useState } from 'react';
 import { SearchField } from '@/registry/components/search-field/search-field';
@@ -7,8 +10,8 @@ import { ButtonGroup } from '@/registry/components/button-group/button-group';
 import { useCopyFeedback } from '@/lib/use-copy-feedback';
 import { Dialog, DialogContent } from '@/registry/components/dialog/dialog';
 import { CodeBlock } from '@/registry/components/code-block/code-block';
-import { agentEntryText, cliExample, findWorkflowEntries, materialExample, skillExample, workflowVersion, type WorkflowCatalog } from '@/core/workflow';
-import { href, useRoute } from '@/core/router';
+import { agentEntryText, cliExample, materialExample, skillExample, workflowVersion, type WorkflowCatalog } from '@/core/workflow';
+import { href, navigate, useRoute, withParams } from '@/core/router';
 import { openText } from '@/core/open-text';
 import { CodeLine, Prose, Section } from '@/ui/blocks';
 import { Check, CircleAlert, Copy } from 'lucide-react';
@@ -18,11 +21,27 @@ import './workflow.css';
 export function WorkflowPage() {
   const route=useRoute(), selected=route.params.get('case');
   const [state,setState]=useState<{catalog: WorkflowCatalog} | {error: string} | null>(null);
-  const [query,setQuery]=useState(''), [fallback,setFallback]=useState<string>();
+  const { data } = useAtlas();
+  const [fallback,setFallback]=useState<string>();
+  const query = route.params.get("q") ?? (data.cases.some(e => e.id === selected) ? selected! : "");
+  const words = terms(query);
+  const { hits, loading } = useDocumentHits(query, !!words.length);
+  const research = new Map(hits.map(hit => [hit.doc.path, hit]));
+  const setQuery = (q: string) => navigate(withParams(route, { q, case: null }), { replace: true });
   const { state: copyState, activeKey, copy } = useCopyFeedback();
   const code=useRef<HTMLDivElement>(null);
   const catalog=state && 'catalog' in state?state.catalog:null;
-  const entries=catalog?findWorkflowEntries(catalog,query):[];
+  const cases = new Map(data.cases.map(e => [e.id, e]));
+  const entries = catalog?.entries.flatMap(entry => {
+    const e = cases.get(entry.id);
+    if (!e) return [];
+    if (matches(e, words)) {
+      const field = bestField(entryIndex(e).fields, words);
+      return [{ entry, field, url: entryHref("cases", e, query, field) }];
+    }
+    const hit = e.$.research && research.get(e.$.research);
+    return hit ? [{ entry, field: hit.field, url: documentHref(hit.doc, hit.field, query) }] : [];
+  }) ?? [];
   useEffect(() => {
     let live=true;
     fetch('agent/catalog.json').then(response => { if(!response.ok)throw new Error('HTTP '+response.status); return response.json() as Promise<WorkflowCatalog>; })
@@ -30,7 +49,6 @@ export function WorkflowPage() {
       .catch(error => { if(live)setState({error:`索引加载失败：${error.message}。请刷新重试，或从 GitHub 仓库读取。`}); });
     return () => { live=false; };
   },[]);
-  useEffect(() => { if(catalog?.entries.some(entry => entry.id===selected))setQuery(selected!); },[catalog,selected]);
   return <div className="page wf-page">
     <header className="page-head"><div><h1>Agent 工作流</h1><p className="muted">检索完整案例或独立设计巧思，取得 Prompt、研究、复现边界和源码。</p>
       {catalog && <p className="muted small wf-stats">{catalog.entryCount} 个案例 · {catalog.patterns?.patternCount ?? 0} 条设计巧思{workflowVersion(catalog) && ` · ${workflowVersion(catalog)}`}</p>}
@@ -51,13 +69,17 @@ export function WorkflowPage() {
         <div className="search-wrap"><SearchField id="agent-query" label="搜索 Agent 案例" placeholder="试试 Linear、网格、产品、手绘…" value={query} onValueChange={setQuery} /></div>
         {!state && <Skeleton lines={5} label="正在读取案例索引…" />}
         {state && 'error' in state && <EmptyState title={state.error} description="" />}
-        {catalog && <><p className="muted small" id="agent-status" role="status">{entries.length} / {catalog.entryCount} 个案例 · 关键词筛选</p>
-          <div className="card-list wf-results">{entries.map(entry => {
+        {catalog && <><p className="muted small" id="agent-status" role="status">{entries.length} / {catalog.entryCount} 个案例{loading ? " · 正在检索研究文档…" : ""}</p>
+          <div className="card-list wf-results">{entries.map(({ entry, field, url }) => {
             const text=agentEntryText(catalog,entry,location.href);
             return <article className="card card-list" key={entry.id} data-case={entry.id}>
-              <div className="card-body"><p className="card-sub">{entry.category} · {entry.country || '未确认'}</p><h3>{entry.title}</h3><p className="card-summary">{entry.summary}</p><code>{entry.id}</code></div>
+              <div className="card-body"><p className="card-sub"><HighlightText text={entry.category} words={words} /> · <HighlightText text={entry.country || "未确认"} words={words} /></p>
+                <h3><a href={url}><HighlightText text={entry.title} words={words} /></a></h3>
+                {field && field.text !== entry.title ? <a href={url}><Snippet field={field} words={words} /></a> :
+                  <p className="card-summary"><HighlightText text={entry.summary} words={words} /></p>}
+                <code><HighlightText text={entry.id} words={words} /></code></div>
               <div className="card-actions"><ButtonGroup label="案例操作" size="sm" items={[
-                { id: "preview", label: "预览案例", href: href(`/cases/${entry.id}`) },
+                { id: "preview", label: "预览案例", href: url.startsWith("#/docs") ? href(`/cases/${entry.id}`) : url },
                 { id: "download", label: "下载案例包 JSON", onSelect: () => { const a = document.createElement("a"); a.href = entry.paths.bundle; a.download = `${entry.id}-context.json`; a.click(); } },
                 { id: "copy", label: activeKey === entry.id && copyState === "copied" ? "已复制" : activeKey === entry.id && copyState === "error" ? "复制失败" : "复制 Agent 入口", reserve: ["复制 Agent 入口", "已复制", "复制失败"], icon: activeKey === entry.id && copyState === "copied" ? <Check aria-hidden="true" /> : activeKey === entry.id && copyState === "error" ? <CircleAlert aria-hidden="true" /> : <Copy aria-hidden="true" />, onSelect: async () => { if (!await copy(text, entry.id)) setFallback(text); } },
               ]} /></div>
