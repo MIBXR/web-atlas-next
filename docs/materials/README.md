@@ -32,3 +32,4 @@
 | See-through + rig-c · 单图二次元拆层、2D 骨骼绑定与纯前端播放工作流 | Agent Skill | [单图二次元拆层、2D 骨骼绑定与纯前端播放工作流](rig-c-skill.md) |
 | Dots Engine · React 点阵加载器与动效引擎 | 组件库 | [React 点阵加载器与动效引擎](dots-engine.md) |
 | Liquid Glass UI · 社区开源弹簧玻璃 React 控件库 | 组件库 | [社区开源弹簧玻璃 React 控件库](liquid-glass.md) |
+| Libraries.dev · React 界面特效与状态反馈 | 组件库 | [Libraries.dev 界面特效取用指南](libraries-dev.md) |
