@@ -1,3 +1,4 @@
+import { caseOption } from "@/ui/search-results";
 import { Fragment } from "react";
 import { Select } from "@/registry/components/select/select";
 import { Combobox } from "@/registry/components/combobox/combobox";
@@ -36,7 +37,7 @@ export function ElementControls({ model, systemDark, embed, onChange, onReferenc
       {!embed && <div className="lab-control-group lab-reference-control">
         <Combobox id="reference-style" label="从案例库带入风格" options={[
           {value:'',label:'先体验三套基础方案'},
-          ...data.cases.map(entry => ({value:entry.id,label:String(entry.order).padStart(2,'0')+' / '+entry.title})),
+          ...data.cases.map(entry => caseOption(entry, String(entry.order).padStart(2, "0") + " / " + entry.title, true)),
         ]} value={referenceEntry?.id ?? ''} onValueChange={onReference} placeholder="先体验三套基础方案" />
         <p className="muted small" id="style-context">{model.context}</p>
         <SourceList items={(referenceEntry?.sources.slice(0,2) ?? []).map((s: {title: string; url: string}) => ({title:s.title,url:s.url}))} />

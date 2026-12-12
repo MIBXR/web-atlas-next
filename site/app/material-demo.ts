@@ -242,7 +242,7 @@ export function useMaterialDemoController(e: Entry): MaterialDemoController {
     const currentRoute = routeRef.current;
     expectedRouteDemoRef.current = nextDemoId;
     if (currentRoute.params.get("demo") === nextDemoId) return;
-    navigate(withParams(currentRoute, { demo: nextDemoId }), { replace: true });
+    navigate(withParams(currentRoute, { demo: nextDemoId, find: null }), { replace: true });
   }, []);
 
   const coldLoad = useCallback((targetDemo: MaterialDemoEntry | null, src: string, unregistered: UnregisteredDemoView | null = null) => {

@@ -1,3 +1,4 @@
+import { sampleOption } from "@/ui/search-results";
 import { Button } from "@/registry/components/button/button";
 import { LinkButton } from "@/ui/LinkButton";
 import { useEffect, useEffectEvent, useMemo, useRef, useState } from "react";
@@ -346,7 +347,7 @@ function MaterialStage({ e, ctrl }: { e: Entry; ctrl: MaterialDemoController }) 
                 clearable={false}
                 value={cur?.id ?? ""}
                 onValueChange={v => ctrl.selectDemo(demos.find(d => d.id === v))}
-                options={demos.map(d => ({ value: d.id, label: d.group ? `${d.group} · ${d.title}` : d.title, keywords: [d.component ?? "", d.id] }))}
+                options={demos.map(d => sampleOption(d, d.group ? `${d.group} · ${d.title}` : d.title))}
               />
             </div>
             <span className="picker-count muted">{countText}</span>

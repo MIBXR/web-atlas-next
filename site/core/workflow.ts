@@ -14,11 +14,6 @@ export interface WorkflowCatalog {
   source?: {baseUrl: string; commit: string};
 }
 
-export function findWorkflowEntries(catalog: WorkflowCatalog, query: string) {
-  const terms=query.trim().toLowerCase().split(/\s+/).filter(Boolean);
-  return catalog.entries.filter(entry => terms.every(term => JSON.stringify(entry).toLowerCase().includes(term)));
-}
-
 export function agentEntryText(catalog: WorkflowCatalog, entry: WorkflowEntry, currentUrl: string) {
   const source=catalog.source;
   const bundleURL=source?new URL(entry.paths.bundle,source.baseUrl).href:new URL(entry.paths.bundle,currentUrl).href;
