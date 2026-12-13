@@ -185,6 +185,7 @@ export function CaseDetail({ e }: { e: Entry }) {
         <Bullets title="约束" items={e.constraints} />
       </Section>
       <Section id="patterns" title={`关联巧思（${patterns.length}）`}>{patterns.length ? <EntryLinks kind="patterns" ids={patterns} /> : null}</Section>
+      <Section id="related" title="关联素材与条目"><RelatedEntries items={e.relatedEntries} forEntry={{ kind: "cases", id: e.id }} /></Section>
       <Section id="migration" title="迁移指南"><Migration m={e.migration} /></Section>
       <Section id="exercise" title="改造练习"><Prose text={e.exercise} /></Section>
       <Section id="prompt" title="Prompt">
@@ -679,7 +680,7 @@ export function MaterialDetail({ e }: { e: Entry }) {
         <KV data={e.license} labels={{ name: "许可", scope: "范围", url: "许可原文", notes: "说明" }} />
       </Section>
       <Section id="sources" title="来源"><Sources items={e.sources} /></Section>
-      <Section id="related" title="关联条目"><RelatedEntries items={e.relatedEntries} /></Section>
+      <Section id="related" title="关联条目"><RelatedEntries items={e.relatedEntries} forEntry={{ kind: "materials", id: e.id }} /></Section>
       <Section id="prompt" title="Prompt"><PromptBlock title="实现 Prompt" text={e.prompt} /></Section>
       <Section id="docs" title="文档与原文">
         <DocLinks docs={[{ label: "使用说明", path: e.$.research }, { label: "原文主文档", path: e.$.snapshot }, { label: "复刻对照", path: e.$.fidelity }, { label: "许可说明", path: e.$.licenses }, { label: "Prompt 原文", path: e.$.prompt }]} />
