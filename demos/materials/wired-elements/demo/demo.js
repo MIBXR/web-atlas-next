@@ -94,10 +94,13 @@ async function start() {
       updateTasks();
     });
 
+    for (const control of [$('focus-toggle'), $('digest-check')]) {
+      control.addEventListener('change', () => { $('preference-status').textContent = ''; });
+    }
     $('save-preferences').addEventListener('click', () => {
       $('mode-name').textContent = $('focus-toggle').checked ? '专注视图' : '完整视图';
       $('digest-preview').hidden = !$('digest-check').checked;
-      $('preference-status').textContent = '已应用到当前示例；刷新后恢复默认。';
+      $('preference-status').textContent = '已应用';
       document.querySelector('#preferences .stage-card')?.requestUpdate?.();
     });
 

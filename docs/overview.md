@@ -120,7 +120,7 @@
 </tr>
 </table>
 
-### 示范作品 · 3
+### 示范作品 · 2
 
 公开技能仓库中的完整示范页保留原文与设计，只将外链资源本地化；研究页面机制，有明确基线时进行比较，页面设定作为示范内容。
 
@@ -128,7 +128,7 @@
 <tr>
 <td width="33%" valign="top"><a href="https://web-atlas-library.mibxranime.chatgpt.site/#/cases/stellar-museum"><img src="../previews/cases/stellar-museum.jpg" alt="星槎 STELLAR · 太空探索博物馆 实际代码预览" width="100%"></a><br><strong>星槎 STELLAR · 太空探索博物馆</strong><br><sub>garden-skills 的太空博物馆示范页与无 skill 基线</sub><br><br><a href="../prompts/cases/stellar-museum.md">Prompt</a> · <a href="cases/stellar-museum.md">研究</a> · <a href="../demos/cases/stellar-museum/index.html">代码</a> · <a href="../previews/cases/stellar-museum-mobile.jpg">手机预览</a></td>
 <td width="33%" valign="top"><a href="https://web-atlas-library.mibxranime.chatgpt.site/#/cases/mira-host-photography"><img src="../previews/cases/mira-host-photography.jpg" alt="Mira Høst · 北欧摄影作品集 实际代码预览" width="100%"></a><br><strong>Mira Høst · 北欧摄影作品集</strong><br><sub>公开技能仓库中的虚构摄影师示范页</sub><br><br><a href="../prompts/cases/mira-host-photography.md">Prompt</a> · <a href="cases/mira-host-photography.md">研究</a> · <a href="../demos/cases/mira-host-photography/index.html">代码</a> · <a href="../previews/cases/mira-host-photography-mobile.jpg">手机预览</a></td>
-<td width="33%" valign="top"><a href="https://web-atlas-library.mibxranime.chatgpt.site/#/cases/atlas-sister-sites"><img src="../previews/cases/atlas-sister-sites.jpg" alt="Atlas 姊妹站 · 参考库界面骨架 实际代码预览" width="100%"></a><br><strong>Atlas 姊妹站 · 参考库界面骨架</strong><br><sub>一套骨架，两种品牌：Web Atlas 与 Motion Atlas 的界面决策</sub><br><br><a href="../prompts/cases/atlas-sister-sites.md">Prompt</a> · <a href="cases/atlas-sister-sites.md">研究</a> · <a href="../demos/cases/atlas-sister-sites/index.html">代码</a> · <a href="../previews/cases/atlas-sister-sites-mobile.jpg">手机预览</a></td>
+<td></td>
 </tr>
 </table>
 

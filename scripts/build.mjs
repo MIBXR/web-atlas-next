@@ -24,6 +24,13 @@ export function computeStaticBuildOutputs(root = defaultRoot) {
       .map(name => JSON.parse(fs.readFileSync(path.join(directory, name), 'utf8'))).sort((a, b) => a.order - b.order);
   };
   const entries = {cases: loadEntries('cases'), patterns: loadEntries('patterns'), materials: loadEntries('materials')};
+  const anime = entries.materials.find(entry => entry.id === 'animejs');
+  if (anime) {
+    const {url, commit} = anime.upstream;
+    const demos = anime.demos.map(({id, title, group, entrypoint}) => ({id, title, group, entrypoint}));
+    const directory = {upstream: {url, commit}, demos};
+    outputs.set('demos/materials/animejs/demo/directory.js', `export default ${JSON.stringify(directory, null, 2)};\n`);
+  }
   const labelsRaw = fs.readFileSync(path.join(root, 'entries/labels.json'), 'utf8');
   const labels = JSON.parse(labelsRaw);
   function replaceBlock(file, start, end, content) {
@@ -62,12 +69,17 @@ export function computeStaticBuildOutputs(root = defaultRoot) {
   outputs.set('docs/cases/README.md', `# 案例索引\n\n由 entries/cases/ 自动生成，共 ${entries.cases.length} 项。真实网站案例按原始网址与采集日期固定归档。国家/地区按具体机构与创作来源收录。详细比较见 [国别案例比较](../country-comparison.md)。\n\n| 顺序 | 案例 | 分类 | 国家/地区 | 类型 | 采集日期 | 可查询资料 |\n| --- | --- | --- | --- | --- | --- | --- |\n${rows.join('\n')}\n`);
 
   for (const [kind, kindEntries] of Object.entries(entries)) {
+    const covers = fs.readdirSync(path.join(root, 'previews', kind));
     for (const entry of kindEntries) {
+      const cover = theme => covers.find(name => name.startsWith(`${entry.id}-${theme}.`) && /\.(?:png|jpe?g|webp|avif)$/i.test(name));
+      const light = cover('light');
+      const dark = cover('dark');
       const demo = `demos/${kind}/${entry.id}/`;
       const research = `docs/${kind}/${entry.id}.md`;
       const prompt = `prompts/${kind}/${entry.id}.md`;
       entry.$ = {
-        preview: entry.preview,
+        preview: light ? `previews/${kind}/${light}` : entry.preview,
+        previewDark: dark && `previews/${kind}/${dark}`,
         research: entry.research || (kind !== 'cases' && fs.existsSync(path.join(root, research)) ? research : undefined),
         fidelity: entry.fidelity,
         licenses: fs.existsSync(path.join(root, demo, 'LICENSES.md')) ? demo + 'LICENSES.md' : undefined,

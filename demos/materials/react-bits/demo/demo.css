@@ -1,130 +1,42 @@
-/* React Bits 专属样式；主题与壳体基座由 site/runtime/material-shell.css 提供 */
-:root {
-  --archive-ink: #18181b;
-  --archive-background: #eceee8;
+:root { --archive-ink: #fff; --archive-background: #242428; }
+:root[data-theme="dark"] { --archive-ink: #1d1e1d; --archive-background: #f3f4f0; }
+.material-layout { min-height: 100svh; }
+#scene:not([hidden]) {
+  flex: 1; display: grid; place-items: center; min-height: 280px; position: relative;
+  overflow: hidden; border-radius: var(--radius-control); background: var(--surface-muted);
 }
-
-:root[data-theme="dark"],
-:root.dark {
-  --archive-ink: #f5f5f5;
-  --archive-background: #27272a;
+#scene > * { min-width: 0; }
+.official { display: inline-flex; align-items: center; text-decoration: none; padding: var(--space-2); }
+.ticket {
+  display: grid; align-content: space-between; gap: clamp(32px, 7vw, 72px);
+  width: min(86%, 540px); padding: clamp(16px, 4vw, 40px);
+  border: 1px solid var(--border); color: var(--foreground);
 }
-
-.rb-shell {
-  max-width: 980px;
+.ticket h1, .lineup, .headliner {
+  font: 750 clamp(32px, 9vw, 80px)/1 var(--font-body); letter-spacing: -.065em;
 }
-
-.rb-example {
-  max-width: 720px;
+.ticket-row { display: flex; justify-content: space-between; font: 12px/1.4 var(--font-mono); letter-spacing: .06em; }
+.lineup { position: absolute; pointer-events: none; }
+.record {
+  width: clamp(145px, 42vw, 270px); aspect-ratio: 1; border: none; border-radius: 50%; cursor: pointer;
+  background: radial-gradient(circle, #faf9f4 0 2%, #e5fc79 2.3% 31%, transparent 31.3%),
+    conic-gradient(#0000, #fff3, #0000 27% 51%, #fff3, #0000 78%),
+    repeating-radial-gradient(#171719, #29292c 1px, #111 2px);
+  box-shadow: 0 14px 36px rgb(0 0 0 / 18%);
+  animation: spin 4s linear infinite paused;
 }
-
-.rb-stage {
-  padding: 16px;
-  background: var(--ms-surface-muted);
-}
-
-.task {
-  border: 1px solid var(--ms-border);
-  border-radius: var(--ms-radius-md);
-  background: var(--ms-surface);
-  box-shadow: var(--ms-shadow-resting);
-}
-
-.task .fuse-button {
-  box-shadow: inset 0 0 0 1px var(--ms-border);
-}
-
-.task-row {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 14px;
-  min-height: 92px;
-  padding: 18px 20px;
-}
-
-.task h2 {
-  font-size: 16px;
-  font-weight: 600;
-}
-
-.task p {
-  margin-top: 4px;
-  color: var(--ms-text-secondary);
-  font-size: 13px;
-}
-
-.restart {
-  margin: 0 20px 16px;
-  min-height: 34px;
-  padding: 0 14px;
-  border: 1px solid var(--ms-border);
-  border-radius: var(--ms-radius-pill);
-  background: var(--ms-surface);
-  color: var(--ms-fg);
-  cursor: pointer;
-  font: inherit;
-  font-size: 13px;
-  font-weight: 500;
-  transition: background var(--ms-duration) var(--ms-ease), border-color var(--ms-duration) var(--ms-ease);
-}
-
-.restart:hover {
-  border-color: var(--ms-border-strong);
-  background: var(--ms-surface-raised);
-}
-
-.rb-anchors {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-}
-
-.rb-anchors a:hover {
-  border-color: var(--ms-border-strong);
-  color: var(--ms-accent);
-  text-decoration: none;
-}
-
-.catalog section {
-  border: 1px solid var(--ms-border);
-  border-radius: var(--ms-radius-lg);
-  padding: 18px 20px;
-  background: var(--ms-surface);
-  box-shadow: var(--ms-shadow-resting);
-  scroll-margin-top: 16px;
-}
-
-.catalog h2 {
-  font-size: 16px;
-  font-weight: 600;
-}
-
-.catalog h2 span {
-  color: var(--ms-text-muted);
-  font-weight: 500;
-  font-size: 13px;
-}
-
-.catalog ul {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 10.5rem), 1fr));
-  gap: 6px 14px;
-  margin: 12px 0 0;
-  padding: 0;
-  list-style: none;
-}
-
-.catalog li {
-  min-width: 0;
-  font-size: 13.5px;
-}
-
-.catalog li a {
-  color: var(--ms-text-secondary);
-}
-
-.catalog li a:hover {
-  color: var(--ms-accent);
-}
+.record span { display: block; transform: translateY(-120%); font: 700 12px/1 var(--font-body); color: #191919; }
+.record[aria-pressed="true"] { animation-play-state: running; }
+@keyframes spin { to { transform: rotate(1turn); } }
+@media (prefers-reduced-motion: reduce) { .record { animation: none; } }
+.task { padding: var(--space-5); }
+.task-row { display: flex; align-items: center; gap: var(--space-5); flex-wrap: wrap; }
+.task h2 { font-size: 18px; }
+.task p { color: var(--text-secondary); }
+#controls:empty { display: none; }
+#controls:not(:has(.catalog)) { width: min(100%, 460px); margin-inline: auto; }
+.catalog { display: grid; gap: var(--space-5); }
+.catalog h2 { font-size: 16px; }
+.catalog ul { list-style: none; padding: 0; margin: var(--space-2) 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(145px, 1fr)); gap: var(--space-2); }
+.catalog a { display: block; color: var(--text-secondary); text-decoration: none; padding-block: var(--space-1); }
+.catalog a:hover { color: var(--accent-strong); text-decoration: underline; }

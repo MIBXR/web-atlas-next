@@ -14,20 +14,13 @@
 <body>
   <main class="sketchbook">
     <header class="sketch-header">
-      <div class="sketch-title-wrap">
-        <p class="eyebrow">WIRED ELEMENTS / ROUGH.JS SKETCHBOOK</p>
-        <h1>让草稿保持可操作</h1>
+      <h1>Wired Elements</h1>
+      <div class="sketch-tabs" role="tablist" aria-label="代表用法">
+        <wired-button id="tab-checklist" class="sketch-tab" role="tab" aria-controls="checklist" aria-selected="true" elevation="3" data-demo="checklist">任务清单</wired-button>
+        <wired-button id="tab-preferences" class="sketch-tab" role="tab" aria-controls="preferences" aria-selected="false" tabindex="-1" elevation="1" data-demo="preferences">偏好面板</wired-button>
+        <wired-button id="tab-card" class="sketch-tab" role="tab" aria-controls="card" aria-selected="false" tabindex="-1" elevation="1" data-demo="card">概念卡片</wired-button>
       </div>
-      <span class="version-stamp">2.1.2 · MIT</span>
     </header>
-
-    <wired-divider class="sketch-rule"></wired-divider>
-
-    <div class="sketch-tabs" role="tablist" aria-label="代表用法">
-      <wired-button id="tab-checklist" class="sketch-tab" role="tab" aria-controls="checklist" aria-selected="true" elevation="3" data-demo="checklist">01 · 任务清单</wired-button>
-      <wired-button id="tab-preferences" class="sketch-tab" role="tab" aria-controls="preferences" aria-selected="false" tabindex="-1" elevation="1" data-demo="preferences">02 · 偏好面板</wired-button>
-      <wired-button id="tab-card" class="sketch-tab" role="tab" aria-controls="card" aria-selected="false" tabindex="-1" elevation="1" data-demo="card">03 · 概念卡片</wired-button>
-    </div>
 
     <p id="runtime-status" class="status" role="status">正在载入 Wired Elements 手绘组件。</p>
 
@@ -38,11 +31,9 @@
     </div>
 
     <div id="examples" hidden>
-      <!-- 场景 1：任务清单 -->
       <section id="checklist" class="spread" role="tabpanel" aria-labelledby="tab-checklist">
         <wired-card class="stage-card" elevation="3">
-          <p class="label">WORKSHOP / 01</p>
-          <h2>今天先完成这三件事</h2>
+          <h2>今日清单</h2>
           <div class="checklist">
             <wired-checkbox checked data-task>写清页面的主要任务</wired-checkbox>
             <wired-checkbox data-task>验证手机上的关键操作</wired-checkbox>
@@ -57,27 +48,11 @@
             <wired-button id="reset-tasks" elevation="2">重置清单</wired-button>
           </div>
         </wired-card>
-
-        <wired-card class="notes-card" elevation="2">
-          <p class="label">CHECKBOX + PROGRESS + BUTTON</p>
-          <h3>把讨论变成可勾选的下一步</h3>
-          <p>勾选任务，观察手绘斜线进度条随已完成数量实时重绘。</p>
-          <p>适合工作坊、引导步骤与轻量原型；不用于需要复杂校验的正式表单。</p>
-          <wired-divider class="note-rule"></wired-divider>
-          <dl>
-            <dt>可调属性</dt>
-            <dd><code>checked</code>；<code>value / max</code></dd>
-            <dt>键盘操作</dt>
-            <dd>Tab 聚焦，空格勾选，回车触发重置按钮。</dd>
-          </dl>
-        </wired-card>
       </section>
 
-      <!-- 场景 2：偏好面板 -->
       <section id="preferences" class="spread" role="tabpanel" aria-labelledby="tab-preferences" hidden>
         <wired-card class="stage-card" elevation="3">
-          <p class="label">PREFERENCES / 02</p>
-          <h2>把一天留给专注</h2>
+          <h2>工作区偏好</h2>
           <div class="setting">
             <div>
               <strong>专注模式</strong>
@@ -91,49 +66,28 @@
             <p id="digest-preview">今日摘要：3 项待办，先完成最重要的一项。</p>
           </div>
           <div class="card-actions">
-            <wired-button id="save-preferences" elevation="2">应用到此示例</wired-button>
+            <wired-button id="save-preferences" elevation="2">应用偏好</wired-button>
           </div>
-          <p id="preference-status" class="feedback" aria-live="polite">调整后点击按钮应用到预览。</p>
-        </wired-card>
-
-        <wired-card class="notes-card" elevation="2">
-          <p class="label">TOGGLE + CHECKBOX + FEEDBACK</p>
-          <h3>用草图语言讨论状态</h3>
-          <p>切换专注模式和每日摘要，再应用到下方手绘便签预览。</p>
-          <p>适合用户访谈、设置流程验证与低保真教学演示。</p>
-          <wired-divider class="note-rule"></wired-divider>
-          <dl>
-            <dt>可调属性</dt>
-            <dd><code>checked</code> 布尔状态</dd>
-            <dt>键盘操作</dt>
-            <dd>Tab 与空格操作开关，按钮提供清晰状态反馈。</dd>
-          </dl>
+          <p id="preference-status" class="feedback" aria-live="polite"></p>
         </wired-card>
       </section>
 
-      <!-- 场景 3：概念卡片 -->
       <section id="card" class="spread" role="tabpanel" aria-labelledby="tab-card" hidden>
         <wired-card id="concept-card" class="stage-card concept-card" elevation="3" fill="#f8e9a1">
-          <p class="label">IDEA / 03</p>
-          <h2>留一块地方给新想法</h2>
-          <p>用粗略的手绘边缘表达“仍在讨论、随时可改”，同时保持内容层级与操作清楚。</p>
-          <span class="stamp">可编辑的概念稿</span>
+          <h2 contenteditable="plaintext-only" role="textbox" aria-label="便签标题">周五的工作坊</h2>
+          <p contenteditable="plaintext-only" role="textbox" aria-label="便签内容">带上速写本和两支铅笔。<br>14:00 · 楼下咖啡馆</p>
         </wired-card>
 
         <wired-card class="notes-card" elevation="2">
-          <p class="label">CARD + SLIDER + HACHURE FILL</p>
-          <h3>比较层级与斜线填色</h3>
-          <p>拖动 <code>wired-slider</code> 调节立体层级，或切换斜线填充色。</p>
-          <wired-divider class="note-rule"></wired-divider>
           <div class="control">
             <label id="elevation-label" for="elevation">
-              <span>卡片层级 (elevation)</span>
+              <span>层级</span>
               <output id="elevation-value">3</output>
             </label>
             <wired-slider id="elevation" min="1" max="5" value="3" aria-labelledby="elevation-label"></wired-slider>
           </div>
           <div class="control">
-            <label for="fill-color">斜线填充色 (fill)</label>
+            <label for="fill-color">填色</label>
             <div class="swatch-bar" role="group" aria-label="快捷配色">
               <button type="button" class="sketch-swatch" data-fill="#f8e9a1" style="background:#f8e9a1" aria-label="暖黄荧光"></button>
               <button type="button" class="sketch-swatch" data-fill="#d7ebd0" style="background:#d7ebd0" aria-label="嫩草绿"></button>
@@ -142,7 +96,6 @@
               <input id="fill-color" type="color" value="#f8e9a1" aria-label="自定义填充色">
             </div>
           </div>
-          <p class="small-note">层级范围 1–5；卡片在容器尺寸变化时会自动重新绘制 Rough.js 笔触。</p>
         </wired-card>
       </section>
     </div>
@@ -165,7 +118,7 @@ import 'wired-elements';
     </wired-card>
 
     <footer class="sketch-footer">
-      <span>Wired Elements 2.1.2 · MIT · 全页手绘组件构建</span>
+      <span>Wired Elements 2.1.2 · MIT</span>
       <div class="sketch-links">
         <wired-link href="https://wiredjs.com/showcase" target="_blank">作者完整组件</wired-link>
         <wired-link href="https://github.com/rough-stuff/wired-elements/tree/04756df72181e08b4255f8b6dfefea130398e24b" target="_blank">固定版本源码</wired-link>

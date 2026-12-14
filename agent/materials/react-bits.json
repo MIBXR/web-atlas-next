@@ -7,7 +7,7 @@
     "title": "React Bits",
     "type": "component-library",
     "category": "组件与效果",
-    "summary": "索引 216 个免费网页动效与交互组件，任务归档样例使用官方 Fuse Button 处理限时撤销。",
+    "summary": "在门票、标题、唱片、点阵和归档任务中体验五种交互，按名称或分类查找 216 个免费组件。",
     "tags": [
       "React",
       "文字动效",
@@ -19,7 +19,7 @@
     "demo": "demos/materials/react-bits/index.html",
     "preview": "previews/materials/react-bits.jpg",
     "research": "docs/materials/react-bits.md",
-    "demoNote": "点击归档后沿按钮轮廓倒计时，期间可点撤销或按 Escape。预览跟随 Web Atlas 的主题。",
+    "demoNote": "各样例使用官方 TypeScript + CSS 变体。通过下拉菜单切换场景，重播会恢复该场景的初始参数。",
     "install": "npx shadcn@4.23.0 add @react-bits/FuseButton-TS-CSS",
     "upstream": {
       "url": "https://reactbits.dev/",
@@ -31,11 +31,12 @@
       "name": "MIT + Commons Clause License Condition v1.0",
       "url": "https://github.com/DavidHDev/react-bits/blob/66fd12b4ada49cf1d523309aea6c965eb5123dfa/LICENSE.md",
       "scope": "React Bits 上游源码、工具与声音。组件本体的再分发受上游条款限制。",
-      "notes": "Fuse Button 用于任务归档场景，原许可随应用运行包提供。组件通过官方安装入口取得。"
+      "notes": "组件仅用于本站演示应用，保留上游署名与许可。组件通过官方安装入口取得。"
     },
     "useCases": [
-      "查找文字动效、交互组件、背景和微交互",
-      "参考任务归档后的限时撤销反馈"
+      "在真实场景中比较聚光、扫光、磁吸和点阵效果",
+      "查看限时撤销的交互反馈",
+      "按官方分类查找文字动效、动画、组件、微交互和背景"
     ],
     "avoid": [
       "把 React Bits 组件本体作为组件包或模板再分发"
@@ -82,19 +83,65 @@
         "evidence": "source"
       },
       {
-        "title": "官网分享图",
-        "url": "https://raw.githubusercontent.com/DavidHDev/react-bits/66fd12b4ada49cf1d523309aea6c965eb5123dfa/public/og.jpg",
-        "note": "封面使用 React Bits 官方品牌分享原图。",
+        "title": "Spotlight Card 官方源码",
+        "url": "https://github.com/DavidHDev/react-bits/tree/66fd12b4ada49cf1d523309aea6c965eb5123dfa/src/ts-default/Components/SpotlightCard",
+        "note": "聚光门票使用的组件。",
+        "evidence": "source"
+      },
+      {
+        "title": "Shiny Text 官方源码",
+        "url": "https://github.com/DavidHDev/react-bits/tree/66fd12b4ada49cf1d523309aea6c965eb5123dfa/src/ts-default/TextAnimations/ShinyText",
+        "note": "扫光标题使用的组件。",
+        "evidence": "source"
+      },
+      {
+        "title": "Magnet 官方源码",
+        "url": "https://github.com/DavidHDev/react-bits/tree/66fd12b4ada49cf1d523309aea6c965eb5123dfa/src/ts-default/Animations/Magnet",
+        "note": "磁吸唱片使用的组件。",
+        "evidence": "source"
+      },
+      {
+        "title": "Dot Grid 官方源码",
+        "url": "https://github.com/DavidHDev/react-bits/tree/66fd12b4ada49cf1d523309aea6c965eb5123dfa/src/ts-default/Backgrounds/DotGrid",
+        "note": "交互点阵使用的组件。",
         "evidence": "source"
       }
     ],
     "demos": [
       {
+        "id": "spotlight",
+        "title": "聚光门票",
+        "component": "Spotlight Card",
+        "summary": "移动指针，让票面高光跟随光标。调整光斑大小，比较局部反光和整面照亮的范围。",
+        "entrypoint": "demos/materials/react-bits/index.html?demo=spotlight"
+      },
+      {
+        "id": "shiny",
+        "title": "扫光标题",
+        "component": "Shiny Text",
+        "summary": "高光在标题笔画内往返扫过。调节单程时长，观察不同节奏下的文字可读性。",
+        "entrypoint": "demos/materials/react-bits/index.html?demo=shiny"
+      },
+      {
+        "id": "magnet",
+        "title": "磁吸唱片",
+        "component": "Magnet",
+        "summary": "指针靠近时唱片随之偏移，离开后弹回。调整阻力改变吸附距离，点击唱片可切换旋转。",
+        "entrypoint": "demos/materials/react-bits/index.html?demo=magnet"
+      },
+      {
+        "id": "dots",
+        "title": "交互点阵",
+        "component": "Dot Grid",
+        "summary": "移动指针或点击背景带动网点位移，调节影响半径，比较局部扰动与整片扩散。",
+        "entrypoint": "demos/materials/react-bits/index.html?demo=dots"
+      },
+      {
         "id": "undo",
         "title": "限时撤销",
         "component": "Fuse Button",
         "summary": "用官方 Fuse Button 归档任务，环形引线燃烧期间可撤销，到期后保留已归档状态。",
-        "entrypoint": "demos/materials/react-bits/index.html",
+        "entrypoint": "demos/materials/react-bits/index.html?demo=undo",
         "parameters": [
           {
             "name": "撤销窗口",
@@ -107,41 +154,42 @@
         "id": "official-index",
         "title": "官方样例索引",
         "summary": "216 个免费组件按五类分组，每项链接到官方演示。",
-        "entrypoint": "demos/materials/react-bits/demo/catalog.html"
+        "entrypoint": "demos/materials/react-bits/index.html?demo=official-index"
       }
     ],
     "sourceFiles": [
       "demos/materials/react-bits/index.html",
       "demos/materials/react-bits/demo/demo.css",
-      "demos/materials/react-bits/demo/theme.js",
+      "demos/materials/react-bits/demo/demo.js",
       "demos/materials/react-bits/demo/catalog.html",
       "demos/materials/react-bits/source/archive.tsx",
       "demos/materials/react-bits/source/build.mjs",
       "demos/materials/react-bits/source/package.json",
-      "demos/materials/react-bits/source/package-lock.json"
+      "demos/materials/react-bits/source/package-lock.json",
+      "demos/materials/react-bits/demo/catalog.js"
     ],
-    "prompt": "在 React 任务页使用官方 Fuse Button。用 onCommit、onUndo 和 onFuseEnd 连接归档、恢复和完成状态。采用 4 秒环形引线，到期保留已归档状态，并随页面主题更新按钮颜色。"
+    "prompt": "在演出门票上使用 Spotlight Card，以 Shiny Text 呈现标题，对唱片添加 Magnet 指针反馈，为演出背景接入 Dot Grid。用 Fuse Button 的 onCommit、onUndo 和 onFuseEnd 连接任务归档、恢复和完成状态。"
   },
   "documents": [
     {
       "path": "docs/materials/react-bits.md",
       "role": "research",
-      "content": "# React Bits · 网页动效与交互组件\n\n[运行样例](../../demos/materials/react-bits/index.html) · [素材条目](../../entries/materials/react-bits.json) · [对照结果](../../demos/materials/react-bits/fidelity.md)\n\n## 预览与操作\n\n用官方 Fuse Button 归档「校对活动页面」。按钮沿轮廓显示 4 秒引线，期间可以点击撤销或按 Escape。引线结束后保留已归档状态，点击「重试样例」可以再走一遍。样例和索引跟随 Web Atlas 的深浅色设置。\n\n切到「官方样例索引」可按文字动效、动画效果、交互组件、微交互和背景查找 216 个免费组件。官方 Demo 提供参数和安装变体。 [官方样例索引](../../demos/materials/react-bits/demo/catalog.html) · [安装说明](https://reactbits.dev/get-started/installation)\n\n## 源码与重建\n\n任务状态写在本体的 `source/archive.tsx`，由 Fuse Button 的提交、撤销和到期回调驱动。应用运行包包含官方组件和样式，组件取用通过官方 Registry。 [官方组件](https://reactbits.dev/micro/fuse-button) · [许可索引](../../demos/materials/react-bits/LICENSES.md)\n\n在本体的 `source/` 目录运行 `npm ci` 和 `npm run build`。构建用 curl 从固定提交获取 TypeScript + CSS 变体和许可原文，并输出任务归档应用的静态运行文件。\n"
+      "content": "# React Bits · 网页动效与交互组件\n\n[运行样例](../../demos/materials/react-bits/index.html) · [素材条目](../../entries/materials/react-bits.json) · [对照结果](../../demos/materials/react-bits/fidelity.md)\n\n## 预览与操作\n\n选择聚光门票、扫光标题、磁吸唱片或交互点阵，移动指针、点击或拖动参数滑块。点击重播可恢复当前场景。限时撤销使用 Fuse Button 归档「校对活动页面」。按钮沿轮廓显示 4 秒引线，期间可以点击撤销或按 Escape。引线结束后保留已归档状态。\n\n[官方样例索引](../../demos/materials/react-bits/index.html?demo=official-index) 可搜索五类 216 个免费组件，各项打开官方演示。页面跟随 Web Atlas 主题，样例选择在内外层双向同步。[安装说明](https://reactbits.dev/get-started/installation)\n\n## 源码与重建\n\n`demo/demo.js` 用 Arc UI 操作场景和索引，`source/archive.tsx` 把上游组件用于具体内容和操作。应用运行包包含官方组件和样式，组件取用通过官方 Registry。\n\n在 `demos/materials/react-bits/source` 执行 `npm ci` 和 `npm run build`，由 `build.mjs` 获取固定提交的组件并打包应用。共用控件使用站点的 `node scripts/build-material-shell.mjs` 构建。许可见[许可索引](../../demos/materials/react-bits/LICENSES.md)。\n"
     },
     {
       "path": "prompts/materials/react-bits.md",
       "role": "prompt",
-      "content": "# React Bits · 复用 Prompt\n\n[结构化条目](../../entries/materials/react-bits.json)\n\n在 React 任务页使用官方 Fuse Button。用 onCommit、onUndo 和 onFuseEnd 连接归档、恢复和完成状态。采用 4 秒环形引线，到期保留已归档状态，并随页面主题更新按钮颜色。\n\n## 制作约束\n\n- 从官方 Demo 选择安装变体并按许可使用。\n- 任务归档样例采用官方默认 4 秒撤销窗口。\n"
+      "content": "# React Bits · 复用 Prompt\n\n[结构化条目](../../entries/materials/react-bits.json)\n\n在演出门票上使用 Spotlight Card，以 Shiny Text 呈现标题，对唱片添加 Magnet 指针反馈，为演出背景接入 Dot Grid。用 Fuse Button 的 onCommit、onUndo 和 onFuseEnd 连接任务归档、恢复和完成状态。\n\n## 制作约束\n\n- 从官方 Demo 选择安装变体并按许可使用。\n- 任务归档样例采用官方默认 4 秒撤销窗口。\n"
     },
     {
       "path": "demos/materials/react-bits/LICENSES.md",
       "role": "license",
-      "content": "# 许可索引\n\n- Fuse Button 使用 React Bits 固定提交的 TypeScript + CSS 变体。组件用于任务归档应用，保留 David Haz 署名与上游条款。 [React Bits 许可原文](vendor/react-bits@66fd12b/ReactBits-LICENSE.txt)\n- React、React DOM 与 Scheduler 随应用运行包提供。 [React](vendor/react-bits@66fd12b/React-LICENSE.txt) · [React DOM](vendor/react-bits@66fd12b/ReactDOM-LICENSE.txt) · [Scheduler](vendor/react-bits@66fd12b/Scheduler-LICENSE.txt)\n- 归档、撤销与完成图标来自 Hugeicons 的免费包。 [Hugeicons React](vendor/react-bits@66fd12b/HugeiconsReact-LICENSE.txt) · [Hugeicons Core Free Icons](vendor/react-bits@66fd12b/HugeiconsCoreFreeIcons-LICENSE.txt)\n"
+      "content": "# 许可索引\n\n- Spotlight Card、Shiny Text、Magnet、Dot Grid 和 Fuse Button 使用 React Bits 固定提交的 TypeScript + CSS 变体。组件用于页面演示应用，保留 David Haz 署名与上游条款。 [React Bits 许可原文](vendor/react-bits@66fd12b/ReactBits-LICENSE.txt)\n- React、React DOM 与 Scheduler 随应用运行包提供。 [React](vendor/react-bits@66fd12b/React-LICENSE.txt) · [React DOM](vendor/react-bits@66fd12b/ReactDOM-LICENSE.txt) · [Scheduler](vendor/react-bits@66fd12b/Scheduler-LICENSE.txt)\n- 归档、撤销与完成图标来自 Hugeicons 的免费包。 [Hugeicons React](vendor/react-bits@66fd12b/HugeiconsReact-LICENSE.txt) · [Hugeicons Core Free Icons](vendor/react-bits@66fd12b/HugeiconsCoreFreeIcons-LICENSE.txt)\n- 站点操作区复用 [Arc UI 与运行依赖](../../../site/runtime/material-shell-LICENSE.txt)。\n"
     },
     {
       "path": "demos/materials/react-bits/fidelity.md",
       "role": "fidelity",
-      "content": "# 样例对照\n\n归档按钮使用 React Bits 固定提交的 TypeScript + CSS 变体。按钮沿用官方的环形引线、4 秒窗口和深浅色配色。 [Fuse Button 官网样例](https://reactbits.dev/micro/fuse-button)\n\n| 操作 | 样例结果 |\n| --- | --- |\n| 归档 | 任务进入归档状态，按钮切换为撤销，环形引线开始消退。 |\n| 撤销 | 点击按钮或按 Escape 恢复待办状态。 |\n| 到期 | 任务保留在归档状态，按钮显示「已归档」。重试可回到待办。 |\n\n到期后使用组件的 `stay` 模式保留结果，页面主题由 Web Atlas 的深浅色设置决定。\n"
+      "content": "# React Bits · 演示范围\n\n演示使用同一固定版本的官方 Spotlight Card、Shiny Text、Magnet、Dot Grid 与 Fuse Button。票面、唱片、标题、点阵背景和任务内容由本库设计，归档采用官方默认 4 秒窗口。滑块依次控制光斑尺寸、扫光时长、磁吸阻力或点阵影响半径。Dot Grid 需要 WebGL 2。\n\n组件目录按官方五类组织，216 个条目链接到原站。组件安装使用官方入口。本地运行包用于页面演示，不提供可独立分发的组件源码。\n"
     },
     {
       "path": "demos/materials/react-bits/vendor/react-bits@66fd12b/HugeiconsCoreFreeIcons-LICENSE.txt",
@@ -184,11 +232,15 @@
       "role": "source"
     },
     {
+      "path": "demos/materials/react-bits/demo/catalog.js",
+      "role": "source"
+    },
+    {
       "path": "demos/materials/react-bits/demo/demo.css",
       "role": "source"
     },
     {
-      "path": "demos/materials/react-bits/demo/theme.js",
+      "path": "demos/materials/react-bits/demo/demo.js",
       "role": "source"
     },
     {
@@ -280,18 +332,27 @@
       "role": "source"
     },
     {
+      "path": "site/runtime/material-shell-LICENSE.txt",
+      "role": "license"
+    },
+    {
       "path": "site/runtime/material-shell.css",
+      "role": "source"
+    },
+    {
+      "path": "site/runtime/material-shell.js",
       "role": "source"
     }
   ],
   "sourceFiles": [
     "demos/materials/react-bits/index.html",
     "demos/materials/react-bits/demo/demo.css",
-    "demos/materials/react-bits/demo/theme.js",
+    "demos/materials/react-bits/demo/demo.js",
     "demos/materials/react-bits/demo/catalog.html",
     "demos/materials/react-bits/source/archive.tsx",
     "demos/materials/react-bits/source/build.mjs",
     "demos/materials/react-bits/source/package.json",
-    "demos/materials/react-bits/source/package-lock.json"
+    "demos/materials/react-bits/source/package-lock.json",
+    "demos/materials/react-bits/demo/catalog.js"
   ]
 }

@@ -15,10 +15,10 @@
 
 ## 运行与适配
 
-通过 HTTP/HTTPS 打开演示，浏览器需提供 WebGPU。舞台一次运行一种效果，控制区通过标准 DOM 控件切换效果、调节参数、重置和暂停。选择效果或调节参数时，可以直接查看底图、颜色和运动的变化。
+通过 HTTP/HTTPS 打开演示，浏览器需提供 WebGPU。舞台一次运行一种效果，控制区通过Arc UI 控件切换效果、调节参数、重置和暂停。选择效果或调节参数时，可以直接查看底图、颜色和运动的变化。
 
 `index.html?effect=mesh-gradient`、`fluted-glass`、`cursor-ripples`、`noise-dissolve` 定位效果；`theme=light`／`theme=dark` 指定控件主题。同源嵌入跟随 Atlas 主题，独立打开读取已保存的主题或系统偏好；舞台保持深色。
 
-`demo/demo.js` 按需加载 `vendor/shaders@4.0.4/shaders-4.0.4.js`，以 `demo/reference.svg` 为滤镜输入。切换与重置时，先销毁原实例，再按序初始化；参数通过 `shader.update('effect', props)` 更新，暂停时请求静止画面。每次创建实例时设置 `disableTelemetry: true`，首个合成帧由官方 `onReady` 确认。复制按钮提供当前参数的 `shaders/js` 代码。软件依赖许可见[许可索引](../../demos/materials/shaders/LICENSES.md)。
+`demo/demo.js` 按需加载 `vendor/shaders@4.0.4/shaders-4.0.4.js`，以 `demo/reference.svg` 为滤镜输入。切换与重置时，先销毁原实例，再按序初始化；参数通过 `shader.update('effect', props)` 更新，暂停时请求静止画面。每次创建实例时设置 `disableTelemetry: true`，首个合成帧由官方 `onReady` 确认。点击代码按钮可复制安装命令和当前参数的 `shaders/js` 代码。软件依赖许可见[许可索引](../../demos/materials/shaders/LICENSES.md)。
 
-演示区的静态参考展示底图与图层构成；WebGPU 可用且首个合成帧就绪后，状态显示着色器正在运行。WebGPU 不可用时显示静态示意。主要内容和操作保留在 DOM；减少动态、暂停或页面隐藏时停止持续动画。
+演示区的静态参考展示底图与图层构成；WebGPU 可用且首个合成帧就绪后，画面切换到实时着色器。WebGPU 不可用时显示静态示意。主要内容和操作保留在 DOM；减少动态、暂停或页面隐藏时停止持续动画。

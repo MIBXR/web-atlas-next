@@ -17,7 +17,7 @@ createDraggable('.handle', { container: '.track' });
 animate(svg.createDrawable('path'), { draw: '0 1' });
 ```
 
-通过 HTTP 静态服务打开 `index.html?demo=<路径>`。目录层级保持为 `demo/examples/`，共享 CSS 与素材位于 `demo/examples/assets/`。库引用统一指向 `vendor/`；Three.js 样例的 importmap 使用 0.184.0，tweaks/gui 指向 npm 包内的 `gui.js`。
+通过 HTTP 静态服务打开 `index.html?demo=<路径>`。构建时从[素材条目](../../entries/materials/animejs.json)生成 `demo/directory.js`，目录随演示一起分发。样例位于 `demo/examples/`，共享 CSS 与素材位于 `demo/examples/assets/`。库引用统一指向 `vendor/`，Three.js 样例的 importmap 使用 0.184.0，tweaks/gui 指向 npm 包内的 `gui.js`。
 
 ## 样例索引
 

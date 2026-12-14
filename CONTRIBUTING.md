@@ -69,7 +69,7 @@
 | `docs/` | 内容源：人读文档 | 根目录为通用文档；`{cases,patterns,materials}/<id>.md` 为单条文档；`readme/` 为 README 配图 |
 | `prompts/` | 生成的 Prompt | `{cases,patterns,materials}/<id>.md`，条目有 `prompt` 时生成 |
 | `agent/` | 生成的读取接口 | 根目录为 `catalog.json`；`{cases,patterns,materials}/index.json` 为单类索引，`<id>.json` 为资料包 |
-| `previews/` | 截图与生成预览 | `{cases,patterns,materials}/<id>.<ext>`；变体用 `-portrait`、`-mobile`、`-reference`；作者效果图放 `materials/<id>/` |
+| `previews/` | 截图与生成预览 | `{cases,patterns,materials}/<id>.<ext>`；变体用 `-light`、`-dark`、`-portrait`、`-mobile`、`-reference`；作者效果图放 `materials/<id>/` |
 | `data/` | 生成的站点数据 | `cases.json`、`patterns.json`、`materials.json`、`docs.json`、`labels.json`；`asset-sources.js` 保存素材映射 |
 | `site/` | 站点代码 | React 页面、通用组件、Arc UI、内容插件、兼容入口和共享运行时；目录见[站点](#站点) |
 | `scripts/` | 构建、检查、取材和静态导出工具 | 按工具命名；新条目模板位于 `templates/` |
@@ -158,7 +158,7 @@ Web Atlas 与 Motion Atlas 是姊妹站，内容互不交叉。基础导航、�
 | `site/registry/` | Arc UI 源码、foundation 样式与 `ARC-UI-LICENSE` |
 | `site/vite/` | 内容挂载和 `virtual:atlas-data` 插件 |
 | `site/public/` | 旧地址兼容入口页与站点图标 |
-| `site/runtime/` | 素材加载、缓存、案例加载状态、内嵌主题同步、内嵌样例同步、默认素材演示壳体（`material-shell.css`）与 Demo 滚动条 |
+| `site/runtime/` | 素材加载、缓存、案例加载状态、内嵌主题同步、内嵌样例同步、素材演示的 Arc UI 运行文件与 Demo 滚动条 |
 | `site/icons/` | 供内容引用的 SVG 图标 |
 | 根目录 `package.json`、`vite.config.ts`、`tsconfig.json`、`asset-cache-worker.js` | 命令与固定依赖、Vite 配置、严格 TypeScript 配置和根作用域的素材缓存 Service Worker |
 
@@ -264,7 +264,7 @@ Prompt 写明结构、尺度、素材、关键状态及交接、音乐和主题�
 
 路径字段为 `demo`、`preview`，复刻作品另有 `fidelity` 和 `assetManifest`，可有 `referencePreview`。`research` 为可选字段（有独立研究稿时为 `docs/cases/<id>.md`，无研究稿时自动回落到条目详情页）。案例右侧“相关文档”集中提供已有的调研、复现对照、素材来源清单与许可索引。预览来自实际浏览器，桌面横向、手机纵向，扩展名与真实编码一致。
 
-预览截图使用独立临时浏览器配置目录，禁用扩展并通过 `--hide-scrollbars` 隐藏滚动条；导航前用 `Emulation.setEmulatedMedia` 传递 `prefers-color-scheme: light`，保留 Demo 自身的固定主题与主题行为。等待页面资源、字体、可见图片解码和视频首帧就绪，有 `CaseLoading.ready` 时等待其完成，再等加载层退出、入场动画完成后截图；循环动画选择能完整展示内容的时刻。截图前查看实际画面，不以固定延时作为加载完成的依据。
+预览截图使用独立临时浏览器配置目录，禁用扩展并通过 `--hide-scrollbars` 隐藏滚动条。按实际主题在导航前设置 `prefers-color-scheme`。跟随主题的 Demo 在同一视口、滚动位置、样例、参数和动画时刻拍摄两版，浅色沿用默认路径，深色使用可选的 `previews/<kind>/<id>-dark.<ext>`。原构图无法复现时成对重拍。固定主题使用单张预览。若默认路径保存上游封面原件，保留文件及出处，另拍真实演示的 `<id>-light.<ext>` 和 `<id>-dark.<ext>` 供站点选用。等待页面资源、字体、可见图片解码和视频首帧就绪，有 `CaseLoading.ready` 时等待其完成，再等加载层退出、入场动画完成后截图；循环动画选择能完整展示内容的时刻。截图前查看实际画面，不以固定延时作为加载完成的依据。
 
 原站案例记录 `implementation: reference-study`、`country`、`referenceUrl`、`capturedAt`（`YYYY-MM-DD`），可加语言／年度标签。国别指具体机构或创作来源。官方影像等资料的网页转译使用 `studyScope: visual-adaptation`，标题、摘要和研究区分影像观察与本地交互；详情显示“官方影像网页转译”。经典构成练习用 `theoryVerifiedAt` 记录理论核验日期；缺失时显示“理论来源核验日期未记录”。
 
@@ -318,8 +318,35 @@ Prompt 写明结构、尺度、素材、关键状态及交接、音乐和主题�
 
 可运行素材使用 `demo`、`demoNote` 和非空 `demos`；每个样例包含 `id`、`title`、`summary`、`entrypoint`，可有 `component` 与 `{name,value,note}` 参数数组。`id` 标识目录身份，`entrypoint` 为可独立打开的规范入口，`parameters` 仅作展示参考、不用于拼装 URL。字体、声音提供试排或播放样例；图像可使用站内画廊。
 
-资料目录使用 `snapshotPath: demos/materials/<id>/` 与 `snapshotEntry`；`snapshotEntry` 指向主文档，Agent Skill 为 `SKILL.md`。Agent Skill 的 `workflow` 是非空中文步骤数组，`relatedEntries` 是 `{kind: case|material|pattern,id,note}` 数组且关联 id 存在；可运行素材也可记录关联条目，有值时在详情显示。可选 `gallery` 是 `{path,caption,kind,sourceUrl,license,replicaPage,width,height}` 数组，`kind` 为 `work`、`style` 或 `theme`；采用自然比例的画廊必须提供正整数 `width`、`height`，保存图片实际像素尺寸；显式设置 `galleryRatio` 时由展示框预留空间。图片比例不一致时用 `galleryRatio`（如 `16/9`）统一展示框，图片按比例裁切；有本库复刻页时用 `replicaPage` 指向该页，显示入口链接。`galleryFit` 取 `cover` 或 `contain`，需要完整显示作品时用 `contain`。`gallery[].compare` 保存 `{piece,original,sound}`，提供复刻与原作对比入口，`sound` 仅在原作有音轨时设为 `true`。文字详情提供工作流、关联条目、原文主文档与 README；资料目录按目录递归纳入资料包，文件按第三方资源规则保存；图像类型不显示原文快照入口。
+资料目录使用 `snapshotPath: demos/materials/<id>/` 与 `snapshotEntry`；`snapshotEntry` 指向主文档，Agent Skill 为 `SKILL.md`。Agent Skill 的 `workflow` 是非空中文步骤数组，`relatedEntries` 是 `{kind: case|material,id,note}` 数组且关联 id 存在；可运行素材也可记录关联条目，有值时在详情显示。可选 `gallery` 是 `{path,caption,kind,sourceUrl,license,replicaPage,width,height}` 数组，`kind` 为 `work`、`style` 或 `theme`；采用自然比例的画廊必须提供正整数 `width`、`height`，保存图片实际像素尺寸；显式设置 `galleryRatio` 时由展示框预留空间。图片比例不一致时用 `galleryRatio`（如 `16/9`）统一展示框，图片按比例裁切；有本库复刻页时用 `replicaPage` 指向该页，显示入口链接。`galleryFit` 取 `cover` 或 `contain`，需要完整显示作品时用 `contain`。`gallery[].compare` 保存 `{piece,original,sound}`，提供复刻与原作对比入口，`sound` 仅在原作有音轨时设为 `true`。文字详情提供工作流、关联条目、原文主文档与 README；资料目录按目录递归纳入资料包，文件按第三方资源规则保存；图像类型不显示原文快照入口。
 
+
+## 素材展示与验收
+
+先确定使用者要试什么。Skill、提示词与静态作品集直接用站内工作流、原文和画廊。只有试排、调参、分层浏览、播放等操作能帮助判断资源是否适用时，才制作交互 Demo。按以下顺序选择展示依据。
+
+1. **对应案例。** 查找本库已收录的作品，沿用能表现素材特性的构图、控件和交互反馈。围绕试用任务组织页面，保留关键操作。
+2. **官方演示。** 参考官方样张、示例应用或组件演练场，保留示例与操作方式，移除与试用无关的营销和站点导航。
+3. **素材本身。** 组件、字形或音画语言足以组织完整界面时，用它构建可操作的场景。选中态、拖动、键盘焦点和播放反馈都要符合这一场景。
+4. **站点默认界面。** 缺少合适参照、素材又不足以构成完整界面时，直接复用站点 Arc UI 组件与 foundation 变量。保留演示内容自己的样式，外围工具不另写仿制控件。
+
+首屏直接展示结果，主要操作紧邻作用对象。控件名称、状态和变化应足以说明用途。去掉重复导航、装饰标签、层层嵌套的卡片及口号，详细用法放在详情或素材文档。按能力选择有实质差异的样例，覆盖核心用法和关键状态。区分可在本地操作的样例与外部目录，链接数量不计入本地样例覆盖。
+
+在桌面和手机上从列表进入详情，操作主要控件，再独立打开当前样例。核对实际画面、资源加载与重试、切换和返回。同步主题的作品在宿主与独立入口都要验证深浅色。可在同一文档切换的样例要验证内外双向热切、地址恢复和后退历史。没有自定义滚动条时使用站点滚动条。案例和巧思同样按适用范围核对这些行为，保留原作固定主题、自定义滚动条及特有交互。
+
+字体样张直接编辑正文，调轴时保持文字与光标位置，核对真实字形与导出的 CSS。组件库优先覆盖不同输入方式和反馈状态。图像先展示作品，叠层或对照控件只在具备相应内容时出现。
+
+验收时以可见、可操作为准。在开发服务和静态构建中分别检查首次打开及切换样例后的内容，确认组件已挂载、画布已有首帧、可见图片已解码。即使 iframe 加载完成，也要排查空白舞台、隐藏的错误提示及模块加载失败。技术参数、接入代码和后备状态的模拟入口放在次级区域，真实故障在原位提示并提供恢复操作。
+
+### Arc UI 演示控件
+
+默认演示从 `site/app/material-controls.ts`、`site/app/material-layout.css` 和 `site/app/atlas-green.css` 引用站点组件、布局与强调色。控件从 `site/registry/` 复用。运行 `node scripts/build-material-shell.mjs` 生成 `site/runtime/material-shell.js`、`material-shell.css` 和 `material-shell-LICENSE.txt`，再运行 `npm run build`。演示入口设置 `data-accent="atlas-green"`，按需引入控件、样式、`embed-theme.js`、`embed-demo.js` 及 `demo-scrollbars.css`。
+
+### 详情说明与关联
+
+巧思和素材舞台的高亮区最多包含标题与一段完整解释。工具栏已有相同标题时可省略，必要的英文名并入标题。宽屏可并排，窄屏自然换行，不截断解释或缩小字号。多来源选择器只切换当前来源，来源案例链接放在详情的来源区。
+
+巧思通过 `sources[].caseId` 指向案例，案例通过 `patternIds` 指回巧思。案例与素材通过 `relatedEntries` 记录直接关系，详情双向展示并去重。巧思与素材之间不建关联，共用同一案例也不推导关系。保留巧思间的搭配与冲突、素材间有依据的直接关联。
 
 ## 新增流程
 
@@ -360,7 +387,7 @@ npm run check
 
 ### 素材
 
-锁定上游版本和许可。可运行素材从 `scripts/templates/material-demo/` 创建 `demos/materials/<id>/`；文字素材在该目录保存上游快照。自建演示页遵循两类视觉规范：（1）**本体构建优先**——凡能由素材自身构建界面的组件库与字体（如复古桌面 `98.css`、Material 3 `material-web`、手绘 `wired-elements`、可变字体 `recursive` 等），直接以该素材本身及其设计语言构建整页展示壳体；（2）**站点默认风格兜底**——无法以自身充当网页壳体的渲染库、特效或单组件索引（如 WebGPU `shaders`、`react-bits`），引入 `site/runtime/material-shell.css`，对齐 Web Atlas 宿主的 Arc UI 与绿色强调色体系。支持深浅色或由本库自建演示壳层的可运行素材，在 `<head>` 引入 `site/runtime/embed-theme.js`（内嵌时跟随宿主主题协议，独立打开时按 `?theme=`、同源站点偏好与系统主题回退；自带页内主题控件时通过 `window.AtlasEmbedTheme` 同步，Tailwind 类模式用 `data-theme-class="dark"`）；固定主题素材（如暗室 WebGL、固定风格展品）与上游原文快照保持原样。
+锁定上游版本和许可。可运行素材从 `scripts/templates/material-demo/` 创建 `demos/materials/<id>/`；文字素材在该目录保存上游快照。按[素材展示与验收](#素材展示与验收)选择展示方式。支持深浅色的可运行素材，在 `<head>` 引入 `site/runtime/embed-theme.js`（内嵌时跟随宿主主题协议，独立打开时按 `?theme=`、同源站点偏好与系统主题回退；自带页内主题控件时通过 `window.AtlasEmbedTheme` 同步，Tailwind 类模式用 `data-theme-class="dark"`）；固定主题素材（如暗室 WebGL、固定风格展品）与上游原文快照保持原样。
 
 含多 `demos` 且在单页内提供视图、标签、目录或弹窗切换的可运行素材，引入 `site/runtime/embed-demo.js` 并通过 `window.AtlasEmbedDemo.connect(...)` 接入双向同步（视图提交后上报当前样例与可独立恢复的相对 `href`，仅在支持同文档切换时实现 `select`；查询参数名不是 `demo` 时用 `data-param="..."` 指定）。遵循与主题桥一致的“内嵌跟随宿主、独立完全自洽”原则：内嵌态通过直接宿主协议同步，严禁直接读写 `window.parent` / `window.top` 或调用 `history.pushState`（嵌套子 iframe 亦不得压入浏览器联合历史）；独立打开时不依赖父页，自有切换页保留自身 URL 与历史行为（如 `data-standalone-history="push"`），无页内切换入口的样例可通过父页选定后再新标签页打开。固定主题素材可单独引入 `embed-demo.js` 而不引入 `embed-theme.js`；多 HTML 入口、跳转壳与上游原文快照保留原有结构与原始字节，由宿主按同源文档探测与回退重载兼容。
 

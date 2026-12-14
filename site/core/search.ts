@@ -1,4 +1,5 @@
-import { KINDS, KIND_SINGULAR, type AtlasConfig, type Entry, type Kind } from "./types";
+import { relatedEntries } from "./relations";
+import { KINDS, type AtlasConfig, type Entry, type Kind } from "./types";
 import { href } from "./router";
 
 export interface Field {
@@ -109,16 +110,17 @@ export function initSearch({ data, facets, cardMeta }: AtlasConfig) {
       } else if (value && typeof value === "object") {
         const obj = value as Record<string, unknown>;
         if (key === "sources" && typeof obj.caseId === "string") target = { source: obj.caseId };
-        if (key === "relatedEntries" && typeof obj.kind === "string" && typeof obj.id === "string") {
-          const title = titles[KIND_SINGULAR[obj.kind]!]?.get(obj.id);
-          if (title) fields.push({ label, text: title });
-        }
         for (const [child, part] of Object.entries(obj)) {
           if (!skip.has(child)) collect(part, key, path + "." + child, target);
         }
       }
     }
-    for (const [key, value] of Object.entries(e)) if (!skip.has(key) && key !== "title") collect(value, key, key);
+    for (const [key, value] of Object.entries(e)) if (!skip.has(key) && key !== "title" && key !== "relatedEntries") collect(value, key, key);
+    for (const ref of relatedEntries(data, kind, e)) {
+      const title = titles[ref.kind]?.get(ref.id);
+      if (title) fields.push({ label: "关联条目", text: title });
+      if (ref.note) fields.push({ label: "关联条目", text: ref.note });
+    }
     if (kind === "cases") for (const pattern of data.patterns) {
       if (!e.patternIds?.includes(pattern.id) && pattern.sources?.some((s: Entry) => s.caseId === e.id)) {
         fields.push({ label: "关联巧思", text: pattern.title });

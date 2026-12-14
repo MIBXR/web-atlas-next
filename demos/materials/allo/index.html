@@ -13,226 +13,97 @@
 </head>
 <body>
   <main class="al-studio">
-    <header class="al-header">
-      <div class="al-header-top">
-        <div class="al-brand">
-          <span class="al-wordmark" lang="en">Allo<span class="al-dot">.</span></span>
-          <div class="al-brand-meta">
-            <span class="al-pill al-pill-accent">三轴可变 · 9 重真斜体</span>
-            <span class="al-pill" lang="en">v1.2.5 · SIL OFL 1.1</span>
-          </div>
-        </div>
-        <p id="font-status" class="al-status-pill" role="status">字体加载中…</p>
-      </div>
-      <p class="al-intro">免费开源亲和无衬线可变字体（基于 Inter 4.2 重绘，新增 ROND 圆角轴）——切换下方 4 个场景，分别体验三轴与体积对比、九重真斜体、OpenType 细节与内置符号。</p>
-
-      <nav class="al-tabs" role="tablist" aria-label="Allo 字体试排场景">
-        <button id="tab-axes" class="al-tab" type="button" role="tab" aria-selected="true" aria-controls="panel-axes" data-preset="axes">
-          <span class="al-tab-title">三轴与体积</span>
-          <span class="al-tab-sub">轴调节 · 界面预览 · 双包对比</span>
-        </button>
-        <button id="tab-oblique" class="al-tab" type="button" role="tab" aria-selected="false" aria-controls="panel-oblique" tabindex="-1" data-preset="oblique">
-          <span class="al-tab-title">字重与真斜体</span>
-          <span class="al-tab-sub">100–900 正体 vs 9° 斜体表</span>
-        </button>
-        <button id="tab-features" class="al-tab" type="button" role="tab" aria-selected="false" aria-controls="panel-features" tabindex="-1" data-preset="features">
-          <span class="al-tab-title">细节特性对照</span>
-          <span class="al-tab-sub">9 项 OpenType 开关前后对比</span>
-        </button>
-        <button id="tab-symbols" class="al-tab" type="button" role="tab" aria-selected="false" aria-controls="panel-symbols" tabindex="-1" data-preset="symbols">
-          <span class="al-tab-title">内置符号与多语</span>
-          <span class="al-tab-sub">符号点击复制 · 中英多语混排</span>
-        </button>
+    <header>
+      <strong class="wordmark" lang="en">Allo.</strong>
+      <nav role="tablist" aria-label="字体样张">
+        <button id="tab-axes" role="tab" aria-selected="true" aria-controls="panel-axes" data-preset="axes">试排</button>
+        <button id="tab-oblique" role="tab" aria-selected="false" aria-controls="panel-oblique" tabindex="-1" data-preset="oblique">斜体</button>
+        <button id="tab-features" role="tab" aria-selected="false" aria-controls="panel-features" tabindex="-1" data-preset="features">特性</button>
+        <button id="tab-symbols" role="tab" aria-selected="false" aria-controls="panel-symbols" tabindex="-1" data-preset="symbols">字符</button>
       </nav>
+      <button class="ink" id="show-css">CSS ↓</button>
     </header>
+    <p id="font-status" role="status"></p>
 
-    <!-- View 1: 三轴与体积 -->
-    <section id="panel-axes" class="al-view al-axes-layout" role="tabpanel" aria-labelledby="tab-axes">
-      <div class="al-axes-main">
-        <div id="axes-stage" class="al-card al-specimen-card" data-pkg="variable" data-fallback="false">
-          <div class="al-card-head">
-            <span class="al-kicker">核心试排画布</span>
-            <span id="axes-readout" class="al-readout" lang="en">wght 500 · ROND 50 · opsz auto</span>
-          </div>
-
-          <div id="axes-specimen" class="al-specimen" lang="en">Good news travels
-in round letters.</div>
-
-          <div class="al-specimen-editor">
-            <div class="al-editor-bar">
-              <label for="axes-text">试排文案</label>
-              <div class="al-quick-chips" aria-label="快捷试排文案">
-                <button type="button" class="al-chip" data-sample="Good news travels&#10;in round letters.">友好标语</button>
-                <button type="button" class="al-chip" data-sample="Allo, your friendly&#10;neighborhood font.">圆润大字</button>
-                <button type="button" class="al-chip" data-sample="Release v2.4 · $12,480&#10;Ready to ship -> ⌘K">界面数字</button>
-              </div>
-            </div>
-            <textarea id="axes-text" rows="2" spellcheck="false">Good news travels
-in round letters.</textarea>
-          </div>
+    <section id="panel-axes" role="tabpanel" aria-labelledby="tab-axes">
+      <div class="bench">
+        <div id="axes-stage">
+          <div id="axes-text" role="textbox" contenteditable="plaintext-only" aria-label="直接编辑试排文字" aria-multiline="true" spellcheck="false" lang="en"></div>
         </div>
-
-        <div class="al-axes-subgrid">
-          <div id="mini-ui-card" class="al-card al-mini-ui" data-pkg="variable" data-fallback="false">
-            <div class="al-card-head">
-              <span class="al-kicker">界面卡片实时预览</span>
-              <span class="al-muted-note">同步右侧三轴</span>
-            </div>
-            <div class="al-ui-mock" lang="en">
-              <div class="al-ui-mock-top">
-                <div>
-                  <div class="al-ui-mock-title">Release v2.4</div>
-                  <div class="al-ui-mock-sub">Friendly UI without losing clarity.</div>
-                </div>
-                <span class="al-ui-badge">LIVE</span>
-              </div>
-              <div class="al-ui-metrics">
-                <div class="al-ui-metric">
-                  <span class="al-ui-metric-label">Monthly volume</span>
-                  <span class="al-ui-metric-val">$12,480</span>
-                </div>
-                <div class="al-ui-metric">
-                  <span class="al-ui-metric-label">Success rate</span>
-                  <span class="al-ui-metric-val al-ui-metric-up">+99.98%</span>
-                </div>
-              </div>
-              <div class="al-ui-actions">
-                <span class="al-ui-cta">Deploy now -&gt;</span>
-                <span class="al-ui-ghost">Preview ⌘P</span>
-              </div>
-            </div>
+        <div class="sample-tools">
+          <div class="samples" role="group" aria-label="试排文字">
+            <button data-sample="Hello ★ Hola ♡ Ciao&#10;Olá ✕ Aloha ✓ Salut&#10;Hey → Bonsoir ☀">问候</button>
+            <button data-sample="Good news travels&#10;in round letters.">标题</button>
+            <button data-sample="Allo, your friendly&#10;neighborhood font.">短句</button>
+            <button data-sample="Release v2.4 · $12,480&#10;Ready to ship -> ⌘K">数字</button>
           </div>
-
-          <div class="al-card al-pkg-card">
-            <div class="al-card-head">
-              <span class="al-kicker">双文件体积与圆角对比</span>
-              <span class="al-muted-note">点击可切换</span>
-            </div>
-
-            <div class="al-pkg-bars" role="group" aria-label="双版本体积对比">
-              <button type="button" class="al-pkg-row" data-pkg="variable" aria-pressed="true">
-                <div class="al-pkg-row-head">
-                  <strong>完整三轴</strong>
-                  <span class="al-pkg-size">931 KB</span>
-                </div>
-                <div class="al-bar-track"><span class="al-bar-fill al-bar-full"></span></div>
-                <p class="al-pkg-desc"><code lang="en">AlloVariable.woff2</code> · 运行时自由调节 ROND 0–100</p>
-              </button>
-
-              <button type="button" class="al-pkg-row" data-pkg="friendly" aria-pressed="false">
-                <div class="al-pkg-row-head">
-                  <strong>轻量 Friendly 版</strong>
-                  <span class="al-pkg-size al-pkg-save">376 KB · 省 60%</span>
-                </div>
-                <div class="al-bar-track"><span class="al-bar-fill al-bar-lite"></span></div>
-                <p class="al-pkg-desc"><code lang="en">AlloVariableFriendly.woff2</code> · 圆角锁定 50，UI 首选</p>
-              </button>
-            </div>
-
-            <div class="al-rond-compare" aria-label="ROND 0 / 50 / 100 形态对比">
-              <button type="button" class="al-rond-swatch" data-jump-rond="0">
-                <span class="al-swatch-glyph" style='font-variation-settings: "ROND" 0;' lang="en">Ag05!</span>
-                <span class="al-swatch-label">ROND 0 锐利</span>
-                <span class="al-swatch-note">方点 · 利落</span>
-              </button>
-              <button type="button" class="al-rond-swatch" data-jump-rond="50">
-                <span class="al-swatch-glyph" style='font-variation-settings: "ROND" 50;' lang="en">Ag05!</span>
-                <span class="al-swatch-label">ROND 50 亲和</span>
-                <span class="al-swatch-note">圆点 · 平衡</span>
-              </button>
-              <button type="button" class="al-rond-swatch" data-jump-rond="100">
-                <span class="al-swatch-glyph" style='font-variation-settings: "ROND" 100;' lang="en">Ag05!</span>
-                <span class="al-swatch-label">ROND 100 圆润</span>
-                <span class="al-swatch-note">全圆 · 饱满</span>
-              </button>
-            </div>
-          </div>
+          <button id="color-mode" aria-pressed="true" aria-label="彩色排版" title="切换彩色与单色"><span></span></button>
+          <button id="axes-reset" aria-label="重置参数与试排文字" title="重置" lang="en">↺</button>
         </div>
-      </div>
-
-      <aside class="al-card al-controls" aria-label="三轴与字体包参数调节">
-        <div class="al-controls-head">
-          <h2>参数调节</h2>
-          <p class="al-desc">切换字体包或拖动滑块，左侧试排与界面卡片同步变化。</p>
-        </div>
-
-        <div class="al-pkg-toggle" role="group" aria-label="字体包选择">
-          <button type="button" class="al-seg-btn" data-pkg="variable" aria-pressed="true">
-            <span>完整三轴</span>
-            <small>931 KB · 含 ROND</small>
-          </button>
-          <button type="button" class="al-seg-btn" data-pkg="friendly" aria-pressed="false">
-            <span>Friendly 轻量</span>
-            <small>376 KB · ROND 50</small>
-          </button>
-        </div>
-
-        <div class="al-axis-list">
-          <div class="al-axis">
-            <div class="al-axis-head">
-              <label for="axis-wght"><code class="al-tag">wght</code> 字重</label>
+        <div class="dials" aria-label="试排参数">
+          <label>
+            <span class="dial">
+              <input id="axis-wght" type="range" min="100" max="900" step="10" value="500" aria-label="字重">
               <output id="value-wght" for="axis-wght">500</output>
-            </div>
-            <input id="axis-wght" type="range" min="100" max="900" step="10" value="500">
-            <div class="al-axis-ends"><span>100 Thin</span><span>400 Regular</span><span>900 Black</span></div>
-          </div>
-
-          <div class="al-axis" id="row-rond">
-            <div class="al-axis-head">
-              <label for="axis-ROND"><code class="al-tag">ROND</code> 圆角</label>
+              <i></i>
+            </span>
+            字重
+          </label>
+          <label>
+            <span class="dial">
+              <input id="axis-ROND" type="range" min="0" max="100" step="1" value="50" aria-label="圆角">
               <output id="value-ROND" for="axis-ROND">50</output>
-            </div>
-            <input id="axis-ROND" type="range" min="0" max="100" step="1" value="50">
-            <div class="al-stop-row" role="group" aria-label="圆角快捷档位">
-              <button type="button" class="al-stop-btn" data-rond="0" aria-pressed="false">0 锐利</button>
-              <button type="button" class="al-stop-btn" data-rond="50" aria-pressed="true">50 亲和</button>
-              <button type="button" class="al-stop-btn" data-rond="100" aria-pressed="false">100 圆润</button>
-            </div>
-          </div>
-
-          <div class="al-axis" id="row-opsz">
-            <div class="al-axis-head">
-              <label for="axis-opsz"><code class="al-tag">opsz</code> 光学尺寸</label>
-              <div class="al-opsz-ctrl">
-                <label class="al-check-inline"><input id="opsz-auto" type="checkbox" checked><span>自动</span></label>
-                <output id="value-opsz" for="axis-opsz">auto</output>
-              </div>
-            </div>
-            <input id="axis-opsz" type="range" min="9" max="32" step="1" value="14" disabled>
-            <div class="al-stop-row" role="group" aria-label="光学尺寸快捷档位">
-              <button type="button" class="al-stop-btn" data-opsz="9" aria-pressed="false">9 Small</button>
-              <button type="button" class="al-stop-btn" data-opsz="14" aria-pressed="false">14 Text</button>
-              <button type="button" class="al-stop-btn" data-opsz="32" aria-pressed="false">32 Display</button>
-            </div>
-          </div>
-
-          <div class="al-axis">
-            <div class="al-axis-head">
-              <label for="axes-size">试排字号</label>
-              <output id="value-axes-size" for="axes-size">48px</output>
-            </div>
-            <input id="axes-size" type="range" min="16" max="92" step="1" value="48">
-            <div class="al-axis-ends"><span>16px 正文</span><span>48px 标题</span><span>92px 大字</span></div>
-          </div>
-        </div>
-
-        <div class="al-controls-foot">
-          <button id="axes-reset" class="al-btn" type="button">重置参数</button>
-          <label class="al-check-inline">
-            <input id="axes-fallback" class="js-fallback" type="checkbox">
-            <span>模拟字体不可用</span>
+              <i></i>
+            </span>
+            圆角
+          </label>
+          <label>
+            <span class="dial">
+              <input id="axis-opsz" type="range" min="9" max="32" step="1" value="14" aria-label="光学尺寸">
+              <output id="value-opsz" for="axis-opsz">14</output>
+              <i></i>
+            </span>
+            光学尺寸
+          </label>
+          <label>
+            <span class="dial">
+              <input id="axes-size" type="range" min="16" max="180" step="1" value="84" aria-label="字号">
+              <output id="value-axes-size" for="axes-size">84</output>
+              <i></i>
+            </span>
+            字号
           </label>
         </div>
-      </aside>
+        <div class="optical" role="group" aria-label="光学尺寸预设">
+          <label><input id="opsz-auto" type="checkbox" checked>自动</label>
+          <button data-opsz="9">9 Small</button>
+          <button data-opsz="14">14 Text</button>
+          <button data-opsz="32">32 Display</button>
+        </div>
+      </div>
+
+      <div class="editions">
+        <div class="package">
+          <button data-pkg="variable" aria-pressed="true"><strong>Allo Variable</strong><span>931 KB</span></button>
+          <button data-pkg="friendly" aria-pressed="false"><strong>Allo Friendly</strong><span>376 KB</span></button>
+          <p id="package-caption"></p>
+        </div>
+        <div id="mini-ui-card" lang="en">
+          <div class="al-ui-mock">
+            <span>Today, 12:48</span><span>⌘ K</span>
+            <strong>€1,280.50</strong><span>+9.8% ↗</span>
+          </div>
+        </div>
+      </div>
+      <div class="swatches" role="group" aria-label="完整三轴版圆角对照">
+        <button data-jump-rond="0"><span style="font-variation-settings:'ROND' 0">Ag05!</span>ROND 0</button>
+        <button data-jump-rond="50"><span style="font-variation-settings:'ROND' 50">Ag05!</span>ROND 50</button>
+        <button data-jump-rond="100"><span style="font-variation-settings:'ROND' 100">Ag05!</span>ROND 100</button>
+      </div>
     </section>
 
-    <!-- View 2: 字重与真斜体 -->
     <section id="panel-oblique" class="al-view" role="tabpanel" aria-labelledby="tab-oblique" hidden>
       <div class="al-card al-toolbar">
-        <div class="al-toolbar-info">
-          <h2>100–900 九重正体与 9° 真斜体对照</h2>
-          <p class="al-desc">Allo 的斜体不是浏览器机械倾斜，而是为 100–900 九个字重独立绘制的 9° 斜体文件（共 9 个静态 WOFF2，按需引入）。点击任意行可在底部查看该字重的 <code>@font-face</code> 代码。</p>
-        </div>
         <div class="al-toolbar-controls">
           <label class="al-field al-field-grow">
             <span>对照试排短语</span>
@@ -242,30 +113,25 @@ in round letters.</textarea>
             <span>字号 <output id="value-oblique-size" for="oblique-size">22px</output></span>
             <input id="oblique-size" type="range" min="16" max="42" step="1" value="22">
           </label>
-          <label class="al-check-inline al-toolbar-check">
-            <input id="oblique-fallback" class="js-fallback" type="checkbox">
-            <span>模拟字体不可用</span>
-          </label>
         </div>
       </div>
 
       <div id="oblique-table" class="al-card al-oblique-card" data-fallback="false">
         <div class="al-oblique-head" aria-hidden="true">
-          <span>字重与斜体文件</span>
-          <span>正体 Upright（AlloVariable · ROND 50）</span>
-          <span>真斜体 9° Oblique（独立静态 WOFF2）</span>
+          <span>字重</span>
+          <span>正体</span>
+          <span>真斜体 9°</span>
         </div>
-        <div id="oblique-rows" class="al-oblique-rows" role="list" aria-label="100 至 900 正体与真斜体对照表"></div>
+        <div id="oblique-rows" class="al-oblique-rows" role="group" aria-label="100 至 900 正体与真斜体对照表"></div>
       </div>
     </section>
 
-    <!-- View 3: 细节特性对照 -->
     <section id="panel-features" class="al-view" role="tabpanel" aria-labelledby="tab-features" hidden>
       <div id="feat-live-card" class="al-card al-feat-live" data-fallback="false">
         <div class="al-feat-live-top">
           <div class="al-feat-live-title">
-            <h2>OpenType 细节特性实时组合</h2>
-            <span id="feat-count" class="al-pill al-pill-accent">已开启 2 / 9 项</span>
+            <h2>OpenType</h2>
+            <span id="feat-count" class="al-pill al-pill-accent">2 / 9</span>
           </div>
           <div class="al-feat-live-actions">
             <div class="al-mini-seg" role="group" aria-label="预览圆角切换">
@@ -286,16 +152,11 @@ in round letters.</textarea>
         </div>
       </div>
 
-      <div id="feat-grid" class="al-feat-grid" data-fallback="false" aria-label="9 项 OpenType 特性开关对照卡片"></div>
+      <div id="feat-grid" class="al-feat-grid" data-fallback="false" aria-label="OpenType 特性开关对照"></div>
     </section>
 
-    <!-- View 4: 内置符号与多语 -->
     <section id="panel-symbols" class="al-view" role="tabpanel" aria-labelledby="tab-symbols" hidden>
       <div class="al-card al-toolbar">
-        <div class="al-toolbar-info">
-          <h2>内置符号画廊与多语混排</h2>
-          <p class="al-desc">点击任意符号即可直接复制；下方可调整字重与圆角，同步观察键盘按键、界面图标、拉丁/越南/西里尔语与中英回退混排表现。</p>
-        </div>
         <div class="al-symbol-toolbar">
           <div class="al-mini-seg" role="group" aria-label="符号与多语字重">
             <button type="button" class="al-mini-seg-btn" data-sym-wght="400" aria-pressed="false">400 常规</button>
@@ -307,7 +168,7 @@ in round letters.</textarea>
             <button type="button" class="al-mini-seg-btn" data-sym-rond="50" aria-pressed="true">ROND 50</button>
             <button type="button" class="al-mini-seg-btn" data-sym-rond="100" aria-pressed="false">ROND 100</button>
           </div>
-          <span id="symbol-copy-status" class="al-pill" role="status" aria-live="polite">点击符号复制到剪贴板</span>
+          <span id="symbol-copy-status" class="al-pill" role="status" aria-live="polite"></span>
         </div>
       </div>
 
@@ -315,18 +176,14 @@ in round letters.</textarea>
 
       <div id="multilang-card" class="al-card al-lang-section" data-fallback="false">
         <div class="al-card-head">
-          <span class="al-kicker">多语与中英混排预览（覆盖 78 种拉丁与西里尔语系语言）</span>
-          <label class="al-check-inline">
-            <input id="symbols-fallback" class="js-fallback" type="checkbox">
-            <span>模拟字体不可用</span>
-          </label>
+          <span class="al-kicker">多语混排</span>
         </div>
 
         <div class="al-lang-grid">
           <article class="al-lang-card">
             <div class="al-lang-head">
               <h3>西欧与东欧拉丁语</h3>
-              <span class="al-badge al-badge-native">Allo 原生</span>
+
             </div>
             <p class="al-lang-sample" lang="fr">Café crème · Über die Brücke · Łódź · Český · Reykjavík · Ångström</p>
           </article>
@@ -334,7 +191,7 @@ in round letters.</textarea>
           <article class="al-lang-card">
             <div class="al-lang-head">
               <h3>越南语声调拉丁</h3>
-              <span class="al-badge al-badge-native">Allo 原生</span>
+
             </div>
             <p class="al-lang-sample" lang="vi">Tiếng Việt · Phở bò Hà Nội · Chào buổi sáng · Đẹp quá!</p>
           </article>
@@ -342,7 +199,7 @@ in round letters.</textarea>
           <article class="al-lang-card">
             <div class="al-lang-head">
               <h3>西里尔语</h3>
-              <span class="al-badge al-badge-native">Allo 原生</span>
+
             </div>
             <p class="al-lang-sample" lang="ru">Привет, мир! · Добро пожаловать · Київ · София · 2026</p>
           </article>
@@ -361,10 +218,11 @@ in round letters.</textarea>
 
     <details class="al-code-card">
       <summary>
-        <span>当前场景 <code>@font-face</code> 与 CSS 代码</span>
+        <span>CSS</span>
         <span id="code-summary-tag" class="al-summary-tag" lang="en">AlloVariable.woff2 · font-variation-settings</span>
       </summary>
       <div class="al-code-bar">
+        <label class="fallback"><input id="axes-fallback" class="js-fallback" type="checkbox">模拟字体不可用</label>
         <button id="copy-css" class="al-btn al-btn-accent" type="button">复制当前 CSS</button>
         <span id="copy-status" class="al-status-text" role="status" aria-live="polite"></span>
       </div>

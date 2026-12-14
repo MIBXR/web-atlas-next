@@ -63,7 +63,7 @@ export function DemoFrame({ src, viewport, reloadKey, mountNonce = 0, title, box
   // 桌面定位保留横屏，避免按缩放比例拉高后触发 Demo 的竖屏布局。
   const height = desktopFallback ? Math.min(size.h / scale, target - 1) : size.h / scale;
   return (
-    <div ref={wrap} className="demo-frame" data-viewport={viewport}>
+    <div ref={wrap} className="demo-frame" data-cover={!attempt && !mountNonce && !reloadKey || undefined} data-viewport={viewport}>
       {size.w ? (
         <DemoPreview
           frame={frame}

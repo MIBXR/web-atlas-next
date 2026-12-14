@@ -12,3 +12,4 @@
 | tsover-runtime | 0.0.7 | [Apache-2.0](vendor/shaders@4.0.4/LICENSE-tsover-runtime.txt) |
 
 [reference.svg](demo/reference.svg) 为 Web Atlas 原创几何图形。
+- 站点操作区复用 [Arc UI 与运行依赖](../../../site/runtime/material-shell-LICENSE.txt)。
