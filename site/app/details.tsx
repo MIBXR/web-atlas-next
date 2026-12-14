@@ -1,7 +1,7 @@
 import { sampleOption } from "@/ui/search-results";
 import { Button } from "@/registry/components/button/button";
 import { LinkButton } from "@/ui/LinkButton";
-import { useEffect, useEffectEvent, useMemo, useRef, useState } from "react";
+import { useEffect, useEffectEvent, useImperativeHandle, useMemo, useRef, useState } from "react";
 import type { RefObject } from "react";
 import Badge from "@/registry/components/badge/badge";
 import { Carousel } from "@/registry/components/carousel/carousel";
@@ -145,7 +145,6 @@ function Migration({ m }: { m: any }) {
 export function CaseDetail({ e }: { e: Entry }) {
   const { data } = useAtlas();
   const L = data.labels;
-  const patterns = useMemo(() => [...new Set([...(e.patternIds ?? []), ...data.patterns.filter(p => p.sources.some((s: L) => s.caseId === e.id)).map(p => p.id)])], [e, data]);
   const fullPrompt = [e.prompt, e.negativePrompt ? `负向约束：\n${e.negativePrompt}` : ""].filter(Boolean).join("\n\n");
   return (
     <DetailLayout
@@ -184,15 +183,14 @@ export function CaseDetail({ e }: { e: Entry }) {
         <Bullets title="避用" items={e.avoid} />
         <Bullets title="约束" items={e.constraints} />
       </Section>
-      <Section id="patterns" title={`关联巧思（${patterns.length}）`}>{patterns.length ? <EntryLinks kind="patterns" ids={patterns} /> : null}</Section>
-      <Section id="related" title="关联素材与条目"><RelatedEntries kind="cases" entry={e} /></Section>
+      <RelatedEntries kind="cases" entry={e} />
       <Section id="migration" title="迁移指南"><Migration m={e.migration} /></Section>
       <Section id="exercise" title="改造练习"><Prose text={e.exercise} /></Section>
       <Section id="prompt" title="Prompt">
         <PromptBlock title="实现 Prompt" note="复制时附带负向约束" text={fullPrompt} />
         <PromptBlock title="负向约束" text={e.negativePrompt} />
       </Section>
-      <Section id="sources" title="来源证据"><Sources items={e.sources} /></Section>
+      <Section id="sources" title="来源"><Sources items={e.sources} /></Section>
       <Section id="docs" title="研究文档与资料">
         <DocLinks docs={[{ label: "研究拆解", path: e.$.research }, { label: "复刻对照", path: e.$.fidelity }, { label: "许可说明", path: e.$.licenses }, { label: "Prompt 原文", path: e.$.prompt }]} />
         {e.assetManifest ? <p><LinkButton variant="ghost" size="sm"  href={e.assetManifest} target="_blank" rel="noopener" onClick={openText}>素材来源清单 JSON <ExternalLink aria-hidden="true" /></LinkButton></p> : null}
@@ -203,25 +201,41 @@ export function CaseDetail({ e }: { e: Entry }) {
 
 /* ---------- 巧思 ---------- */
 
-/** 巧思来源：证据标签 + 来源案例 + 采集日期 + 行内操作；说明在第二行。定位条目文件的 locator 不在页面上显示。 */
-function PatternSources({ e }: { e: Entry }) {
+function PatternSources({ e, locate }: { e: Entry; locate: (caseId: string) => void }) {
   const { data } = useAtlas();
-  const route = useRoute();
   const evidence = useEvidenceLabel();
+  const groups = new Map<string, L[]>();
+  for (const source of e.sources) {
+    const key = JSON.stringify([source.caseId, source.referenceUrl, source.capturedAt]);
+    const group = groups.get(key);
+    if (group) group.push(source);
+    else groups.set(key, [source]);
+  }
+  const sources = [...groups.values()];
+  const showPerNote = sources.some(group => group.some(s => s.evidence !== group[0]!.evidence));
   return (
-    <SourceList items={e.sources.map((s: L) => {
-      const ob = parseObservation(s.observation);
+    <SourceList items={sources.map(group => {
+      const first = group[0]!;
       return {
-        tag: evidence(s.evidence),
-        title: byId(data.cases, s.caseId)?.title ?? s.caseId,
-        url: href(`/cases/${s.caseId}`),
-        internal: true,
-        meta: s.capturedAt,
-        actions: <>
-          {s.focus ? <Button variant="ghost" size="sm"  onClick={() => { navigate(withParams(route, { source: s.caseId, view: null }), { replace: true }); window.scrollTo({ top: 0, behavior: "smooth" }); }}><Crosshair aria-hidden="true" /> 在 Demo 中定位</Button> : null}
-          {s.referenceUrl ? <LinkButton variant="ghost" size="sm"  href={s.referenceUrl} target="_blank" rel="noopener">原始参考 <ExternalLink aria-hidden="true" /></LinkButton> : null}
-        </>,
-        note: <>{ob.title ? <strong>{ob.title}</strong> : null}{ob.note}</>,
+        tag: showPerNote ? undefined : evidence(first.evidence),
+        title: byId(data.cases, first.caseId)?.title ?? first.caseId,
+        url: first.referenceUrl,
+        meta: first.capturedAt,
+        actions: first.focus ? (
+          <Button variant="ghost" size="sm" onClick={() => locate(first.caseId)}>
+            <Crosshair aria-hidden="true" /> 在 Demo 中定位
+          </Button>
+        ) : null,
+        note: group.map(source => {
+          const observation = parseObservation(source.observation);
+          return (
+            <p key={source.locator}>
+              {showPerNote && <Badge>{evidence(source.evidence)}</Badge>}
+              {observation.title && <strong>{observation.title}</strong>}
+              {observation.note}
+            </p>
+          );
+        }),
       };
     })} />
   );
@@ -234,7 +248,7 @@ function parseObservation(raw: string): { title?: string; note: string } {
   return { note: raw };
 }
 
-function PatternStage({ e, sources }: { e: Entry; sources: { caseId: string; focus: Focus }[] }) {
+function PatternStage({ sources, locateRef }: { sources: { caseId: string; focus: Focus }[]; locateRef: RefObject<(() => void) | null> }) {
   const { data } = useAtlas();
   const route = useRoute();
   const sel = sources.find(s => s.caseId === route.params.get("source")) ?? sources[0]!;
@@ -243,6 +257,7 @@ function PatternStage({ e, sources }: { e: Entry; sources: { caseId: string; foc
   const [viewport, setViewport] = useViewport(sel.focus.viewport ?? (sel.caseId === "chatgpt-platform" ? "wide" : "fit"));
   const [reload, setReload] = useState(0);
   const { box, onFrame, relocate, desktopFallback } = useLocator(sel.focus, viewport);
+  useImperativeHandle(locateRef, () => relocate, [relocate]);
   if (!src) return null;
   return (
     <div className="stage">
@@ -267,11 +282,18 @@ export function PatternDetail({ e }: { e: Entry }) {
   const { data } = useAtlas();
   const L = data.labels;
   const route = useRoute();
+  const locateRef = useRef<(() => void) | null>(null);
   const sources = useMemo(() => {
     const seen = new Map<string, { caseId: string; focus: Focus }>();
     for (const s of e.sources) if (!seen.has(s.caseId) && s.focus) seen.set(s.caseId, { caseId: s.caseId, focus: s.focus });
     return [...seen.values()];
   }, [e]);
+  function locate(caseId: string) {
+    const current = sources.find(s => s.caseId === route.params.get("source")) ?? sources[0];
+    if (current?.caseId === caseId) locateRef.current?.();
+    else navigate(withParams(route, { source: caseId, view: null }), { replace: true });
+    window.scrollTo({ top: 0, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" });
+  }
   return (
     <DetailLayout
       kind="patterns"
@@ -282,7 +304,7 @@ export function PatternDetail({ e }: { e: Entry }) {
         {e.experienceTypes.map((t: string) => <Badge key={t}>{lab(L, ["patterns", "experienceTypes"], t)}</Badge>)}
         <Badge tone="info">{lab(L, ["patterns", "composition.role"], e.composition.role)}</Badge>
       </>}
-      stage={sources.length ? <PatternStage e={e} sources={sources} /> : null}
+      stage={sources.length ? <PatternStage sources={sources} locateRef={locateRef} /> : null}
     >
       <Section id="mechanism" title="机制">
         <KV data={{ mechanism: e.mechanism, trigger: e.trigger, effect: e.effect }} labels={{ mechanism: "机制", trigger: "触发", effect: "效果" }} />
@@ -298,7 +320,8 @@ export function PatternDetail({ e }: { e: Entry }) {
         {has(e.composition.pairsWellWith) ? <><h3 className="sub">适合搭配</h3><EntryLinks kind="patterns" ids={e.composition.pairsWellWith} /></> : null}
         {has(e.composition.conflicts) ? <><h3 className="sub">冲突</h3><EntryLinks kind="patterns" ids={e.composition.conflicts} /></> : null}
       </Section>
-      <Section id="sources" title="来源"><PatternSources e={e} /></Section>
+      <RelatedEntries kind="patterns" entry={e} />
+      <Section id="sources" title="来源"><PatternSources e={e} locate={locate} /></Section>
       <Section id="prompt" title="Prompt"><PromptBlock title="实现 Prompt" text={e.prompt} /></Section>
       <Section id="files" title="取材文件与文档">
         <DocLinks docs={[{ label: "Prompt 原文", path: e.$.prompt }, { label: "研究文档", path: e.$.research }]} />
@@ -673,8 +696,8 @@ export function MaterialDetail({ e }: { e: Entry }) {
         <KV data={e.upstream} labels={{ url: "上游地址", verifiedAt: "核验日期", repository: "仓库", commit: "固定提交", version: "版本", threeVersion: "Three.js 版本" }} />
         <KV data={e.license} labels={{ name: "许可", scope: "范围", url: "许可原文", notes: "说明" }} />
       </Section>
+      <RelatedEntries kind="materials" entry={e} />
       <Section id="sources" title="来源"><Sources items={e.sources} /></Section>
-      <Section id="related" title="关联条目"><RelatedEntries kind="materials" entry={e} /></Section>
       <Section id="prompt" title="Prompt"><PromptBlock title="实现 Prompt" text={e.prompt} /></Section>
       <Section id="docs" title="文档与原文">
         <DocLinks docs={[{ label: "使用说明", path: e.$.research }, { label: "原文主文档", path: e.$.snapshot }, { label: "复刻对照", path: e.$.fidelity }, { label: "许可说明", path: e.$.licenses }, { label: "Prompt 原文", path: e.$.prompt }]} />
