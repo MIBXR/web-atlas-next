@@ -71,14 +71,12 @@ export function computeStaticBuildOutputs(root = defaultRoot) {
   for (const [kind, kindEntries] of Object.entries(entries)) {
     const covers = fs.readdirSync(path.join(root, 'previews', kind));
     for (const entry of kindEntries) {
-      const cover = theme => covers.find(name => name.startsWith(`${entry.id}-${theme}.`) && /\.(?:png|jpe?g|webp|avif)$/i.test(name));
-      const light = cover('light');
-      const dark = cover('dark');
+      const dark = covers.find(name => name.startsWith(`${entry.id}-dark.`) && /\.(?:png|jpe?g|webp|avif)$/i.test(name));
       const demo = `demos/${kind}/${entry.id}/`;
       const research = `docs/${kind}/${entry.id}.md`;
       const prompt = `prompts/${kind}/${entry.id}.md`;
       entry.$ = {
-        preview: light ? `previews/${kind}/${light}` : entry.preview,
+        preview: entry.preview,
         previewDark: dark && `previews/${kind}/${dark}`,
         research: entry.research || (kind !== 'cases' && fs.existsSync(path.join(root, research)) ? research : undefined),
         fidelity: entry.fidelity,

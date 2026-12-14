@@ -69,7 +69,7 @@
 | `docs/` | 内容源：人读文档 | 根目录为通用文档；`{cases,patterns,materials}/<id>.md` 为单条文档；`readme/` 为 README 配图 |
 | `prompts/` | 生成的 Prompt | `{cases,patterns,materials}/<id>.md`，条目有 `prompt` 时生成 |
 | `agent/` | 生成的读取接口 | 根目录为 `catalog.json`；`{cases,patterns,materials}/index.json` 为单类索引，`<id>.json` 为资料包 |
-| `previews/` | 截图与生成预览 | `{cases,patterns,materials}/<id>.<ext>`；变体用 `-light`、`-dark`、`-portrait`、`-mobile`、`-reference`；作者效果图放 `materials/<id>/` |
+| `previews/` | 截图与生成预览 | `{cases,patterns,materials}/<id>.<ext>`；变体用 `-dark`、`-portrait`、`-mobile`、`-reference`；作者效果图放 `materials/<id>/` |
 | `data/` | 生成的站点数据 | `cases.json`、`patterns.json`、`materials.json`、`docs.json`、`labels.json`；`asset-sources.js` 保存素材映射 |
 | `site/` | 站点代码 | React 页面、通用组件、Arc UI、内容插件、兼容入口和共享运行时；目录见[站点](#站点) |
 | `scripts/` | 构建、检查、取材和静态导出工具 | 按工具命名；新条目模板位于 `templates/` |
@@ -207,7 +207,7 @@ Web Atlas 与 Motion Atlas 是姊妹站，内容互不交叉。基础导航、�
 
 主导航依次为总览、参考库（案例／巧思／素材／文档）、我的（收藏／比较）和工具。桌面侧栏可收起，收起后以图标和 Tooltip 提示名称及数量；手机通过顶部导航抽屉切换页面。主题、侧栏、收藏与比较篮保存在本地。
 
-列表提供卡片与紧凑列表两种布局。筛选取值的计数按其余条件统计，取值顺序按标签字典、案例编号或中文名称固定。桌面筛选栏吸附在工具栏下方。手机列表顶栏单行显示库名、结果数和「筛选」按钮，搜索、筛选、排序、只看收藏和布局切换都在右侧抽屉内。条目搜索覆盖编号、标签显示名、文字字段、关联条目和样例，多个词需全部命中。下拉使用 Arc Select／Combobox，滚动区域使用 Arc ScrollArea。
+列表提供卡片与紧凑列表两种布局。桌面工具栏在同一行显示搜索、排序、只看收藏和布局切换，搜索框占用剩余宽度。筛选取值的计数按其余条件统计，取值顺序按标签字典、案例编号或中文名称固定。桌面筛选栏吸附在工具栏下方。手机列表顶栏单行显示库名、结果数和「筛选」按钮，搜索、筛选、排序、只看收藏和布局切换都在右侧抽屉内。条目搜索覆盖编号、标签显示名、文字字段、关联条目和样例，多个词需全部命中。下拉使用 Arc Select／Combobox，滚动区域使用 Arc ScrollArea。
 
 顶栏全站搜索和局部筛选使用相同的条目字段索引。全站面板通过 Arc Dialog 和 Drawer 展示，按功能分组。`q` 保存条目或工作流关键词，`dq` 保存文档目录筛选，`find` 标记详情或正文里的匹配位置。目录正文按需加载，按标题、路径、分组、各级章节和正文检索。选择器只清除临时输入，保留选中对象。
 
@@ -264,7 +264,7 @@ Prompt 写明结构、尺度、素材、关键状态及交接、音乐和主题�
 
 路径字段为 `demo`、`preview`，复刻作品另有 `fidelity` 和 `assetManifest`，可有 `referencePreview`。`research` 为可选字段（有独立研究稿时为 `docs/cases/<id>.md`，无研究稿时自动回落到条目详情页）。案例右侧“相关文档”集中提供已有的调研、复现对照、素材来源清单与许可索引。预览来自实际浏览器，桌面横向、手机纵向，扩展名与真实编码一致。
 
-预览截图使用独立临时浏览器配置目录，禁用扩展并通过 `--hide-scrollbars` 隐藏滚动条。按实际主题在导航前设置 `prefers-color-scheme`。跟随主题的 Demo 在同一视口、滚动位置、样例、参数和动画时刻拍摄两版，浅色沿用默认路径，深色使用可选的 `previews/<kind>/<id>-dark.<ext>`。原构图无法复现时成对重拍。固定主题使用单张预览。若默认路径保存上游封面原件，保留文件及出处，另拍真实演示的 `<id>-light.<ext>` 和 `<id>-dark.<ext>` 供站点选用。等待页面资源、字体、可见图片解码和视频首帧就绪，有 `CaseLoading.ready` 时等待其完成，再等加载层退出、入场动画完成后截图；循环动画选择能完整展示内容的时刻。截图前查看实际画面，不以固定延时作为加载完成的依据。
+预览截图使用独立临时浏览器配置目录，禁用扩展并通过 `--hide-scrollbars` 隐藏滚动条。按实际主题在导航前设置 `prefers-color-scheme`。需要两版的实拍图保持同一视口、裁切、滚动位置、样例、参数和动画时刻。浅色使用默认路径，深色使用可选的 `previews/<kind>/<id>-dark.<ext>`。原构图无法复现时成对重拍。等待页面资源、字体、可见图片解码和视频首帧就绪，有 `CaseLoading.ready` 时等待其完成，再等加载层退出、入场动画完成后截图；循环动画选择能完整展示内容的时刻。截图前查看实际画面，不以固定延时作为加载完成的依据。
 
 原站案例记录 `implementation: reference-study`、`country`、`referenceUrl`、`capturedAt`（`YYYY-MM-DD`），可加语言／年度标签。国别指具体机构或创作来源。官方影像等资料的网页转译使用 `studyScope: visual-adaptation`，标题、摘要和研究区分影像观察与本地交互；详情显示“官方影像网页转译”。经典构成练习用 `theoryVerifiedAt` 记录理论核验日期；缺失时显示“理论来源核验日期未记录”。
 
@@ -341,6 +341,12 @@ Prompt 写明结构、尺度、素材、关键状态及交接、音乐和主题�
 ### Arc UI 演示控件
 
 默认演示从 `site/app/material-controls.ts`、`site/app/material-layout.css` 和 `site/app/atlas-green.css` 引用站点组件、布局与强调色。控件从 `site/registry/` 复用。运行 `node scripts/build-material-shell.mjs` 生成 `site/runtime/material-shell.js`、`material-shell.css` 和 `material-shell-LICENSE.txt`，再运行 `npm run build`。演示入口设置 `data-accent="atlas-green"`，按需引入控件、样式、`embed-theme.js`、`embed-demo.js` 及 `demo-scrollbars.css`。
+
+### 封面选择
+
+按列表卡片的实际比例检查首屏、深浅色切换和进入详情时的画面。封面优先呈现作品本身。清晰的官方宣传图、完整画报、作者样张或有代表性的作品画面可直接作为单张封面，保留原件与出处。画廊可用 `preview` 指定其中一件作品，动图还要核对首帧和播放过程。
+
+选用演示截图时，突出能认出资源或交互的状态。检查标题与主体裁切，避开大块空白、工具栏、播放进度、加载遮罩及重复对照画面。控件或加载过程本身是观察对象时，截取能看清细节的局部。同源巧思分别呈现各自的触发点或结果。实际画面随主题变化才拍深浅两版，固定主题与上游作品沿用单图。
 
 ### 详情说明与关联
 
