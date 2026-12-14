@@ -1,0 +1,78 @@
+{
+  "id": "allo-scrubbing-wallet-chart",
+  "order": 201,
+  "title": "单调样条划擦折线图与滚轮币种卡",
+  "category": "交互反馈",
+  "experienceTypes": [
+    "micro-motion",
+    "visual"
+  ],
+  "summary": "在紧凑手机钱包卡片内结合单调三次样条划擦图表、600ms 曲线形变周期切换与国旗滚轮币种按钮，让数据卡片本身成为检验字体与数字细节的活舞台。",
+  "mechanism": "SVG 面积图使用 Fritsch-Carlson 单调三次样条避免过冲失真；水平指针/触控划擦时通过 <clipPath> 把曲线一分为二（左侧高亮已达段、右侧淡化未来段），同步移动虚线准星并交叉淡入对应时间点的等宽金额与涨跌幅；点击 1D/1W/1M/1Y 滑动白色胶囊以 600ms 插值变形曲线并按正负收益切绿/红；右上角国旗币种胶囊点击纵向滚轮切换 USD/GBP/EUR。",
+  "trigger": "在折线图上水平悬停或拖动划擦；点击时间周期胶囊或右上角币种按钮。",
+  "effect": "在极小卡片面积里同时验证等宽数字防抖动、货币符号、小数层级与真实金融微交互手感。",
+  "useCases": [
+    "金融、资产与健康仪表盘的核心汇总卡片",
+    "设计系统与字体样张中的高保真真实产品嵌入件"
+  ],
+  "avoid": [
+    "需要同时对比五条以上多维数据系列的专业分析图表",
+    "数字未开启 tabular-nums 导致划擦时金额剧烈左右晃动的卡片"
+  ],
+  "constraints": [
+    "复现范围与数据序列见 demos/cases/allo-configure/fidelity.md。",
+    "所有动态数字需启用 font-variant-numeric: tabular-nums 保持划擦稳定。"
+  ],
+  "composition": {
+    "role": "support",
+    "notes": "置于右侧预览舞台的 iPhone 框内，直接继承当前定制的字重、圆角与 OpenType 特性。",
+    "pairsWellWith": [
+      "allo-morphing-spring-slider",
+      "allo-split-budget-wizard"
+    ],
+    "conflicts": []
+  },
+  "parameters": [
+    {
+      "name": "样条与周期插值",
+      "value": "Fritsch-Carlson 单调三次样条；1D/1W/1M/1Y 600ms 曲线插值",
+      "note": "本地复现：demos/cases/allo-configure/preview.js。"
+    },
+    {
+      "name": "划擦明暗切分",
+      "value": "SVG clipPath 前后段切分 + 虚线准星 + 实时等宽金额读数",
+      "note": "支持鼠标悬停划擦与触屏拖拽。"
+    }
+  ],
+  "prompt": "为目标移动端资产或指标卡片实现「单调样条划擦折线图与滚轮币种卡」：用 Fritsch-Carlson 单调三次样条绘制无过冲 SVG 面积图，支持指针水平划擦，用 SVG clipPath 把曲线分为高亮左侧与淡化右侧并同步更新顶部等宽大号金额与时间戳；下方提供带滑动胶囊的 1D/1W/1M/1Y 周期切换（600ms 曲线变形并按涨跌切换绿/红语义色），右上角配带图标的纵向滚轮币种切换胶囊。",
+  "sources": [
+    {
+      "caseId": "allo-configure",
+      "locator": "entries/cases/allo-configure.json#interaction/3",
+      "observation": "Step 2–3 字重、光学尺寸与实景舞台：勾选 100–900 九格（已选卡支持横向拖拽微调字重）或带呼吸字重波的 Every weight（4+ 静态字重时弹出绿色 Smaller 胶囊），悬停卡片弹出黑色 KB 浮签，勾选在主按钮上方弹射倾斜橙色 +N KB 或绿色 −N KB 浮标；右侧提供滑动胶囊切换 App（可换 USD/GBP/EUR 国旗与水平划擦图表读数）、Marketing（满宽变量 Block Party 海报与拖拽贴纸）与 Text（逐字重全字母句）。",
+      "evidence": "observed",
+      "referenceUrl": "https://allo.joshpuckett.me/configure",
+      "capturedAt": "2026-12-13",
+      "focus": {
+        "target": ".ph",
+        "label": "可划擦钱包卡片预览",
+        "instruction": "在右侧 iPhone 钱包折线图上水平滑动查看实时余额读数，并点击 1D/1W/1M/1Y 与右上角 USD 币种切换。",
+        "prepare": [
+          {
+            "click": "#sp-dots button[aria-label=\"Roundness\"]",
+            "waitFor": ".sp-scene[data-step=\"roundness\"].on"
+          }
+        ]
+      }
+    }
+  ],
+  "sourceFiles": [
+    "entries/cases/allo-configure.json",
+    "docs/cases/allo-configure.md",
+    "demos/cases/allo-configure/fidelity.md",
+    "demos/cases/allo-configure/index.html",
+    "demos/cases/allo-configure/demo.css",
+    "demos/cases/allo-configure/preview.js"
+  ],
+  "preview": "previews/patterns/allo-scrubbing-wallet-chart.jpg"
+}

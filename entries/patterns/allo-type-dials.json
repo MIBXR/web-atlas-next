@@ -1,0 +1,80 @@
+{
+  "id": "allo-type-dials",
+  "order": 198,
+  "title": "同一只试排旋钮兼顾粗调与精调",
+  "category": "交互反馈",
+  "experienceTypes": [
+    "micro-motion",
+    "structure"
+  ],
+  "summary": "让试排文字保留足够大的阅读空间，又能对五个参数分别微调。",
+  "trigger": "拖动外缘圆珠按角度设值，横拖中心数值按距离调节，点击数字可键入，切换预设时指针同步过渡。",
+  "mechanism": "把相同数值映射为 SVG 弧长、圆珠角度和正文样式。区分圆周与水平拖动，越过底部缺口时保留当前一侧的端点。只给字重设置九个吸附刻度，越过刻度时弹动读数并发出短音。",
+  "effect": "从细字切到粗字时，读数、弧线和正文同步更新。切到另一段试排文字，旋钮指示新值并保留圆角偏好。",
+  "useCases": [
+    "变量字体试排器、有限量程的多参数编辑器"
+  ],
+  "avoid": [
+    "需要连续旋转、不设终点的角度控制器"
+  ],
+  "constraints": [
+    "保留键盘和数字输入。手机上扩大触点，不能仅靠滚轮。"
+  ],
+  "composition": {
+    "role": "support",
+    "pairsWellWith": [
+      "allo-bezier-curtain",
+      "allo-opentype-slide-flip-list"
+    ],
+    "conflicts": []
+  },
+  "parameters": [
+    {
+      "name": "可转角度",
+      "value": "270°",
+      "note": "原站 −135° 到 +135°，SVG 半径 46。"
+    },
+    {
+      "name": "横拖距离",
+      "value": "640 px",
+      "note": "原站全量程距离，Shift 将灵敏度降至四分之一。"
+    },
+    {
+      "name": "吸附半径 / 预设时间",
+      "value": "±22 字重单位 / 620 ms",
+      "note": "原站字重吸附和切换预设时序。"
+    }
+  ],
+  "prompt": "为变量字体试排器、有限量程的多参数编辑器设计「同一只试排旋钮兼顾粗调与精调」。把相同数值映射为 SVG 弧长、圆珠角度和正文样式。区分圆周与水平拖动，越过底部缺口时保留当前一侧的端点。只给字重设置九个吸附刻度，越过刻度时弹动读数并发出短音。保留键盘和数字输入。手机上扩大触点，不能仅靠滚轮。",
+  "sources": [
+    {
+      "caseId": "allo-site",
+      "locator": "entries/cases/allo-site.json#interaction/5",
+      "observation": "五只旋钮把量程、当前值和拖动入口叠在一起，字重旋钮里的数字本身也随字重变化。",
+      "evidence": "observed",
+      "referenceUrl": "https://allo.joshpuckett.me/",
+      "capturedAt": "2026-12-14",
+      "focus": {
+        "target": ".al-dials",
+        "label": "试排旋钮",
+        "instruction": "拖动彩色圆珠，或按住 Shift 横拖数字微调。点数字可直接输入，再切换下方预设。",
+        "prepare": [
+          {
+            "waitFor": ".al-dials"
+          }
+        ]
+      }
+    }
+  ],
+  "sourceFiles": [
+    "entries/cases/allo-site.json",
+    "docs/cases/allo-site.md",
+    "demos/cases/allo-site/fidelity.md",
+    "demos/cases/allo-site/index.html",
+    "demos/cases/allo-site/tester.js",
+    "demos/cases/allo-site/tester.css",
+    "demos/cases/allo-site/runtime.js",
+    "demos/cases/allo-site/fonts/AlloVariable.woff2"
+  ],
+  "preview": "previews/patterns/allo-type-dials.jpg"
+}

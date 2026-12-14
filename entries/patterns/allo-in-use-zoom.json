@@ -1,0 +1,83 @@
+{
+  "id": "allo-in-use-zoom",
+  "order": 196,
+  "title": "双行样张为放大卡片一起让位",
+  "category": "交互反馈",
+  "experienceTypes": [
+    "page-motion",
+    "structure"
+  ],
+  "summary": "同一处兼顾扫视与操作。远看多种使用场景，近看排版对真实状态变化的响应。",
+  "trigger": "桌面单击卡片放大，拖动则只横移。按 Esc、点击空白或另一张卡片可退出或切换。手机直接操作。",
+  "mechanism": "记录每张卡片的位置，暂停两行移动。让选中的卡片占满两行的总高度并居中，将其他卡片按中心落在左侧还是右侧分组，分别平移到留白以外。按变化前后的矩形做反向变换并归零，卡内控件另算缩放比例。",
+  "effect": "放大后卡内的按钮和图表接管指针，周围仍能看见邻近样张。缩回时横向阅读位置保持连续。",
+  "useCases": [
+    "多种组件、面板或数据卡片的交互样张库"
+  ],
+  "avoid": [
+    "需要上下两行在相同时间刻度上精确对齐的图表"
+  ],
+  "constraints": [
+    "区分点击、横拖、卡内操作和页面滚动。手机改用原生横滚。"
+  ],
+  "composition": {
+    "role": "support",
+    "pairsWellWith": [
+      "allo-opentype-slide-flip-list"
+    ],
+    "conflicts": []
+  },
+  "parameters": [
+    {
+      "name": "漂移速度",
+      "value": "桌面 22 px/s，手机 16 px/s",
+      "note": "原站两行方向相反。"
+    },
+    {
+      "name": "放大时长",
+      "value": "581.71 ms",
+      "note": "原站变换时间，本地按原站曲线关键点插值。"
+    },
+    {
+      "name": "卡内留白",
+      "value": "短边的 6%",
+      "note": "原站按可用空间缩放，每边均预留。"
+    }
+  ],
+  "prompt": "为多种组件、面板或数据卡片的交互样张库设计「双行样张为放大卡片一起让位」。记录每张卡片的位置，暂停两行移动。让选中的卡片占满两行的总高度并居中，将其他卡片按中心落在左侧还是右侧分组，分别平移到留白以外。按变化前后的矩形做反向变换并归零，卡内控件另算缩放比例。区分点击、横拖、卡内操作和页面滚动。手机改用原生横滚。",
+  "sources": [
+    {
+      "caseId": "allo-site",
+      "locator": "entries/cases/allo-site.json#interaction/3",
+      "observation": "两行样张反向缓移。桌面选中一张后，两行同时分开，留出完整操作区，退出时回到原浏览位置。",
+      "evidence": "observed",
+      "referenceUrl": "https://allo.joshpuckett.me/",
+      "capturedAt": "2026-12-14",
+      "focus": {
+        "target": ".ev-n",
+        "label": "双行应用样张",
+        "instruction": "点击黄色钱包卡，再划过图表或切换币种。按 Esc 退出，拖动一行查看下一组样张。",
+        "viewport": "wide",
+        "prepare": [
+          {
+            "waitFor": ".ev-n"
+          }
+        ]
+      }
+    }
+  ],
+  "sourceFiles": [
+    "entries/cases/allo-site.json",
+    "docs/cases/allo-site.md",
+    "demos/cases/allo-site/fidelity.md",
+    "demos/cases/allo-site/index.html",
+    "demos/cases/allo-site/examples.js",
+    "demos/cases/allo-site/examples.css",
+    "demos/cases/allo-site/cards.js",
+    "demos/cases/allo-site/cards.css",
+    "demos/cases/allo-site/collection.js",
+    "demos/cases/allo-site/posters.js",
+    "demos/cases/allo-site/customers.js"
+  ],
+  "preview": "previews/patterns/allo-in-use-zoom.jpg"
+}

@@ -34,7 +34,7 @@
 
 <!-- CASES-GALLERY:START -->
 
-### 产品与平台 · 15
+### 产品与平台 · 17
 
 从产品卖点到可观察的工作结果，版式与交互各自承担说明任务。
 
@@ -63,6 +63,11 @@
 <td width="33%" valign="top"><a href="https://web-atlas-library.mibxranime.chatgpt.site/#/cases/hyperframes-site"><img src="../previews/cases/hyperframes-site.jpg" alt="HyperFrames · 为 Agent 打造的视频编辑器官网 实际代码预览" width="100%"></a><br><strong>HyperFrames · 为 Agent 打造的视频编辑器官网</strong><br><sub>The video editor built for agents.</sub><br><br><a href="../prompts/cases/hyperframes-site.md">Prompt</a> · <a href="cases/hyperframes-site.md">研究</a> · <a href="../demos/cases/hyperframes-site/index.html">代码</a> · <a href="../previews/cases/hyperframes-site-mobile.jpg">手机预览</a></td>
 <td width="33%" valign="top"><a href="https://web-atlas-library.mibxranime.chatgpt.site/#/cases/animejs-site"><img src="../previews/cases/animejs-site.jpg" alt="Anime.js · JavaScript 动画引擎官网 实际代码预览" width="100%"></a><br><strong>Anime.js · JavaScript 动画引擎官网</strong><br><sub>All-in-one animation engine.</sub><br><br><a href="../prompts/cases/animejs-site.md">Prompt</a> · <a href="cases/animejs-site.md">研究</a> · <a href="../demos/cases/animejs-site/index.html">代码</a> · <a href="../previews/cases/animejs-site-mobile.jpg">手机预览</a></td>
 <td width="33%" valign="top"><a href="https://web-atlas-library.mibxranime.chatgpt.site/#/cases/taste-skill-site"><img src="../previews/cases/taste-skill-site.jpg" alt="Taste Skill · AI 编码 Agent 的网页设计 skill 官网 实际代码预览" width="100%"></a><br><strong>Taste Skill · AI 编码 Agent 的网页设计 skill 官网</strong><br><sub>The design skill for AI coding agents</sub><br><br><a href="../prompts/cases/taste-skill-site.md">Prompt</a> · <a href="cases/taste-skill-site.md">研究</a> · <a href="../demos/cases/taste-skill-site/index.html">代码</a> · <a href="../previews/cases/taste-skill-site-mobile.jpg">手机预览</a></td>
+</tr>
+<tr>
+<td width="33%" valign="top"><a href="https://web-atlas-library.mibxranime.chatgpt.site/#/cases/allo-site"><img src="../previews/cases/allo-site.jpg" alt="Allo · 可变字体交互样张 实际代码预览" width="100%"></a><br><strong>Allo · 可变字体交互样张</strong><br><sub>从一堵会呼吸的问候墙，到可以拆开笔画的字体工作台</sub><br><br><a href="../prompts/cases/allo-site.md">Prompt</a> · <a href="cases/allo-site.md">研究</a> · <a href="../demos/cases/allo-site/index.html">代码</a> · <a href="../previews/cases/allo-site-mobile.jpg">手机预览</a></td>
+<td width="33%" valign="top"><a href="https://web-atlas-library.mibxranime.chatgpt.site/#/cases/allo-configure"><img src="../previews/cases/allo-configure.jpg" alt="Allo Configure · 分步字集定制器 实际代码预览" width="100%"></a><br><strong>Allo Configure · 分步字集定制器</strong><br><sub>Make your own Allo. Just the parts you’ll use, in a much smaller file.</sub><br><br><a href="../prompts/cases/allo-configure.md">Prompt</a> · <a href="cases/allo-configure.md">研究</a> · <a href="../demos/cases/allo-configure/index.html">代码</a> · <a href="../previews/cases/allo-configure-mobile.jpg">手机预览</a></td>
+<td></td>
 </tr>
 </table>
 

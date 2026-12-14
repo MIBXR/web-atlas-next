@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "entryCount": 45,
+  "entryCount": 47,
   "repository": "https://github.com/MIBXR/web-atlas-next",
   "entries": [
     {
@@ -3456,18 +3456,180 @@
         "demo": "demos/cases/taste-skill-site/index.html",
         "entry": "entries/cases/taste-skill-site.json"
       }
+    },
+    {
+      "id": "allo-site",
+      "title": "Allo · 可变字体交互样张",
+      "category": "产品",
+      "tags": [
+        "Allo",
+        "可变字体",
+        "交互样张",
+        "OpenType",
+        "字体解剖",
+        "多语言",
+        "贴纸",
+        "试排器",
+        "音效"
+      ],
+      "summary": "二十一句问候把字重和圆角演给读者看。滚到剖面台，指针在同一个笔画上划开填色与二次贝塞尔轮廓。再往下，可以放大钱包、表格和键盘核对数字排版，也可以在自己的句子里调节五个参数。",
+      "useCases": [
+        "可变字体与 OpenType 功能展示",
+        "需要结合工作原理、可编辑样例和下载入口的产品主页",
+        "多种字号、语言和数字场景的排版评估"
+      ],
+      "avoid": [
+        "追求即时静态阅读的长篇文档",
+        "只有一张图片且没有可交互状态的展示页"
+      ],
+      "country": "未确认",
+      "implementation": "reference-study",
+      "capturedAt": "2026-12-14",
+      "tokens": {
+        "palette": [
+          "#fcfcfc",
+          "#111111",
+          "#ff2d55",
+          "#0088ff",
+          "#00c3d0",
+          "#ff8d28"
+        ],
+        "type": "Allo Variable，wght 100–900、ROND 0–100、opsz 9–32。九个静态 Oblique 字重。",
+        "layout": "页边距 clamp(20px, 4vw, 56px)。桌面首屏 100dvh，剖面 86dvh，应用卡短边 clamp(180px, 20vw, 300px)。",
+        "motion": "问候墙按行错相 1.24 弧度。标尺离手 2.5 秒恢复。OpenType 分段错峰 66 ms，预设指针过渡 620 ms。"
+      },
+      "composition": {
+        "color": "十二色循环区分短词，符号沿用前一个词的色标。后文把同一组颜色缩到字形、标尺针和旋钮上。",
+        "typography": "在稳定的行高里改变每个字母的轮廓和宽度。真斜体按三档一组循环，数字卡使用等宽数字与开放字形。",
+        "layout": "首屏两端对齐，简介采用 0.8fr 与 1.25fr 双栏。测量区横跨视口，字形区改成左侧吸顶、右侧长网格。",
+        "imagery": "以实际字形、矢量字标、印章和可操作的界面为主要图像，摄影只出现在个人资料和商品卡中。",
+        "shape": "圆点、药丸、旋钮和圆角字形重复出现，细网格与方形锚点标出需要精确读数的位置。",
+        "hierarchy": "问候与介绍建立第一印象。剖面和单轴样张解释形态，应用卡和试排器验证阅读表现，末尾提供获取方式。",
+        "motion": "整墙连续变形、局部逐字翻转与读者主动拖动分别服务于整体印象、局部差异和精确取值。",
+        "coherence": "同一组字体轴既是页面内容，也是图形、排版和反馈的实现方式。",
+        "scroll": "自然纵向浏览。两条横向应用样张可独立控制，长字形区将当前字留在视口内。"
+      },
+      "interaction": [
+        "每行的左右边界保持稳定，字重和圆角两股波在词内以不同速度前进，挤出的空间由词距吸收。",
+        "同一组数据分成可移动的物件。字重条、环形许可章与撕条海报各自用形状说明内容，拖开上层还能读到背后的例子。",
+        "横向位置同时控制字重和剖面位置，纵向位置控制圆角。实心字、轮廓和控制点共用一套坐标。",
+        "两行样张反向缓移。桌面选中一张后，两行同时分开，留出完整操作区，退出时回到原浏览位置。",
+        "开关上直接印特性标签，样句只让受影响的字形依次切换。关闭时顺序反转。",
+        "五只旋钮把量程、当前值和拖动入口叠在一起，字重旋钮里的数字本身也随字重变化。",
+        "顶栏句点从上方落在 A 上，依次弹过两个 l 和 o。点击字标轮换滚动、挥手、舞步、窥视和说话，Get the font 将下载区滚到视口中央。",
+        "三行标尺各自往返演示。移动指针、拖拽或用方向键接管其中一行，离开 2.5 秒后恢复。三行真斜体以不同速度交替向左、向右移动。",
+        "上下文示例自动键入和回删，下面的 72 行把同一输入的原始字符和启用特性后的结果并列显示。",
+        "52 个符号沿网格对角线改变字重和圆角。选中符号后，中央药丸按图标与名称的新宽度伸缩。",
+        "从右侧 1,023 个字形中选取一个，在左侧吸顶面板横拖调字重、纵拖调圆角、滚轮调光学尺寸。手机提供三条独立滑杆。",
+        "下载区保留整包下载、安装命令、源码与定制四个入口。复制后文字和图标同时换成确认态，1.4 秒后恢复。点击页脚年份会轮播五句问候。"
+      ],
+      "themeBehavior": {
+        "mode": "system",
+        "default": "system",
+        "control": "独立页跟随系统，也接受主题参数。嵌入时由 Web Atlas 的主题桥同步。",
+        "designReason": "黑白纸面根据主题翻转，问候另设深色亮度。彩色物件与应用卡保留自身色彩。"
+      },
+      "soundBehavior": {
+        "kind": "interactive",
+        "control": "指针按下或键盘操作激活 Web Audio。短音自然结束，无背景音乐，使用浏览器标签页静音。",
+        "interactionRole": "双拍提示心跳，连续 tick 提示退格和跨过刻度，贴纸抓放使用不同音高，开关与复制各有确认音。"
+      },
+      "paths": {
+        "bundle": "agent/cases/allo-site.json",
+        "preview": "previews/cases/allo-site.jpg",
+        "demo": "demos/cases/allo-site/index.html",
+        "entry": "entries/cases/allo-site.json"
+      }
+    },
+    {
+      "id": "allo-configure",
+      "title": "Allo Configure · 分步字集定制器",
+      "category": "产品",
+      "tags": [
+        "Allo",
+        "定制器",
+        "分屏向导",
+        "字体子集",
+        "体积预算",
+        "微动效",
+        "实时预览",
+        "浅深主题",
+        "交互工具"
+      ],
+      "summary": "锁定单屏 50/50 分栏与纵向滚动吸附的 8–9 步字体子集定制向导：左侧一屏聚焦一题，结合阻尼弹簧形变滑块、悬停 KB 浮签、呼吸字重卡与浮动增量气泡引导决策；右侧随步骤在可拖拽贴纸幕布、可划擦图表手机钱包、变量排版派对海报、字符级联动测试句与可点击换色字符普查小票之间切换实景预览。",
+      "useCases": [
+        "字体/图标/组件库的按需裁剪器与自定义打包工具",
+        "设计系统主题生成器、SaaS 套餐配置向导与实时成本预算面板",
+        "需要左右联动预览、悬停预演与结果海报化呈现的渐进式配置工具"
+      ],
+      "avoid": [
+        "信息极少、单页表单即可一步完成的简单设置项",
+        "需要用户同时横向对照全部配置项的专家级多面板工作台"
+      ],
+      "country": "未确认",
+      "implementation": "reference-study",
+      "capturedAt": "2026-12-13",
+      "tokens": {
+        "palette": [
+          "#ffffff",
+          "#f3f3f3",
+          "#111111",
+          "#ff8d28",
+          "#30d158",
+          "#0088ff"
+        ],
+        "type": "Allo Variable（wght 100–900、ROND 0–100、opsz 9–32）+ Oblique / MediumOblique / BoldOblique WOFF2。",
+        "layout": "桌面 50/50 锁定 100dvh 分屏与左栏 scroll-snap，表单最大宽 520px；860px 以下改为上舞台（首步 54svh、其余 38svh）下向导。",
+        "motion": "首步 1400ms 贴纸错峰掀起与舞台升入；圆角滑块阻尼弹簧 RAF；弹性进度点 cubic-bezier(0.3,1.25,0.5,1)；浮动 KB 增量气泡 1.1s 倾斜上浮渐隐；14 瓣星爆徽章 14s 旋转 + 1.9s 脉冲；尊重 prefers-reduced-motion。"
+      },
+      "composition": {
+        "color": "左纯白（#ffffff）表单与右浅灰（#f3f3f3）舞台拉开操作区与预览区层次，橙色（增重）、绿色（减重/Smaller）与 12 组 Display-P3 高亮色建立清晰的决策语义。",
+        "typography": "问题标题 clamp(30px,3.1vw,46px) 居中平衡换行，总结页总 KB 采用 clamp(76px,8vw,120px) 超大数字锚定减重价值感。",
+        "layout": "左列浮层顶进度点 + 纵向全屏吸附题卡流 + 底吸底全宽胶囊主按钮与滑出复制区；右列满高居中舞台 + 底部滑动胶囊切换器。",
+        "imagery": "欢迎页 32 枚可拖拽语义贴纸、带划擦折线图的 iPhone 钱包、Block Party 派对海报与满幅字符普查收据海报全由 DOM + SVG 构成，随字体轴与特性设置零延迟重绘。",
+        "shape": "22px/18px 选项卡、999px 全宽主按钮、随 ROND 值连续形变的滑块手柄与收据圆角形成统一的亲和几何语言。",
+        "hierarchy": "欢迎贴纸建立情绪价值 → 核心形态（圆角/字重/字号） → 细节取舍（字母/语言/特性） → 打包策略 → 体积收益总结与可换色收据交付。",
+        "motion": "贴纸错峰掀起、弹簧圆角滑块、悬停字符高亮与错峰色闪、增量浮标弹射与星爆旋转均服务于“推进感”与“减重成就感”。",
+        "coherence": "与官网主页共享同一字体、OKLCH 高饱和贴纸体系与 Kenney 音效语言，但切换为任务导向的单屏配置框架。",
+        "scroll": "整页锁定 100dvh 不产生外层滚动，左栏采用 scroll-snap 纵向吸附切步，最终文件清单超出时提供底部渐隐的局部内滚。"
+      },
+      "interaction": [
+        "滚动吸附向导与条件步骤：桌面左栏支持 scroll-snap 滚轮切步、顶部 34px 展开胶囊进度点直达与 Cmd/Ctrl+Z 撤销重做；选中 2 个及以上字重或可变字重时自动插入 Files 打包选择步。",
+        "Step 0 可拖拽贴纸幕布与错峰掀起：右侧 32 枚语义贴纸支持自由拖拽置顶；点击 Start ↓ 后各贴纸按错峰延迟与偏航角向上掀起退场，同时右侧预览舞台从下方同步升入。",
+        "Step 1 阻尼弹簧圆角形变滑块：悬停、横向拖拽或方向键调节 ROND 0–100（0/50/100 磁吸），手柄与进度条圆角从锐角方块平滑形变为胶囊，顶部彩色标签（Crisp 至 Bubbly）以阻尼弹簧探出并随拖动速度倾斜，右侧实时刷新。",
+        "Step 2–3 字重、光学尺寸与实景舞台：勾选 100–900 九格（已选卡支持横向拖拽微调字重）或带呼吸字重波的 Every weight（4+ 静态字重时弹出绿色 Smaller 胶囊），悬停卡片弹出黑色 KB 浮签，勾选在主按钮上方弹射倾斜橙色 +N KB 或绿色 −N KB 浮标；右侧提供滑动胶囊切换 App（可换 USD/GBP/EUR 国旗与水平划擦图表读数）、Marketing（满宽变量 Block Party 海报与拖拽贴纸）与 Text（逐字重全字母句）。",
+        "Step 4–6 字符级悬停高亮与错峰色闪：右侧自动切换为 5–7 行聚焦测试句；悬停任意字母、语言或附加特性卡立即高亮受影响字符底块（.hot），勾选触发 48ms 错峰缩放色闪，未选语言真实回落至系统字体，未选图标项平滑折叠，Obliques 切换真斜体。",
+        "Step 8 结算总览与可换色字符普查收据海报：左侧展示超大总 KB、14 瓣旋转脉冲星爆省空间徽章、Web / Desktop & phone / Both 滑动胶囊切换、底部渐隐文件清单、配方 CSS 导出与滑出式配置链接复制；右侧以满幅字符普查网格叠加半透明油墨混合收据卡与 Code 128C SVG 条码，点击海报可在 15 套高饱和油墨配色间循环切换。"
+      ],
+      "themeBehavior": {
+        "mode": "system",
+        "default": "system",
+        "control": "随系统 prefers-color-scheme 自动切换浅色与深色，站内嵌入时跟随 Web Atlas 宿主主题。",
+        "designReason": "左右双栏通过微弱表面明度差（#ffffff vs #f3f3f3；深色 #111111 vs #1d1d1d）自然区分操作与预览区域，并在暗色下自动切换 iPhone 钱包与海报画布的暗色主题。"
+      },
+      "soundBehavior": {
+        "kind": "interactive",
+        "control": "右栏右上角提供静音切换按钮，仅在步骤推进、拖拽贴纸、拖动滑块、勾选卡片、换色与复制链接时播放短音效。",
+        "interactionRole": "使用 pop、drop、switch 与 copied 短音配合音高微调反馈步骤推进、贴纸拖放、滑块刻度与链接复制。"
+      },
+      "paths": {
+        "bundle": "agent/cases/allo-configure.json",
+        "preview": "previews/cases/allo-configure.jpg",
+        "demo": "demos/cases/allo-configure/index.html",
+        "entry": "entries/cases/allo-configure.json"
+      }
     }
   ],
   "patterns": {
     "path": "agent/patterns/index.json",
-    "patternCount": 191
+    "patternCount": 202
   },
   "materials": {
     "path": "agent/materials/index.json",
-    "materialCount": 29
+    "materialCount": 30
   },
   "cases": {
     "path": "agent/cases/index.json",
-    "entryCount": 45
+    "entryCount": 47
   }
 }

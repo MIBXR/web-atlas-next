@@ -1,0 +1,269 @@
+{
+  "schemaVersion": 1,
+  "id": "allo-morphing-spring-slider",
+  "pattern": {
+    "id": "allo-morphing-spring-slider",
+    "order": 199,
+    "title": "圆角形变滑块与阻尼弹簧气泡",
+    "category": "交互反馈",
+    "experienceTypes": [
+      "micro-motion",
+      "visual"
+    ],
+    "summary": "让滑块手柄与填充条的圆角半径直接跟随当前数值从锐角方块变为全圆胶囊，并由阻尼弹簧驱动语义词气泡随拖动速度倾斜弹出。",
+    "mechanism": "滑块手柄与轨道填充层的 border-radius 绑定当前归一化进度 --p（0 为锐角、0.5 为温和圆角、1 为全圆胶囊），在 0/50/100 刻度提供轻磁吸；悬停或拖动时由独立 RAF 阻尼弹簧驱动手柄速度压扁与顶部彩色词标（Crisp / Neat / Warm / Friendly / Soft / Bubbly）从手柄后弹出并产生惯性滞后倾角，松手后柔和回位。",
+    "trigger": "悬停滑块轨道、横向拖拽手柄，或聚焦后按键盘方向键。",
+    "effect": "“控件本体即参数预览”，无需看右侧画布或解释文案，拖动滑块的瞬间就能从外形和词标读懂圆角气质变化。",
+    "useCases": [
+      "设计系统圆角、柔和度、弹性或视觉风格连续调节控件",
+      "需要把抽象数值（0–100）翻译为可感知语义档位（Sharp→Friendly→Bubbly）的向导步骤"
+    ],
+    "avoid": [
+      "需要输入高精度数值的常规工程表单滑块",
+      "空间狭小、顶部无法预留 70–84px 词标探出空间的紧凑工具条"
+    ],
+    "constraints": [
+      "复现范围与弹簧参数见 demos/cases/allo-configure/fidelity.md。",
+      "轨道需具备 role=slider、aria-valuemin/max/now/valuetext 与方向键步进支持。"
+    ],
+    "composition": {
+      "role": "accent",
+      "notes": "作为配置向导第一道风格题的视觉主角，与右侧实时 iPhone 界面形成左右联动。",
+      "pairsWellWith": [
+        "allo-split-budget-wizard",
+        "allo-scrubbing-wallet-chart"
+      ],
+      "conflicts": []
+    },
+    "parameters": [
+      {
+        "name": "圆角形变映射",
+        "value": "--p 0→1 线性映射手柄与轨道圆角；0/50/100 磁吸刻度点",
+        "note": "原站 Split.css .rs-thumb / .rs-fill 与本地 demo.js。"
+      },
+      {
+        "name": "语义词标档位",
+        "value": "Crisp / Neat / Warm / Friendly / Soft / Bubbly + RAF 阻尼弹簧倾角",
+        "note": "本地复现：demos/cases/allo-configure/demo.js。"
+      }
+    ],
+    "prompt": "为目标连续风格参数实现「圆角形变滑块与阻尼弹簧气泡」：轨道填充条与大号手柄的 border-radius 实时跟随当前进度 --p 从锐角平滑变为全圆胶囊，在关键档位（0/50/100）设置刻度点与轻磁吸；悬停或拖动时，一枚彩色语义词标胶囊从手柄后方弹性探出并通过 RAF 阻尼弹簧随拖动速度轻微倾斜，同时支持键盘方向键与无障碍 aria-valuetext。",
+    "sources": [
+      {
+        "caseId": "allo-configure",
+        "locator": "entries/cases/allo-configure.json#interaction/2",
+        "observation": "Step 1 阻尼弹簧圆角形变滑块：悬停、横向拖拽或方向键调节 ROND 0–100（0/50/100 磁吸），手柄与进度条圆角从锐角方块平滑形变为胶囊，顶部彩色标签（Crisp 至 Bubbly）以阻尼弹簧探出并随拖动速度倾斜，右侧实时刷新。",
+        "evidence": "observed",
+        "referenceUrl": "https://allo.joshpuckett.me/configure",
+        "capturedAt": "2026-12-13",
+        "focus": {
+          "target": "#rond-slider",
+          "label": "圆角形变弹簧滑块",
+          "instruction": "悬停或左右拖动 50 手柄，观察手柄圆角形变、顶部彩色语义词标弹起与右侧 iPhone 界面的同步变化。",
+          "prepare": [
+            {
+              "click": "#sp-dots button[aria-label=\"Roundness\"]",
+              "waitFor": ".sp-scene[data-step=\"roundness\"].on"
+            }
+          ]
+        }
+      }
+    ],
+    "sourceFiles": [
+      "entries/cases/allo-configure.json",
+      "docs/cases/allo-configure.md",
+      "demos/cases/allo-configure/fidelity.md",
+      "demos/cases/allo-configure/index.html",
+      "demos/cases/allo-configure/demo.css",
+      "demos/cases/allo-configure/demo.js"
+    ],
+    "preview": "previews/patterns/allo-morphing-spring-slider.jpg"
+  },
+  "sourceCases": [
+    {
+      "id": "allo-configure",
+      "title": "Allo Configure · 分步字集定制器",
+      "paths": {
+        "bundle": "agent/cases/allo-configure.json",
+        "demo": "demos/cases/allo-configure/index.html"
+      }
+    }
+  ],
+  "documents": [
+    {
+      "path": "prompts/patterns/allo-morphing-spring-slider.md",
+      "role": "prompt",
+      "content": "# 圆角形变滑块与阻尼弹簧气泡 · 复用 Prompt\n\n[结构化条目](../../entries/patterns/allo-morphing-spring-slider.json)\n\n为目标连续风格参数实现「圆角形变滑块与阻尼弹簧气泡」：轨道填充条与大号手柄的 border-radius 实时跟随当前进度 --p 从锐角平滑变为全圆胶囊，在关键档位（0/50/100）设置刻度点与轻磁吸；悬停或拖动时，一枚彩色语义词标胶囊从手柄后方弹性探出并通过 RAF 阻尼弹簧随拖动速度轻微倾斜，同时支持键盘方向键与无障碍 aria-valuetext。\n\n## 制作约束\n\n- 复现范围与弹簧参数见 demos/cases/allo-configure/fidelity.md。\n- 轨道需具备 role=slider、aria-valuemin/max/now/valuetext 与方向键步进支持。\n"
+    }
+  ],
+  "files": [
+    {
+      "path": "asset-cache-worker.js",
+      "role": "source"
+    },
+    {
+      "path": "data/asset-sources.js",
+      "role": "source"
+    },
+    {
+      "path": "demos/cases/allo-configure/assets-manifest.json",
+      "role": "context"
+    },
+    {
+      "path": "demos/cases/allo-configure/assets/copied.wav",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/allo-configure/assets/drop.wav",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/allo-configure/assets/pop-0.wav",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/allo-configure/assets/pop-1.wav",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/allo-configure/assets/pop-2.wav",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/allo-configure/assets/pop-3.wav",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/allo-configure/assets/pop-4.wav",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/allo-configure/assets/switch.wav",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/allo-configure/budget.js",
+      "role": "source"
+    },
+    {
+      "path": "demos/cases/allo-configure/demo.css",
+      "role": "source"
+    },
+    {
+      "path": "demos/cases/allo-configure/demo.js",
+      "role": "source"
+    },
+    {
+      "path": "demos/cases/allo-configure/fidelity.md",
+      "role": "context"
+    },
+    {
+      "path": "demos/cases/allo-configure/fonts/Allo-BoldOblique.woff2",
+      "role": "font"
+    },
+    {
+      "path": "demos/cases/allo-configure/fonts/Allo-MediumOblique.woff2",
+      "role": "font"
+    },
+    {
+      "path": "demos/cases/allo-configure/fonts/Allo-Oblique.woff2",
+      "role": "font"
+    },
+    {
+      "path": "demos/cases/allo-configure/fonts/AlloVariable.woff2",
+      "role": "font"
+    },
+    {
+      "path": "demos/cases/allo-configure/fonts/OFL.txt",
+      "role": "font"
+    },
+    {
+      "path": "demos/cases/allo-configure/index.html",
+      "role": "source"
+    },
+    {
+      "path": "demos/cases/allo-configure/LICENSES.md",
+      "role": "license"
+    },
+    {
+      "path": "demos/cases/allo-configure/licenses/KENNEY-CC0.txt",
+      "role": "context"
+    },
+    {
+      "path": "demos/cases/allo-configure/preview.js",
+      "role": "source"
+    },
+    {
+      "path": "demos/cases/allo-configure/stickers.js",
+      "role": "source"
+    },
+    {
+      "path": "docs/cases/allo-configure.md",
+      "role": "context"
+    },
+    {
+      "path": "entries/cases/allo-configure.json",
+      "role": "context"
+    },
+    {
+      "path": "entries/patterns/allo-morphing-spring-slider.json",
+      "role": "context"
+    },
+    {
+      "path": "previews/cases/allo-configure-mobile.jpg",
+      "role": "preview"
+    },
+    {
+      "path": "previews/cases/allo-configure-reference.png",
+      "role": "preview"
+    },
+    {
+      "path": "previews/cases/allo-configure.jpg",
+      "role": "preview"
+    },
+    {
+      "path": "previews/patterns/allo-morphing-spring-slider.jpg",
+      "role": "preview"
+    },
+    {
+      "path": "prompts/cases/allo-configure.md",
+      "role": "context"
+    },
+    {
+      "path": "prompts/patterns/allo-morphing-spring-slider.md",
+      "role": "context"
+    },
+    {
+      "path": "site/icons/favicon.svg",
+      "role": "asset"
+    },
+    {
+      "path": "site/runtime/asset-cache.js",
+      "role": "source"
+    },
+    {
+      "path": "site/runtime/asset-runtime.js",
+      "role": "source"
+    },
+    {
+      "path": "site/runtime/case-loading.css",
+      "role": "source"
+    },
+    {
+      "path": "site/runtime/case-loading.js",
+      "role": "source"
+    },
+    {
+      "path": "site/runtime/demo-scrollbars.css",
+      "role": "source"
+    },
+    {
+      "path": "site/runtime/embed-loading.js",
+      "role": "source"
+    },
+    {
+      "path": "site/runtime/embed-theme.js",
+      "role": "source"
+    }
+  ]
+}

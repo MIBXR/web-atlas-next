@@ -1,0 +1,625 @@
+#about {
+  font-size: clamp(17px, 1.3vw, 21px);
+  line-height: 1.45;
+  padding-bottom: 120px;
+}
+.st-w {
+  display: grid;
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.25fr);
+  gap: 40px clamp(40px, 5vw, 90px);
+  align-items: center;
+  padding: clamp(72px, 12vh, 140px) var(--pad) clamp(56px, 9vh, 110px);
+}
+.in-story {
+  display: grid;
+  justify-items: start;
+  gap: 1.2em;
+  max-width: 32em;
+  text-wrap: pretty;
+}
+.in-story p:first-child {
+  font-size: clamp(26px, 2.8vw, 44px);
+  font-weight: 620;
+  line-height: 1.08;
+  text-wrap: balance;
+}
+.st-field {
+  position: relative;
+  container-type: inline-size;
+  aspect-ratio: 1.08;
+}
+.st-at {
+  position: absolute;
+  width: max-content;
+  translate: -50% -50%;
+  user-select: none;
+  cursor: grab;
+  pointer-events: none;
+  touch-action: none;
+}
+.st-at:has(.st-poster) {
+  cursor: pointer;
+}
+.st-at.up {
+  cursor: grabbing;
+}
+.st {
+  --idle: sway var(--period) ease-in-out var(--phase) infinite;
+  font-size: calc(var(--s) * 2.3cqw);
+  color: var(--k);
+  rotate: var(--rot);
+  animation: var(--idle);
+  transition: scale 0.25s var(--out);
+}
+.up .st {
+  scale: 1.1;
+  animation-play-state: paused;
+}
+.st-in {
+  display: grid;
+  place-items: center;
+  position: relative;
+  gap: 0.3em;
+  line-height: 0.95;
+  background: var(--g);
+  white-space: nowrap;
+  text-align: center;
+  pointer-events: auto;
+  box-shadow: 0 0 0 var(--rim) var(--edge);
+}
+.st p,
+.receipt p span,
+.st-sets i {
+  font-size: 0.62em;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+}
+.st p {
+  display: flex;
+  gap: 1.2em;
+  justify-content: space-between;
+  justify-self: stretch;
+}
+.st i {
+  font-style: normal;
+}
+.st-optical .st-in {
+  border-radius: 50%;
+  padding: 1.9em 3.2em 2em;
+  gap: 0.45em;
+}
+.st-optical .st-in::before {
+  content: '';
+  position: absolute;
+  inset: 0.34em;
+  border: 0.08em solid;
+  border-radius: 50%;
+}
+.st-optical p,
+.st-sets p,
+.st-frac p,
+.st-oblique p {
+  justify-content: center;
+}
+.st-optical b {
+  display: flex;
+  align-items: baseline;
+  gap: 0.25em;
+  font-weight: 600;
+}
+.st-optical i:first-child {
+  font-size: 1.1em;
+  font-variation-settings: 'opsz' 14;
+}
+.st-optical i:nth-child(2) {
+  font-size: 1.9em;
+  font-variation-settings: 'opsz' 23;
+}
+.st-optical i:last-child {
+  font-size: 2.7em;
+  font-variation-settings: 'opsz' 32;
+}
+.st-heart {
+  animation:
+    var(--idle),
+    heartbeat 3.2s ease-in-out infinite;
+}
+:is(.st-heart, .st-star) .st-in {
+  box-shadow: none;
+  font-size: 9em;
+  font-weight: 800;
+  line-height: 0.8;
+}
+.pictogram {
+  height: 0.8em;
+  overflow: visible;
+}
+.pictogram text {
+  font-size: 100px;
+  text-anchor: middle;
+  stroke: var(--edge);
+  stroke-width: calc(0.66 / (2.3 * var(--s)) * 22.222px);
+  stroke-linejoin: round;
+  fill: currentColor;
+  paint-order: stroke fill;
+}
+.st-weight .st-in {
+  padding: 1.15em 2em 1.3em;
+  border-radius: 0.6em;
+  outline: 0.08em solid;
+  outline-offset: -0.36em;
+  gap: 0.5em;
+}
+.st-weight b {
+  display: flex;
+  gap: 0.1em;
+  font-size: 2.3em;
+  line-height: 0.8;
+}
+.st-round .st-in {
+  padding: 0.8em 2.2em 0.9em 1.1em;
+  border-radius: 0 99em 99em 0;
+}
+.st-round b {
+  font-size: 3.4em;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+.st-keys .st-in {
+  padding: 0.7em 1.2em 0.9em;
+  border-radius: 0.7em;
+  --shadow: color-mix(in display-p3, var(--k) 30%, transparent);
+  box-shadow: inset 0 -0.35em var(--shadow);
+  animation: press 3.6s var(--out) infinite;
+}
+.st-keys b,
+.st-caps b,
+.st-nought b,
+.st-arrows b {
+  font-size: 1.7em;
+  line-height: 1;
+}
+.st-keys b {
+  font-weight: 600;
+}
+.st-caps .st-in,
+.st-nought .st-in {
+  border-radius: 99em;
+  padding: 0.6em 1.3em 0.7em;
+}
+.st-arrows .st-in {
+  padding: 0.8em 2.4em 0.9em 1.2em;
+  border-radius: 0 99em 99em 0;
+}
+.st-arrows b span + span {
+  display: inline-block;
+  animation: nudge 3s var(--out) infinite;
+}
+.st-axes .st-in,
+.st-oblique .st-in {
+  padding: 0.85em 1.2em 0.95em;
+  border-radius: 0.55em;
+}
+.st-receipt .st-in {
+  border-radius: 0.3em;
+  padding: 1em 1.2em 1.1em;
+  font-variant-numeric: tabular-nums;
+}
+.receipt {
+  display: grid;
+  gap: 0.25em;
+}
+.receipt p {
+  align-items: baseline;
+  text-transform: none;
+  font-size: 1em;
+  letter-spacing: 0;
+  gap: 1.6em;
+}
+.receipt b {
+  font-size: 1.5em;
+}
+.st-receipt p:last-child {
+  margin-top: 0.3em;
+  padding-top: 0.5em;
+  border-top: 0.1em dashed;
+}
+.st-accents .st-in,
+.st-symbols .st-in {
+  padding: 0.5em 1.1em 0.6em;
+  border-radius: 99em;
+}
+.st-accents b {
+  font-size: 1.7em;
+}
+.st-symbols b {
+  display: flex;
+  gap: 0.3em;
+  font-size: 2.3em;
+}
+.st-symbols i {
+  animation: hop 4.2s var(--out) infinite;
+}
+.st-oblique .st-in {
+  transform: skew(-9deg);
+}
+.st-oblique b {
+  font: 600 2.8em/0.9 AlloOblique;
+  letter-spacing: -0.02em;
+  transform: skew(9deg);
+}
+.st-word .st-in,
+.st-spark1 .st-in,
+.st-spark2 .st-in {
+  pointer-events: none;
+  background: none;
+}
+.st-word svg {
+  width: 23em;
+  overflow: visible;
+  stroke-linejoin: round;
+  paint-order: stroke fill;
+}
+.st-word .depth {
+  fill: color(display-p3 0.3804 0 0.1333);
+  stroke: color(display-p3 0.3804 0 0.1333);
+  stroke-width: 40;
+}
+.st-word .face {
+  fill: var(--g);
+  stroke: var(--k);
+  stroke-width: 22;
+  pointer-events: visiblePainted;
+}
+.st-free .st-in,
+.st-seal .st-in {
+  width: 9em;
+  aspect-ratio: 1;
+  align-content: center;
+  border-radius: 50%;
+}
+.st-free .st-in {
+  box-shadow: none;
+  background: none;
+}
+.stamp {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  animation: spin 60s linear infinite;
+}
+.stamp polygon {
+  fill: var(--g);
+  stroke: var(--g);
+  stroke-linejoin: round;
+}
+.stamp polygon:first-child {
+  stroke: var(--edge);
+  fill: var(--edge);
+}
+.st-free span {
+  position: relative;
+  display: grid;
+  gap: 0.1em;
+}
+.st-free b {
+  font-size: 2.05em;
+  letter-spacing: -0.03em;
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+  font-variation-settings: 'ROND' 100;
+}
+.st-free i {
+  text-transform: uppercase;
+  font-weight: 700;
+  font-size: 0.7em;
+  letter-spacing: 0.08em;
+}
+.st-seal b {
+  font-size: 2.4em;
+  letter-spacing: -0.02em;
+  font-weight: 900;
+}
+.st-seal .stamp {
+  animation-duration: 45s;
+}
+.st-seal circle {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+}
+.st-seal text {
+  fill: currentColor;
+  font-size: 15.5px;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+}
+.st-glyphs .st-in,
+.st-frac .st-in,
+.st-small .st-in {
+  gap: 0.6em;
+  padding: 1.1em 1.3em;
+  border-radius: 1.4em;
+}
+.st-small b,
+.st-frac b {
+  font-size: 3em;
+  line-height: 0.9;
+  letter-spacing: -0.02em;
+}
+.st-frac b {
+  font-size: 5em;
+  animation: tip 5s ease-in-out infinite;
+}
+.st-glyphs .st-in {
+  border-radius: 1.3em;
+}
+.st-glyphs b {
+  font-size: 5em;
+  font-weight: 900;
+  line-height: 0.8;
+  letter-spacing: -0.04em;
+  font-variation-settings: 'ROND' 100;
+}
+.st-langs .st-in {
+  overflow: hidden;
+  padding: 0 1.3em;
+  border-radius: 0.55em;
+}
+.roll {
+  height: 9.6em;
+}
+.roll > div {
+  display: grid;
+  justify-items: start;
+  animation: languages 110s linear infinite;
+}
+.roll b {
+  padding-bottom: 0.22em;
+  font-size: 1.5em;
+  line-height: 1;
+}
+.st-sets .st-in {
+  gap: 0.7em;
+  padding: 0.9em 2.1em 1em;
+  border-radius: 0.5em;
+  mask:
+    radial-gradient(circle 0.7em at 0 50%, transparent 98%, black) left/51% 100% no-repeat,
+    radial-gradient(circle 0.7em at 100% 50%, transparent 98%, black) right/51% 100% no-repeat;
+}
+.st-sets p {
+  padding-bottom: 0.6em;
+  border-bottom: 0.1em dashed;
+}
+.st-sets .st-in > div {
+  display: flex;
+  gap: 1.3em;
+}
+.st-sets b {
+  display: grid;
+  grid-template-columns: auto auto;
+  column-gap: 0.1em;
+  font-size: 3em;
+  line-height: 0.9;
+}
+.st-sets b span:first-child {
+  opacity: 0.4;
+}
+.st-sets i {
+  grid-column: 1/-1;
+  padding-top: 0.6em;
+  font-size: 0.2em;
+}
+.st-spark1,
+.st-spark2 {
+  animation: twinkle 3.4s ease-in-out var(--phase) infinite;
+}
+.st-spark1 svg,
+.st-spark2 svg {
+  width: 6em;
+  fill: currentColor;
+}
+.st-spark1 path,
+.st-spark2 path {
+  pointer-events: visiblePainted;
+}
+.st-poster .st-in {
+  isolation: isolate;
+  line-height: 1;
+  box-shadow: none;
+}
+.flyer {
+  --sheet: color(display-p3 1 0.93 0.28);
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  width: 10em;
+  aspect-ratio: 8.5/11;
+  font-size: 0.6em;
+}
+.flyer > div:first-child {
+  flex: 1;
+  display: grid;
+  align-content: center;
+  gap: 0.02em;
+  padding: 0.3em 0.5em 0;
+  font-variation-settings: 'ROND' 100;
+}
+.flyer span {
+  font-size: 1.55em;
+  font-weight: 750;
+  letter-spacing: -0.01em;
+}
+.flyer b {
+  font-size: 2.25em;
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: -0.02em;
+  line-height: 0.86;
+}
+.tabs {
+  display: flex;
+  height: 3.6em;
+  margin-top: 0.8em;
+  border-top: 0.1em dashed;
+}
+.tabs i {
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex: 1;
+  writing-mode: vertical-rl;
+  font-size: 0.56em;
+  font-weight: 700;
+}
+.tabs i + i {
+  border-left: 0.12em dashed;
+}
+.flyer:before,
+.tabs i:before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--sheet);
+  box-shadow: 0 0 0 calc(var(--rim) / 0.336) var(--edge);
+}
+.flyer:before {
+  bottom: 3.6em;
+  border-radius: 0.2em 0.2em 0 0;
+  box-shadow: 0 0 0 calc(var(--rim) / 0.6) var(--edge);
+}
+.tabs i:nth-child(3n) {
+  color: transparent;
+}
+.tabs i:nth-child(3n):before {
+  bottom: auto;
+  height: 0.45em;
+}
+.tabs i:nth-child(3n) + i {
+  border: none;
+}
+.keycap {
+  position: fixed;
+  z-index: 60;
+  pointer-events: none;
+  translate: -50% -50%;
+  display: grid;
+  place-items: center;
+  min-width: 1.9em;
+  height: 1.9em;
+  padding: 0 0.5em 0.15em;
+  border-radius: 0.5em;
+  background: oklch(0.93 0.09 var(--h));
+  color: oklch(0.45 0.15 var(--h));
+  font-weight: 650;
+  box-shadow: inset 0 -0.22em #0002;
+}
+
+@keyframes sway {
+  0%,
+  100% {
+    rotate: calc(var(--rot) - var(--sway));
+    translate: 0 calc(-1 * var(--bob));
+  }
+  50% {
+    rotate: calc(var(--rot) + var(--sway));
+    translate: 0 var(--bob);
+  }
+}
+@keyframes heartbeat {
+  0%,
+  28%,
+  100% {
+    scale: 1;
+  }
+  8% {
+    scale: 1.12;
+  }
+  16% {
+    scale: 1.02;
+  }
+  22% {
+    scale: 1.09;
+  }
+}
+@keyframes twinkle {
+  0%,
+  100% {
+    scale: 0.7;
+    rotate: 0deg;
+  }
+  50% {
+    scale: 1.1;
+    rotate: 45deg;
+  }
+}
+@keyframes spin {
+  to {
+    rotate: 360deg;
+  }
+}
+@keyframes languages {
+  to {
+    translate: 0 -50%;
+  }
+}
+@keyframes press {
+  70%,
+  90% {
+    translate: 0 0;
+  }
+  80% {
+    translate: 0 0.2em;
+    box-shadow: inset 0 -0.12em var(--shadow);
+  }
+}
+@keyframes hop {
+  0%,
+  30%,
+  100% {
+    translate: 0 0;
+  }
+  12% {
+    translate: 0 -0.22em;
+  }
+}
+@keyframes nudge {
+  60% {
+    translate: 0 0;
+  }
+  78% {
+    translate: 0.25em 0;
+  }
+}
+@keyframes tip {
+  60% {
+    rotate: 0deg;
+  }
+  75% {
+    rotate: -8deg;
+  }
+  88% {
+    rotate: 5deg;
+  }
+}
+@media (max-width: 760px), (pointer: coarse) {
+  .st-at {
+    touch-action: pan-y;
+  }
+}
+@media (max-width: 760px) {
+  #about {
+    padding-bottom: 24px;
+  }
+  .st-w {
+    grid-template-columns: 1fr;
+    padding-block: 64px 40px;
+  }
+  .st-field {
+    margin-block: 16px 32px;
+  }
+}

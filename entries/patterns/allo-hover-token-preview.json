@@ -1,0 +1,78 @@
+{
+  "id": "allo-hover-token-preview",
+  "order": 200,
+  "title": "选项卡悬停与字符级高亮预演",
+  "category": "交互反馈",
+  "experienceTypes": [
+    "micro-motion",
+    "visual",
+    "structure"
+  ],
+  "summary": "把配置选项拆成“悬停定位受影响字符（.hot）”与“勾选 48ms 错峰色闪变形”两层反馈，让用户点选前先看清改哪里、点选后立刻看清怎么变。",
+  "mechanism": "右侧聚焦测试句把与左侧选项关联的精确字符/符号包裹为独立 em 节点；悬停或聚焦左侧任意字母、语言或附加特性卡片时，右侧立刻用对应高饱和底块（.hot）框出全部受影响字符并显示左侧黑色成本浮签；点击勾选后按 48ms 错峰播放弹性缩放色闪（ct-1/ct-2），并在真字形、系统字体回落或平滑折叠（.away）之间切换。",
+  "trigger": "悬停／聚焦左侧选项卡片触发定位预演；点击勾选触发错峰变体动效。",
+  "effect": "彻底消除多选项配置中“勾了这个到底改了哪几个字”的猜测成本，悬停即建立精确因果映射。",
+  "useCases": [
+    "OpenType 风格集、字符子集、语言包与图标集的精细取舍界面",
+    "需要把左侧配置开关映射到右侧文档／代码／预览精确片段的双向联动编辑器"
+  ],
+  "avoid": [
+    "左侧选项与右侧预览之间没有明确局部对应关系的全局开关"
+  ],
+  "constraints": [
+    "复现范围与高亮规则见 demos/cases/allo-configure/fidelity.md。",
+    "同时支持键盘 :focus-within 触发高亮，不只依赖鼠标 hover。"
+  ],
+  "composition": {
+    "role": "support",
+    "notes": "承接分屏向导中段（Letters / Languages / Extras 三步），与左侧卡片悬停成本浮签协同。",
+    "pairsWellWith": [
+      "allo-split-budget-wizard",
+      "allo-opentype-slide-flip-list"
+    ],
+    "conflicts": []
+  },
+  "parameters": [
+    {
+      "name": "两层视觉反馈",
+      "value": "悬停 .hot 42% 透明底块高亮；点击 48ms 错峰 scale 0.82→1.14→1 色闪",
+      "note": "原站 Split.css .ct em 与本地 preview.js。"
+    },
+    {
+      "name": "折叠与回落态",
+      "value": "未选图标项 font-size:0 / opacity:0 平滑折叠（.away）；未选语言真实系统字体回落",
+      "note": "本地复现：demos/cases/allo-configure/preview.js。"
+    }
+  ],
+  "prompt": "为双栏配置界面实现「选项卡悬停与字符级高亮预演」：将右侧测试样本中受各选项影响的精确片段标记为可定位节点；鼠标悬停或键盘聚焦左侧任一选项卡片时，右侧对应片段立即浮现彩色透明底块高亮；点击切换时按 48ms 错峰播放弹性缩放色闪，并真实切换启用态、系统回落态或平滑折叠隐藏态。",
+  "sources": [
+    {
+      "caseId": "allo-configure",
+      "locator": "entries/cases/allo-configure.json#interaction/4",
+      "observation": "Step 4–6 字符级悬停高亮与错峰色闪：右侧自动切换为 5–7 行聚焦测试句；悬停任意字母、语言或附加特性卡立即高亮受影响字符底块（.hot），勾选触发 48ms 错峰缩放色闪，未选语言真实回落至系统字体，未选图标项平滑折叠，Obliques 切换真斜体。",
+      "evidence": "observed",
+      "referenceUrl": "https://allo.joshpuckett.me/configure",
+      "capturedAt": "2026-12-13",
+      "focus": {
+        "target": "#cfg-root",
+        "label": "选项卡悬停字符级高亮",
+        "instruction": "将鼠标移到左侧 Il10 或 Single-story a 卡片上观察右侧受影响字符底块高亮，点击观察错峰变体动效。",
+        "prepare": [
+          {
+            "click": "#sp-dots button[aria-label=\"Letters\"]",
+            "waitFor": ".sp-scene[data-step=\"letters\"].on"
+          }
+        ]
+      }
+    }
+  ],
+  "sourceFiles": [
+    "entries/cases/allo-configure.json",
+    "docs/cases/allo-configure.md",
+    "demos/cases/allo-configure/fidelity.md",
+    "demos/cases/allo-configure/index.html",
+    "demos/cases/allo-configure/demo.css",
+    "demos/cases/allo-configure/preview.js"
+  ],
+  "preview": "previews/patterns/allo-hover-token-preview.jpg"
+}

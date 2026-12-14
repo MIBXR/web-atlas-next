@@ -1,6 +1,6 @@
 # 案例索引
 
-由 entries/cases/ 自动生成，共 45 项。真实网站案例按原始网址与采集日期固定归档。国家/地区按具体机构与创作来源收录。详细比较见 [国别案例比较](../country-comparison.md)。
+由 entries/cases/ 自动生成，共 47 项。真实网站案例按原始网址与采集日期固定归档。国家/地区按具体机构与创作来源收录。详细比较见 [国别案例比较](../country-comparison.md)。
 
 | 顺序 | 案例 | 分类 | 国家/地区 | 类型 | 采集日期 | 可查询资料 |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -49,3 +49,5 @@
 | 76 | [HyperFrames · 为 Agent 打造的视频编辑器官网](https://web-atlas-library.mibxranime.chatgpt.site/#/cases/hyperframes-site) | 产品 | 未确认 | 原站局部复现 | 2026-11-02 | [原始案例](https://hyperframes.heygen.com/) · [研究](hyperframes-site.md) · [Prompt数据](../../entries/cases/hyperframes-site.json) · [Demo](../../demos/cases/hyperframes-site/index.html) |
 | 77 | [Anime.js · JavaScript 动画引擎官网](https://web-atlas-library.mibxranime.chatgpt.site/#/cases/animejs-site) | 产品 | 未确认 | 原站局部复现 | 2026-11-02 | [原始案例](https://animejs.com/) · [研究](animejs-site.md) · [Prompt数据](../../entries/cases/animejs-site.json) · [Demo](../../demos/cases/animejs-site/index.html) |
 | 78 | [Taste Skill · AI 编码 Agent 的网页设计 skill 官网](https://web-atlas-library.mibxranime.chatgpt.site/#/cases/taste-skill-site) | 产品 | 德国 | 原站局部复现 | 2026-11-19 | [原始案例](https://www.tasteskill.dev/) · [研究](taste-skill-site.md) · [Prompt数据](../../entries/cases/taste-skill-site.json) · [Demo](../../demos/cases/taste-skill-site/index.html) |
+| 79 | [Allo · 可变字体交互样张](https://web-atlas-library.mibxranime.chatgpt.site/#/cases/allo-site) | 产品 | 未确认 | 原站局部复现 | 2026-12-14 | [原始案例](https://allo.joshpuckett.me/) · [研究](allo-site.md) · [Prompt数据](../../entries/cases/allo-site.json) · [Demo](../../demos/cases/allo-site/index.html) |
+| 80 | [Allo Configure · 分步字集定制器](https://web-atlas-library.mibxranime.chatgpt.site/#/cases/allo-configure) | 产品 | 未确认 | 原站局部复现 | 2026-12-13 | [原始案例](https://allo.joshpuckett.me/configure) · [研究](allo-configure.md) · [Prompt数据](../../entries/cases/allo-configure.json) · [Demo](../../demos/cases/allo-configure/index.html) |

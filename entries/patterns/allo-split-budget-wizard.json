@@ -1,0 +1,80 @@
+{
+  "id": "allo-split-budget-wizard",
+  "order": 193,
+  "title": "分屏向导与实时成本增量浮标",
+  "category": "导航与状态",
+  "experienceTypes": [
+    "structure",
+    "micro-motion"
+  ],
+  "summary": "在锁定 100dvh 的 50/50 分屏纵滚吸附向导中，以悬停成本浮签、主按钮总 KB、弹射 +N/−N KB 增量气泡与绿色 Smaller 建议实时反馈体积预算。",
+  "mechanism": "左侧固定顶胶囊进度点（支持条件插入打包步骤与撤销重做）、中部 scroll-snap 单题卡片流与底全宽胶囊主按钮；悬停任意选项卡片弹出黑色 KB 浮签（.sp-tip），勾选通过统一预算模型重算总量并在按钮上方弹射倾斜橙色增量／绿色减量浮标（.sp-points），选中 4+ 静态字重时在全字重卡上自动弹出绿色 Smaller 提示。",
+  "trigger": "悬停或勾选/取消选项卡片、滚轮切步，或点击进度点与主按钮推进向导。",
+  "effect": "把抽象的“打包体积代价”拆解到每一次悬停与点击瞬间，避免用户在长表单与预览之间迷失或到末步才发现超标。",
+  "useCases": [
+    "字体、图标与组件库的按需子集裁剪器",
+    "带实时体积、价格或配额预算反馈的分步配置向导与主题生成器"
+  ],
+  "avoid": [
+    "总配置项极少、单页表单即可一目了然的轻量设置",
+    "需要同时对照十余项全局参数的专家多面板工具"
+  ],
+  "constraints": [
+    "复现范围与校准公式见 demos/cases/allo-configure/fidelity.md。",
+    "桌面锁定 100dvh + scroll-snap，860px 以下切为上舞台（54svh/38svh）下表单。"
+  ],
+  "composition": {
+    "role": "foundation",
+    "notes": "作为整页配置流程的主骨架，串联形变滑块、悬停高亮预演与最终收据海报。",
+    "pairsWellWith": [
+      "allo-morphing-spring-slider",
+      "allo-hover-token-preview",
+      "allo-census-receipt-poster"
+    ],
+    "conflicts": []
+  },
+  "parameters": [
+    {
+      "name": "分屏与滚动吸附",
+      "value": "桌面 50/50 · 100dvh · scroll-snap-type: y mandatory；<=860px 切垂直分屏",
+      "note": "原站 Split.css 实测与本地复现：demos/cases/allo-configure/demo.css。"
+    },
+    {
+      "name": "成本增量与节流反馈",
+      "value": "悬停 .sp-tip；点击 1.1s 橙/绿 .sp-points 浮标；4+ 静态字重弹 .sp-smaller",
+      "note": "本地复现：demos/cases/allo-configure/budget.js 与 demo.js。"
+    }
+  ],
+  "prompt": "为目标配置工具实现「分屏向导与实时成本增量浮标」：桌面采用 50/50 锁定 100dvh 分屏与左栏 scroll-snap 纵滚切步，860px 以下切为上预览下表单；左栏顶部固定胶囊进度点（含条件步骤），中部卡片悬停弹出成本浮签并在超阈值时亮出绿色省体积建议，底部全宽主按钮内嵌总估算值且在每次增减瞬间向上弹射倾斜橙色 +N / 绿色 −N 浮标。",
+  "sources": [
+    {
+      "caseId": "allo-configure",
+      "locator": "entries/cases/allo-configure.json#interaction/3",
+      "observation": "Step 2–3 字重、光学尺寸与实景舞台：勾选 100–900 九格（已选卡支持横向拖拽微调字重）或带呼吸字重波的 Every weight（4+ 静态字重时弹出绿色 Smaller 胶囊），悬停卡片弹出黑色 KB 浮签，勾选在主按钮上方弹射倾斜橙色 +N KB 或绿色 −N KB 浮标；右侧提供滑动胶囊切换 App（可换 USD/GBP/EUR 国旗与水平划擦图表读数）、Marketing（满宽变量 Block Party 海报与拖拽贴纸）与 Text（逐字重全字母句）。",
+      "evidence": "observed",
+      "referenceUrl": "https://allo.joshpuckett.me/configure",
+      "capturedAt": "2026-12-13",
+      "focus": {
+        "target": ".sp-form",
+        "label": "分屏向导与实时 KB 增量浮标",
+        "instruction": "勾选或取消左侧字重卡片，观察悬停黑色 KB 浮签、绿色 Smaller 胶囊以及主按钮上方弹射的 +N/−N KB 浮标。",
+        "prepare": [
+          {
+            "click": "#sp-dots button[aria-label=\"Weights\"]",
+            "waitFor": ".sp-scene[data-step=\"weights\"].on"
+          }
+        ]
+      }
+    }
+  ],
+  "sourceFiles": [
+    "entries/cases/allo-configure.json",
+    "docs/cases/allo-configure.md",
+    "demos/cases/allo-configure/fidelity.md",
+    "demos/cases/allo-configure/index.html",
+    "demos/cases/allo-configure/demo.css",
+    "demos/cases/allo-configure/demo.js",
+    "demos/cases/allo-configure/budget.js"
+  ],
+  "preview": "previews/patterns/allo-split-budget-wizard.jpg"
+}
