@@ -1,0 +1,424 @@
+{
+  "schemaVersion": 1,
+  "id": "allo-sticker-type-pile",
+  "pattern": {
+    "id": "allo-sticker-type-pile",
+    "order": 194,
+    "title": "把字体规格做成可揭起的贴纸",
+    "category": "内容组织",
+    "experienceTypes": [
+      "structure",
+      "micro-motion",
+      "sound"
+    ],
+    "summary": "让说明文字只负责介绍性格，把数字、功能和示例集中放在可以逐层翻看的另一栏。",
+    "trigger": "贴纸入屏后轻摆。按下时抬高层级，拖动后松手落在新位置。短按海报可以打开制作页。",
+    "mechanism": "把落点、旋转与内部动画分给三层。外层记录位移及叠放次序，中层按不同相位摇摆，内层用真字形和矢量边线构成票根、价格签、键帽和印章。抓取和放下时改变短音音高。",
+    "effect": "拖住一张贴纸，其他贴纸仍在动。松手后它从抬起大小回到原比例，不会跳回初始坐标。",
+    "useCases": [
+      "特性很多而且每项都能用短样例自证的介绍页"
+    ],
+    "avoid": [
+      "必须一次看全的表格与不能遮挡的操作入口"
+    ],
+    "constraints": [
+      "装饰轮廓外不截获指针。限制手机拖动对纵向滚动的干扰。"
+    ],
+    "composition": {
+      "role": "support",
+      "pairsWellWith": [
+        "allo-greeting-wave"
+      ],
+      "conflicts": []
+    },
+    "parameters": [
+      {
+        "name": "贴纸数量",
+        "value": "25",
+        "note": "原站简介区实测，包含两枚装饰星光。"
+      },
+      {
+        "name": "抬起比例",
+        "value": "1.1 倍",
+        "note": "原站按住时暂停摆动，缩放过渡 250 ms。"
+      },
+      {
+        "name": "横向构成",
+        "value": "0.8fr / 1.25fr",
+        "note": "原站桌面文字与贴纸栏比例，窄屏改为上下排列。"
+      }
+    ],
+    "prompt": "为特性很多而且每项都能用短样例自证的介绍页设计「把字体规格做成可揭起的贴纸」。把落点、旋转与内部动画分给三层。外层记录位移及叠放次序，中层按不同相位摇摆，内层用真字形和矢量边线构成票根、价格签、键帽和印章。抓取和放下时改变短音音高。装饰轮廓外不截获指针。限制手机拖动对纵向滚动的干扰。",
+    "sources": [
+      {
+        "caseId": "allo-site",
+        "locator": "entries/cases/allo-site.json#interaction/1",
+        "observation": "同一组数据分成可移动的物件。字重条、环形许可章与撕条海报各自用形状说明内容，拖开上层还能读到背后的例子。",
+        "evidence": "observed",
+        "referenceUrl": "https://allo.joshpuckett.me/",
+        "capturedAt": "2026-12-14",
+        "focus": {
+          "target": ".st-field",
+          "label": "规格贴纸",
+          "instruction": "拖开中间的 Allo. 泡泡字，观察下方的规格卡。双击 ⌘ K 键帽试试。",
+          "prepare": [
+            {
+              "waitFor": ".st-field"
+            }
+          ]
+        }
+      }
+    ],
+    "sourceFiles": [
+      "entries/cases/allo-site.json",
+      "docs/cases/allo-site.md",
+      "demos/cases/allo-site/fidelity.md",
+      "demos/cases/allo-site/index.html",
+      "demos/cases/allo-site/stickers.js",
+      "demos/cases/allo-site/stickers.css",
+      "demos/cases/allo-site/labels.js",
+      "demos/cases/allo-site/runtime.js",
+      "demos/cases/allo-site/assets/lettering.json"
+    ],
+    "preview": "previews/patterns/allo-sticker-type-pile.jpg"
+  },
+  "sourceCases": [
+    {
+      "id": "allo-site",
+      "title": "Allo · 可变字体交互样张",
+      "paths": {
+        "bundle": "agent/cases/allo-site.json",
+        "demo": "demos/cases/allo-site/index.html"
+      }
+    }
+  ],
+  "documents": [
+    {
+      "path": "prompts/patterns/allo-sticker-type-pile.md",
+      "role": "prompt",
+      "content": "# 把字体规格做成可揭起的贴纸 · 复用 Prompt\n\n[结构化条目](../../entries/patterns/allo-sticker-type-pile.json)\n\n为特性很多而且每项都能用短样例自证的介绍页设计「把字体规格做成可揭起的贴纸」。把落点、旋转与内部动画分给三层。外层记录位移及叠放次序，中层按不同相位摇摆，内层用真字形和矢量边线构成票根、价格签、键帽和印章。抓取和放下时改变短音音高。装饰轮廓外不截获指针。限制手机拖动对纵向滚动的干扰。\n\n## 制作约束\n\n- 装饰轮廓外不截获指针。限制手机拖动对纵向滚动的干扰。\n"
+    }
+  ],
+  "files": [
+    {
+      "path": "asset-cache-worker.js",
+      "role": "source"
+    },
+    {
+      "path": "data/asset-sources.js",
+      "role": "source"
+    },
+    {
+      "path": "demos/cases/allo-site/assets-manifest.json",
+      "role": "context"
+    },
+    {
+      "path": "demos/cases/allo-site/assets/bench.json",
+      "role": "context"
+    },
+    {
+      "path": "demos/cases/allo-site/assets/copied.wav",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/allo-site/assets/drop.wav",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/allo-site/assets/glyphs.json",
+      "role": "context"
+    },
+    {
+      "path": "demos/cases/allo-site/assets/greetings.json",
+      "role": "context"
+    },
+    {
+      "path": "demos/cases/allo-site/assets/lettering.json",
+      "role": "context"
+    },
+    {
+      "path": "demos/cases/allo-site/assets/pop-0.wav",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/allo-site/assets/pop-1.wav",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/allo-site/assets/pop-2.wav",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/allo-site/assets/pop-3.wav",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/allo-site/assets/pop-4.wav",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/allo-site/assets/profile-card-avatar-B-P9xyXf.jpg",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/allo-site/assets/profile-card-cover-B8Cid-W6.jpg",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/allo-site/assets/shop-item-crewneck-CV0X_hNg.jpg",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/allo-site/assets/switch.wav",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/allo-site/assets/tap.wav",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/allo-site/assets/tick.wav",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/allo-site/cards.css",
+      "role": "source"
+    },
+    {
+      "path": "demos/cases/allo-site/cards.js",
+      "role": "source"
+    },
+    {
+      "path": "demos/cases/allo-site/collection.js",
+      "role": "source"
+    },
+    {
+      "path": "demos/cases/allo-site/customers.js",
+      "role": "source"
+    },
+    {
+      "path": "demos/cases/allo-site/download.css",
+      "role": "source"
+    },
+    {
+      "path": "demos/cases/allo-site/download.js",
+      "role": "source"
+    },
+    {
+      "path": "demos/cases/allo-site/examples.css",
+      "role": "source"
+    },
+    {
+      "path": "demos/cases/allo-site/examples.js",
+      "role": "source"
+    },
+    {
+      "path": "demos/cases/allo-site/features.css",
+      "role": "source"
+    },
+    {
+      "path": "demos/cases/allo-site/features.js",
+      "role": "source"
+    },
+    {
+      "path": "demos/cases/allo-site/fidelity.md",
+      "role": "context"
+    },
+    {
+      "path": "demos/cases/allo-site/fonts/Allo-BlackOblique.woff2",
+      "role": "font"
+    },
+    {
+      "path": "demos/cases/allo-site/fonts/Allo-BoldOblique.woff2",
+      "role": "font"
+    },
+    {
+      "path": "demos/cases/allo-site/fonts/Allo-ExtraBoldOblique.woff2",
+      "role": "font"
+    },
+    {
+      "path": "demos/cases/allo-site/fonts/Allo-ExtraLightOblique.woff2",
+      "role": "font"
+    },
+    {
+      "path": "demos/cases/allo-site/fonts/Allo-LightOblique.woff2",
+      "role": "font"
+    },
+    {
+      "path": "demos/cases/allo-site/fonts/Allo-MediumOblique.woff2",
+      "role": "font"
+    },
+    {
+      "path": "demos/cases/allo-site/fonts/Allo-Oblique.woff2",
+      "role": "font"
+    },
+    {
+      "path": "demos/cases/allo-site/fonts/Allo-SemiBoldOblique.woff2",
+      "role": "font"
+    },
+    {
+      "path": "demos/cases/allo-site/fonts/Allo-ThinOblique.woff2",
+      "role": "font"
+    },
+    {
+      "path": "demos/cases/allo-site/fonts/AlloGlyphPreview.woff2",
+      "role": "font"
+    },
+    {
+      "path": "demos/cases/allo-site/fonts/AlloVariable.woff2",
+      "role": "font"
+    },
+    {
+      "path": "demos/cases/allo-site/fonts/OFL.txt",
+      "role": "font"
+    },
+    {
+      "path": "demos/cases/allo-site/greetings.js",
+      "role": "source"
+    },
+    {
+      "path": "demos/cases/allo-site/home.css",
+      "role": "source"
+    },
+    {
+      "path": "demos/cases/allo-site/home.js",
+      "role": "source"
+    },
+    {
+      "path": "demos/cases/allo-site/index.html",
+      "role": "source"
+    },
+    {
+      "path": "demos/cases/allo-site/labels.js",
+      "role": "source"
+    },
+    {
+      "path": "demos/cases/allo-site/LICENSES.md",
+      "role": "license"
+    },
+    {
+      "path": "demos/cases/allo-site/licenses/KENNEY-CC0.txt",
+      "role": "context"
+    },
+    {
+      "path": "demos/cases/allo-site/logo.js",
+      "role": "source"
+    },
+    {
+      "path": "demos/cases/allo-site/outline.js",
+      "role": "source"
+    },
+    {
+      "path": "demos/cases/allo-site/posters.js",
+      "role": "source"
+    },
+    {
+      "path": "demos/cases/allo-site/runtime.js",
+      "role": "source"
+    },
+    {
+      "path": "demos/cases/allo-site/samples.js",
+      "role": "source"
+    },
+    {
+      "path": "demos/cases/allo-site/source/extract.mjs",
+      "role": "process"
+    },
+    {
+      "path": "demos/cases/allo-site/source/README.md",
+      "role": "process"
+    },
+    {
+      "path": "demos/cases/allo-site/specimen.css",
+      "role": "source"
+    },
+    {
+      "path": "demos/cases/allo-site/specimen.js",
+      "role": "source"
+    },
+    {
+      "path": "demos/cases/allo-site/stickers.css",
+      "role": "source"
+    },
+    {
+      "path": "demos/cases/allo-site/stickers.js",
+      "role": "source"
+    },
+    {
+      "path": "demos/cases/allo-site/tester.css",
+      "role": "source"
+    },
+    {
+      "path": "demos/cases/allo-site/tester.js",
+      "role": "source"
+    },
+    {
+      "path": "docs/cases/allo-site.md",
+      "role": "context"
+    },
+    {
+      "path": "entries/cases/allo-site.json",
+      "role": "context"
+    },
+    {
+      "path": "entries/patterns/allo-sticker-type-pile.json",
+      "role": "context"
+    },
+    {
+      "path": "previews/cases/allo-site-mobile.jpg",
+      "role": "preview"
+    },
+    {
+      "path": "previews/cases/allo-site-reference.png",
+      "role": "preview"
+    },
+    {
+      "path": "previews/cases/allo-site.jpg",
+      "role": "preview"
+    },
+    {
+      "path": "previews/patterns/allo-sticker-type-pile.jpg",
+      "role": "preview"
+    },
+    {
+      "path": "prompts/cases/allo-site.md",
+      "role": "context"
+    },
+    {
+      "path": "prompts/patterns/allo-sticker-type-pile.md",
+      "role": "context"
+    },
+    {
+      "path": "site/icons/favicon.svg",
+      "role": "asset"
+    },
+    {
+      "path": "site/runtime/asset-cache.js",
+      "role": "source"
+    },
+    {
+      "path": "site/runtime/asset-runtime.js",
+      "role": "source"
+    },
+    {
+      "path": "site/runtime/case-loading.css",
+      "role": "source"
+    },
+    {
+      "path": "site/runtime/case-loading.js",
+      "role": "source"
+    },
+    {
+      "path": "site/runtime/demo-scrollbars.css",
+      "role": "source"
+    },
+    {
+      "path": "site/runtime/embed-loading.js",
+      "role": "source"
+    },
+    {
+      "path": "site/runtime/embed-theme.js",
+      "role": "source"
+    }
+  ]
+}

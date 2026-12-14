@@ -1,0 +1,426 @@
+{
+  "schemaVersion": 1,
+  "id": "allo-greeting-wave",
+  "pattern": {
+    "id": "allo-greeting-wave",
+    "order": 192,
+    "title": "多语问候墙的双轴字形波",
+    "category": "视觉构成",
+    "experienceTypes": [
+      "visual",
+      "page-motion",
+      "sound"
+    ],
+    "summary": "把视线落点换成字形本身，让读者在看完第一句之前就能看出字体有哪些变化。",
+    "trigger": "首屏进入视口后自动流动。星、心、退格和回车会在连续波上叠加有限时间的脉冲。",
+    "mechanism": "按字母中心在行内的归一化横坐标采样两组正弦波。先算字重与圆角，再从相邻母版插值轮廓和前进宽度。用相邻字母的平均字重修正字偶距，剩余宽度等分给词间空隙。",
+    "effect": "字母会从极细变为饱满，单词依然连读。点击退格时左侧单词从右至左变细，停顿后从左至右恢复。",
+    "useCases": [
+      "可变字体首页或多语言活动标题"
+    ],
+    "avoid": [
+      "应保持字符宽度固定的票据、密码、数据表"
+    ],
+    "constraints": [
+      "保留可选中的文本层，并按同一前进宽度同步命中区域。减少动态时固定波相位。"
+    ],
+    "composition": {
+      "role": "foundation",
+      "pairsWellWith": [
+        "allo-sticker-type-pile",
+        "allo-bezier-curtain"
+      ],
+      "conflicts": []
+    },
+    "parameters": [
+      {
+        "name": "行间相位",
+        "value": "1.24 rad",
+        "note": "原站各行在同一波形上错开。"
+      },
+      {
+        "name": "字重 / 圆角",
+        "value": "1 / 1.05 rad/s",
+        "note": "日间原站参数。每行分别容纳 1 和 0.7 个周期。"
+      },
+      {
+        "name": "退格间隔",
+        "value": "80 ms",
+        "note": "连续触发时等待前一轮字母恢复。"
+      }
+    ],
+    "prompt": "为可变字体首页或多语言活动标题设计「多语问候墙的双轴字形波」。按字母中心在行内的归一化横坐标采样两组正弦波。先算字重与圆角，再从相邻母版插值轮廓和前进宽度。用相邻字母的平均字重修正字偶距，剩余宽度等分给词间空隙。保留可选中的文本层，并按同一前进宽度同步命中区域。减少动态时固定波相位。",
+    "sources": [
+      {
+        "caseId": "allo-site",
+        "locator": "entries/cases/allo-site.json#interaction/0",
+        "observation": "每行的左右边界保持稳定，字重和圆角两股波在词内以不同速度前进，挤出的空间由词距吸收。",
+        "evidence": "observed",
+        "referenceUrl": "https://allo.joshpuckett.me/",
+        "capturedAt": "2026-12-14",
+        "focus": {
+          "target": ".wl-wall",
+          "label": "问候墙",
+          "instruction": "沿一行移动指针，再点第一行的星号或退格符。按 Enter 可看整墙的错峰脉冲。",
+          "prepare": [
+            {
+              "waitFor": ".wl-wall"
+            }
+          ]
+        }
+      }
+    ],
+    "sourceFiles": [
+      "entries/cases/allo-site.json",
+      "docs/cases/allo-site.md",
+      "demos/cases/allo-site/fidelity.md",
+      "demos/cases/allo-site/index.html",
+      "demos/cases/allo-site/greetings.js",
+      "demos/cases/allo-site/outline.js",
+      "demos/cases/allo-site/home.css",
+      "demos/cases/allo-site/runtime.js",
+      "demos/cases/allo-site/assets/greetings.json",
+      "demos/cases/allo-site/assets/lettering.json"
+    ],
+    "preview": "previews/patterns/allo-greeting-wave.jpg"
+  },
+  "sourceCases": [
+    {
+      "id": "allo-site",
+      "title": "Allo · 可变字体交互样张",
+      "paths": {
+        "bundle": "agent/cases/allo-site.json",
+        "demo": "demos/cases/allo-site/index.html"
+      }
+    }
+  ],
+  "documents": [
+    {
+      "path": "prompts/patterns/allo-greeting-wave.md",
+      "role": "prompt",
+      "content": "# 多语问候墙的双轴字形波 · 复用 Prompt\n\n[结构化条目](../../entries/patterns/allo-greeting-wave.json)\n\n为可变字体首页或多语言活动标题设计「多语问候墙的双轴字形波」。按字母中心在行内的归一化横坐标采样两组正弦波。先算字重与圆角，再从相邻母版插值轮廓和前进宽度。用相邻字母的平均字重修正字偶距，剩余宽度等分给词间空隙。保留可选中的文本层，并按同一前进宽度同步命中区域。减少动态时固定波相位。\n\n## 制作约束\n\n- 保留可选中的文本层，并按同一前进宽度同步命中区域。减少动态时固定波相位。\n"
+    }
+  ],
+  "files": [
+    {
+      "path": "asset-cache-worker.js",
+      "role": "source"
+    },
+    {
+      "path": "data/asset-sources.js",
+      "role": "source"
+    },
+    {
+      "path": "demos/cases/allo-site/assets-manifest.json",
+      "role": "context"
+    },
+    {
+      "path": "demos/cases/allo-site/assets/bench.json",
+      "role": "context"
+    },
+    {
+      "path": "demos/cases/allo-site/assets/copied.wav",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/allo-site/assets/drop.wav",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/allo-site/assets/glyphs.json",
+      "role": "context"
+    },
+    {
+      "path": "demos/cases/allo-site/assets/greetings.json",
+      "role": "context"
+    },
+    {
+      "path": "demos/cases/allo-site/assets/lettering.json",
+      "role": "context"
+    },
+    {
+      "path": "demos/cases/allo-site/assets/pop-0.wav",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/allo-site/assets/pop-1.wav",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/allo-site/assets/pop-2.wav",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/allo-site/assets/pop-3.wav",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/allo-site/assets/pop-4.wav",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/allo-site/assets/profile-card-avatar-B-P9xyXf.jpg",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/allo-site/assets/profile-card-cover-B8Cid-W6.jpg",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/allo-site/assets/shop-item-crewneck-CV0X_hNg.jpg",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/allo-site/assets/switch.wav",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/allo-site/assets/tap.wav",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/allo-site/assets/tick.wav",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/allo-site/cards.css",
+      "role": "source"
+    },
+    {
+      "path": "demos/cases/allo-site/cards.js",
+      "role": "source"
+    },
+    {
+      "path": "demos/cases/allo-site/collection.js",
+      "role": "source"
+    },
+    {
+      "path": "demos/cases/allo-site/customers.js",
+      "role": "source"
+    },
+    {
+      "path": "demos/cases/allo-site/download.css",
+      "role": "source"
+    },
+    {
+      "path": "demos/cases/allo-site/download.js",
+      "role": "source"
+    },
+    {
+      "path": "demos/cases/allo-site/examples.css",
+      "role": "source"
+    },
+    {
+      "path": "demos/cases/allo-site/examples.js",
+      "role": "source"
+    },
+    {
+      "path": "demos/cases/allo-site/features.css",
+      "role": "source"
+    },
+    {
+      "path": "demos/cases/allo-site/features.js",
+      "role": "source"
+    },
+    {
+      "path": "demos/cases/allo-site/fidelity.md",
+      "role": "context"
+    },
+    {
+      "path": "demos/cases/allo-site/fonts/Allo-BlackOblique.woff2",
+      "role": "font"
+    },
+    {
+      "path": "demos/cases/allo-site/fonts/Allo-BoldOblique.woff2",
+      "role": "font"
+    },
+    {
+      "path": "demos/cases/allo-site/fonts/Allo-ExtraBoldOblique.woff2",
+      "role": "font"
+    },
+    {
+      "path": "demos/cases/allo-site/fonts/Allo-ExtraLightOblique.woff2",
+      "role": "font"
+    },
+    {
+      "path": "demos/cases/allo-site/fonts/Allo-LightOblique.woff2",
+      "role": "font"
+    },
+    {
+      "path": "demos/cases/allo-site/fonts/Allo-MediumOblique.woff2",
+      "role": "font"
+    },
+    {
+      "path": "demos/cases/allo-site/fonts/Allo-Oblique.woff2",
+      "role": "font"
+    },
+    {
+      "path": "demos/cases/allo-site/fonts/Allo-SemiBoldOblique.woff2",
+      "role": "font"
+    },
+    {
+      "path": "demos/cases/allo-site/fonts/Allo-ThinOblique.woff2",
+      "role": "font"
+    },
+    {
+      "path": "demos/cases/allo-site/fonts/AlloGlyphPreview.woff2",
+      "role": "font"
+    },
+    {
+      "path": "demos/cases/allo-site/fonts/AlloVariable.woff2",
+      "role": "font"
+    },
+    {
+      "path": "demos/cases/allo-site/fonts/OFL.txt",
+      "role": "font"
+    },
+    {
+      "path": "demos/cases/allo-site/greetings.js",
+      "role": "source"
+    },
+    {
+      "path": "demos/cases/allo-site/home.css",
+      "role": "source"
+    },
+    {
+      "path": "demos/cases/allo-site/home.js",
+      "role": "source"
+    },
+    {
+      "path": "demos/cases/allo-site/index.html",
+      "role": "source"
+    },
+    {
+      "path": "demos/cases/allo-site/labels.js",
+      "role": "source"
+    },
+    {
+      "path": "demos/cases/allo-site/LICENSES.md",
+      "role": "license"
+    },
+    {
+      "path": "demos/cases/allo-site/licenses/KENNEY-CC0.txt",
+      "role": "context"
+    },
+    {
+      "path": "demos/cases/allo-site/logo.js",
+      "role": "source"
+    },
+    {
+      "path": "demos/cases/allo-site/outline.js",
+      "role": "source"
+    },
+    {
+      "path": "demos/cases/allo-site/posters.js",
+      "role": "source"
+    },
+    {
+      "path": "demos/cases/allo-site/runtime.js",
+      "role": "source"
+    },
+    {
+      "path": "demos/cases/allo-site/samples.js",
+      "role": "source"
+    },
+    {
+      "path": "demos/cases/allo-site/source/extract.mjs",
+      "role": "process"
+    },
+    {
+      "path": "demos/cases/allo-site/source/README.md",
+      "role": "process"
+    },
+    {
+      "path": "demos/cases/allo-site/specimen.css",
+      "role": "source"
+    },
+    {
+      "path": "demos/cases/allo-site/specimen.js",
+      "role": "source"
+    },
+    {
+      "path": "demos/cases/allo-site/stickers.css",
+      "role": "source"
+    },
+    {
+      "path": "demos/cases/allo-site/stickers.js",
+      "role": "source"
+    },
+    {
+      "path": "demos/cases/allo-site/tester.css",
+      "role": "source"
+    },
+    {
+      "path": "demos/cases/allo-site/tester.js",
+      "role": "source"
+    },
+    {
+      "path": "docs/cases/allo-site.md",
+      "role": "context"
+    },
+    {
+      "path": "entries/cases/allo-site.json",
+      "role": "context"
+    },
+    {
+      "path": "entries/patterns/allo-greeting-wave.json",
+      "role": "context"
+    },
+    {
+      "path": "previews/cases/allo-site-mobile.jpg",
+      "role": "preview"
+    },
+    {
+      "path": "previews/cases/allo-site-reference.png",
+      "role": "preview"
+    },
+    {
+      "path": "previews/cases/allo-site.jpg",
+      "role": "preview"
+    },
+    {
+      "path": "previews/patterns/allo-greeting-wave.jpg",
+      "role": "preview"
+    },
+    {
+      "path": "prompts/cases/allo-site.md",
+      "role": "context"
+    },
+    {
+      "path": "prompts/patterns/allo-greeting-wave.md",
+      "role": "context"
+    },
+    {
+      "path": "site/icons/favicon.svg",
+      "role": "asset"
+    },
+    {
+      "path": "site/runtime/asset-cache.js",
+      "role": "source"
+    },
+    {
+      "path": "site/runtime/asset-runtime.js",
+      "role": "source"
+    },
+    {
+      "path": "site/runtime/case-loading.css",
+      "role": "source"
+    },
+    {
+      "path": "site/runtime/case-loading.js",
+      "role": "source"
+    },
+    {
+      "path": "site/runtime/demo-scrollbars.css",
+      "role": "source"
+    },
+    {
+      "path": "site/runtime/embed-loading.js",
+      "role": "source"
+    },
+    {
+      "path": "site/runtime/embed-theme.js",
+      "role": "source"
+    }
+  ]
+}

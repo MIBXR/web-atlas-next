@@ -1,0 +1,422 @@
+.tk-bench {
+  --light: color-mix(in display-p3, var(--ink) 5%, transparent);
+  --major: color-mix(in display-p3, var(--ink) 11%, transparent);
+  --guide: color-mix(in display-p3, var(--ink) 30%, transparent);
+  height: 86dvh;
+  min-height: 540px;
+  display: grid;
+  align-items: center;
+  overflow: hidden;
+  cursor: crosshair;
+  padding: 22px var(--pad) 46px;
+  user-select: none;
+  background-image:
+    linear-gradient(var(--major) 1px, transparent 1px), linear-gradient(90deg, var(--major) 1px, transparent 1px),
+    linear-gradient(var(--light) 1px, transparent 1px), linear-gradient(90deg, var(--light) 1px, transparent 1px);
+  background-size:
+    100px 100px,
+    100px 100px,
+    20px 20px,
+    20px 20px;
+  background-position: -1px -1px;
+}
+.tk-metrics {
+  position: relative;
+  font-size: min(21vw, 48vh);
+  line-height: 1;
+}
+.tk-bword {
+  white-space: nowrap;
+  font-weight: 400;
+  text-align: center;
+  letter-spacing: -0.01em;
+  color: transparent;
+}
+.al-l {
+  display: inline-block;
+}
+.tk-m {
+  position: absolute;
+  inset-inline: calc(-1 * var(--pad));
+  height: 0;
+  padding-inline: var(--pad);
+  display: flex;
+  justify-content: space-between;
+  border-top: 1px solid var(--guide);
+}
+.tk-m span,
+.tk-axis,
+.tk-tags > * {
+  font: 500 11px/1 Allo;
+  font-variant-numeric: tabular-nums;
+  background: var(--paper);
+  color: var(--muted);
+}
+.tk-m span,
+.tk-tags > * {
+  padding: 2px 5px;
+  border-radius: 4px;
+  margin: -2px -5px;
+}
+.tk-m span {
+  translate: 0 -15px;
+}
+.tk-points {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.tk-scan {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 1px;
+  background: var(--ink);
+  pointer-events: none;
+}
+.tk-tags {
+  position: absolute;
+  top: 70px;
+}
+.tk-tags > * {
+  position: absolute;
+  left: 14px;
+  top: 0;
+  white-space: nowrap;
+  color: var(--ink);
+  line-height: 1.35;
+  transform-origin: -14px 25px;
+  transition:
+    scale 0.22s var(--out),
+    opacity 0.16s var(--out);
+}
+.tk-tags b {
+  font-weight: 500;
+}
+.tk-tags em {
+  top: 38px;
+  color: var(--spot);
+  transform-origin: -14px -13px;
+}
+.tk-tags span + span,
+.tk-tags em:first-of-type {
+  left: auto;
+  right: 14px;
+  transform-origin: calc(100% + 14px) 25px;
+}
+.tk-tags em:first-of-type {
+  opacity: 0.6;
+  transform-origin: calc(100% + 14px) -13px;
+}
+.tk-tags.tk-away > * {
+  scale: 0;
+  opacity: 0;
+}
+.tk-axis {
+  position: absolute;
+  z-index: 1;
+  pointer-events: none;
+}
+.tk-axis span,
+.tk-axis b,
+.tk-axis span:before {
+  position: absolute;
+}
+.tk-axis span:before {
+  content: '';
+  background: currentColor;
+}
+.tk-axis b {
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: var(--paper);
+  font-weight: 600;
+  color: var(--ink);
+}
+.tk-axis.x {
+  inset: auto 0 0;
+  height: 26px;
+  border-top: 1px solid var(--guide);
+}
+.x span {
+  top: 8px;
+  translate: -50% 0;
+}
+.x span:before {
+  left: 50%;
+  top: -8px;
+  width: 1px;
+  height: 5px;
+}
+.x span:first-child {
+  translate: 6px 0;
+}
+.x span:first-child:before {
+  left: -6px;
+}
+.x span:last-of-type {
+  translate: calc(-100% - 6px) 0;
+}
+.x span:last-of-type:before {
+  left: calc(100% + 5px);
+}
+.x b {
+  top: -18px;
+  left: 50%;
+  translate: -50% 0;
+}
+.tk-axis.y {
+  inset: 0 auto 26px 0;
+  width: 30px;
+  border-right: 1px solid var(--guide);
+}
+.y span {
+  right: 8px;
+  translate: 0 -50%;
+}
+.y span:before {
+  right: -8px;
+  top: 50%;
+  width: 5px;
+  height: 1px;
+}
+.y span:last-of-type {
+  translate: 0 6px;
+}
+.y span:last-of-type:before {
+  top: -6px;
+}
+.y b {
+  left: 100%;
+  top: 50%;
+  margin-left: 8px;
+  rotate: -90deg;
+  transform-origin: 0 0;
+  translate: 0 50%;
+}
+.tk-drag,
+.tk-drag-hint {
+  display: none;
+}
+
+#weights {
+  padding: 90px var(--pad) 100px;
+}
+#weights h2 {
+  margin-bottom: 48px;
+}
+.tk-meter {
+  --size: clamp(40px, 7.4vw, 116px);
+  display: grid;
+  grid-template-columns: 150px minmax(0, 1.2fr) minmax(0, 1fr) 84px;
+  gap: 28px;
+  align-items: center;
+  padding: 20px 0 26px;
+  border-top: 1px solid var(--rule);
+  min-height: calc(var(--size) + 46px);
+}
+.tk-meter p {
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+}
+.tk-meter p b {
+  font-weight: 500;
+  opacity: 0.55;
+  margin-right: 10px;
+  text-transform: uppercase;
+}
+.tk-meter p span {
+  display: block;
+  opacity: 0.55;
+}
+.tk-sample {
+  font-size: var(--size);
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+  contain: size layout;
+  height: 1em;
+  color: var(--spot);
+}
+.tk-sample span {
+  line-height: 0;
+}
+[data-axis='opsz'] .tk-sample span {
+  font-optical-sizing: none;
+}
+.tk-val {
+  text-align: right;
+  font-weight: 600;
+  font-size: 24px;
+  font-variant-numeric: tabular-nums;
+}
+.tk-gauge {
+  --tick: color-mix(in display-p3, var(--ink) 45%, transparent);
+  position: relative;
+  height: 40px;
+  user-select: none;
+  touch-action: none;
+  cursor: ew-resize;
+  border-right: 1px solid var(--tick);
+  background: repeating-linear-gradient(90deg, var(--tick) 0 1px, transparent 1px 2.5%) bottom/100% 10px no-repeat;
+}
+.tk-gauge:after {
+  content: '';
+  position: absolute;
+  inset: -18px -28px -22px;
+}
+.tk-gauge i {
+  position: absolute;
+  inset: 0 auto 0 -1px;
+  width: 100%;
+  border-left: 2px solid var(--spot);
+  pointer-events: none;
+}
+.tk-gauge i:before {
+  content: '';
+  position: absolute;
+  left: -6px;
+  top: -5px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--spot);
+}
+.tk-gauge span {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  margin-top: 6px;
+  font-size: 11px;
+  opacity: 0.55;
+}
+.tk-gauge span + span {
+  left: auto;
+  right: 0;
+}
+.tk-gauge small {
+  margin-left: 0.45em;
+  font-size: inherit;
+}
+.tk-gauge span + span small {
+  margin: 0 0.45em 0 0;
+}
+#oblique {
+  overflow: clip;
+  padding: 30px 0 100px;
+}
+#oblique h2 {
+  margin-bottom: 36px;
+}
+.ob-row p {
+  margin-inline: var(--pad);
+  padding-top: 10px;
+  border-top: 1px solid var(--rule);
+  font-size: 12px;
+  font-weight: 400;
+}
+.ob-row p span {
+  opacity: 0.5;
+  margin-left: 8px;
+}
+.ob-belt {
+  width: max-content;
+  display: flex;
+  white-space: pre;
+  font:
+    400 clamp(42px, 6.5vw, 104px) / 1.3 AlloOblique,
+    Allo,
+    sans-serif;
+  padding: 10px 0 18px;
+  animation: travel 120s linear infinite;
+  color: var(--c2);
+}
+.ob-row:nth-of-type(2) .ob-belt {
+  color: var(--c6);
+  animation-direction: reverse;
+  animation-delay: -25s;
+  animation-duration: 132s;
+}
+.ob-row:nth-of-type(3) .ob-belt {
+  color: var(--c3);
+  animation-delay: -42s;
+  animation-duration: 126s;
+}
+.ob-row:hover .ob-belt {
+  animation-play-state: paused;
+}
+@keyframes travel {
+  to {
+    transform: translateX(-50%);
+  }
+}
+@media (max-width: 760px), (pointer: coarse) {
+  .tk-bench,
+  .tk-gauge {
+    touch-action: pan-y;
+  }
+  .tk-axis {
+    display: none;
+  }
+  .tk-drag {
+    display: block;
+    position: absolute;
+    inset: 64px 20px 68px;
+    touch-action: none;
+  }
+  .tk-drag-hint {
+    display: block;
+    position: absolute;
+    inset: auto 20px 24px;
+    text-align: center;
+    font-size: 13px;
+    opacity: 0.65;
+  }
+}
+@media (max-width: 760px) {
+  .tk-bench {
+    height: clamp(400px, 112vw, 92svh);
+    min-height: 0;
+    padding-block: 48px;
+  }
+  .tk-metrics {
+    font-size: 39vw;
+  }
+  #weights {
+    padding-block: 64px;
+  }
+  .tk-meter {
+    grid-template-columns: minmax(0, 1fr) 64px;
+    gap: 16px;
+    padding-bottom: 32px;
+    --size: 16vw;
+  }
+  .tk-sample {
+    grid-column: 1/-1;
+  }
+  .tk-gauge:after {
+    inset: -10px -8px;
+  }
+  #oblique {
+    padding-bottom: 70px;
+  }
+  #oblique h2 {
+    margin-bottom: 24px;
+  }
+  .ob-belt {
+    font-size: clamp(40px, 10vw, 64px);
+    padding-bottom: 16px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ob-belt {
+    width: auto;
+    white-space: normal;
+    margin-inline: var(--pad);
+  }
+  .ob-belt [aria-hidden] {
+    display: none;
+  }
+}

@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <title>Make your own Allo — Customizer</title>
+  <script src="../../../site/runtime/embed-theme.js" data-color-scheme></script>
+  <link rel="stylesheet" href="../../../site/runtime/demo-scrollbars.css">
+  <link rel="stylesheet" href="demo.css">
+  <script type="module" src="demo.js"></script>
+</head>
+<body>
+  <main class="allo cfg sp" data-mode="light" id="cfg-root">
+    <!-- Left Column: Scroll-Snap Step Wizard Form -->
+    <section class="sp-form" aria-label="Build your Allo">
+      <nav class="sp-dots" id="sp-dots" aria-label="Questions"></nav>
+
+      <div class="sp-scenes" id="sp-scenes">
+        <!-- Step 0: Hello -->
+        <section class="sp-scene first on" data-step="hello" data-scene="0" aria-labelledby="sp-q0">
+          <div class="sp-in">
+            <h2 id="sp-q0">Make your own Allo.</h2>
+            <p class="sp-help">Just the parts you’ll use, in a much smaller file.</p>
+          </div>
+        </section>
+
+        <!-- Step 1: Roundness -->
+        <section class="sp-scene" data-step="roundness" data-scene="1" aria-labelledby="sp-q1">
+          <div class="sp-in">
+            <h2 id="sp-q1">How round should it be?</h2>
+            <div class="rs" id="rond-slider" style="--p:0.5; --thumb:136px">
+              <div class="rs-word" id="rs-word" aria-hidden="true">
+                <span><b id="rs-word-label">Friendly</b></span>
+              </div>
+              <div class="rs-track" id="rs-track" tabindex="0" role="slider" aria-label="Roundness" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50" aria-valuetext="50, Friendly">
+                <i class="rs-fill"></i>
+                <i class="rs-stop" style="--s:0"></i>
+                <i class="rs-stop" style="--s:0.5"></i>
+                <i class="rs-stop" style="--s:1"></i>
+                <span class="rs-seat">
+                  <b class="rs-thumb" id="rs-thumb">50</b>
+                </span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Step 2: Weights -->
+        <section class="sp-scene" data-step="weights" data-scene="2" aria-labelledby="sp-q2">
+          <div class="sp-in">
+            <h2 id="sp-q2">Which weights will you use?</h2>
+            <div class="sp-cards three" id="weights-grid"></div>
+            <div class="sp-cards one" id="weights-all-wrap"></div>
+          </div>
+        </section>
+
+        <!-- Step 3: Optical Size -->
+        <section class="sp-scene" data-step="size" data-scene="3" aria-labelledby="sp-q3">
+          <div class="sp-in">
+            <h2 id="sp-q3">How will you set it?</h2>
+            <div class="sp-cards one" id="size-list"></div>
+          </div>
+        </section>
+
+        <!-- Step 4: Letters / Stylistic Sets -->
+        <section class="sp-scene" data-step="letters" data-scene="4" aria-labelledby="sp-q4">
+          <div class="sp-in">
+            <h2 id="sp-q4">Any letters you’d swap?</h2>
+            <div class="sp-cards" id="letters-grid"></div>
+          </div>
+        </section>
+
+        <!-- Step 5: Languages -->
+        <section class="sp-scene" data-step="languages" data-scene="5" aria-labelledby="sp-q5">
+          <div class="sp-in">
+            <h2 id="sp-q5">What languages do you want to support?</h2>
+            <p class="sp-help">Anything left out uses your fallback font.</p>
+            <div class="sp-cards" id="langs-grid"></div>
+          </div>
+        </section>
+
+        <!-- Step 6: Extras -->
+        <section class="sp-scene" data-step="extras" data-scene="6" aria-labelledby="sp-q6">
+          <div class="sp-in">
+            <h2 id="sp-q6">Want any extras?</h2>
+            <div class="sp-cards three" id="extras-grid"></div>
+          </div>
+        </section>
+
+        <!-- Step 7: Packaging (Conditional when 2+ static weights or variable) -->
+        <section class="sp-scene" data-step="packaging" data-scene="7" aria-labelledby="sp-q7">
+          <div class="sp-in">
+            <h2 id="sp-q7">One file, or one per weight?</h2>
+            <div class="sp-cards one" id="packaging-list"></div>
+          </div>
+        </section>
+
+        <!-- Step 8: Get it -->
+        <section class="sp-scene" data-step="done" data-scene="8" aria-labelledby="sp-q8">
+          <div class="sp-in">
+            <h2 id="sp-q8">That’s your Allo.</h2>
+            <div class="sp-total">
+              <b id="done-kb">23 KB</b>
+              <span class="sp-save" id="done-save" aria-label="File size savings">
+                <svg viewBox="-50 -50 100 100" aria-hidden="true">
+                  <path id="done-save-path" d=""/>
+                </svg>
+                <span>Saving<b id="done-pct">98%</b></span>
+              </span>
+            </div>
+            <div class="sp-fmt">
+              <div class="al-seg" id="fmt-seg" role="group" aria-label="Formats">
+                <span class="al-seg-pill" aria-hidden="true"></span>
+                <button type="button" data-fmt="web" aria-pressed="true">Web</button>
+                <button type="button" data-fmt="desktop" aria-pressed="false">Desktop &amp; phone</button>
+                <button type="button" data-fmt="both" aria-pressed="false">Both</button>
+              </div>
+            </div>
+            <ul class="sp-files" id="done-files"></ul>
+          </div>
+        </section>
+      </div>
+
+      <footer class="sp-foot">
+        <button type="button" class="sp-next" id="sp-next">
+          <span class="sp-points" id="sp-points" aria-hidden="true"></span>
+          <span id="sp-next-label">Start</span>
+          <i id="sp-next-arrow" aria-hidden="true">↓</i>
+          <span class="sp-kb" id="sp-kb" aria-live="polite" hidden>23 KB</span>
+        </button>
+        <div class="sp-under" id="sp-under">
+          <button type="button" class="sp-copy" id="sp-copy" disabled>
+            <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" id="sp-copy-icon">
+              <path d="M10 19.0004L9.82843 19.1719C8.26634 20.734 5.73368 20.734 4.17158 19.1719L3.82843 18.8288C2.26634 17.2667 2.26633 14.734 3.82843 13.1719L7.17158 9.8288C8.73368 8.2667 11.2663 8.2667 12.8284 9.8288L13.1716 10.1719C13.8252 10.8256 14.2053 11.6491 14.312 12.5004"/>
+              <path d="M9.68799 12.5004C9.79463 13.3516 10.1748 14.1752 10.8284 14.8288L11.1715 15.1719C12.7336 16.734 15.2663 16.734 16.8284 15.1719L20.1715 11.8288C21.7336 10.2667 21.7336 7.73404 20.1715 6.17194L19.8284 5.8288C18.2663 4.2667 15.7336 4.2667 14.1715 5.8288L14 6.00037"/>
+            </svg>
+            <span id="sp-copy-label">Copy configuration link</span>
+          </button>
+        </div>
+      </footer>
+    </section>
+
+    <!-- Right Column: Live Interactive Preview Stage -->
+    <aside class="sp-view" aria-label="Preview">
+      <button type="button" class="cfg-sound" id="cfg-sound" aria-pressed="true" aria-label="Toggle UI sound effects" title="Toggle UI sound effects">♪</button>
+
+      <!-- Welcome Sticker Collage Overlay -->
+      <div class="sp-pile" id="sp-pile" aria-label="Allo feature sticker collage"></div>
+
+      <!-- Dynamic Step Preview Stage -->
+      <div class="sp-stage wait" id="sp-stage"></div>
+
+      <!-- Bottom Preview Mode Switcher (App / Marketing / Text) -->
+      <div class="sp-tabs off" id="sp-tabs">
+        <div class="al-seg" id="pv-seg" role="group" aria-label="Preview">
+          <span class="al-seg-pill" aria-hidden="true"></span>
+          <button type="button" data-pv="app" aria-pressed="true">App</button>
+          <button type="button" data-pv="marketing" aria-pressed="false">Marketing</button>
+          <button type="button" data-pv="text" aria-pressed="false">Text</button>
+        </div>
+      </div>
+    </aside>
+  </main>
+</body>
+</html>

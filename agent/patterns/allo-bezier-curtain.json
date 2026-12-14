@@ -1,0 +1,424 @@
+{
+  "schemaVersion": 1,
+  "id": "allo-bezier-curtain",
+  "pattern": {
+    "id": "allo-bezier-curtain",
+    "order": 195,
+    "title": "在同一字形上划开实心与贝塞尔轮廓",
+    "category": "交互反馈",
+    "experienceTypes": [
+      "visual",
+      "micro-motion",
+      "structure"
+    ],
+    "summary": "把结构图和实际效果放在同一个字里，移动时可以逐段核对轮廓与填色。",
+    "trigger": "桌面指针进入网格即接管。触摸只在中央操作区捕获。离开后保留最后一组值。",
+    "mechanism": "以真实字形前进宽度定位每个字符，用两维邻近母版重建二次曲线。相邻离曲线点之间补隐式中点，按同一基线把路径映射到画布。左侧裁出填色，右侧描边并画控制柄、锚点和字边距。在近点范围内隐藏随动标签，改报字形坐标。",
+    "effect": "切分线越过任意一个笔画时，轮廓和填色无缝相接。靠近锚点后可以看清它与相邻手柄的关系。",
+    "useCases": [
+      "字体解剖、矢量图编辑器教学或工程结构剖面"
+    ],
+    "avoid": [
+      "两种视图没有共享比例或原点的前后对比"
+    ],
+    "constraints": [
+      "两侧共用同一条路径。设备像素比只施加一次，指针命中用 CSS 像素。"
+    ],
+    "composition": {
+      "role": "foundation",
+      "pairsWellWith": [
+        "allo-type-dials"
+      ],
+      "conflicts": []
+    },
+    "parameters": [
+      {
+        "name": "字形坐标",
+        "value": "2048 units/em",
+        "note": "原站字形母版与字体单位。"
+      },
+      {
+        "name": "缓动速率",
+        "value": "18 / 14 / 8 s⁻¹",
+        "note": "原站切分线、字重、圆角各自按帧间隔收敛。"
+      },
+      {
+        "name": "近点检测",
+        "value": "16 px",
+        "note": "原站在最近点显示坐标气泡。"
+      }
+    ],
+    "prompt": "为字体解剖、矢量图编辑器教学或工程结构剖面设计「在同一字形上划开实心与贝塞尔轮廓」。以真实字形前进宽度定位每个字符，用两维邻近母版重建二次曲线。相邻离曲线点之间补隐式中点，按同一基线把路径映射到画布。左侧裁出填色，右侧描边并画控制柄、锚点和字边距。在近点范围内隐藏随动标签，改报字形坐标。两侧共用同一条路径。设备像素比只施加一次，指针命中用 CSS 像素。",
+    "sources": [
+      {
+        "caseId": "allo-site",
+        "locator": "entries/cases/allo-site.json#interaction/2",
+        "observation": "横向位置同时控制字重和剖面位置，纵向位置控制圆角。实心字、轮廓和控制点共用一套坐标。",
+        "evidence": "observed",
+        "referenceUrl": "https://allo.joshpuckett.me/",
+        "capturedAt": "2026-12-14",
+        "focus": {
+          "target": ".tk-bench",
+          "label": "字形剖面",
+          "instruction": "不用按下鼠标，横移切分线并上下移动。靠近右半边控制点，查看字体坐标。手机可在网格内拖动。",
+          "viewport": "wide",
+          "prepare": [
+            {
+              "waitFor": ".tk-bench"
+            }
+          ]
+        }
+      }
+    ],
+    "sourceFiles": [
+      "entries/cases/allo-site.json",
+      "docs/cases/allo-site.md",
+      "demos/cases/allo-site/fidelity.md",
+      "demos/cases/allo-site/index.html",
+      "demos/cases/allo-site/specimen.js",
+      "demos/cases/allo-site/specimen.css",
+      "demos/cases/allo-site/outline.js",
+      "demos/cases/allo-site/assets/bench.json"
+    ],
+    "preview": "previews/patterns/allo-bezier-curtain.jpg"
+  },
+  "sourceCases": [
+    {
+      "id": "allo-site",
+      "title": "Allo · 可变字体交互样张",
+      "paths": {
+        "bundle": "agent/cases/allo-site.json",
+        "demo": "demos/cases/allo-site/index.html"
+      }
+    }
+  ],
+  "documents": [
+    {
+      "path": "prompts/patterns/allo-bezier-curtain.md",
+      "role": "prompt",
+      "content": "# 在同一字形上划开实心与贝塞尔轮廓 · 复用 Prompt\n\n[结构化条目](../../entries/patterns/allo-bezier-curtain.json)\n\n为字体解剖、矢量图编辑器教学或工程结构剖面设计「在同一字形上划开实心与贝塞尔轮廓」。以真实字形前进宽度定位每个字符，用两维邻近母版重建二次曲线。相邻离曲线点之间补隐式中点，按同一基线把路径映射到画布。左侧裁出填色，右侧描边并画控制柄、锚点和字边距。在近点范围内隐藏随动标签，改报字形坐标。两侧共用同一条路径。设备像素比只施加一次，指针命中用 CSS 像素。\n\n## 制作约束\n\n- 两侧共用同一条路径。设备像素比只施加一次，指针命中用 CSS 像素。\n"
+    }
+  ],
+  "files": [
+    {
+      "path": "asset-cache-worker.js",
+      "role": "source"
+    },
+    {
+      "path": "data/asset-sources.js",
+      "role": "source"
+    },
+    {
+      "path": "demos/cases/allo-site/assets-manifest.json",
+      "role": "context"
+    },
+    {
+      "path": "demos/cases/allo-site/assets/bench.json",
+      "role": "context"
+    },
+    {
+      "path": "demos/cases/allo-site/assets/copied.wav",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/allo-site/assets/drop.wav",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/allo-site/assets/glyphs.json",
+      "role": "context"
+    },
+    {
+      "path": "demos/cases/allo-site/assets/greetings.json",
+      "role": "context"
+    },
+    {
+      "path": "demos/cases/allo-site/assets/lettering.json",
+      "role": "context"
+    },
+    {
+      "path": "demos/cases/allo-site/assets/pop-0.wav",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/allo-site/assets/pop-1.wav",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/allo-site/assets/pop-2.wav",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/allo-site/assets/pop-3.wav",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/allo-site/assets/pop-4.wav",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/allo-site/assets/profile-card-avatar-B-P9xyXf.jpg",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/allo-site/assets/profile-card-cover-B8Cid-W6.jpg",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/allo-site/assets/shop-item-crewneck-CV0X_hNg.jpg",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/allo-site/assets/switch.wav",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/allo-site/assets/tap.wav",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/allo-site/assets/tick.wav",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/allo-site/cards.css",
+      "role": "source"
+    },
+    {
+      "path": "demos/cases/allo-site/cards.js",
+      "role": "source"
+    },
+    {
+      "path": "demos/cases/allo-site/collection.js",
+      "role": "source"
+    },
+    {
+      "path": "demos/cases/allo-site/customers.js",
+      "role": "source"
+    },
+    {
+      "path": "demos/cases/allo-site/download.css",
+      "role": "source"
+    },
+    {
+      "path": "demos/cases/allo-site/download.js",
+      "role": "source"
+    },
+    {
+      "path": "demos/cases/allo-site/examples.css",
+      "role": "source"
+    },
+    {
+      "path": "demos/cases/allo-site/examples.js",
+      "role": "source"
+    },
+    {
+      "path": "demos/cases/allo-site/features.css",
+      "role": "source"
+    },
+    {
+      "path": "demos/cases/allo-site/features.js",
+      "role": "source"
+    },
+    {
+      "path": "demos/cases/allo-site/fidelity.md",
+      "role": "context"
+    },
+    {
+      "path": "demos/cases/allo-site/fonts/Allo-BlackOblique.woff2",
+      "role": "font"
+    },
+    {
+      "path": "demos/cases/allo-site/fonts/Allo-BoldOblique.woff2",
+      "role": "font"
+    },
+    {
+      "path": "demos/cases/allo-site/fonts/Allo-ExtraBoldOblique.woff2",
+      "role": "font"
+    },
+    {
+      "path": "demos/cases/allo-site/fonts/Allo-ExtraLightOblique.woff2",
+      "role": "font"
+    },
+    {
+      "path": "demos/cases/allo-site/fonts/Allo-LightOblique.woff2",
+      "role": "font"
+    },
+    {
+      "path": "demos/cases/allo-site/fonts/Allo-MediumOblique.woff2",
+      "role": "font"
+    },
+    {
+      "path": "demos/cases/allo-site/fonts/Allo-Oblique.woff2",
+      "role": "font"
+    },
+    {
+      "path": "demos/cases/allo-site/fonts/Allo-SemiBoldOblique.woff2",
+      "role": "font"
+    },
+    {
+      "path": "demos/cases/allo-site/fonts/Allo-ThinOblique.woff2",
+      "role": "font"
+    },
+    {
+      "path": "demos/cases/allo-site/fonts/AlloGlyphPreview.woff2",
+      "role": "font"
+    },
+    {
+      "path": "demos/cases/allo-site/fonts/AlloVariable.woff2",
+      "role": "font"
+    },
+    {
+      "path": "demos/cases/allo-site/fonts/OFL.txt",
+      "role": "font"
+    },
+    {
+      "path": "demos/cases/allo-site/greetings.js",
+      "role": "source"
+    },
+    {
+      "path": "demos/cases/allo-site/home.css",
+      "role": "source"
+    },
+    {
+      "path": "demos/cases/allo-site/home.js",
+      "role": "source"
+    },
+    {
+      "path": "demos/cases/allo-site/index.html",
+      "role": "source"
+    },
+    {
+      "path": "demos/cases/allo-site/labels.js",
+      "role": "source"
+    },
+    {
+      "path": "demos/cases/allo-site/LICENSES.md",
+      "role": "license"
+    },
+    {
+      "path": "demos/cases/allo-site/licenses/KENNEY-CC0.txt",
+      "role": "context"
+    },
+    {
+      "path": "demos/cases/allo-site/logo.js",
+      "role": "source"
+    },
+    {
+      "path": "demos/cases/allo-site/outline.js",
+      "role": "source"
+    },
+    {
+      "path": "demos/cases/allo-site/posters.js",
+      "role": "source"
+    },
+    {
+      "path": "demos/cases/allo-site/runtime.js",
+      "role": "source"
+    },
+    {
+      "path": "demos/cases/allo-site/samples.js",
+      "role": "source"
+    },
+    {
+      "path": "demos/cases/allo-site/source/extract.mjs",
+      "role": "process"
+    },
+    {
+      "path": "demos/cases/allo-site/source/README.md",
+      "role": "process"
+    },
+    {
+      "path": "demos/cases/allo-site/specimen.css",
+      "role": "source"
+    },
+    {
+      "path": "demos/cases/allo-site/specimen.js",
+      "role": "source"
+    },
+    {
+      "path": "demos/cases/allo-site/stickers.css",
+      "role": "source"
+    },
+    {
+      "path": "demos/cases/allo-site/stickers.js",
+      "role": "source"
+    },
+    {
+      "path": "demos/cases/allo-site/tester.css",
+      "role": "source"
+    },
+    {
+      "path": "demos/cases/allo-site/tester.js",
+      "role": "source"
+    },
+    {
+      "path": "docs/cases/allo-site.md",
+      "role": "context"
+    },
+    {
+      "path": "entries/cases/allo-site.json",
+      "role": "context"
+    },
+    {
+      "path": "entries/patterns/allo-bezier-curtain.json",
+      "role": "context"
+    },
+    {
+      "path": "previews/cases/allo-site-mobile.jpg",
+      "role": "preview"
+    },
+    {
+      "path": "previews/cases/allo-site-reference.png",
+      "role": "preview"
+    },
+    {
+      "path": "previews/cases/allo-site.jpg",
+      "role": "preview"
+    },
+    {
+      "path": "previews/patterns/allo-bezier-curtain.jpg",
+      "role": "preview"
+    },
+    {
+      "path": "prompts/cases/allo-site.md",
+      "role": "context"
+    },
+    {
+      "path": "prompts/patterns/allo-bezier-curtain.md",
+      "role": "context"
+    },
+    {
+      "path": "site/icons/favicon.svg",
+      "role": "asset"
+    },
+    {
+      "path": "site/runtime/asset-cache.js",
+      "role": "source"
+    },
+    {
+      "path": "site/runtime/asset-runtime.js",
+      "role": "source"
+    },
+    {
+      "path": "site/runtime/case-loading.css",
+      "role": "source"
+    },
+    {
+      "path": "site/runtime/case-loading.js",
+      "role": "source"
+    },
+    {
+      "path": "site/runtime/demo-scrollbars.css",
+      "role": "source"
+    },
+    {
+      "path": "site/runtime/embed-loading.js",
+      "role": "source"
+    },
+    {
+      "path": "site/runtime/embed-theme.js",
+      "role": "source"
+    }
+  ]
+}

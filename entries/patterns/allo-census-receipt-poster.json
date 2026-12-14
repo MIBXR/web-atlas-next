@@ -1,0 +1,78 @@
+{
+  "id": "allo-census-receipt-poster",
+  "order": 202,
+  "title": "字符普查网格与可换色油墨收据海报",
+  "category": "视觉构成",
+  "experienceTypes": [
+    "visual",
+    "micro-motion",
+    "sound"
+  ],
+  "summary": "把配置向导的最终确认页做成一张满幅字符普查底纹 + 半透明油墨混合收据 + 真实条码的可点击换色结果海报。",
+  "mechanism": "底图按当前选中的语言与扩展字符集铺设满幅字符普查网格（.rp-census），用二维正弦波在用户已选字重间排布明暗韵律，并对收据下方的局部格子做确定性镂空；上层叠加圆角随 ROND 形变的半透明油墨收据卡（mix-blend-mode: multiply/screen + 自动对比度遮罩），汇总全部选项、超大总 KB 与实时编码的 Code 128C SVG 条码；点击整张海报可在 15 套高饱和油墨配色与互补 OKLCH 舞台底色间平滑循环并播 pop.wav。",
+  "trigger": "抵达最终总结步骤生成海报；点击海报循环切换 15 套油墨与背景配色。",
+  "effect": "把原本枯燥的“配置清单确认屏”升格为可把玩、可截图分享的个性化成果凭证。",
+  "useCases": [
+    "定制工具、打包器、主题生成器与年度报告的最终成果凭证页",
+    "需要将结构化参数汇总与品牌图形美学融合在一张卡片里的交付页"
+  ],
+  "avoid": [
+    "需要复杂多表编辑或大段法律条款确认的传统结账页",
+    "混合模式下未校核前景文字与背景色对比度导致信息难以辨认的设计"
+  ],
+  "constraints": [
+    "复现范围与 15 套油墨配色见 demos/cases/allo-configure/fidelity.md。",
+    "油墨层需按浅深底色自动切换 multiply/screen 与文字对比度遮罩，保证字迹清晰可读。"
+  ],
+  "composition": {
+    "role": "accent",
+    "notes": "作为整个 8–9 步配置流程的情绪高潮与交付收口，与左侧超大 KB 和旋转星爆徽章呼应。",
+    "pairsWellWith": [
+      "allo-split-budget-wizard"
+    ],
+    "conflicts": []
+  },
+  "parameters": [
+    {
+      "name": "配色与混合模式",
+      "value": "15 套高饱和油墨配色 + 互补 OKLCH 舞台底；multiply（浅）/ screen（深）",
+      "note": "点击 button.ep 循环切换，350ms 颜色过渡 + pop.wav。"
+    },
+    {
+      "name": "底纹与条码",
+      "value": "2D 正弦波字符普查网格（.rp-census）+ Code 128C SVG 条码",
+      "note": "本地复现：demos/cases/allo-configure/preview.js。"
+    }
+  ],
+  "prompt": "为配置器或打包工具的最终交付页实现「字符普查网格与可换色油墨收据海报」：底层铺满按当前选中内容动态生成的字符或元素网格（以 2D 波纹分配字重）；上层右下叠加随用户风格参数形变圆角的半透明彩色油墨收据卡（浅色 multiply、深色 screen，并保证前景文字高对比度），列出完整配置摘要、超大总量数字与 SVG 条码；点击整张海报可在多套高饱和油墨与互补舞台底色间平滑切换。",
+  "sources": [
+    {
+      "caseId": "allo-configure",
+      "locator": "entries/cases/allo-configure.json#interaction/5",
+      "observation": "Step 8 结算总览与可换色字符普查收据海报：左侧展示超大总 KB、14 瓣旋转脉冲星爆省空间徽章、Web / Desktop & phone / Both 滑动胶囊切换、底部渐隐文件清单、配方 CSS 导出与滑出式配置链接复制；右侧以满幅字符普查网格叠加半透明油墨混合收据卡与 Code 128C SVG 条码，点击海报可在 15 套高饱和油墨配色间循环切换。",
+      "evidence": "observed",
+      "referenceUrl": "https://allo.joshpuckett.me/configure",
+      "capturedAt": "2026-12-13",
+      "focus": {
+        "target": "button.ep",
+        "label": "可换色字符普查收据海报",
+        "instruction": "点击右侧字符普查油墨收据海报，在 15 套高饱和油墨配色与互补舞台底色之间循环切换。",
+        "prepare": [
+          {
+            "click": "#sp-dots button[aria-label=\"Get it\"]",
+            "waitFor": ".sp-scene[data-step=\"done\"].on"
+          }
+        ]
+      }
+    }
+  ],
+  "sourceFiles": [
+    "entries/cases/allo-configure.json",
+    "docs/cases/allo-configure.md",
+    "demos/cases/allo-configure/fidelity.md",
+    "demos/cases/allo-configure/index.html",
+    "demos/cases/allo-configure/demo.css",
+    "demos/cases/allo-configure/preview.js"
+  ],
+  "preview": "previews/patterns/allo-census-receipt-poster.jpg"
+}

@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "repository": "https://github.com/MIBXR/web-atlas-next",
-  "materialCount": 29,
+  "materialCount": 30,
   "materials": [
     {
       "id": "shaders",
@@ -1183,6 +1183,52 @@
         "demo": "demos/materials/libraries-dev/index.html",
         "entry": "entries/materials/libraries-dev.json",
         "preview": "previews/materials/libraries-dev.png"
+      }
+    },
+    {
+      "id": "allo",
+      "title": "Allo · 三轴亲和无衬线可变字体",
+      "type": "font",
+      "category": "字体与排版",
+      "summary": "基于 Inter 4.2 重绘的免费开源三轴可变无衬线体，提供字重、光学尺寸与 ROND 圆角轴、轻量 Friendly 包、100–900 九重 9° 真斜体、OpenType 细节特性与内置界面符号。",
+      "tags": [
+        "字体",
+        "可变字体",
+        "Allo",
+        "Josh Puckett",
+        "无衬线",
+        "圆角轴",
+        "ROND",
+        "OpenType",
+        "真斜体",
+        "WOFF2",
+        "OFL"
+      ],
+      "useCases": [
+        "需要温和友好但保持屏幕清晰度的产品 UI 与仪表盘",
+        "需要同一字族覆盖锐利正文（ROND 0–50）与圆润展示标题（ROND 100）的品牌站",
+        "依赖等宽数字、防混淆字符（Il10）、输入自动箭头与内置键盘/界面符号的应用界面",
+        "对首屏字体体积敏感时选用 ROND 锁定 50、体积直降 60% 的 AlloVariableFriendly.woff2"
+      ],
+      "avoid": [
+        "当作中文字体或全语系覆盖字体使用（仅覆盖 78 种拉丁与西里尔语系语言）",
+        "在小字号正文里长期开启高圆角与极重字重导致字怀粘连",
+        "在代码或技术表达式里忘记关闭 clig 而意外将带空格的 -> 转为箭头",
+        "再分发时遗漏 OFL.txt 许可原文或单独售卖字体文件"
+      ],
+      "constraints": [
+        "固定收录上游 v1.2.5（commit 966975b4ea954dcdbb8eabd15e4fbfa313433775）原始字节 WOFF2：AlloVariable.woff2（953,628 字节）、AlloVariableFriendly.woff2（385,428 字节）及 9 个 9° 真斜体文件。",
+        "ROND 圆角轴（0–100，默认 50）无标准 CSS 属性，需通过 font-variation-settings 控制；AlloVariableFriendly.woff2 已锁定 ROND 50，不响应 ROND 调节。",
+        "斜体为 100–900 九个独立绘制的静态 WOFF2（9°），非机械倾斜轴；需通过 font-style: italic 对应字重声明加载并设置 font-synthesis: none。",
+        "clig（输入箭头）与 calt（大写/数字旁抬升标点）默认开启；设置 letter-spacing 时部分浏览器会自动关闭连字。",
+        "覆盖 78 种拉丁与西里尔语系语言、1,023 个字形与 702 个字符；中文使用系统后备字体，不响应 Allo 可变轴。",
+        "再分发须保留版权声明与 SIL OFL 1.1 完整文本（fonts/OFL.txt），不可单独出售字体文件。"
+      ],
+      "paths": {
+        "bundle": "agent/materials/allo.json",
+        "demo": "demos/materials/allo/index.html",
+        "entry": "entries/materials/allo.json",
+        "preview": "previews/materials/allo.png"
       }
     }
   ]

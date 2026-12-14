@@ -1,0 +1,83 @@
+{
+  "id": "allo-greeting-wave",
+  "order": 192,
+  "title": "多语问候墙的双轴字形波",
+  "category": "视觉构成",
+  "experienceTypes": [
+    "visual",
+    "page-motion",
+    "sound"
+  ],
+  "summary": "把视线落点换成字形本身，让读者在看完第一句之前就能看出字体有哪些变化。",
+  "trigger": "首屏进入视口后自动流动。星、心、退格和回车会在连续波上叠加有限时间的脉冲。",
+  "mechanism": "按字母中心在行内的归一化横坐标采样两组正弦波。先算字重与圆角，再从相邻母版插值轮廓和前进宽度。用相邻字母的平均字重修正字偶距，剩余宽度等分给词间空隙。",
+  "effect": "字母会从极细变为饱满，单词依然连读。点击退格时左侧单词从右至左变细，停顿后从左至右恢复。",
+  "useCases": [
+    "可变字体首页或多语言活动标题"
+  ],
+  "avoid": [
+    "应保持字符宽度固定的票据、密码、数据表"
+  ],
+  "constraints": [
+    "保留可选中的文本层，并按同一前进宽度同步命中区域。减少动态时固定波相位。"
+  ],
+  "composition": {
+    "role": "foundation",
+    "pairsWellWith": [
+      "allo-sticker-type-pile",
+      "allo-bezier-curtain"
+    ],
+    "conflicts": []
+  },
+  "parameters": [
+    {
+      "name": "行间相位",
+      "value": "1.24 rad",
+      "note": "原站各行在同一波形上错开。"
+    },
+    {
+      "name": "字重 / 圆角",
+      "value": "1 / 1.05 rad/s",
+      "note": "日间原站参数。每行分别容纳 1 和 0.7 个周期。"
+    },
+    {
+      "name": "退格间隔",
+      "value": "80 ms",
+      "note": "连续触发时等待前一轮字母恢复。"
+    }
+  ],
+  "prompt": "为可变字体首页或多语言活动标题设计「多语问候墙的双轴字形波」。按字母中心在行内的归一化横坐标采样两组正弦波。先算字重与圆角，再从相邻母版插值轮廓和前进宽度。用相邻字母的平均字重修正字偶距，剩余宽度等分给词间空隙。保留可选中的文本层，并按同一前进宽度同步命中区域。减少动态时固定波相位。",
+  "sources": [
+    {
+      "caseId": "allo-site",
+      "locator": "entries/cases/allo-site.json#interaction/0",
+      "observation": "每行的左右边界保持稳定，字重和圆角两股波在词内以不同速度前进，挤出的空间由词距吸收。",
+      "evidence": "observed",
+      "referenceUrl": "https://allo.joshpuckett.me/",
+      "capturedAt": "2026-12-14",
+      "focus": {
+        "target": ".wl-wall",
+        "label": "问候墙",
+        "instruction": "沿一行移动指针，再点第一行的星号或退格符。按 Enter 可看整墙的错峰脉冲。",
+        "prepare": [
+          {
+            "waitFor": ".wl-wall"
+          }
+        ]
+      }
+    }
+  ],
+  "sourceFiles": [
+    "entries/cases/allo-site.json",
+    "docs/cases/allo-site.md",
+    "demos/cases/allo-site/fidelity.md",
+    "demos/cases/allo-site/index.html",
+    "demos/cases/allo-site/greetings.js",
+    "demos/cases/allo-site/outline.js",
+    "demos/cases/allo-site/home.css",
+    "demos/cases/allo-site/runtime.js",
+    "demos/cases/allo-site/assets/greetings.json",
+    "demos/cases/allo-site/assets/lettering.json"
+  ],
+  "preview": "previews/patterns/allo-greeting-wave.jpg"
+}

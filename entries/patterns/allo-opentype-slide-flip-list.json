@@ -1,0 +1,81 @@
+{
+  "id": "allo-opentype-slide-flip-list",
+  "order": 197,
+  "title": "用滑轨开关逐字翻转 OpenType 样例",
+  "category": "交互反馈",
+  "experienceTypes": [
+    "micro-motion",
+    "structure",
+    "sound"
+  ],
+  "summary": "让读者看清一个 OpenType 开关具体改变了哪些笔画。",
+  "trigger": "点击标签、沿短轨道拖动，或聚焦后按左右方向键。",
+  "mechanism": "在样句中标出受影响的片段。常规特性拆到单字，分数和箭头保留整个塑形片段。切换时取消未执行的延迟，只处理仍与目标不同的片段，依次写入真实字体特性，并叠加带回弹的缩放与颜色反馈。",
+  "effect": "读者可在句中直接看到字形改变，快速反向也不会留下半开状态。",
+  "useCases": [
+    "字体特性、语法变换或文本校对工具"
+  ],
+  "avoid": [
+    "必须同时重排整段才能生效的全局版式设置"
+  ],
+  "constraints": [
+    "不要拆散连字和分数的输入序列。视觉状态与 aria-checked 保持同步。"
+  ],
+  "composition": {
+    "role": "accent",
+    "pairsWellWith": [
+      "allo-type-dials"
+    ],
+    "conflicts": []
+  },
+  "parameters": [
+    {
+      "name": "轨道 / 手柄",
+      "value": "69 × 24 / 54 × 24 px",
+      "note": "原站尺寸，实际水平行程 15 px。"
+    },
+    {
+      "name": "字符间隔",
+      "value": "66 ms",
+      "note": "原站按片段错峰，关闭时反向。"
+    },
+    {
+      "name": "翻转时间",
+      "value": "932 ms",
+      "note": "原站动画时长，起始缩放 0.85。"
+    }
+  ],
+  "prompt": "为字体特性、语法变换或文本校对工具设计「用滑轨开关逐字翻转 OpenType 样例」。在样句中标出受影响的片段。常规特性拆到单字，分数和箭头保留整个塑形片段。切换时取消未执行的延迟，只处理仍与目标不同的片段，依次写入真实字体特性，并叠加带回弹的缩放与颜色反馈。不要拆散连字和分数的输入序列。视觉状态与 aria-checked 保持同步。",
+  "sources": [
+    {
+      "caseId": "allo-site",
+      "locator": "entries/cases/allo-site.json#interaction/4",
+      "observation": "开关上直接印特性标签，样句只让受影响的字形依次切换。关闭时顺序反转。",
+      "evidence": "observed",
+      "referenceUrl": "https://allo.joshpuckett.me/",
+      "capturedAt": "2026-12-14",
+      "focus": {
+        "target": ".lb-sslist .lb-ss:nth-child(2)",
+        "label": "OpenType 字符变体",
+        "instruction": "点 SS02，再沿短轨道拖动标签。观察 Il1 O0 中变色的字符与未变色的 O。",
+        "prepare": [
+          {
+            "waitFor": ".lb-sslist .lb-ss:nth-child(2)"
+          }
+        ]
+      }
+    }
+  ],
+  "sourceFiles": [
+    "entries/cases/allo-site.json",
+    "docs/cases/allo-site.md",
+    "demos/cases/allo-site/fidelity.md",
+    "demos/cases/allo-site/index.html",
+    "demos/cases/allo-site/features.js",
+    "demos/cases/allo-site/features.css",
+    "demos/cases/allo-site/samples.js",
+    "demos/cases/allo-site/runtime.js",
+    "demos/cases/allo-site/fonts/AlloVariable.woff2"
+  ],
+  "preview": "previews/patterns/allo-opentype-slide-flip-list.jpg"
+}
