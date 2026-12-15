@@ -16,7 +16,6 @@ export function StageToolbar({ viewport, content, items }: { viewport?: ReactNod
   layoutRef.current = layout;
   const renderViewport = typeof viewport === "function" ? viewport : undefined;
   const staticViewport = typeof viewport === "function" ? undefined : viewport;
-  const [sized, setSized] = useState(false);
   const hasViewport = Boolean(viewport);
   const hasContent = Boolean(content);
   const iconItems = useMemo(() => items.map(item => ({ ...item, iconOnly: true })), [items]);
@@ -27,16 +26,14 @@ export function StageToolbar({ viewport, content, items }: { viewport?: ReactNod
     const fullGroup = fullGroupRef.current!;
     const iconGroup = iconGroupRef.current!;
     const measure = () => {
-      const available = bar.getBoundingClientRect().width;
+      const available = bar.clientWidth;
       if (!available) return;
-      // 分段控件挂载时会读取自身滚动尺寸，待工具栏完成首轮布局再挂载。
-      if (hasViewport && !sized) { setSized(true); return; }
       const style = getComputedStyle(bar);
       const contentWidth = body ? parseFloat(style.getPropertyValue("--picker-width")) : 0;
       const gap = parseFloat(style.columnGap) || 0;
-      const viewportWidth = fullViewport?.getBoundingClientRect().width ?? 0;
-      const fullWidth = fullGroup.getBoundingClientRect().width;
-      const iconWidth = iconGroup.getBoundingClientRect().width;
+      const viewportWidth = fullViewport?.offsetWidth ?? 0;
+      const fullWidth = fullGroup.offsetWidth;
+      const iconWidth = iconGroup.offsetWidth;
       const singleGap = gap * (Number(hasViewport) + Number(hasContent));
       const singleFull = viewportWidth + contentWidth + fullWidth + singleGap;
       const singleIcon = viewportWidth + contentWidth + iconWidth + singleGap;
@@ -49,6 +46,7 @@ export function StageToolbar({ viewport, content, items }: { viewport?: ReactNod
         setLayout(next);
       }
     };
+    measure();
     const observer = new ResizeObserver(measure);
     observer.observe(bar);
     if (body) observer.observe(body);
@@ -56,13 +54,13 @@ export function StageToolbar({ viewport, content, items }: { viewport?: ReactNod
     observer.observe(fullGroup);
     observer.observe(iconGroup);
     return () => observer.disconnect();
-  }, [hasViewport, hasContent, sized]);
+  }, [hasViewport, hasContent]);
   return <div ref={ref} className="stage-toolbar" data-compact={layout.compactViewport ? "" : undefined} role="toolbar" aria-label="舞台工具栏">
-    {hasViewport && sized ? <div className="stage-viewport">{renderViewport ? renderViewport(layout.compactViewport) : staticViewport}</div> : null}
+    {hasViewport ? <div className="stage-viewport">{renderViewport ? renderViewport(layout.compactViewport) : staticViewport}</div> : null}
     {content ? <div ref={contentRef} className="stage-content">{content}</div> : null}
     <ButtonGroup label="Demo 操作" size="md" collapseLabels={false} className="stage-actions" items={layout.compactActions ? iconItems : items} />
     <div inert aria-hidden="true" style={{ position: "absolute", width: 0, height: 0, overflow: "hidden", visibility: "hidden", pointerEvents: "none" }}>
-      {hasViewport && sized ? (
+      {hasViewport ? (
         <div ref={fullViewportRef} style={{ width: "max-content" }}>
           {renderViewport ? renderViewport(false) : staticViewport}
         </div>
