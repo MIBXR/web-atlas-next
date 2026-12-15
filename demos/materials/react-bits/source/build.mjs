@@ -17,12 +17,14 @@ async function fetchUpstream(path) {
   return stdout;
 }
 
-const directory = "src/ts-default/Micro/FuseButton/";
-const [component, styles, license] = await Promise.all([
-  fetchUpstream(directory + "FuseButton.tsx"),
-  fetchUpstream(directory + "FuseButton.css"),
-  fetchUpstream("LICENSE.md"),
-]);
+const components = {
+  FuseButton: "Micro",
+  ShinyText: "TextAnimations",
+  SpotlightCard: "Components",
+  Magnet: "Animations",
+  DotGrid: "Backgrounds",
+};
+const license = await fetchUpstream("LICENSE.md");
 
 await build({
   absWorkingDir: source,
@@ -35,12 +37,15 @@ await build({
   target: "es2022",
   legalComments: "linked",
   plugins: [{
-    name: "react-bits-fuse-button",
+    name: "react-bits",
     setup({ onResolve, onLoad }) {
-      onResolve({ filter: /^react-bits-fuse-button$/ }, () => ({ path: "FuseButton.tsx", namespace: "react-bits" }));
-      onResolve({ filter: /^\.\/FuseButton\.css$/, namespace: "react-bits" }, () => ({ path: "FuseButton.css", namespace: "react-bits" }));
-      onLoad({ filter: /\.tsx$/, namespace: "react-bits" }, () => ({ contents: component, loader: "tsx", resolveDir: source }));
-      onLoad({ filter: /\.css$/, namespace: "react-bits" }, () => ({ contents: styles, loader: "css" }));
+      onResolve({ filter: /^react-bits\// }, ({ path }) => ({ path: path.split("/")[1] + ".tsx", namespace: "react-bits" }));
+      onResolve({ filter: /^\.\/.+\.css$/, namespace: "react-bits" }, ({ path }) => ({ path: path.slice(2), namespace: "react-bits" }));
+      onLoad({ filter: /.*/, namespace: "react-bits" }, async ({ path }) => {
+        const [name, loader] = path.split(".");
+        const contents = await fetchUpstream(`src/ts-default/${components[name]}/${name}/${path}`);
+        return { contents, loader, resolveDir: source };
+      });
     },
   }],
 });

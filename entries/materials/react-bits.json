@@ -4,7 +4,7 @@
   "title": "React Bits",
   "type": "component-library",
   "category": "组件与效果",
-  "summary": "索引 216 个免费网页动效与交互组件，任务归档样例使用官方 Fuse Button 处理限时撤销。",
+  "summary": "在门票、标题、唱片、点阵和归档任务中体验五种交互，按名称或分类查找 216 个免费组件。",
   "tags": [
     "React",
     "文字动效",
@@ -16,7 +16,7 @@
   "demo": "demos/materials/react-bits/index.html",
   "preview": "previews/materials/react-bits.jpg",
   "research": "docs/materials/react-bits.md",
-  "demoNote": "点击归档后沿按钮轮廓倒计时，期间可点撤销或按 Escape。预览跟随 Web Atlas 的主题。",
+  "demoNote": "各样例使用官方 TypeScript + CSS 变体。通过下拉菜单切换场景，重播会恢复该场景的初始参数。",
   "install": "npx shadcn@4.23.0 add @react-bits/FuseButton-TS-CSS",
   "upstream": {
     "url": "https://reactbits.dev/",
@@ -28,11 +28,12 @@
     "name": "MIT + Commons Clause License Condition v1.0",
     "url": "https://github.com/DavidHDev/react-bits/blob/66fd12b4ada49cf1d523309aea6c965eb5123dfa/LICENSE.md",
     "scope": "React Bits 上游源码、工具与声音。组件本体的再分发受上游条款限制。",
-    "notes": "Fuse Button 用于任务归档场景，原许可随应用运行包提供。组件通过官方安装入口取得。"
+    "notes": "组件仅用于本站演示应用，保留上游署名与许可。组件通过官方安装入口取得。"
   },
   "useCases": [
-    "查找文字动效、交互组件、背景和微交互",
-    "参考任务归档后的限时撤销反馈"
+    "在真实场景中比较聚光、扫光、磁吸和点阵效果",
+    "查看限时撤销的交互反馈",
+    "按官方分类查找文字动效、动画、组件、微交互和背景"
   ],
   "avoid": [
     "把 React Bits 组件本体作为组件包或模板再分发"
@@ -83,15 +84,67 @@
       "url": "https://raw.githubusercontent.com/DavidHDev/react-bits/66fd12b4ada49cf1d523309aea6c965eb5123dfa/public/og.jpg",
       "note": "封面使用 React Bits 官方品牌分享原图。",
       "evidence": "source"
+    },
+    {
+      "title": "Spotlight Card 官方源码",
+      "url": "https://github.com/DavidHDev/react-bits/tree/66fd12b4ada49cf1d523309aea6c965eb5123dfa/src/ts-default/Components/SpotlightCard",
+      "note": "聚光门票使用的组件。",
+      "evidence": "source"
+    },
+    {
+      "title": "Shiny Text 官方源码",
+      "url": "https://github.com/DavidHDev/react-bits/tree/66fd12b4ada49cf1d523309aea6c965eb5123dfa/src/ts-default/TextAnimations/ShinyText",
+      "note": "扫光标题使用的组件。",
+      "evidence": "source"
+    },
+    {
+      "title": "Magnet 官方源码",
+      "url": "https://github.com/DavidHDev/react-bits/tree/66fd12b4ada49cf1d523309aea6c965eb5123dfa/src/ts-default/Animations/Magnet",
+      "note": "磁吸唱片使用的组件。",
+      "evidence": "source"
+    },
+    {
+      "title": "Dot Grid 官方源码",
+      "url": "https://github.com/DavidHDev/react-bits/tree/66fd12b4ada49cf1d523309aea6c965eb5123dfa/src/ts-default/Backgrounds/DotGrid",
+      "note": "交互点阵使用的组件。",
+      "evidence": "source"
     }
   ],
   "demos": [
+    {
+      "id": "spotlight",
+      "title": "聚光门票",
+      "component": "Spotlight Card",
+      "summary": "移动指针，让票面高光跟随光标。调整光斑大小，比较局部反光和整面照亮的范围。",
+      "entrypoint": "demos/materials/react-bits/index.html?demo=spotlight"
+    },
+    {
+      "id": "shiny",
+      "title": "扫光标题",
+      "component": "Shiny Text",
+      "summary": "高光在标题笔画内往返扫过。调节单程时长，观察不同节奏下的文字可读性。",
+      "entrypoint": "demos/materials/react-bits/index.html?demo=shiny"
+    },
+    {
+      "id": "magnet",
+      "title": "磁吸唱片",
+      "component": "Magnet",
+      "summary": "指针靠近时唱片随之偏移，离开后弹回。调整阻力改变吸附距离，点击唱片可切换旋转。",
+      "entrypoint": "demos/materials/react-bits/index.html?demo=magnet"
+    },
+    {
+      "id": "dots",
+      "title": "交互点阵",
+      "component": "Dot Grid",
+      "summary": "移动指针或点击背景带动网点位移，调节影响半径，比较局部扰动与整片扩散。",
+      "entrypoint": "demos/materials/react-bits/index.html?demo=dots"
+    },
     {
       "id": "undo",
       "title": "限时撤销",
       "component": "Fuse Button",
       "summary": "用官方 Fuse Button 归档任务，环形引线燃烧期间可撤销，到期后保留已归档状态。",
-      "entrypoint": "demos/materials/react-bits/index.html",
+      "entrypoint": "demos/materials/react-bits/index.html?demo=undo",
       "parameters": [
         {
           "name": "撤销窗口",
@@ -104,18 +157,19 @@
       "id": "official-index",
       "title": "官方样例索引",
       "summary": "216 个免费组件按五类分组，每项链接到官方演示。",
-      "entrypoint": "demos/materials/react-bits/demo/catalog.html"
+      "entrypoint": "demos/materials/react-bits/index.html?demo=official-index"
     }
   ],
   "sourceFiles": [
     "demos/materials/react-bits/index.html",
     "demos/materials/react-bits/demo/demo.css",
-    "demos/materials/react-bits/demo/theme.js",
+    "demos/materials/react-bits/demo/demo.js",
     "demos/materials/react-bits/demo/catalog.html",
     "demos/materials/react-bits/source/archive.tsx",
     "demos/materials/react-bits/source/build.mjs",
     "demos/materials/react-bits/source/package.json",
-    "demos/materials/react-bits/source/package-lock.json"
+    "demos/materials/react-bits/source/package-lock.json",
+    "demos/materials/react-bits/demo/catalog.js"
   ],
-  "prompt": "在 React 任务页使用官方 Fuse Button。用 onCommit、onUndo 和 onFuseEnd 连接归档、恢复和完成状态。采用 4 秒环形引线，到期保留已归档状态，并随页面主题更新按钮颜色。"
+  "prompt": "在演出门票上使用 Spotlight Card，以 Shiny Text 呈现标题，对唱片添加 Magnet 指针反馈，为演出背景接入 Dot Grid。用 Fuse Button 的 onCommit、onUndo 和 onFuseEnd 连接任务归档、恢复和完成状态。"
 }

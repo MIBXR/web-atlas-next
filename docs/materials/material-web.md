@@ -21,7 +21,7 @@ Google 的 `@material/web` 使用 Lit，将 Material 3 设计语言实现为 Web
 
 浏览器通过 `vendor/material-web@2.5.0/material-web.js` 注册选用的组件，样例代码位于 `demo/`。运行模块包含全部依赖与组件样式，无 CDN 或远程字体。以静态 HTTP/HTTPS 服务器提供素材导出目录，再打开 `demos/materials/material-web/index.html`。`?sample=actions`、`form`、`preferences`、`dialog` 可定位样例。
 
-[Material Theming](https://material-web.dev/theming/material-theming/) 以 CSS 自定义属性区分系统颜色角色和组件 tokens。本地两套配色由固定配置提供，覆盖 primary/on-primary、container/on-container、surface/on-surface、outline、error 等成对角色。主题可跟随 Atlas 或系统，也可手动选择浅/深。按钮形状通过各组件的 `container-shape` 设置；`4–28px` 范围、`2px` 步长和 `20px` 默认值是本地教学选择。
+[Material Theming](https://material-web.dev/theming/material-theming/) 以 CSS 自定义属性区分系统颜色角色和组件 tokens。本地鸢尾紫、深海绿和森林绿三套配色由固定配置提供，覆盖 primary/on-primary、container/on-container、surface/on-surface、outline、error 等成对角色。主题可跟随 Atlas 或系统，也可手动选择浅/深。按钮形状通过各组件的 `container-shape` 设置；`4–28px` 范围、`2px` 步长和 `20px` 默认值是本地教学选择。
 
 表单示例在浏览器内调用校验接口，成功提示表示格式检查通过。
 

@@ -28,10 +28,13 @@ button.btn { border: 0; cursor: pointer; }
 .piece-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 26px; margin: 30px 0 0; }
 @media (max-width: 900px) {
   .vigil { grid-template-columns: minmax(0, 1fr); }
-  .vigil-text { display: contents; }                   /* stacked: the intro, then the piece, then the notes */
-  .vigil-intro { order: -1; }
+  .vigil-text { display: contents; }
+  .vigil-intro { justify-self: center; display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  .vigil .vigil-intro .piece-bar, .vigil .vigil-intro .keep-bar { margin-top: 0; }
+  .vigil .vigil-intro h2 { display: none; }
   .vigil-notes { order: 1; min-width: 0; }
-  .vigil .piece { position: relative; top: auto; justify-self: center; width: calc(100% + 56px); height: min(76vh, 900px); height: min(76lvh, 900px); }
+  .vigil-notes .lede { margin-top: 0; }
+  .vigil .piece { position: relative; top: auto; justify-self: center; width: calc(100% + 56px); height: min(60lvh, 900px); }
 }
 /* full screen: the real thing where the browser allows it, otherwise (iPhone) a fixed overlay */
 .vigil .piece:fullscreen, .vigil .piece.full { position: fixed; inset: 0 !important; z-index: 50; width: auto !important; height: auto !important; margin: 0; justify-self: stretch; align-self: stretch; background: #0b0b0d; }   /* stretch: centring would shrink a fixed box to nothing */
@@ -84,11 +87,9 @@ html:has(.piece.full) { overflow: hidden; overscroll-behavior: none; }   /* (no 
 <header class="bar">
   <a class="brand" href="https://0010.art/" target="_blank" rel="noopener" aria-label="0010 首页"><svg aria-hidden="true"><use href="#mark"/></svg></a>
   <nav aria-label="作品导航">
-    <a href="https://0010.art/#buy" target="_blank" rel="noopener">可收藏作品</a>
-    <a href="https://0010.art/#works" target="_blank" rel="noopener">作品</a>
-    <a href="https://0010.art/#curtains" target="_blank" rel="noopener">Curtains</a>
-    <a href="https://0010.art/#facevalue" target="_blank" rel="noopener">Face Value</a>
     <a href="https://0010.art/vigil/" target="_blank" rel="noopener" aria-current="page">Vigil</a>
+    <a class="space" href="demo/space/index.html">Space</a>
+    <a href="https://0010.art/vigil/mosaic/" target="_blank" rel="noopener">完整拼图</a>
   </nav>
 </header>
 
@@ -124,22 +125,8 @@ html:has(.piece.full) { overflow: hidden; overscroll-behavior: none; }   /* (no 
 .seed-in button { height: 100%; padding: 0 0 0 10px; border: 0; background: none; font: 400 12.5px/1 var(--mono); letter-spacing: .02em; color: var(--ink-2); cursor: pointer; }
 .seed-in button:hover { color: var(--accent); }
 @media (pointer: coarse) { .seed-in input { font-size: 16px; } }
-/* Last, the three boxes among the buttons, the same size: "mint", the link to the mint page, in the site's red (a greyed
-   "minting soon" button until November 27, 2026), and beside it the way into the map of the pieces (0010.art/space),
-   a patch of night sky with a red four-point star. After them "view full mosaic", the link to the page of every
-   piece minted so far: an empty box with a hairline around it that darkens under the pointer, as the trait buttons' does. */
-.mint-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 20px 0 0; }
-.btn.mosaic { height: 30px; padding: 0 13px; border-radius: 4px; font-size: 12.5px; background: transparent; color: var(--ink); box-shadow: inset 0 0 0 1px var(--rule); }
-.btn.mosaic:hover { background: transparent; box-shadow: inset 0 0 0 1px var(--ink); }
-.btn.mint { height: 30px; padding: 0 13px; border-radius: 4px; font-size: 12.5px; background: var(--accent); color: var(--paper); }
-.btn.mint:hover { background: var(--ink); }
-.btn.space { --sky: radial-gradient(circle 1px at 14% 16%, rgb(243 239 232 / .75) 98%, transparent), radial-gradient(circle 1px at 31% 84%, rgb(243 239 232 / .45) 98%, transparent),
-  radial-gradient(circle 1px at 58% 16%, rgb(243 239 232 / .55) 98%, transparent), radial-gradient(circle 1px at 77% 86%, rgb(243 239 232 / .7) 98%, transparent),
-  radial-gradient(circle 1px at 91% 36%, rgb(243 239 232 / .4) 98%, transparent);   /* (above and below the letters, at 30 px tall) */
-  height: 30px; padding: 0 13px; gap: 8px; border-radius: 4px; font-size: 12.5px; background: var(--sky), #1e1f23; color: var(--paper); }
-.btn.space:hover { background: var(--sky), #1e1f23; box-shadow: inset 0 0 0 1px var(--accent); }
-.btn.space svg { width: 10px; height: 10px; flex: none; fill: var(--accent); }
-.vigil-text .onscreen { margin-top: 44px; }
+.vigil-text .lede { margin-block: 24px; }
+.vigil-text .onscreen { margin-top: 32px; }
 @media (max-width: 900px) { .vigil-text .onscreen { margin-top: 0; } }   /* stacked, the notes follow the piece */
 .vigil-text .kicker { margin: 0 0 12px; font: 400 11.5px/1.4 var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--ink-2); }
 .vigil-text .kicker b { margin-left: .5em; font-weight: 400; letter-spacing: .04em; text-transform: none; color: var(--ink); }
@@ -245,10 +232,7 @@ html:has(.piece.full) { overflow: hidden; overscroll-behavior: none; }   /* (no 
     <div class="piece"><button class="close" type="button" aria-label="退出全屏"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M4 4l8 8M12 4l-8 8"/></svg></button></div>
     <div class="vigil-text">
       <div class="vigil-intro">
-      <p class="eyebrow">2026 · 生成艺术</p>
       <h2>Vigil</h2>
-      <div class="lede">
-        <p>Vigil 是 0010 的生成艺术系列。每个种子对应一幅画，版画般的砂砾沿层层折带流动，球体、黑洞与日食散落其间。打开作品时，浏览器当场绘制画面，色彩随你观看的时刻变化。</p>      </div>
       <p class="piece-bar">
         <button class="act main" type="button" data-vigil="new">随机新种子</button>
         <button class="act" type="button" data-vigil="full">全屏查看</button>
@@ -258,10 +242,13 @@ html:has(.piece.full) { overflow: hidden; overscroll-behavior: none; }   /* (no 
       <form class="keep-bar" data-vigil="open">
         <span class="seed-in"><input name="seed" type="text" placeholder=" " aria-label="输入种子" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="go"><span class="hint" aria-hidden="true">输入种子</span><button type="submit">打开</button></span>
       </form>
-      <p class="mint-bar"><a class="btn mint" href="https://0010.art/vigil/mint/" target="_blank" rel="noopener">官网铸造</a><a class="btn space" href="demo/space/index.html"><svg viewBox="-1 -1 2 2" aria-hidden="true"><path d="M0-1C.12-.12.12-.12 1 0C.12.12.12.12 0 1C-.12.12-.12.12-1 0C-.12-.12-.12-.12 0-1Z"/></svg>进入 Space 空间</a><a class="btn mosaic" href="https://0010.art/vigil/mosaic/" target="_blank" rel="noopener">查看官网完整拼图</a></p>
       </div>
 
       <div class="vigil-notes">
+      <div class="lede">
+        <p>相同种子决定颗粒、折带与天体的位置。色彩随观看时刻变化。</p>
+        <a class="act" href="https://0010.art/vigil/mint/" target="_blank" rel="noopener">官网铸造 ↗</a>
+      </div>
       <section class="onscreen" aria-label="当前画面">
         <p class="kicker">当前画面<b data-v="seed"></b></p>
         <dl data-v="traits"></dl>

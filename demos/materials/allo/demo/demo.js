@@ -137,14 +137,18 @@ const SYMBOL_GROUPS = [
   },
 ];
 
+function fittedSize() {
+  return Math.round(Math.min(148, innerWidth * 0.106, Math.max(40, innerHeight * 0.145)));
+}
+
 const DEFAULT_AXES_STATE = {
   pkg: 'variable',
   wght: 500,
   rond: 50,
   opszAuto: true,
   opsz: 14,
-  size: 48,
-  text: 'Good news travels\nin round letters.',
+  size: fittedSize(),
+  text: document.querySelector('[data-sample]').dataset.sample,
 };
 
 const DEFAULT_FEATURES = Object.fromEntries(FEATURE_ITEMS.map(item => [item.tag, item.defaultOn]));
@@ -216,7 +220,7 @@ async function copyText(text) {
 function buildObliqueRows() {
   const container = $('oblique-rows');
   container.innerHTML = OBLIQUE_WEIGHTS.map(item => `
-    <button type="button" class="al-oblique-row" role="listitem" data-oblique-weight="${item.weight}" aria-pressed="${item.weight === state.oblique.selectedWeight}">
+    <button type="button" class="al-oblique-row" data-oblique-weight="${item.weight}" aria-pressed="${item.weight === state.oblique.selectedWeight}">
       <span class="al-oblique-meta">
         <span class="al-oblique-weight">${item.weight} ${item.name}</span>
         <span class="al-oblique-file" lang="en">${item.file} · ${item.kb} KB</span>
@@ -251,7 +255,7 @@ function buildFeatureCards() {
     const offStyle = `${rondStyle} font-feature-settings: &quot;${item.tag}&quot; 0;`;
     const onStyle = `${rondStyle} font-feature-settings: &quot;${item.tag}&quot; 1;`;
     return `
-      <button type="button" class="al-feat-card" data-feat="${item.tag}" aria-pressed="${item.defaultOn}">
+      <button type="button" class="al-feat-card" title="${item.desc.replaceAll('"', '&quot;')}" data-feat="${item.tag}" aria-pressed="${item.defaultOn}">
         <div>
           <div class="al-feat-card-head">
             <span class="al-feat-card-name">
@@ -260,15 +264,14 @@ function buildFeatureCards() {
             </span>
             <span class="al-feat-state">${item.defaultOn ? '已开启' : '未开启'}</span>
           </div>
-          <p class="al-feat-desc">${item.desc}</p>
         </div>
         <div class="al-feat-compare">
           <span class="al-feat-side">
-            <span class="al-feat-side-label">默认（关）</span>
+            <span class="al-feat-side-label">关闭</span>
             <span class="al-feat-sample${extraClass}" style="${offStyle}" lang="en">${item.sample}</span>
           </span>
           <span class="al-feat-side al-feat-side-on">
-            <span class="al-feat-side-label">开启（开）</span>
+            <span class="al-feat-side-label">开启</span>
             <span class="al-feat-sample${extraClass}" style="${onStyle}" lang="en">${item.sample}</span>
           </span>
         </div>
@@ -337,21 +340,69 @@ function renderStatus() {
     $(id).dataset.fallback = String(fallback);
   }
 
-  const pkgFile = state.axes.pkg === 'friendly'
-    ? 'AlloVariableFriendly.woff2 (376 KB)'
-    : 'AlloVariable.woff2 (931 KB)';
-
   $('font-status').textContent = simulatedFallback
-    ? '模拟后备 · 当前使用系统字体'
-    : fontFailed
-      ? '字体加载失败 · 使用系统后备'
-      : !fontLoaded
-        ? 'Allo v1.2.5 加载中…'
-        : activeView === 'oblique'
-          ? 'Allo v1.2.5 已就绪 · 9 个 9° 真斜体 WOFF2'
-          : activeView === 'axes'
-            ? `已加载 · ${pkgFile}`
-            : 'Allo v1.2.5 已就绪 · AlloVariable.woff2';
+    ? '使用系统字体'
+    : fontFailed ? '字体加载失败，使用系统后备' : !fontLoaded ? '正在载入字体…' : '';
+}
+
+const specimen = $('axes-text');
+const colorMode = $('color-mode');
+
+function colorWords() {
+  if (!CSS.highlights) return;
+  const colors = Array.from({ length: 7 }, () => new Highlight());
+  const text = document.createTreeWalker(specimen, NodeFilter.SHOW_TEXT);
+  let i = 0;
+  while (text.nextNode()) {
+    for (const token of text.currentNode.data.matchAll(/\S+/gu)) {
+      const range = new Range();
+      range.setStart(text.currentNode, token.index);
+      range.setEnd(text.currentNode, token.index + token[0].length);
+      colors[i++ % colors.length].add(range);
+    }
+  }
+  colors.forEach((color, index) => CSS.highlights.set('word' + index, color));
+}
+
+colorMode.onclick = () => {
+  const enabled = colorMode.getAttribute('aria-pressed') !== 'true';
+  colorMode.setAttribute('aria-pressed', String(enabled));
+  specimen.classList.toggle('monochrome', !enabled);
+};
+
+$('show-css').onclick = () => {
+  const details = document.querySelector('details');
+  details.open = true;
+  details.querySelector('summary').focus({ preventScroll: true });
+  details.scrollIntoView({ block: 'start' });
+};
+
+for (const input of document.querySelectorAll('.dial input')) {
+  const dial = input.parentElement;
+  const min = Number(input.min);
+  const max = Number(input.max);
+  function drag(e) {
+    const rect = dial.getBoundingClientRect();
+    const x = e.clientX - rect.left - rect.width / 2;
+    const y = rect.top + rect.height / 2 - e.clientY;
+    if (Math.hypot(x, y) < rect.width / 5) return;
+    const angle = Math.atan2(x, y) * 180 / Math.PI;
+    const fraction = Math.abs(angle) > 135 ? Number(input.valueAsNumber > (min + max) / 2) : (angle + 135) / 270;
+    input.valueAsNumber = min + fraction * (max - min);
+    input.dispatchEvent(new Event('input'));
+  }
+  input.onpointerdown = e => {
+    if (e.button || !e.isPrimary) return;
+    e.preventDefault();
+    input.focus({ preventScroll: true });
+    input.setPointerCapture(e.pointerId);
+    dial.classList.add('held');
+    drag(e);
+  };
+  input.onpointermove = e => {
+    if (input.hasPointerCapture(e.pointerId)) drag(e);
+  };
+  input.onlostpointercapture = () => dial.classList.remove('held');
 }
 
 function renderAxes() {
@@ -359,27 +410,33 @@ function renderAxes() {
   const isFriendly = pkg === 'friendly';
 
   $('axis-wght').value = String(wght);
-  $('axis-ROND').value = String(rond);
+  $('axis-ROND').value = String(isFriendly ? 50 : rond);
   $('axis-ROND').disabled = isFriendly;
-  $('row-rond').classList.toggle('is-disabled', isFriendly);
 
   $('opsz-auto').checked = opszAuto;
   $('axis-opsz').value = String(opsz);
-  $('axis-opsz').disabled = opszAuto;
   $('axes-size').value = String(size);
-  if ($('axes-text').value !== text) $('axes-text').value = text;
+  if (specimen !== document.activeElement && specimen.textContent !== text && specimen.innerText !== text) {
+    specimen.textContent = text;
+    colorWords();
+  }
+  for (const input of document.querySelectorAll('.dial input')) {
+    const fraction = (input.valueAsNumber - input.min) / (input.max - input.min);
+    input.parentElement.style.setProperty('--turn', fraction * 270 + 'deg');
+  }
+  for (const sample of document.querySelectorAll('[data-sample]')) {
+    sample.setAttribute('aria-pressed', String(sample.dataset.sample === text));
+  }
 
   $('value-wght').textContent = String(wght);
-  $('value-ROND').textContent = isFriendly ? '50 (锁定)' : String(rond);
+  $('value-ROND').textContent = isFriendly ? '50' : String(rond);
+  $('axis-ROND').setAttribute('aria-valuetext', isFriendly ? '50，Friendly 固定圆角' : String(rond));
+  $('axis-opsz').setAttribute('aria-valuetext', opszAuto ? '自动' : String(opsz));
   $('value-opsz').textContent = opszAuto ? 'auto' : String(opsz);
   $('value-axes-size').textContent = `${size}px`;
 
-  for (const btn of document.querySelectorAll('[data-pkg]')) {
+  for (const btn of document.querySelectorAll('button[data-pkg]')) {
     btn.setAttribute('aria-pressed', String(btn.dataset.pkg === pkg));
-  }
-  for (const btn of document.querySelectorAll('[data-rond]')) {
-    btn.disabled = isFriendly;
-    btn.setAttribute('aria-pressed', String(!isFriendly && Number(btn.dataset.rond) === rond));
   }
   for (const btn of document.querySelectorAll('[data-opsz]')) {
     btn.setAttribute('aria-pressed', String(!opszAuto && Number(btn.dataset.opsz) === opsz));
@@ -397,25 +454,15 @@ function renderAxes() {
   $('axes-stage').dataset.pkg = pkg;
   $('mini-ui-card').dataset.pkg = pkg;
 
-  const specimen = $('axes-specimen');
   specimen.style.fontWeight = String(wght);
   specimen.style.fontSize = `${size}px`;
   specimen.style.fontVariationSettings = fvs;
   specimen.style.fontOpticalSizing = opszAuto ? 'auto' : 'none';
-  specimen.textContent = text;
-
   const mock = $('mini-ui-card').querySelector('.al-ui-mock');
   mock.style.fontVariationSettings = fvs;
   mock.style.fontOpticalSizing = opszAuto ? 'auto' : 'none';
   mock.style.fontWeight = String(wght);
-  const titleWeight = Math.min(900, Math.max(500, wght + 160));
-  for (const el of mock.querySelectorAll('.al-ui-mock-title, .al-ui-metric-val')) {
-    el.style.fontWeight = String(titleWeight);
-  }
-
-  $('axes-readout').textContent = isFriendly
-    ? `Friendly · wght ${wght} · ROND 50 (锁定) · opsz ${opszAuto ? 'auto' : opsz}`
-    : `wght ${wght} · ROND ${rond} · opsz ${opszAuto ? 'auto' : opsz}`;
+  $('package-caption').textContent = isFriendly ? '圆角固定在 50，文件缩小 60%' : '圆角可调，范围 0–100';
 }
 
 function renderOblique() {
@@ -542,18 +589,17 @@ function selectView(id) {
     $(`panel-${viewId}`).hidden = viewId !== activeView;
   }
 
+  document.scrollingElement.scrollTop = 0;
   $('copy-status').textContent = '';
   renderStatus();
   renderCode();
   demoConn?.changed();
 }
 
-// Build dynamic DOM sections once
 buildObliqueRows();
 buildFeatureCards();
 buildSymbolGallery();
 
-// Tab events + keyboard navigation
 for (const tab of tabs) {
   tab.addEventListener('click', () => selectView(tab.dataset.preset));
   tab.addEventListener('keydown', ev => {
@@ -567,7 +613,6 @@ for (const tab of tabs) {
   });
 }
 
-// Shared fallback toggles
 for (const input of fallbackInputs) {
   input.addEventListener('change', () => {
     simulatedFallback = input.checked;
@@ -575,8 +620,7 @@ for (const input of fallbackInputs) {
   });
 }
 
-// View 1: Axes controls
-for (const btn of document.querySelectorAll('[data-pkg]')) {
+for (const btn of document.querySelectorAll('button[data-pkg]')) {
   btn.addEventListener('click', () => {
     state.axes.pkg = btn.dataset.pkg;
     renderAxes();
@@ -585,14 +629,6 @@ for (const btn of document.querySelectorAll('[data-pkg]')) {
   });
 }
 
-for (const btn of document.querySelectorAll('[data-rond]')) {
-  btn.addEventListener('click', () => {
-    if (state.axes.pkg === 'friendly') return;
-    state.axes.rond = Number(btn.dataset.rond);
-    renderAxes();
-    renderCode();
-  });
-}
 
 for (const swatch of document.querySelectorAll('[data-jump-rond]')) {
   swatch.addEventListener('click', () => {
@@ -639,29 +675,44 @@ $('opsz-auto').addEventListener('change', ev => {
 });
 
 $('axis-opsz').addEventListener('input', ev => {
+  state.axes.opszAuto = false;
   state.axes.opsz = Number(ev.target.value);
   renderAxes();
   renderCode();
 });
 
 $('axes-size').addEventListener('input', ev => {
+  customSize = true;
   state.axes.size = Number(ev.target.value);
   renderAxes();
   renderCode();
 });
 
 $('axes-text').addEventListener('input', ev => {
-  state.axes.text = ev.target.value;
-  renderAxes();
+  state.axes.text = ev.target.innerText;
+  colorWords();
+  for (const sample of document.querySelectorAll('[data-sample]')) {
+    sample.setAttribute('aria-pressed', String(sample.dataset.sample === state.axes.text));
+  }
+});
+
+let customSize = false;
+window.addEventListener('resize', () => {
+  if (!customSize) {
+    state.axes.size = fittedSize();
+    renderAxes();
+    renderCode();
+  }
 });
 
 $('axes-reset').addEventListener('click', () => {
-  state.axes = { ...DEFAULT_AXES_STATE };
+  customSize = false;
+  state.axes = { ...DEFAULT_AXES_STATE, size: fittedSize() };
+  if (specimen.classList.contains('monochrome')) colorMode.click();
   simulatedFallback = false;
   renderAll();
 });
 
-// View 2: Oblique controls
 $('oblique-text').addEventListener('input', ev => {
   state.oblique.text = ev.target.value;
   renderOblique();
@@ -673,7 +724,6 @@ $('oblique-size').addEventListener('input', ev => {
   renderCode();
 });
 
-// View 3: Features controls
 $('feat-live-text').addEventListener('input', ev => {
   state.features.text = ev.target.value;
   renderFeatures();
@@ -705,7 +755,6 @@ $('feat-all-off').addEventListener('click', () => {
   renderCode();
 });
 
-// View 4: Symbols controls
 for (const btn of document.querySelectorAll('[data-sym-wght]')) {
   btn.addEventListener('click', () => {
     state.symbols.wght = Number(btn.dataset.symWght);
@@ -722,13 +771,11 @@ for (const btn of document.querySelectorAll('[data-sym-rond]')) {
   });
 }
 
-// Copy CSS
 $('copy-css').addEventListener('click', async () => {
   const ok = await copyText($('example-code').textContent);
   $('copy-status').textContent = ok ? '已复制当前 CSS' : '复制失败，请手动选中代码';
 });
 
-// Initial view + embed-demo bidirectional sync
 const initialView = query.get('preset') || query.get('demo') || 'axes';
 renderAll();
 selectView(initialView);

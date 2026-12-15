@@ -145,7 +145,7 @@ function resetSample() {
   if (!ready) return;
   if (active === 'actions') {
     $('save-plan').disabled = false;
-    $('action-feedback').textContent = '选择一个操作，观察层级与状态反馈。';
+    $('action-feedback').textContent = '';
   }
   if (active === 'form') {
     $('signup').reset();
@@ -157,7 +157,7 @@ function resetSample() {
   }
   if (active === 'dialog') {
     $('archive-state').textContent = '进行中';
-    $('dialog-feedback').textContent = '计划仍在进行中。';
+    $('dialog-feedback').textContent = '';
   }
 }
 
@@ -186,7 +186,7 @@ try {
   ready = true;
   $('fallback').hidden = true;
   $('live-demo').hidden = false;
-  $('runtime-status').textContent = '官方组件运行中';
+  $('runtime-status').hidden = true;
 
   $('shape').addEventListener('input', updateShape);
   updateShape();
@@ -201,10 +201,10 @@ try {
 
   $('save-plan').addEventListener('click', () => {
     $('save-plan').disabled = true;
-    $('action-feedback').textContent = '已加入本地示例计划。主要操作禁用，避免重复添加；点击重置可恢复。';
+    $('action-feedback').textContent = '已加入周末计划。';
   });
   $('preview-plan').addEventListener('click', () => {
-    $('action-feedback').textContent = '10:00 街区漫步 → 14:00 速写 → 17:00 整理笔记。仅为本地示例安排。';
+    $('action-feedback').textContent = '10:00 街区漫步 → 14:00 速写 → 17:00 整理笔记。';
   });
   $('clear-plan').addEventListener('click', resetSample);
 
@@ -229,7 +229,7 @@ try {
       field.error = false;
       field.errorText = '';
     });
-    $('form-feedback').textContent = '可以先留空提交，再填写有效邮箱比较状态。';
+    $('form-feedback').textContent = '';
   });
 
   $('goal').addEventListener('input', updateGoals);
@@ -246,8 +246,8 @@ try {
     const archived = $('archive-dialog').returnValue === 'archive';
     if (archived) $('archive-state').textContent = '已归档';
     $('dialog-feedback').textContent = archived
-      ? '本地示例已归档，可点击恢复计划撤回。'
-      : '已取消归档，计划状态保持不变。';
+      ? '已归档，可恢复。'
+      : '已取消归档。';
     $('open-dialog').disabled = false;
     await $('open-dialog').updateComplete;
     $('open-dialog').focus();
@@ -265,6 +265,7 @@ try {
 } catch (error) {
   $('fallback').hidden = false;
   $('live-demo').hidden = true;
+  $('runtime-status').hidden = false;
   $('runtime-status').textContent = '静态后备 · 真实组件未运行';
   $('reset').disabled = true;
   $('fallback-message').textContent = '组件加载失败或浏览器能力不足。这份静态结构说明不代表实际组件运行；请通过 HTTP/HTTPS 打开完整素材包，或查看官方文档。';

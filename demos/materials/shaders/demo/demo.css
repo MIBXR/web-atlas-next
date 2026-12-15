@@ -1,18 +1,10 @@
-/* Shaders 专属舞台样式；外层容器、色板、按钮、滑块与代码区复用 site/runtime/material-shell.css */
-
-.shader-stage-card {
-  padding: 14px;
-  gap: 12px;
-}
-
 .stage {
   position: relative;
-  min-height: 320px;
-  height: clamp(320px, 44vw, 520px);
+  min-height: 240px;
+  height: 100%;
   overflow: hidden;
   background: #102533;
-  border-radius: var(--ms-radius-md);
-  border: 1px solid var(--ms-border-subtle);
+  border-radius: var(--radius-control);
   isolation: isolate;
   touch-action: pan-y;
 }
@@ -42,70 +34,19 @@
     #16383e;
 }
 
-.stage-caption {
-  position: absolute;
-  z-index: 1;
-  inset: auto 14px 14px;
-  display: flex;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px 12px;
-  color: #f4f7f5;
-  pointer-events: none;
+.material-layout { min-height: 100svh; }
+.workbench { flex: 1; display: grid; grid-template-rows: minmax(240px, 1fr) auto; gap: var(--space-4); }
+#parameters { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-4); align-content: center; }
+#parameters > * { min-width: 0; }
+#render-status { font-size: 13px; color: var(--text-secondary); }
+#render-status:empty { display: none; }
+.source-actions { display: flex; justify-content: space-between; margin-top: var(--space-3); }
+@media (min-width: 880px) {
+  .workbench { grid-template-columns: minmax(0, 1fr) 256px; grid-template-rows: 1fr; gap: var(--space-6); }
+  #parameters { grid-template-columns: 1fr; gap: var(--space-5); }
 }
-
-.stage-caption span {
-  font-size: 12px;
-  line-height: 1.45;
-  background: oklch(14% 0.015 220 / 0.72);
-  border: 1px solid oklch(100% 0 0 / 0.14);
-  backdrop-filter: blur(8px);
-  padding: 4px 10px;
-  border-radius: var(--ms-radius-pill);
-}
-
-#component-name {
-  font-family: var(--ms-font-mono);
-  letter-spacing: 0.03em;
-  font-weight: 600;
-}
-
-.shader-bar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px 14px;
-  padding: 2px 4px;
-}
-
-.shader-bar .ms-status {
-  flex: 1 1 220px;
-  min-height: 20px;
-}
-
-.inspector-head {
-  display: grid;
-  gap: 6px;
-}
-
-.shader-inspector .ms-btn-ghost {
-  margin-left: -10px;
-}
-
-@media (max-width: 780px) {
-  .stage {
-    height: 340px;
-    min-height: 0;
-  }
-}
-
-@media (max-width: 480px) {
-  .shader-stage-card {
-    padding: 10px;
-  }
-  .stage {
-    height: 290px;
-  }
+@media (max-width: 440px) {
+  .material-actions { gap: var(--space-1); }
+  #parameters { gap: var(--space-3); }
+  #parameters > :has(input[type="text"]) { grid-column: 1 / -1; }
 }

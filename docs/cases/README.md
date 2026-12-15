@@ -1,6 +1,6 @@
 # 案例索引
 
-由 entries/cases/ 自动生成，共 47 项。真实网站案例按原始网址与采集日期固定归档。国家/地区按具体机构与创作来源收录。详细比较见 [国别案例比较](../country-comparison.md)。
+由 entries/cases/ 自动生成，共 46 项。真实网站案例按原始网址与采集日期固定归档。国家/地区按具体机构与创作来源收录。详细比较见 [国别案例比较](../country-comparison.md)。
 
 | 顺序 | 案例 | 分类 | 国家/地区 | 类型 | 采集日期 | 可查询资料 |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -42,7 +42,6 @@
 | 36 | [DeepSeek Harness · 可观察的产品演示](https://web-atlas-library.mibxranime.chatgpt.site/#/cases/deepseek-harness) | 产品 | 中国 | 原站局部复现 | 2026-10-11 | [原始案例](https://www.deepseek.com/harness/) · [研究](deepseek-harness.md) · [Prompt数据](../../entries/cases/deepseek-harness.json) · [Demo](../../demos/cases/deepseek-harness/index.html) |
 | 70 | [星槎 STELLAR · 太空探索博物馆](https://web-atlas-library.mibxranime.chatgpt.site/#/cases/stellar-museum) | 示范作品 | 中国 | 示范页面复现 | 2026-10-27 | [原始案例](https://github.com/ConardLi/garden-skills/blob/2b9a89340b70f632d31c0f1c69fce94a7912423e/demo/web-design-demo/demo1-with-skill.html) · [研究](stellar-museum.md) · [Prompt数据](../../entries/cases/stellar-museum.json) · [Demo](../../demos/cases/stellar-museum/index.html) |
 | 71 | [Mira Høst · 北欧摄影作品集](https://web-atlas-library.mibxranime.chatgpt.site/#/cases/mira-host-photography) | 示范作品 | 中国 | 示范页面复现 | 2026-10-27 | [原始案例](https://github.com/ConardLi/garden-skills/blob/2b9a89340b70f632d31c0f1c69fce94a7912423e/demo/web-design-demo/demo2-with-skill.html) · [研究](mira-host-photography.md) · [Prompt数据](../../entries/cases/mira-host-photography.json) · [Demo](../../demos/cases/mira-host-photography/index.html) |
-| 72 | [Atlas 姊妹站 · 参考库界面骨架](https://web-atlas-library.mibxranime.chatgpt.site/#/cases/atlas-sister-sites) | 示范作品 | 中国 | 示范页面复现 | 2026-10-31 | [原始案例](https://web-atlas.mibxranime.chatgpt.site/) · [研究](atlas-sister-sites.md) · [Prompt数据](../../entries/cases/atlas-sister-sites.json) · [Demo](../../demos/cases/atlas-sister-sites/index.html) |
 | 73 | [Clawd on Desk · 可互动的桌宠产品页](https://web-atlas-library.mibxranime.chatgpt.site/#/cases/clawd-on-desk) | 产品 | 未确认 | 原站局部复现 | 2026-11-01 | [原始案例](https://clawdondesk.com/) · [研究](clawd-on-desk.md) · [Prompt数据](../../entries/cases/clawd-on-desk.json) · [Demo](../../demos/cases/clawd-on-desk/index.html) |
 | 74 | [Arc UI · 组件平台的产品官网](https://web-atlas-library.mibxranime.chatgpt.site/#/cases/uiarc-platform) | 产品 | 瑞士 | 原站局部复现 | 2026-11-01 | [原始案例](https://uiarc.dev/) · [研究](uiarc-platform.md) · [Prompt数据](../../entries/cases/uiarc-platform.json) · [Demo](../../demos/cases/uiarc-platform/index.html) |
 | 75 | [Hallmark · 设计 skill 官网与五十主题](https://web-atlas-library.mibxranime.chatgpt.site/#/cases/hallmark) | 产品 | 美国 | 原站局部复现 | 2026-11-01 | [原始案例](https://www.usehallmark.com/) · [研究](hallmark.md) · [Prompt数据](../../entries/cases/hallmark.json) · [Demo](../../demos/cases/hallmark/index.html) |

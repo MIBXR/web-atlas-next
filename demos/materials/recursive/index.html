@@ -16,10 +16,6 @@
     <header class="rf-header">
       <div class="rf-brand">
         <span class="rf-wordmark" lang="en">Recursive</span>
-        <div class="rf-brand-meta">
-          <span class="rf-pill rf-pill-accent" lang="en">5 VARIABLE AXES</span>
-          <span class="rf-pill" lang="en">v1.085 · OFL 1.1</span>
-        </div>
       </div>
       <div class="rf-presets" role="tablist" aria-label="试排用途">
         <button id="tab-interface" class="rf-preset-btn" type="button" role="tab" aria-selected="true" aria-controls="specimen-panel" data-preset="interface">界面标题</button>
@@ -31,37 +27,15 @@
     <div class="rf-grid">
       <section id="specimen-panel" class="rf-stage-col" role="tabpanel" aria-labelledby="tab-interface">
         <div id="stage" class="rf-stage" data-preset="interface">
-          <div class="rf-stage-top">
-            <p id="specimen-kicker" class="rf-kicker" lang="en">PRODUCT / UI TYPOGRAPHY</p>
-            <div id="live-axes-readout" class="rf-readout" lang="en">MONO 0 · CASL 0 · wght 650 · slnt 0°</div>
-          </div>
-
-          <div id="specimen" class="rf-specimen" lang="en">Make room for
-better ideas.</div>
-
+          <div id="specimen" class="rf-specimen" lang="en" contenteditable="plaintext-only" role="textbox" aria-label="试排文字" aria-multiline="true" spellcheck="false"></div>
           <div class="rf-anatomy" aria-label="字形变化对照">
-            <span class="rf-anatomy-label" lang="en">GLYPH CHECK</span>
-            <span id="glyph-strip" class="rf-glyph-strip" lang="en">Aa Gg Ff Rr Qq 0123456789 =&gt; {}</span>
+            <span id="glyph-strip" lang="en">Aa Gg Ff Rr Qq 0123456789 =&gt; {}</span>
           </div>
         </div>
-
-        <div class="rf-editor-card">
-          <div class="rf-editor-head">
-            <label for="sample-text">试排文字</label>
-            <p id="font-status" class="rf-status" role="status">字体加载中；当前使用系统后备。</p>
-          </div>
-          <textarea id="sample-text" rows="2" spellcheck="false">Make room for
-better ideas.</textarea>
-          <p class="rf-hint">支持拉丁文字与越南语等；中文使用系统字体，不受 Recursive 自定义轴控制。拖动右侧五轴可实时观察字形变化。</p>
-        </div>
+        <p id="font-status" role="status"></p>
       </section>
 
       <aside class="rf-mixer" aria-label="五轴参数调节">
-        <div class="rf-mixer-head">
-          <h1 id="preset-title">界面标题</h1>
-          <p id="preset-use" class="rf-desc">比例字宽、直立字形与中粗字重，为产品界面建立清晰层级。</p>
-        </div>
-
         <div class="rf-axes">
           <div class="rf-axis">
             <div class="rf-axis-head">
@@ -114,28 +88,27 @@ better ideas.</textarea>
           <div class="rf-axis">
             <div class="rf-axis-head">
               <label for="font-size">试排字号</label>
-              <output id="size-value" for="font-size">48px</output>
+              <output id="size-value" for="font-size">76px</output>
             </div>
-            <input id="font-size" type="range" min="16" max="88" step="1" value="48">
+            <input id="font-size" type="range" min="16" max="88" step="1" value="76">
           </div>
         </div>
 
         <div class="rf-mixer-actions">
-          <button id="reset" class="rf-btn" type="button">重置当前试排</button>
-          <label class="rf-fallback-toggle">
-            <input id="fallback" type="checkbox">
-            <span>模拟字体不可用</span>
-          </label>
+          <button id="reset" class="rf-btn" type="button">重置</button>
         </div>
       </aside>
     </div>
 
     <details class="rf-code-card">
       <summary>
-        <span>使用方法与当前 CSS</span>
-        <span class="rf-summary-tag" lang="en">@font-face + font-variation-settings</span>
+        <span>当前 CSS</span>
       </summary>
       <div class="rf-code-bar">
+        <label class="rf-fallback-toggle">
+          <input id="fallback" type="checkbox">
+          <span>模拟字体不可用</span>
+        </label>
         <button id="copy-css" class="rf-btn rf-btn-accent" type="button">复制当前 CSS</button>
         <span id="copy-status" class="rf-status" role="status" aria-live="polite"></span>
       </div>

@@ -551,8 +551,8 @@
     const fit = () => {
       let SW, SH;                                      // the slot, the piece's margin included
       const box = piece.parentElement.clientWidth, VH = vh();
-      if (stacked.matches) {                           // stacked under the text: the slot follows the piece
-        SW = box + 2 * PAD; SH = Math.min(VH * 0.76, 900);
+      if (stacked.matches) {
+        SW = box + 2 * PAD; SH = Math.min(VH * 0.60, 900);
         if (shape) SH = Math.min(SH, (SW - 2 * PAD) * shape + 2 * PAD);
         piece.style.top = '';
       } else {                                         // beside the text: one fixed slot for every shape
@@ -782,7 +782,7 @@
       },
     }) ?? null;
     if (window.AtlasEmbedDemo?.hosted) {
-      $('.btn.space')?.addEventListener('click', event => {
+      $('.bar .space')?.addEventListener('click', event => {
         if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
         event.preventDefault();
         location.replace(event.currentTarget.href);

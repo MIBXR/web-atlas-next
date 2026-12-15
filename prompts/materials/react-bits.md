@@ -2,7 +2,7 @@
 
 [结构化条目](../../entries/materials/react-bits.json)
 
-在 React 任务页使用官方 Fuse Button。用 onCommit、onUndo 和 onFuseEnd 连接归档、恢复和完成状态。采用 4 秒环形引线，到期保留已归档状态，并随页面主题更新按钮颜色。
+在演出门票上使用 Spotlight Card，以 Shiny Text 呈现标题，对唱片添加 Magnet 指针反馈，为演出背景接入 Dot Grid。用 Fuse Button 的 onCommit、onUndo 和 onFuseEnd 连接任务归档、恢复和完成状态。
 
 ## 制作约束
 
