@@ -328,7 +328,8 @@ function SingleLineChips({ chips, words }: { chips: string[]; words: string[] })
       }
     };
 
-    if (typeof ResizeObserver === "undefined") { compute(); return; }
+    compute();
+    if (typeof ResizeObserver === "undefined") return;
     const ro = new ResizeObserver(compute);
     ro.observe(row);
     return () => ro.disconnect();

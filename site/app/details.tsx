@@ -292,7 +292,7 @@ export function PatternDetail({ e }: { e: Entry }) {
     const current = sources.find(s => s.caseId === route.params.get("source")) ?? sources[0];
     if (current?.caseId === caseId) locateRef.current?.();
     else navigate(withParams(route, { source: caseId, view: null }), { replace: true });
-    window.scrollTo({ top: 0, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" });
+    window.scrollTo({ top: 0, behavior: "instant" });
   }
   return (
     <DetailLayout
