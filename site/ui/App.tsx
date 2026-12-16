@@ -1,15 +1,16 @@
 import { initSearch } from "../core/search";
-import { Component, useLayoutEffect, useMemo, type ReactNode } from "react";
+import { Component, useMemo, type ReactNode } from "react";
 import { createRoot } from "react-dom/client";
 import "@/registry/foundation.css";
 import "./styles.css";
-import { navigate, setLegacyHashMap, subscribeRoute, useRoute } from "../core/router";
+import { navigate, setLegacyHashMap, subscribeRoute, useRoute, type Route } from "../core/router";
 import buttonStyles from "@/registry/components/button/button.module.css";
 import { configurePublishedArchives } from "../core/markdown";
 import { initFavorites } from "../core/store";
-import { installScrollGuard, restoreOrTop } from "../core/scroll-guard";
+import { installScrollGuard } from "../core/scroll-guard";
 import { KINDS, type AtlasConfig, type Kind } from "../core/types";
 import { AtlasContext } from "./context";
+import { PageStack } from "./PageStack";
 import { Shell } from "./Shell";
 import { HomePage } from "./HomePage";
 import { ListPage } from "./ListPage";
@@ -43,13 +44,8 @@ class ErrorBoundary extends Component<{ children: ReactNode }, { failed: boolean
   }
 }
 
-function Router() {
-  const route = useRoute();
+function renderPage(route: Route) {
   const [first, second] = route.segs;
-  // 每次进入新页面回到顶部；同一页内只改参数（筛选、搜索）时保持位置。
-  const pageKey = route.segs.join("/");
-  useLayoutEffect(() => { restoreOrTop(); }, [pageKey]);
-
   if (first && (KINDS as string[]).includes(first)) {
     return second ? <DetailPage key={`${first}/${second}`} kind={first as Kind} id={second} /> : <ListPage key={first} kind={first as Kind} />;
   }
@@ -73,7 +69,11 @@ export function mountAtlas(config: AtlasConfig) {
     const value = useMemo(() => config, []);
     const route = useRoute();
     const embed = route.path === "/tools/lab" && route.params.get("embed") === "home";
-    return <ToastStackProvider><AtlasContext.Provider value={value}>{embed ? <Router /> : <Shell><Router /></Shell>}<Notifications /></AtlasContext.Provider></ToastStackProvider>;
+    const pages = <PageStack render={renderPage} />;
+    return <ToastStackProvider><AtlasContext.Provider value={value}>
+      {embed ? pages : <Shell>{pages}</Shell>}
+      <Notifications />
+    </AtlasContext.Provider></ToastStackProvider>;
   }
   createRoot(document.getElementById("root")!).render(<ErrorBoundary><Root /></ErrorBoundary>);
 }
