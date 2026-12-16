@@ -8,6 +8,7 @@ import { bindDemoScrollbars, syncDemoScrollbars } from "@/core/demo-scrollbars";
 import { watchFrame, type DemoIncomingPacket, type EmbedProgress, type EmbedStatus, type FrameWatcher } from "@/runtime/embed-loading.js";
 import { Monitor, Proportions, Smartphone } from "@/ui/icons";
 import { LinkButton } from "@/ui/LinkButton";
+import { StageCover } from "@/ui/StageCover";
 import type { DemoSyncBridge } from "./material-demo";
 
 export type Viewport = "fit" | "wide" | "mobile";
@@ -64,19 +65,19 @@ export function DemoFrame({ src, viewport, reloadKey, mountNonce = 0, title, box
   const height = desktopFallback ? Math.min(size.h / scale, target - 1) : size.h / scale;
   return (
     <div ref={wrap} className="demo-frame" data-viewport={viewport}>
-      {size.w ? (
-        <DemoPreview
-          frame={frame}
-          key={JSON.stringify([src, mountNonce, reloadKey, attempt, desktopFallback])}
-          src={src}
-          title={title}
-          style={{ width: target, height, transform: `scale(${scale})`, left: offsetX }}
-          onFrame={loadingTarget ? undefined : onFrame}
-          onRetry={() => setAttempt(n => n + 1)}
-          expectsUi={expectsUi}
-          demoSync={demoSync}
-        />
-      ) : null}
+      <StageCover />
+      <DemoPreview
+        active={size.w > 0}
+        frame={frame}
+        key={JSON.stringify([src, mountNonce, reloadKey, attempt, desktopFallback])}
+        src={src}
+        title={title}
+        style={{ width: target, height, transform: `scale(${scale})`, left: offsetX }}
+        onFrame={loadingTarget ? undefined : onFrame}
+        onRetry={() => setAttempt(n => n + 1)}
+        expectsUi={expectsUi}
+        demoSync={demoSync}
+      />
       {box ? (
         <div className="locate-box" style={{ left: offsetX + (box.left - 6) * scale, top: (box.top - 6) * scale, width: (box.width + 12) * scale, height: (box.height + 12) * scale }}>
           <span>{box.label}</span>
@@ -91,7 +92,8 @@ const demoLoadingMessages = {
   ready: "正在准备页面", degraded: "正在准备页面", failed: "页面未能加载", stalled: "页面加载超时",
 };
 
-function DemoPreview({ frame, src, title, style, onFrame, onRetry, expectsUi, demoSync }: {
+function DemoPreview({ active, frame, src, title, style, onFrame, onRetry, expectsUi, demoSync }: {
+  active: boolean;
   frame: RefObject<HTMLIFrameElement | null>;
   src: string;
   title: string;
@@ -120,6 +122,7 @@ function DemoPreview({ frame, src, title, style, onFrame, onRetry, expectsUi, de
   const handleDocumentChange = useEffectEvent(() => demoSync?.onDocumentChange());
   const handleDocumentNavigate = useEffectEvent((info: { url: string; title: string }) => demoSync?.onDocumentNavigate(info));
   useLayoutEffect(() => {
+    if (!active) return;
     const iframe = frame.current!;
     native.current = false;
     shown.current = false;
@@ -174,7 +177,7 @@ function DemoPreview({ frame, src, title, style, onFrame, onRetry, expectsUi, de
       watcher.current = null;
       control.dispose();
     };
-  }, [frame, src, expectsUi, demoSyncEnabled]);
+  }, [active, frame, src, expectsUi, demoSyncEnabled]);
   useEffect(() => {
     watcher.current?.setTheme(theme, themePreference);
     const sync = () => {
@@ -225,7 +228,9 @@ function DemoPreview({ frame, src, title, style, onFrame, onRetry, expectsUi, de
   const detail = status === "pending" ? undefined : load?.detail ||
     (status === "slow" ? "资源较大，正在继续载入…" : status === "stalled" ? "暂未收到新进展，可继续等待或重试。" : undefined);
   return <>
-    <iframe ref={frame} title={title} style={style} data-loading={!ready ? "" : undefined} inert={!ready} />
+    <div className="stage-camera">
+      {active && <iframe ref={frame} title={title} style={style} data-loading={!ready ? "" : undefined} inert={!ready} />}
+    </div>
     {mounted ? <StageLoadNotice
       message={message}
       detail={detail}
