@@ -36,3 +36,11 @@
 | Allo · 三轴亲和无衬线可变字体 | 字体与排版 | [三轴亲和无衬线可变字体](allo.md) |
 | Kubai Icons · 动态 SVG 图标库 | 图标 | [选图与接入](kubai-icons.md) |
 | Kubai Icons Skill · 动态图标绘制 | Agent Skill | [给产品补画图标](kubai-icons-skill.md) |
+| Material Symbols · 四轴可变图标 | 图标 | [同一个符号的轻重与状态](material-symbols.md) |
+| Lucide · 线性图标 | 图标 | [让描边适应控件尺寸](lucide.md) |
+| GitHub Octicons · 代码协作图标 | 图标 | [Octicons · 代码协作中的状态图标](octicons.md) |
+| Lucide Animated · 图标微动效 | 图标 | [在按钮上试动效](lucide-animated.md) |
+| Radix Colors · 12 阶界面试色 | 配色 | [从阅读周报看色阶分工](radix-colors.md) |
+| Material Color Utilities · 动态配色 | 配色 | [从源色到界面角色](material-color-utilities.md) |
+| 和田三造 · 配色辞典 | 配色 | [配色辞典](dictionary-of-colour-combinations.md) |
+| MetBrewer · 大都会馆藏配色 | 配色 | [大都会馆藏配色](metbrewer.md) |

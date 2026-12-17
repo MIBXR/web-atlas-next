@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>Material Symbols · 可变图标</title>
+  <link rel="icon" href="data:,">
+  <script src="../../../site/runtime/embed-theme.js"></script>
+  <script src="../../../site/runtime/embed-demo.js" data-standalone-history="push"></script>
+  <link rel="stylesheet" href="../../../site/runtime/demo-scrollbars.css">
+  <link rel="stylesheet" href="demo/demo.css">
+  <script type="module" src="demo/demo.js"></script>
+</head>
+<body>
+  <main>
+    <div id="loading" role="status">正在加载图标…</div>
+    <div id="workbench" hidden>
+      <section class="studio" aria-label="图标试用">
+        <div class="modes" aria-label="字形风格" role="group">
+          <button data-mode="outlined">轮廓</button>
+          <button data-mode="rounded">圆角</button>
+          <button data-mode="sharp">锐角</button>
+        </div>
+        <button id="sample" title="点击切换填充" aria-label="切换填充">
+          <span class="flower"><span class="symbol" aria-hidden="true"></span></span>
+          <span id="hint"></span>
+        </button>
+        <div class="identity">
+          <h1 id="name"></h1>
+          <button id="reset" class="plain">重置</button>
+        </div>
+        <div class="sizes" aria-label="实际像素尺寸">
+          <span><span class="symbol" style="font-size:20px"></span>20</span>
+          <span><span class="symbol" style="font-size:24px"></span>24</span>
+          <span><span class="symbol" style="font-size:32px"></span>32</span>
+          <span><span class="symbol" style="font-size:48px"></span>48 px</span>
+        </div>
+        <div class="controls">
+          <label>填充<input id="FILL" type="range" min="0" max="1" step=".01" value="1"><output for="FILL"></output></label>
+          <label>字重<input id="wght" type="range" min="100" max="700" value="400"><output for="wght"></output></label>
+          <label>笔画微调<input id="GRAD" type="range" min="-50" max="200" value="0"><output for="GRAD"></output></label>
+          <label>光学尺寸<input id="opsz" type="range" min="20" max="48" value="24"><output for="opsz"></output></label>
+        </div>
+        <div class="actions">
+          <button id="copy" class="primary">复制 HTML + CSS</button>
+          <a id="font" download>下载字体</a>
+        </div>
+        <p id="status" role="status"></p>
+        <p id="license" hidden>分发字体时请附上 <a href="fonts/LICENSE" download="LICENSE">Apache 2.0 许可</a>。</p>
+        <textarea aria-label="图标代码" readonly hidden></textarea>
+      </section>
+      <section class="catalog" aria-label="图标目录">
+        <div class="search">
+          <span aria-hidden="true" class="glyph">search</span>
+          <input type="search" placeholder="搜索名称、码位或常用中文词" aria-label="搜索图标">
+          <span id="count" aria-live="polite"></span>
+        </div>
+        <nav aria-label="场景选图"></nav>
+        <div id="grid"></div>
+        <div class="pages">
+          <button id="previous" aria-label="上一页">上一页</button>
+          <span id="page"></span>
+          <button id="next" aria-label="下一页">下一页</button>
+        </div>
+      </section>
+    </div>
+  </main>
+</body>
+</html>

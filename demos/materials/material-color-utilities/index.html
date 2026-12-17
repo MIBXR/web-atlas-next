@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>Material Color Utilities · 动态配色</title>
+  <link rel="icon" href="data:,">
+  <script src="../../../site/runtime/embed-theme.js"></script>
+  <script src="../../../site/runtime/embed-demo.js" data-standalone-history="push"></script>
+  <link rel="stylesheet" href="../../../site/runtime/demo-scrollbars.css">
+  <link rel="stylesheet" href="demo/style.css">
+  <script type="importmap">
+  {
+    "imports": {
+      "./vendor/material-color-utilities@0.4.0/dynamiccolor/dynamic_scheme": "./vendor/material-color-utilities@0.4.0/dynamiccolor/dynamic_scheme.js",
+      "./vendor/material-color-utilities@0.4.0/dynamiccolor/dynamic_color": "./vendor/material-color-utilities@0.4.0/dynamiccolor/dynamic_color.js"
+    }
+  }
+  </script>
+  <script type="module" src="demo/app.js"></script>
+</head>
+<body>
+<main>
+  <section class="specimen" aria-label="花卉图鉴配色预览">
+    <header><b>花卉图鉴</b><span id="number"></span></header>
+    <svg id="flower" aria-hidden="true" viewBox="0 0 600 325" preserveAspectRatio="xMidYMid slice"></svg>
+    <div class="caption">
+      <div><h1 id="name"></h1><i id="latin" lang="la"></i></div>
+      <div class="actions">
+        <button id="save" aria-label="收藏本页花卉" aria-pressed="false"><svg width="23" height="23" viewBox="0 0 24 24"><path d="M5 4Q5 2 7 2H17Q19 2 19 4V22L12 17L5 22Z" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"/></svg></button>
+        <button id="next">下一朵 <span aria-hidden="true">→</span></button>
+      </div>
+    </div>
+  </section>
+  <section class="settings" aria-label="主题生成器">
+    <header><b>源色</b><button id="theme"></button></header>
+    <div class="row">
+      <label class="pick"><input type="color" id="color" aria-label="选取源色"></label>
+      <input type="text" id="hex" aria-label="十六进制色值" spellcheck="false" maxlength="7">
+      <input type="file" id="file" accept="image/png,image/jpeg,image/webp" hidden>
+      <button id="upload">图片取色</button>
+    </div>
+    <div id="seeds"></div>
+    <div id="hct" aria-label="源色 HCT 分量"></div>
+    <div id="image" hidden><img alt="原图缩略图"><span>提取的源色</span><code></code></div>
+    <div class="line"><b>配色方案</b></div>
+    <nav aria-label="配色方案"></nav>
+    <div class="line"><label for="contrast">对比度</label><output for="contrast"></output></div>
+    <input type="range" id="contrast" min="-1" max="1" value="0" step=".1">
+    <footer><span>低</span><button id="reset">恢复标准</button><span>高</span></footer>
+  </section>
+  <section class="palette" aria-label="颜色角色">
+    <header><b>颜色角色</b><button id="export">导出深浅色 CSS ↓</button></header>
+    <div id="roles"></div>
+  </section>
+</main>
+<div id="status" role="status"></div>
+</body>
+</html>

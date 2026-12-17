@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>和田三造 · 配色辞典</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="../../../site/runtime/demo-scrollbars.css">
+  <link rel="stylesheet" href="demo/print.css">
+  <script type="module" src="demo/print.js"></script>
+</head>
+<body>
+<main>
+  <header>
+    <h1>配色辞典</h1><span>和田三造</span>
+    <div class="turn"><button id="prev" aria-label="上一组">←</button><output id="number"></output><button id="next" aria-label="下一组">→</button></div>
+  </header>
+  <section class="desk" aria-label="版画试色">
+    <svg viewBox="0 0 720 480" role="img" aria-label="山海之间，日轮、远山和近海的套色版画">
+      <defs>
+        <pattern id="tide" width="108" height="48" patternUnits="userSpaceOnUse">
+          <g id="ripple" fill="var(--sea)" stroke="var(--sky)" stroke-width="2">
+            <circle cx="0" cy="0" r="54"/><circle r="45"/><circle r="36"/><circle r="27"/><circle r="18"/><circle r="9"/>
+          </g>
+          <use href="#ripple" x="108"/><use href="#ripple" x="54" y="24"/>
+          <use href="#ripple" y="48"/><use href="#ripple" x="108" y="48"/>
+          <use href="#ripple" x="54" y="72"/><use href="#ripple" y="96"/><use href="#ripple" x="108" y="96"/>
+        </pattern>
+        <filter id="grain"><feTurbulence baseFrequency=".61" numOctaves="3" stitchTiles="stitch" type="fractalNoise"/></filter>
+        <path id="bird" d="M0 0Q9 -3 19 4Q27 -3 40 -2Q28 0 19 10Q7 1 0 0Z"/>
+      </defs>
+      <rect width="720" height="480" fill="var(--sky)"/>
+      <circle cx="475" cy="180" r="133" fill="var(--sun)"/>
+      <g fill="var(--sky)">
+        <path d="M300 148h150l-28 5H297ZM500 193h138v5H480ZM539 203h112v2H524Z"/>
+      </g>
+      <g fill="var(--mountain)">
+        <use href="#bird" transform="translate(225 115) rotate(-13)"/>
+        <use href="#bird" transform="translate(287 91) scale(.65) rotate(9)"/>
+        <use href="#bird" transform="translate(260 147) scale(.55) rotate(6)"/>
+        <path d="M0 335Q190 301 320 171L352 170Q526 312 720 325V480H0Z"/>
+      </g>
+      <path fill="var(--sky)" d="M247 234L320 166L351 167L428 226L380 209L401 234L348 192L357 215L334 191L310 221L318 199L279 237L294 213Z"/>
+      <g id="water">
+        <path fill="var(--sea)" d="M0 7Q81 -26 214 8T502 7T750 -6V322H0Z"/>
+        <path fill="url(#tide)" d="M0 74Q154 113 308 62T582 43T750 30V322H0Z"/>
+      </g>
+      <g fill="#29281f">
+        <rect x="32" y="27" width="78" height="252" fill="#f8f3df"/>
+        <rect x="36" y="31" width="70" height="244" stroke="currentColor" fill="none" stroke-width="1.2"/>
+        <text x="71" y="85" text-anchor="middle" font-size="43" font-family="SimSun,serif">山<tspan x="71" dy="52">海</tspan><tspan x="71" dy="52">之</tspan><tspan x="71" dy="52">间</tspan></text>
+        <rect x="53" y="254" width="36" height="4" fill="var(--sun)"/>
+      </g>
+      <rect width="720" height="480" filter="url(#grain)" opacity=".2" style="mix-blend-mode:multiply"/>
+    </svg>
+    <div class="editor">
+      <div id="inks"></div>
+      <div class="controls">
+        <label for="level">海面高度</label><input type="range" min="0" max="100" value="45" id="level">
+        <button id="rotate">轮换用色</button>
+      </div>
+      <div class="actions"><button id="reset">还原</button><button id="copy">复制整组 CSS</button></div>
+      <output id="notice" aria-live="polite"></output>
+    </div>
+  </section>
+  <section aria-label="组合目录">
+    <div class="tools">
+      <nav aria-label="色数"><button data-size="0">全部</button><button data-size="2">双色</button><button data-size="3">三色</button><button data-size="4">四色</button></nav>
+      <input id="query" type="search" placeholder="编号、英文色名或 HEX" aria-label="检索编号、英文色名或 HEX">
+      <span id="count" aria-live="polite"></span>
+    </div>
+    <div id="grid"></div>
+    <p id="empty" hidden>没有匹配的组合。<button id="clear">清除筛选</button></p>
+  </section>
+</main>
+</body>
+</html>

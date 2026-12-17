@@ -1,0 +1,515 @@
+{
+  "schemaVersion": 1,
+  "id": "metbrewer",
+  "material": {
+    "id": "metbrewer",
+    "order": 40,
+    "title": "MetBrewer · 大都会馆藏配色",
+    "type": "color-palette",
+    "category": "配色",
+    "summary": "从歌川广重的湖面到梵高的柏树，对照 38 幅公版馆藏图，在展览页上试用 58 套艺术配色。换底色、调强调色，复制单色或整套 CSS 变量。",
+    "tags": [
+      "MetBrewer",
+      "大都会艺术博物馆",
+      "The Met",
+      "艺术配色",
+      "色板",
+      "色觉友好",
+      "CSS",
+      "Blake Robert Mills"
+    ],
+    "upstream": {
+      "repository": "BlakeRMills/MetBrewer",
+      "url": "https://github.com/BlakeRMills/MetBrewer",
+      "version": "0.3.0",
+      "commit": "58839e5ac7c7d604c8704581f7b201a29986b814",
+      "verifiedAt": "2026-12-17"
+    },
+    "license": {
+      "name": "CC0 1.0",
+      "url": "https://github.com/BlakeRMills/MetBrewer/blob/58839e5ac7c7d604c8704581f7b201a29986b814/LICENSE.md",
+      "scope": "Blake Robert Mills 的 MetBrewer 色板和源码。",
+      "notes": "大都会艺术博物馆开放获取计划另以 CC0 发布所选公版藏品图及馆藏基本数据。"
+    },
+    "sources": [
+      {
+        "title": "MetBrewer 色板数据",
+        "url": "https://github.com/BlakeRMills/MetBrewer/blob/58839e5ac7c7d604c8704581f7b201a29986b814/Python/met_brewer/palettes.py",
+        "note": "Python 版的 58 套原始色序与色觉友好标记。",
+        "evidence": "source"
+      },
+      {
+        "title": "色板与原作对照",
+        "url": "https://github.com/BlakeRMills/MetBrewer/blob/58839e5ac7c7d604c8704581f7b201a29986b814/README.md",
+        "note": "配色名称、作品信息与大都会馆藏编号。",
+        "evidence": "source"
+      },
+      {
+        "title": "大都会艺术博物馆开放藏品接口",
+        "url": "https://metmuseum.github.io/",
+        "note": "按藏品编号读取作品名称、年代、艺术家、署名和公版图像。",
+        "evidence": "source"
+      },
+      {
+        "title": "大都会艺术博物馆开放获取计划",
+        "url": "https://www.metmuseum.org/about-the-met/policies-and-documents/open-access",
+        "note": "馆藏基本数据与公版图像的开放范围。",
+        "evidence": "source"
+      }
+    ],
+    "relatedEntries": [
+      {
+        "kind": "case",
+        "id": "met-museum",
+        "note": "观察原馆如何在展览标题、馆藏图和行动入口之间分配版面。"
+      }
+    ],
+    "preview": "previews/materials/metbrewer.png",
+    "research": "docs/materials/metbrewer.md",
+    "demo": "demos/materials/metbrewer/index.html",
+    "demoNote": "选一套色板，点展品查看完整作品和馆藏信息。在展览页下方调整底色与强调色，点色块复制 HEX，或复制含文字色和全部原色的 CSS 变量。",
+    "demos": [
+      {
+        "id": "collection",
+        "title": "馆藏展览页试色",
+        "summary": "按画作、作者、色值或色板名检索，筛选有原图及色觉友好配色。比较明暗底色与文字对比度。",
+        "entrypoint": "demos/materials/metbrewer/index.html"
+      }
+    ],
+    "useCases": [
+      "为展览、文化专题与作品集挑选背景和强调色",
+      "从一幅原作出发，比较不同明度下标题与按钮的可读性"
+    ],
+    "constraints": [
+      "色觉友好标记取自上游，具体用途仍需核对前景与背景。",
+      "38 套可查看公版原图，另 20 套用配色构成示意。网页的角色分配为本库演示。"
+    ],
+    "prompt": "选择一套 MetBrewer 色板，将明度较高的颜色用于展览页底色，从同组挑选与底色对比鲜明的文字色，另取一个色相用于行动按钮。分别检查正文和按钮的对比度，保存原色和页面角色两组 CSS 变量。",
+    "sourceFiles": [
+      "demos/materials/metbrewer/index.html",
+      "demos/materials/metbrewer/demo/demo.css",
+      "demos/materials/metbrewer/demo/demo.js",
+      "demos/materials/metbrewer/demo/palettes.js",
+      "demos/materials/metbrewer/source/catalog.py",
+      "demos/materials/metbrewer/source/upstream/palettes.py",
+      "demos/materials/metbrewer/source/upstream/README.md",
+      "demos/materials/metbrewer/LICENSES.md"
+    ]
+  },
+  "documents": [
+    {
+      "path": "docs/materials/metbrewer.md",
+      "role": "research",
+      "content": "# MetBrewer · 大都会馆藏配色\n\nBlake Robert Mills 从大都会艺术博物馆的绘画、版画和工艺品中提炼配色。这里按 [Python 版色表](https://github.com/BlakeRMills/MetBrewer/blob/58839e5ac7c7d604c8704581f7b201a29986b814/Python/met_brewer/palettes.py) 中的原色顺序展示 58 套、共 432 个色值。每套含 4 至 14 色。版本号 0.3.0 取自 [项目包说明](https://github.com/BlakeRMills/MetBrewer/blob/58839e5ac7c7d604c8704581f7b201a29986b814/DESCRIPTION)。\n\n## 从《矢桥归帆》开始\n\n[打开试色页](../../demos/materials/metbrewer/index.html)，观察歌川广重画中浅黄色的天空与深蓝色的远山。试色页将两色分别放在标题背后和文字上，让朱红色落在按钮和页眉圆点上。点「切换明暗」，比较同一幅画在蓝底和暖黄底上的视觉重心。点画面或「展品详情」可以查看未经裁切的作品和原馆记录。\n\n在目录搜索 `Hokusai2`，观察同属蓝色的六个明暗层次。再选 `VanGogh3`，调整底色，让浅绿过渡到深绿。这两套与 `Hiroshige` 都在上游标注的 24 套色觉友好配色中。该标记面向整套色彩的辨识，使用时仍需核对具体的文字和底色。\n\n## 取用颜色\n\n- 目录支持中文题名、上游色板名、原作资料和 HEX 检索。手机点「目录」打开，方向按钮沿筛选结果切换。\n- 点色块复制单个 HEX。「复制 CSS」同时提供原色序列 `--color-1` 起的各色、底色 `--paper`、正文 `--ink`、强调色 `--accent` 和按钮文字 `--on-accent`。\n- 演示按相对亮度计算对比度，优先选同组对比最高的文字色。若比值低于 4.5，改用黑或白。底色和强调色独立选择，可让两者接近，观察行动入口的辨识度。\n\n## 作品与数据\n\n[上游目录](https://github.com/BlakeRMills/MetBrewer/blob/58839e5ac7c7d604c8704581f7b201a29986b814/README.md)提供作品对应关系。38 套附有博物馆开放获取的公版图，另 20 套显示本站绘制的同心色块。Robert、Stevens 未附作品记录，Nattier 仅有文字记录。馆藏资料和年代优先采用原馆数据，中文题名为便于检索的简译。\n\n[目录生成脚本](../../demos/materials/metbrewer/source/catalog.py)读取本地色表和馆藏记录，输出[演示数据](../../demos/materials/metbrewer/demo/palettes.js)。[展览页脚本](../../demos/materials/metbrewer/demo/demo.js)中的 `defaults` 设定初始角色，`ink` 选择文字色。\n"
+    },
+    {
+      "path": "prompts/materials/metbrewer.md",
+      "role": "prompt",
+      "content": "# MetBrewer · 大都会馆藏配色 · 复用 Prompt\n\n[结构化条目](../../entries/materials/metbrewer.json)\n\n选择一套 MetBrewer 色板，将明度较高的颜色用于展览页底色，从同组挑选与底色对比鲜明的文字色，另取一个色相用于行动按钮。分别检查正文和按钮的对比度，保存原色和页面角色两组 CSS 变量。\n\n## 制作约束\n\n- 色觉友好标记取自上游，具体用途仍需核对前景与背景。\n- 38 套可查看公版原图，另 20 套用配色构成示意。网页的角色分配为本库演示。\n"
+    },
+    {
+      "path": "demos/materials/metbrewer/LICENSES.md",
+      "role": "license",
+      "content": "# MetBrewer\n\nBlake Robert Mills 的 [MetBrewer](https://github.com/BlakeRMills/MetBrewer/tree/58839e5ac7c7d604c8704581f7b201a29986b814) 色表、包说明、上游文档及对应源码采用 [CC0 1.0](licenses/LICENSE.md)。\n\n`assets/` 中的 38 幅 JPEG 来自 The Metropolitan Museum of Art。按[开放获取计划](https://www.metmuseum.org/about-the-met/policies-and-documents/open-access)，公版作品图片和馆藏基本数据以 CC0 开放。每幅图的文件名是馆藏编号，对应 `source/upstream/<编号>.json` 的 `primaryImageSmall`，均标记 `isPublicDomain` 为真。各作品的题名、藏品来源和馆方条目可在「展品详情」中查看。\n"
+    },
+    {
+      "path": "demos/materials/metbrewer/licenses/LICENSE.md",
+      "role": "license",
+      "content": "## creative commons\n\n# CC0 1.0 Universal\n\nCREATIVE COMMONS CORPORATION IS NOT A LAW FIRM AND DOES NOT PROVIDE LEGAL SERVICES. DISTRIBUTION OF THIS DOCUMENT DOES NOT CREATE AN ATTORNEY-CLIENT RELATIONSHIP. CREATIVE COMMONS PROVIDES THIS INFORMATION ON AN \"AS-IS\" BASIS. CREATIVE COMMONS MAKES NO WARRANTIES REGARDING THE USE OF THIS DOCUMENT OR THE INFORMATION OR WORKS PROVIDED HEREUNDER, AND DISCLAIMS LIABILITY FOR DAMAGES RESULTING FROM THE USE OF THIS DOCUMENT OR THE INFORMATION OR WORKS PROVIDED HEREUNDER.\n\n### Statement of Purpose\n\nThe laws of most jurisdictions throughout the world automatically confer exclusive Copyright and Related Rights (defined below) upon the creator and subsequent owner(s) (each and all, an \"owner\") of an original work of authorship and/or a database (each, a \"Work\").\n\nCertain owners wish to permanently relinquish those rights to a Work for the purpose of contributing to a commons of creative, cultural and scientific works (\"Commons\") that the public can reliably and without fear of later claims of infringement build upon, modify, incorporate in other works, reuse and redistribute as freely as possible in any form whatsoever and for any purposes, including without limitation commercial purposes. These owners may contribute to the Commons to promote the ideal of a free culture and the further production of creative, cultural and scientific works, or to gain reputation or greater distribution for their Work in part through the use and efforts of others.\n\nFor these and/or other purposes and motivations, and without any expectation of additional consideration or compensation, the person associating CC0 with a Work (the \"Affirmer\"), to the extent that he or she is an owner of Copyright and Related Rights in the Work, voluntarily elects to apply CC0 to the Work and publicly distribute the Work under its terms, with knowledge of his or her Copyright and Related Rights in the Work and the meaning and intended legal effect of CC0 on those rights.\n\n1. __Copyright and Related Rights.__ A Work made available under CC0 may be protected by copyright and related or neighboring rights (\"Copyright and Related Rights\"). Copyright and Related Rights include, but are not limited to, the following:\n\n    i. the right to reproduce, adapt, distribute, perform, display, communicate, and translate a Work;\n\n    ii. moral rights retained by the original author(s) and/or performer(s);\n\n    iii. publicity and privacy rights pertaining to a person's image or likeness depicted in a Work;\n\n    iv. rights protecting against unfair competition in regards to a Work, subject to the limitations in paragraph 4(a), below;\n\n    v. rights protecting the extraction, dissemination, use and reuse of data in a Work;\n\n    vi. database rights (such as those arising under Directive 96/9/EC of the European Parliament and of the Council of 11 March 1996 on the legal protection of databases, and under any national implementation thereof, including any amended or successor version of such directive); and\n\n    vii. other similar, equivalent or corresponding rights throughout the world based on applicable law or treaty, and any national implementations thereof.\n\n2. __Waiver.__ To the greatest extent permitted by, but not in contravention of, applicable law, Affirmer hereby overtly, fully, permanently, irrevocably and unconditionally waives, abandons, and surrenders all of Affirmer's Copyright and Related Rights and associated claims and causes of action, whether now known or unknown (including existing as well as future claims and causes of action), in the Work (i) in all territories worldwide, (ii) for the maximum duration provided by applicable law or treaty (including future time extensions), (iii) in any current or future medium and for any number of copies, and (iv) for any purpose whatsoever, including without limitation commercial, advertising or promotional purposes (the \"Waiver\"). Affirmer makes the Waiver for the benefit of each member of the public at large and to the detriment of Affirmer's heirs and successors, fully intending that such Waiver shall not be subject to revocation, rescission, cancellation, termination, or any other legal or equitable action to disrupt the quiet enjoyment of the Work by the public as contemplated by Affirmer's express Statement of Purpose.\n\n3. __Public License Fallback.__ Should any part of the Waiver for any reason be judged legally invalid or ineffective under applicable law, then the Waiver shall be preserved to the maximum extent permitted taking into account Affirmer's express Statement of Purpose. In addition, to the extent the Waiver is so judged Affirmer hereby grants to each affected person a royalty-free, non transferable, non sublicensable, non exclusive, irrevocable and unconditional license to exercise Affirmer's Copyright and Related Rights in the Work (i) in all territories worldwide, (ii) for the maximum duration provided by applicable law or treaty (including future time extensions), (iii) in any current or future medium and for any number of copies, and (iv) for any purpose whatsoever, including without limitation commercial, advertising or promotional purposes (the \"License\"). The License shall be deemed effective as of the date CC0 was applied by Affirmer to the Work. Should any part of the License for any reason be judged legally invalid or ineffective under applicable law, such partial invalidity or ineffectiveness shall not invalidate the remainder of the License, and in such case Affirmer hereby affirms that he or she will not (i) exercise any of his or her remaining Copyright and Related Rights in the Work or (ii) assert any associated claims and causes of action with respect to the Work, in either case contrary to Affirmer's express Statement of Purpose.\n\n4. __Limitations and Disclaimers.__\n\n    a. No trademark or patent rights held by Affirmer are waived, abandoned, surrendered, licensed or otherwise affected by this document.\n\n    b. Affirmer offers the Work as-is and makes no representations or warranties of any kind concerning the Work, express, implied, statutory or otherwise, including without limitation warranties of title, merchantability, fitness for a particular purpose, non infringement, or the absence of latent or other defects, accuracy, or the present or absence of errors, whether or not discoverable, all to the greatest extent permissible under applicable law.\n\n    c. Affirmer disclaims responsibility for clearing rights of other persons that may apply to the Work or any use thereof, including without limitation any person's Copyright and Related Rights in the Work. Further, Affirmer disclaims responsibility for obtaining any necessary consents, permissions or other rights required for any use of the Work.\n\n    d. Affirmer understands and acknowledges that Creative Commons is not a party to this document and has no duty or obligation with respect to this CC0 or use of the Work.\n"
+    },
+    {
+      "path": "demos/materials/metbrewer/source/README.md",
+      "role": "process",
+      "content": "# 馆藏配色数据\n\n[固定提交](https://github.com/BlakeRMills/MetBrewer/tree/58839e5ac7c7d604c8704581f7b201a29986b814) 的 `Python/met_brewer/palettes.py`、`README.md`、`DESCRIPTION` 原样存放在 `upstream/`。按 README 中的馆藏编号请求 `https://collectionapi.metmuseum.org/public/collection/v1/objects/<编号>`。收录的 38 份记录位于 `upstream/<编号>.json`，各自的 `primaryImageSmall` 原件位于 `../assets/<编号>.jpg`。\n\n在本目录使用 Python 3.10 或以上版本执行 `python catalog.py`，通过标准库读取色表字面值和馆藏资料，写出 `../demo/palettes.js`。原色按 `colors` 数组呈现，中文题名由 `titles` 提供。\n"
+    },
+    {
+      "path": "demos/materials/metbrewer/source/upstream/README.md",
+      "role": "process",
+      "content": "# MetBrewer <img align=\"right\" src=\"https://github.com/BlakeRMills/MetBrewer/blob/main/PaletteImages/Hex/MetBrewerHex.jpg\" width=400>\nPalettes inspired by works at the Metropolitan Museum of Art in New York. Pieces selected come from various time periods, regions, and mediums. \n\n![CRAN Version](https://www.r-pkg.org/badges/version/MetBrewer)\n![CRAN Downloads](https://cranlogs.r-pkg.org/badges/MetBrewer)\n\nStructure of the package was based on coding from the [`PNWColors`](https://github.com/jakelawlor/PNWColors) and [`wesanderson`](https://github.com/karthik/wesanderson) packages. Inspired by the package [`RColorBrewer`](https://cran.r-project.org/web/packages/RColorBrewer/RColorBrewer.pdf) from the work of [Cynthia Brewer](http://colorbrewer2.org).\n\nFor requests, questions, comments, concerns, or any thing else, feel free to reach out to me:<br />\nMy Website: [here](https://www.blakerobertmills.com)<br /> Twitter: [here](https://twitter.com/BlakeRobMills)<br /> LinkedIn: [here](https://www.linkedin.com/in/blake-m-79a74513a/) <br />Email: blakerobertmills@gmail.com\n\n# Content\n[Installation](#install-package)\n\n[Palettes](#palettes)\n\n[Functions](#functions)\n\n[Colorblind Checking](#colorblind-friendly-checking)\n\n## Install Package\n### R\nMetBrewer is now able to be downloaded directly through R. You can still download through GitHub as well.\n\n```r\ninstall.packages(\"MetBrewer\")\n\ninstall.packages(\"devtools\")\ndevtools::install_github(\"BlakeRMills/MetBrewer\")\n```\n\n### Python\nInstall the package under the `Python/` directory directly:\n```\npython setup.py install\n```\nor via pip:\n```\npip install .\n```\nor place the file into your source directory.\n\nUse it in your code:\n```python\nimport met_brewer\ncolors = met_brew(name=\"VanGogh1\", n=123, brew_type=\"continuous\")\n```\n\n## Palettes\n\n### All Palettes\n![AllPals](https://github.com/BlakeRMills/MetBrewer/blob/main/PaletteImages/Examples/AllPalettes.png)\n\n### Archambault \n![Archambault](https://github.com/BlakeRMills/MetBrewer/blob/main/PaletteImages/Archambault.png)\n- Woman’s Dress and Accessories, 2005, Jodi Archambault, Hunkpapa Lakota (Teton Sioux), [Link](https://www.metmuseum.org/art/collection/search/644324)\n-  Colorblind-Friendly\n***\n\n### Austria\n![Austria](https://github.com/BlakeRMills/MetBrewer/blob/main/PaletteImages/Austria.png)\n- Adoration of the Magi from Seven Scenes from the Life of Christ, 1390, Artists Unknown, Austrian, [Link](https://www.metmuseum.org/art/collection/search/469959)\n***\n\n### Benedictus\n![Benedictus](https://github.com/BlakeRMills/MetBrewer/blob/main/PaletteImages/Benedictus.png)\n- Relais, 1930 : quinze planches donnant quarante-deux motifs décoratifs : enluminure d'art de J. Saudé : préliminaires de Y. Rambosson, 1930, Edouard Bénedictus, French, [Link](https://www.metmuseum.org/art/collection/search/812492)\n***\n\n### Cassatt1\n![Cassatt](https://github.com/BlakeRMills/MetBrewer/blob/main/PaletteImages/Cassatt1.png)\n- The Cup of Tea, 1880-1881, Mary Cassatt, American, [Link](https://www.metmuseum.org/art/collection/search/10388)\n- Colorblind-Friendly\n***\n\n### Cassatt2\n![Cassatt2](https://github.com/BlakeRMills/MetBrewer/blob/main/PaletteImages/Cassatt2.png)\n- Lilacs in a Window (Vase de Lilas a la Fenetre), 1880–83, Mary Cassatt, American, [Link](https://www.metmuseum.org/art/collection/search/13758)\n- Colorblind-Friendly\n***\n\n### Cross\n![Cross](https://github.com/BlakeRMills/MetBrewer/blob/main/PaletteImages/Cross.png)\n- Cap Nègre, 1909, Henri-Edmond Cross, French, [Link](https://www.metmuseum.org/art/collection/search/459734)\n***\n\n### Degas\n![Degas](https://github.com/BlakeRMills/MetBrewer/blob/main/PaletteImages/Degas.png)\n- The Rehearsal of the Ballet Onstage, 1874, Edgar Degas, French, [Link](https://www.metmuseum.org/art/collection/search/436155)\n***\n\n### Demuth\n![Demuth](https://github.com/BlakeRMills/MetBrewer/blob/main/PaletteImages/Demuth.png)\n- I Saw the Figure 5 in Gold, 1928, Charles Demuth, American, [Link](https://www.metmuseum.org/art/collection/search/488315)\n- Colorblind-Friendly\n***\n\n### Derain\n![Derain](https://github.com/BlakeRMills/MetBrewer/blob/main/PaletteImages/Derain.png)\n- The Palace of Westminster, 1906–1907, André Derain, French, [Link](https://www.metmuseum.org/art/collection/search/459144)\n- Colorblind-Friendly\n***\n\n### Egypt\n![Egypt](https://github.com/BlakeRMills/MetBrewer/blob/main/PaletteImages/Egypt.png)\n- The King with Isis, Tomb of Haremhab, A.D. 1910–1911; original ca. 1323–1295 B.C., Twentieth Century; original New Kingdom, [Link](https://www.metmuseum.org/art/collection/search/557794?searchField=All&amp;sortBy=Relevance&amp;deptids=10&amp;ao=on&amp;ft=*&amp;offset=0&amp;rpp=80&amp;pos=63)\n- Colorblind-Friendly\n***\n\n### Gauguin\n![Gauguin](https://github.com/BlakeRMills/MetBrewer/blob/main/PaletteImages/Gauguin.png)\n- A Farm in Brittany, 1874, Paul Gauguin, French, [Link](https://www.metmuseum.org/art/collection/search/436448)\n***\n\n### Greek\n![Greek](https://github.com/BlakeRMills/MetBrewer/blob/main/PaletteImages/Greek.png)\n- Terracotta neck-amphora (jar), ca. 550–540 B.C., Greek, [Link](https://www.metmuseum.org/art/collection/search/254199)\n- Colorblind-Friendly\n***\n\n### Hiroshige\n![Hiroshige](https://github.com/BlakeRMills/MetBrewer/blob/main/PaletteImages/Hiroshige.png)\n- Sailing Boats Returning to Yabase, Lake Biwa, 1835, Utagawa Hiroshige, Japanese, [Link](https://www.metmuseum.org/art/collection/search/36534)\n- Colorblind-Friendly\n***\n\n### Hokusai1\n![Hokusai](https://github.com/BlakeRMills/MetBrewer/blob/main/PaletteImages/Hokusai1.png)\n- Poem by Gon-Chūnagon Sadaie, from the series One Hundred Poems Explained by the Nurse (Hyakunin isshu uba ga etoki), 1760–1849, Katsushika Hokusai, Japanese, [Link](https://www.metmuseum.org/art/collection/search/56157)\n***\n\n### Hokusai2\n![Hokusai2](https://github.com/BlakeRMills/MetBrewer/blob/main/PaletteImages/Hokusai2.png)\n- Lake Suwa in Shinano Province (Shinshū Suwako), from the series Thirty-six Views of Mount Fuji (Fugaku sanjūrokkei), 1830-32, Katsushika Hokusai, Japanese, [Link](https://www.metmuseum.org/art/collection/search/56240)\n- Colorblind-Friendly\n***\n\n### Hokusai3\n![Hokusai3](https://github.com/BlakeRMills/MetBrewer/blob/main/PaletteImages/Hokusai3.png)\n- Yōrō Waterfall in Mino Province (Mino no Yōrō no taki), from the series A Tour of Waterfalls in Various Provinces (Shokoku taki meguri), 1832, Katsushika Hokusai, Japanese, [Link](https://www.metmuseum.org/art/collection/search/56146)\n- Colorblind-Friendly\n***\n\n### Homer1\n![Homer1](https://github.com/BlakeRMills/MetBrewer/blob/main/PaletteImages/Homer1.png)\n- The Veteran in a New Field, 1865, Winslow Homer, American, [Link](https://www.metmuseum.org/art/collection/search/11145)\n***\n\n### Homer2\n![Homer2](https://github.com/BlakeRMills/MetBrewer/blob/main/PaletteImages/Homer2%20(Update).png)\n- Flower Garden and Bungalow, Bermuda, 1899, Winslow Homer, American, [Link](https://www.metmuseum.org/art/collection/search/11121)\n***\n\n### Ingres\n![Ingres](https://github.com/BlakeRMills/MetBrewer/blob/main/PaletteImages/Ingres.png)\n- Joséphine-Éléonore-Marie-Pauline de Galard de Brassac de Béarn (1825–1860), Princesse de Broglie, 1851–53, Jean Auguste Dominique Ingres, French, [Link](https://www.metmuseum.org/art/collection/search/459106)\n- Colorblind-Friendly\n***\n\n### Isfahan1\n![Isfahan1](https://github.com/BlakeRMills/MetBrewer/blob/main/PaletteImages/Isfahan1%20(Update).png)\n- Mihrab (Prayer Niche), dated A.H. 755/ A.D. 1354–55,  From Iran, Isfahan, [Link](https://www.metmuseum.org/art/collection/search/449537?searchField=All&amp;sortBy=Relevance&amp;ft=Mihrab&amp;offset=0&amp;rpp=20&amp;pos=1)\n- Colorblind-Friendly\n***\n\n### Isfahan2\n![Isfahan2](https://github.com/BlakeRMills/MetBrewer/blob/main/PaletteImages/Isfahan2.png)\n- Garden Gathering, 1640–50, From Iran, Isfahan, [Link](https://www.metmuseum.org/art/collection/search/455082)\n- Colorblind-Friendly\n***\n\n### Java\n![Java](https://github.com/BlakeRMills/MetBrewer/blob/main/PaletteImages/Java.png)\n- Skirt, 20th Century, Javanese People, Javanese, [Link](https://www.metmuseum.org/art/collection/search/85689)\n- Colorblind-Friendly\n***\n\n### Johnson\n![Johnson](https://github.com/BlakeRMills/MetBrewer/blob/main/PaletteImages/Johnson.png)\nJitterbugs V, 1941–42, William Henry Johnson, American, [Link](https://www.metmuseum.org/art/collection/search/491485)\n- Colorblind-Friendly\n***\n\n### Juarez\n![Juarez](https://github.com/BlakeRMills/MetBrewer/blob/main/PaletteImages/Juarez.png)\n- The Entombment of Christ, 1702, Juan Rodríguez Juárez, Mexican, [Link](https://www.metmuseum.org/art/collection/search/631985)\n***\n\n### Kandinsky\n![Kandinsky](https://github.com/BlakeRMills/MetBrewer/blob/main/PaletteImages/Kandinsky.png)\nKleine Welten IV (Small Worlds IV), 1922, Vasily Kandinsky, French, born Russia, [Link](https://www.metmuseum.org/art/collection/search/369093?sortBy=Relevance&amp;ft=Vasily+Kandinsky&amp;offset=0&amp;rpp=40&amp;pos=12)\n- Colorblind-Friendly\n***\n\n### Klimt\n![Klimt](https://github.com/BlakeRMills/MetBrewer/blob/main/PaletteImages/Klimt.png)\n- Mäda Primavesi (1903–2000), 1912-13, Gustav Klimt, Austrian, [Link](https://www.metmuseum.org/art/collection/search/436819)\n***\n\n### Lakota\n![Lakota](https://github.com/BlakeRMills/MetBrewer/blob/main/PaletteImages/Lakota.png)\n- Dress, 1870, Lakota/Teton Sioux, Native American, [Link](https://www.metmuseum.org/art/collection/search/751512)\n***\n\n### Manet\n![Manet](https://github.com/BlakeRMills/MetBrewer/blob/main/PaletteImages/Manet.png)\n- Boating, 1874, Edouard Manet, French, [Link](https://www.metmuseum.org/art/collection/search/436947?searchField=All&amp;sortBy=Relevance&amp;ft=manet&amp;offset=0&amp;rpp=20&amp;pos=8)\n***\n\n### Monet\n![Monet](https://github.com/BlakeRMills/MetBrewer/blob/main/PaletteImages/Monet.png)\n- Bridge over a Pond of Water Lilies, 1899, Claude Monet, French, [Link](https://www.metmuseum.org/art/collection/search/437127?searchField=All&amp;sortBy=Relevance&amp;ft=Monet&amp;offset=0&amp;rpp=20&amp;pos=4)\n***\n\n### Moreau\n![Moreau](https://github.com/BlakeRMills/MetBrewer/blob/main/PaletteImages/Moreau.png)\n- Oedipus and the Sphinx, 1864, Gustave Moreau, French, [Link](https://www.metmuseum.org/art/collection/search/437153)\n***\n\n### Morgenstern\n![Morgenstern](https://github.com/BlakeRMills/MetBrewer/blob/main/PaletteImages/Morgenstern%20(Update).png)\n- Jungfrau, Mönch, and Eiger, 1851, Carl Morgenstern, German, [Link](https://www.metmuseum.org/art/collection/search/440360)\n- Colorblind-Friendly\n***\n\n### Nattier\n![Nattier](https://github.com/BlakeRMills/MetBrewer/blob/main/PaletteImages/Nattier.png)\n- Madame Bergeret de Frouville as Diana, 1756, Jean Marc Nattier, French, [Link](Link)\n***\n\n### Navajo\n![Navajo](https://github.com/BlakeRMills/MetBrewer/blob/main/PaletteImages/Navajo.png)\n- Serape, 1865–70, Navajo, [Link](https://www.metmuseum.org/art/collection/search/823657)\n***\n\n### NewKingdom\n![NewKingdom](https://github.com/BlakeRMills/MetBrewer/blob/main/PaletteImages/NewKingdom.png)\n- Blue-Painted Ibex Amphora from Malqata, ca. 1390–1353 B.C., New Kingdom, [Link](https://www.metmuseum.org/art/collection/search/544501)\n***\n\n### Nizami\n![Nizami](https://github.com/BlakeRMills/MetBrewer/blob/main/PaletteImages/Nizami.png)\n- \"Laila and Majnun in School\", Folio 129 from a Khamsa (Quintet) of Nizami of Ganja, A.H. 931/A.D. 1524–25, Nizami, Made in present-day Afghanistan, Herat, [Link](https://www.metmuseum.org/art/collection/search/446603)\n***\n\n### OKeeffe1\n![OKeeffe1](https://github.com/BlakeRMills/MetBrewer/blob/main/PaletteImages/OKeeffe1.png)\n- From the Faraway, Nearby, 1937, Georgia O'Keeffe, American, [Link](https://www.metmuseum.org/art/collection/search/489064)\n- Colorblind-Friendly\n***\n\n### OKeeffe2\n![OKeeffe2](https://github.com/BlakeRMills/MetBrewer/blob/main/PaletteImages/OKeeffe2.png)\n- Red and Yellow Cliffs, 1940, Georgia O'Keeffe, American, [Link](https://www.metmuseum.org/art/collection/search/484833)\n- Colorblind-Friendly\n***\n\n### Paquin\n![Paquin](https://github.com/BlakeRMills/MetBrewer/blob/main/PaletteImages/Paquin.png)\n- Evening Dress, 1937, House of Paquin by Ana de Pombo, French House, Spanish Designer, [Link](https://www.metmuseum.org/art/collection/search/138291)\n***\n\n### Peru1\n![Peru1](https://github.com/BlakeRMills/MetBrewer/blob/main/PaletteImages/Peru1.png)\n- Ear Ornament, Winged Runner, A.D. 400–700, Moche, Peruvian, [Link](https://www.metmuseum.org/art/collection/search/309428)\n***\n\n### Peru2\n![Peru2](https://github.com/BlakeRMills/MetBrewer/blob/main/PaletteImages/Peru2%20(Update).png)\n- Tunic with Confronting Catfish, A.D. 800–850, Nasca-Wari, Peruvian, [Link](https://www.metmuseum.org/art/collection/search/307975)\n***\n\n### Pillement\n![Pillement](https://github.com/BlakeRMills/MetBrewer/blob/main/PaletteImages/Pillement.png)\n- A Shipwreck in a Storm, 1782, Jean Pillement, French, [Link](https://www.metmuseum.org/art/collection/search/437292)\n- Colorblind-Friendly\n***\n\n### Pissaro\n![Pissaro](https://github.com/BlakeRMills/MetBrewer/blob/main/PaletteImages/Pissaro.png)\n- Washerwoman, Study, 1880, Camille Pissarro, French, [Link](https://www.metmuseum.org/art/collection/search/437303)\n***\n\n### Redon\n![Redon](https://github.com/BlakeRMills/MetBrewer/blob/main/PaletteImages/Redon.png)\n- Pandora, 1914, Odilon Redon, French, [Link](https://www.metmuseum.org/art/collection/search/437383)\n***\n\n### Renoir\n![Renoir](https://github.com/BlakeRMills/MetBrewer/blob/main/PaletteImages/Renoir.png)\n- Nini in the Garden (Nini Lopez), 1876, Auguste Renoir, French, [Link](https://www.metmuseum.org/art/collection/search/438010?searchField=All&amp;sortBy=Relevance&amp;ft=Renoir&amp;offset=0&amp;rpp=20&amp;pos=8)\n***\n\n### Signac\n![Signac](https://github.com/BlakeRMills/MetBrewer/blob/main/PaletteImages/Signac.png)\n- Notre-Dame-de-la-Garde (La Bonne-Mère), Marseilles, 1905-06, Paul Signac, French, [Link](https://www.metmuseum.org/art/collection/search/437672)\n***\n\n### Tam\n![Tam](https://github.com/BlakeRMills/MetBrewer/blob/main/PaletteImages/Tam.png)\n- Dragon Robe, 1998, Vivienne Tam, American, born China, [Link](https://www.metmuseum.org/art/collection/search/113019)\n- Colorblind-Friendly\n***\n\n### Tara\n![Tara](https://github.com/BlakeRMills/MetBrewer/blob/main/PaletteImages/Tara.png)\n- Maharana Sarup Singh Inspects a Prize Stallion, 1845–46, Tara, Western India, Rajasthan, Mewar, [Link](https://www.metmuseum.org/art/collection/search/61429)\n***\n\n### Thomas\n![Thomas](https://github.com/BlakeRMills/MetBrewer/blob/main/PaletteImages/Thomas.png)\n- Formes et couleurs: vingt planches en couleurs contenant soixante-sept motifs decoratifs, 1921, Auguste H. Thomas, French, [Link](https://www.metmuseum.org/art/collection/search/591870?searchField=All&amp;sortBy=Relevance&amp;ft=art+deco&amp;offset=0&amp;rpp=20&amp;pos=11)\n***\n\n### Tiepolo\n![Tiepolo](https://github.com/BlakeRMills/MetBrewer/blob/main/PaletteImages/Tiepolo.png)\n- The Glorification of the Barbaro Family, 1750, Giovanni Battista Tiepolo, Italian, [Link](https://www.metmuseum.org/art/collection/search/437798)\n***\n\n### Troy\n![Troy](https://github.com/BlakeRMills/MetBrewer/blob/main/PaletteImages/Troy.png)\n- The Declaration of Love, 1724, Jean François de Troy, French, [Link](https://www.metmuseum.org/art/collection/search/438127)\n- Colorblind-Friendly\n***\n\n### Tsimshian\n![Tsimshian](https://github.com/BlakeRMills/MetBrewer/blob/main/PaletteImages/Tsimshian.png)\n- Headdress frontlet, 1820–40, Tsimshian, Native American (Canadian), [Link](https://www.metmuseum.org/art/collection/search/717587)\n***\n\n### VanGogh1\n![VanGogh1](https://github.com/BlakeRMills/MetBrewer/blob/main/PaletteImages/VanGogh1.png)\n- Cypresses, 1889, Vincent van Gogh, Dutch, [Link](https://www.metmuseum.org/art/collection/search/437980)\n***\n\n### VanGogh2\n![VanGogh2](https://github.com/BlakeRMills/MetBrewer/blob/main/PaletteImages/VanGogh2.png)\n- Self-Portrait with a Straw Hat (obverse: The Potato Peeler), 1887, Vincent van Gogh, Dutch, [Link](https://www.metmuseum.org/art/collection/search/436532)\n***\n\n### VanGogh3\n![VanGogh3](https://github.com/BlakeRMills/MetBrewer/blob/main/PaletteImages/VanGogh3%20(Update).png)\n- First Steps, after Millet, 1890, Vincent van Gogh, Dutch, [Link](https://www.metmuseum.org/art/collection/search/436526)\n- Colorblind-Friendly\n***\n\n### Veronese\n![Veronese](https://github.com/BlakeRMills/MetBrewer/blob/main/PaletteImages/Veronese.png)\n- Mars and Venus United by Love, 1570s, Paolo Veronese, Italian, [Link](https://www.metmuseum.org/art/collection/search/437891)\n- Colorblind-Friendly\n***\n\n### Wissing\n![Wissing](https://github.com/BlakeRMills/MetBrewer/blob/main/PaletteImages/Wissing.png)\n- Portrait of a Woman, 1687, Willem Wissing, Dutch, [Link](https://www.metmuseum.org/art/collection/search/437945)\n\n\n## Functions\n```r\nYou can retrieve palettes using various methods listed below.\n\nPython\nmet_brew(name=\"VanGogh1\", n=7, brew_type=\"discrete\")\n\nR\nmet.brewer(name=\"VanGogh1\", n=7, type=\"discrete\")\n```\n![Ex1](https://github.com/BlakeRMills/MetBrewer/blob/main/PaletteImages/Examples/Example%201.png)\n\n```r\nPython\nmet_brew(name=\"Manet\", n=5)\n\nR\nmet.brewer(\"Manet\", 5)\n```\n![Ex2](https://github.com/BlakeRMills/MetBrewer/blob/main/PaletteImages/Examples/Example%202.png)\n\n\n```r\nPython\nmet_brew(\"Morgenstern\")\n\nR\nmet.brewer(\"Morgenstern\")\n```\n![Ex3](https://github.com/BlakeRMills/MetBrewer/blob/main/PaletteImages/Examples/Example%203%20(Update).png)\n\n\n```r\nPython\nmet_brew(\"Troy\", n=15, brew_type=\"continuous\")\n\nR\nmet.brewer(\"Troy\", n=15, type=\"continuous\")\n```\n![Ex4](https://github.com/BlakeRMills/MetBrewer/blob/main/PaletteImages/Examples/Example%204.png)\n\n```r\nPython\nmet_brew(\"Hokusai1\", n=100, brew_type=\"continuous\")\n\nR\nmet.brewer(\"Hokusai1\", n=100)\n```\n![Ex5](https://github.com/BlakeRMills/MetBrewer/blob/main/PaletteImages/Examples/Example5.png)\n\n### ggplot2 Examples\n\nHere are also some ways you can incorporate this package into {ggplot2}\n\n```r\nggplot(data=iris, aes(x=Species, y=Petal.Length, fill=Species)) +\n  geom_violin() +\n  scale_fill_manual(values=met.brewer(\"Greek\", 3))\n```\n![Ex6](https://github.com/BlakeRMills/MetBrewer/blob/main/PaletteImages/Examples/FillExample.png)\n\n```r\nggplot(data=iris, aes(x=Sepal.Length, y=Sepal.Width, color=Species)) +\n  geom_point(size=2) +\n  scale_color_manual(values=met.brewer(\"Renoir\", 3))\n```\n![Ex7](https://github.com/BlakeRMills/MetBrewer/blob/main/PaletteImages/Examples/ColorExample.png)\n\n```r\nggplot(data=iris, aes(x=Species, y=Sepal.Width, color=Sepal.Width)) +\n  geom_point(size=3) +\n  scale_color_gradientn(colors=met.brewer(\"Isfahan1\"))\n```\n![Ex8](https://github.com/BlakeRMills/MetBrewer/blob/main/PaletteImages/Examples/GradientColorExample.png)\n\n```r\nlibrary(urbnmapr)\ncountydata %>%\n  left_join(counties, by = \"county_fips\") %>%\n  filter(state_name ==\"Nebraska\") %>%\n  ggplot(mapping=aes(long,lat,group = group, fill = horate)) +\n  geom_polygon(color=\"black\",size=.25) +\n  scale_fill_gradientn(colors = met.brewer(\"Morgenstern\")) +\n  coord_fixed() +\n  labs(fill=\"Homeownership rate\") +\n  theme_void()\n```\n![Ex9](https://github.com/BlakeRMills/MetBrewer/blob/main/PaletteImages/Examples/GradientFillExample%20(Update).png)\n\n\n## Colorblind Friendly Checking\nThe package has been updated to check for colorblind-friendlyness\nYou can list out the colorblind-friendly palettes with the following code\n```r\nPython\nfor palette_name, palette_dict in COLORBLIND_PALETTES.items():\n    print(palette_name)\n    \n[1] Cassatt1, Cassatt2, Derain, Egypt, Greek, Hiroshige, Hokusai2, Hokusai3, Ingres\n[2] Isfahan1, Isfahan2, Morgenstern, OKeeffe1, OKeeffe2, Pillement, Troy, VanGogh3, Veronese\n\nR\nMetBrewer::colorblind_palettes\n\n [1] \"Archambault\" \"Cassatt1\"    \"Cassatt2\"    \"Demuth\"      \"Derain\"      \"Egypt\"       \"Greek\"       \"Hiroshige\"  \n [9] \"Hokusai2\"    \"Hokusai3\"    \"Ingres\"      \"Isfahan1\"    \"Isfahan2\"    \"Java\"        \"Johnson\"     \"Kandinsky\"  \n[17] \"Morgenstern\" \"OKeeffe1\"    \"OKeeffe2\"    \"Pillement\"   \"Tam\"         \"Troy\"        \"VanGogh3\"    \"Veronese\"   \n```\n\nYou can also test is a palettes is colorblind friendly using the function provided\n\n```r\nPython\nis_colorblind_friendly(\"Ingres\")\n[1] True\n\nR\nMetBrewer::colorblind.friendly(\"Ingres\")\n[1] TRUE\n```\n"
+    }
+  ],
+  "files": [
+    {
+      "path": "demos/materials/metbrewer/LICENSES.md",
+      "role": "license"
+    },
+    {
+      "path": "demos/materials/metbrewer/assets/11121.jpg",
+      "role": "asset"
+    },
+    {
+      "path": "demos/materials/metbrewer/assets/11145.jpg",
+      "role": "asset"
+    },
+    {
+      "path": "demos/materials/metbrewer/assets/254199.jpg",
+      "role": "asset"
+    },
+    {
+      "path": "demos/materials/metbrewer/assets/307975.jpg",
+      "role": "asset"
+    },
+    {
+      "path": "demos/materials/metbrewer/assets/309428.jpg",
+      "role": "asset"
+    },
+    {
+      "path": "demos/materials/metbrewer/assets/36534.jpg",
+      "role": "asset"
+    },
+    {
+      "path": "demos/materials/metbrewer/assets/436155.jpg",
+      "role": "asset"
+    },
+    {
+      "path": "demos/materials/metbrewer/assets/436448.jpg",
+      "role": "asset"
+    },
+    {
+      "path": "demos/materials/metbrewer/assets/436526.jpg",
+      "role": "asset"
+    },
+    {
+      "path": "demos/materials/metbrewer/assets/436532.jpg",
+      "role": "asset"
+    },
+    {
+      "path": "demos/materials/metbrewer/assets/436819.jpg",
+      "role": "asset"
+    },
+    {
+      "path": "demos/materials/metbrewer/assets/436947.jpg",
+      "role": "asset"
+    },
+    {
+      "path": "demos/materials/metbrewer/assets/437153.jpg",
+      "role": "asset"
+    },
+    {
+      "path": "demos/materials/metbrewer/assets/437292.jpg",
+      "role": "asset"
+    },
+    {
+      "path": "demos/materials/metbrewer/assets/437303.jpg",
+      "role": "asset"
+    },
+    {
+      "path": "demos/materials/metbrewer/assets/437383.jpg",
+      "role": "asset"
+    },
+    {
+      "path": "demos/materials/metbrewer/assets/437798.jpg",
+      "role": "asset"
+    },
+    {
+      "path": "demos/materials/metbrewer/assets/437891.jpg",
+      "role": "asset"
+    },
+    {
+      "path": "demos/materials/metbrewer/assets/437945.jpg",
+      "role": "asset"
+    },
+    {
+      "path": "demos/materials/metbrewer/assets/437980.jpg",
+      "role": "asset"
+    },
+    {
+      "path": "demos/materials/metbrewer/assets/438010.jpg",
+      "role": "asset"
+    },
+    {
+      "path": "demos/materials/metbrewer/assets/438127.jpg",
+      "role": "asset"
+    },
+    {
+      "path": "demos/materials/metbrewer/assets/446603.jpg",
+      "role": "asset"
+    },
+    {
+      "path": "demos/materials/metbrewer/assets/449537.jpg",
+      "role": "asset"
+    },
+    {
+      "path": "demos/materials/metbrewer/assets/455082.jpg",
+      "role": "asset"
+    },
+    {
+      "path": "demos/materials/metbrewer/assets/459106.jpg",
+      "role": "asset"
+    },
+    {
+      "path": "demos/materials/metbrewer/assets/459734.jpg",
+      "role": "asset"
+    },
+    {
+      "path": "demos/materials/metbrewer/assets/469959.jpg",
+      "role": "asset"
+    },
+    {
+      "path": "demos/materials/metbrewer/assets/544501.jpg",
+      "role": "asset"
+    },
+    {
+      "path": "demos/materials/metbrewer/assets/557794.jpg",
+      "role": "asset"
+    },
+    {
+      "path": "demos/materials/metbrewer/assets/56146.jpg",
+      "role": "asset"
+    },
+    {
+      "path": "demos/materials/metbrewer/assets/56157.jpg",
+      "role": "asset"
+    },
+    {
+      "path": "demos/materials/metbrewer/assets/56240.jpg",
+      "role": "asset"
+    },
+    {
+      "path": "demos/materials/metbrewer/assets/61429.jpg",
+      "role": "asset"
+    },
+    {
+      "path": "demos/materials/metbrewer/assets/631985.jpg",
+      "role": "asset"
+    },
+    {
+      "path": "demos/materials/metbrewer/assets/717587.jpg",
+      "role": "asset"
+    },
+    {
+      "path": "demos/materials/metbrewer/assets/751512.jpg",
+      "role": "asset"
+    },
+    {
+      "path": "demos/materials/metbrewer/assets/823657.jpg",
+      "role": "asset"
+    },
+    {
+      "path": "demos/materials/metbrewer/demo/demo.css",
+      "role": "source"
+    },
+    {
+      "path": "demos/materials/metbrewer/demo/demo.js",
+      "role": "source"
+    },
+    {
+      "path": "demos/materials/metbrewer/demo/palettes.js",
+      "role": "source"
+    },
+    {
+      "path": "demos/materials/metbrewer/index.html",
+      "role": "source"
+    },
+    {
+      "path": "demos/materials/metbrewer/licenses/LICENSE.md",
+      "role": "license"
+    },
+    {
+      "path": "demos/materials/metbrewer/source/README.md",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/metbrewer/source/catalog.py",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/metbrewer/source/upstream/11121.json",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/metbrewer/source/upstream/11145.json",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/metbrewer/source/upstream/254199.json",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/metbrewer/source/upstream/307975.json",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/metbrewer/source/upstream/309428.json",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/metbrewer/source/upstream/36534.json",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/metbrewer/source/upstream/436155.json",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/metbrewer/source/upstream/436448.json",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/metbrewer/source/upstream/436526.json",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/metbrewer/source/upstream/436532.json",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/metbrewer/source/upstream/436819.json",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/metbrewer/source/upstream/436947.json",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/metbrewer/source/upstream/437153.json",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/metbrewer/source/upstream/437292.json",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/metbrewer/source/upstream/437303.json",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/metbrewer/source/upstream/437383.json",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/metbrewer/source/upstream/437798.json",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/metbrewer/source/upstream/437891.json",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/metbrewer/source/upstream/437945.json",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/metbrewer/source/upstream/437980.json",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/metbrewer/source/upstream/438010.json",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/metbrewer/source/upstream/438127.json",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/metbrewer/source/upstream/446603.json",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/metbrewer/source/upstream/449537.json",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/metbrewer/source/upstream/455082.json",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/metbrewer/source/upstream/459106.json",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/metbrewer/source/upstream/459734.json",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/metbrewer/source/upstream/469959.json",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/metbrewer/source/upstream/544501.json",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/metbrewer/source/upstream/557794.json",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/metbrewer/source/upstream/56146.json",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/metbrewer/source/upstream/56157.json",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/metbrewer/source/upstream/56240.json",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/metbrewer/source/upstream/61429.json",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/metbrewer/source/upstream/631985.json",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/metbrewer/source/upstream/717587.json",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/metbrewer/source/upstream/751512.json",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/metbrewer/source/upstream/823657.json",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/metbrewer/source/upstream/DESCRIPTION",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/metbrewer/source/upstream/README.md",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/metbrewer/source/upstream/palettes.py",
+      "role": "process"
+    },
+    {
+      "path": "docs/materials/metbrewer.md",
+      "role": "context"
+    },
+    {
+      "path": "entries/materials/metbrewer.json",
+      "role": "context"
+    },
+    {
+      "path": "previews/materials/metbrewer.png",
+      "role": "preview"
+    },
+    {
+      "path": "prompts/materials/metbrewer.md",
+      "role": "context"
+    },
+    {
+      "path": "site/runtime/demo-scrollbars.css",
+      "role": "source"
+    },
+    {
+      "path": "site/runtime/embed-theme.js",
+      "role": "source"
+    }
+  ],
+  "sourceFiles": [
+    "demos/materials/metbrewer/index.html",
+    "demos/materials/metbrewer/demo/demo.css",
+    "demos/materials/metbrewer/demo/demo.js",
+    "demos/materials/metbrewer/demo/palettes.js",
+    "demos/materials/metbrewer/source/catalog.py",
+    "demos/materials/metbrewer/source/upstream/palettes.py",
+    "demos/materials/metbrewer/source/upstream/README.md",
+    "demos/materials/metbrewer/LICENSES.md"
+  ]
+}
