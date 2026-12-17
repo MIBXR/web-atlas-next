@@ -3,6 +3,7 @@ import { mountAtlas } from "@/ui/App";
 import { FlaskConical, Workflow } from "@/ui/icons";
 import { byId } from "@/ui/context";
 import { Bullets, KV, Palette, Prose } from "@/ui/blocks";
+import { paramList } from "@/core/router";
 import { KINDS, type AtlasConfig, type Entry, type Kind } from "@/core/types";
 import { CaseDetail, MaterialDetail, PatternDetail } from "./details";
 import "./web.css";
@@ -10,6 +11,21 @@ import "./web.css";
 const L = data.labels;
 const label = (dict: Record<string, string> | undefined) => (v: string) => dict?.[v] ?? v;
 const caseTitle = (id: string) => byId(data.cases, id)?.title ?? id;
+
+function materialFilterLink(query: string) {
+  const params = new URLSearchParams(query);
+  const types = paramList(params, "type");
+  const categories = paramList(params, "category");
+  if (!types.length && !categories.some(c => c === "组件与效果" || c === "Agent 工作流")) return null;
+
+  const mapped = types.length
+    ? data.materials.filter((e: Entry) => types.includes(e.type)).map((e: Entry) => e.category)
+    : categories.flatMap(c => c === "组件与效果" ? ["界面组件", "动效与图形", "图标", "图像与海报"]
+      : c === "Agent 工作流" ? ["Agent Skill"] : [c]);
+  params.delete("type");
+  if (mapped.length) params.set("category", [...new Set(mapped)].join(","));
+  return "/materials" + (params.size ? "?" + params : "");
+}
 
 const config: AtlasConfig = {
   name: "Web Atlas",
@@ -26,14 +42,14 @@ const config: AtlasConfig = {
       { key: "source", label: "来源案例", values: e => [...new Set<string>(e.sources.map((s: Entry) => s.caseId))], display: caseTitle, order: data.cases.map((c: Entry) => c.id) },
     ],
     materials: [
-      { key: "type", label: "类型", values: e => [e.type], display: label(L.materials.type), order: Object.keys(L.materials.type) },
-      { key: "category", label: "分类", values: e => [e.category], display: v => v },
+      { key: "category", label: "分类", values: e => [e.category], display: v => v,
+        order: ["界面组件", "动效与图形", "图标", "配色", "字体与排版", "图像与海报", "Agent Skill"] },
     ],
   },
   cardMeta: (kind, e) =>
     kind === "cases" ? { subtitle: e.subtitle, chips: [L.cases.category[e.category] ?? e.category, e.country] }
       : kind === "patterns" ? { chips: [e.category, ...e.experienceTypes.map((t: string) => L.patterns.experienceTypes[t] ?? t)] }
-        : { chips: [L.materials.type[e.type] ?? e.type, e.category] },
+        : { chips: [e.category] },
   compareRows: [
     { label: "摘要", render: e => e.summary },
     { label: "分类 · 地区", render: e => `${L.cases.category[e.category] ?? e.category} · ${e.country}` },
@@ -71,8 +87,9 @@ const config: AtlasConfig = {
     { id: "lab", title: "设计实验室", description: "切换设计方案，调整颜色、字体与留白，比较元素组合。", icon: <FlaskConical /> },
     { id: "workflow", title: "Agent 工作流", description: "检索案例与设计巧思，取得说明、Prompt、研究和源码。", icon: <Workflow /> },
   ],
-  // Demo 中“返回参考库”指向原站 index.html#style/<id>。
   legacyHash: hash => {
+    if (hash.startsWith("/materials?")) return materialFilterLink(hash.slice("/materials?".length));
+    if (hash.startsWith("/")) return null;
     const id = hash.split("/").pop() ?? "";
     for (const k of KINDS) if (byId(data[k], id)) return `/${k}/${id}`;
     return null;
