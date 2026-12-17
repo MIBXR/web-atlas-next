@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-accent="atlas-green">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -9,120 +9,11 @@
   <script src="../../../site/runtime/embed-theme.js"></script>
   <script src="../../../site/runtime/embed-demo.js" data-standalone-history="push"></script>
   <link rel="stylesheet" href="../../../site/runtime/demo-scrollbars.css">
+  <link rel="stylesheet" href="../../../site/runtime/material-shell.css">
   <link rel="stylesheet" href="demo/kamon.css">
   <script type="module" src="demo/kamon.js"></script>
 </head>
 <body>
-  <main>
-    <nav aria-label="家纹演示">
-      <button data-demo="construction">逐步作图</button>
-      <button data-demo="compare">结构对照</button>
-      <button data-demo="catalogue">家纹目录</button>
-      <button data-demo="compose">组合纹样</button>
-    </nav>
-    <div id="loading" role="status">正在打开家纹图录…</div>
-    <section id="catalogue" aria-label="家纹目录" hidden>
-      <div class="filters">
-        <input id="keyword" type="search" placeholder="搜索樱花、巴纹、家族或编号" aria-label="搜索纹样、中日文名称、家族或编号">
-        <select id="chapter" aria-label="类别"></select>
-        <select id="frame" aria-label="外框"></select>
-        <select id="origin" aria-label="来源">
-          <option value="">全部来源</option>
-          <option value="book">原书收录</option>
-          <option value="variant">衍生变体</option>
-        </select>
-        <button id="clear">清空筛选</button>
-      </div>
-      <div class="row catalogue-heading">
-        <span id="results" role="status"></span>
-        <button id="back">返回当前家纹</button>
-      </div>
-      <div id="cards" class="grid"></div>
-      <div id="paging" class="row">
-        <button id="prev-page">上一页</button>
-        <span id="pages"></span>
-        <button id="next-page">下一页</button>
-      </div>
-    </section>
-    <section id="work" hidden>
-      <div class="row heading">
-        <div>
-          <h1 id="name"></h1>
-          <p id="summary"></p>
-        </div>
-        <button id="save">下载 SVG</button>
-      </div>
-      <div class="workbench">
-        <div id="drawing" role="img"></div>
-        <div class="tools">
-          <div id="builder" hidden>
-            <div class="choices">
-              <div>母题<button id="motif" aria-haspopup="dialog" aria-label="选择母题"></button></div>
-              <label>外框<select id="border"></select></label>
-              <label>排列<select id="layout"></select></label>
-              <label>重复次数<select id="copies"></select></label>
-            </div>
-            <label id="flip"><input type="checkbox" id="mirror"> 镜像翻转</label>
-          </div>
-          <div id="player" hidden>
-            <div class="row step-heading">
-              <h2 id="action"></h2>
-              <span id="number"></span>
-            </div>
-            <p id="instruction"></p>
-            <input id="progress" type="range" min="1" aria-label="作图步骤">
-            <div class="row play">
-              <button id="restart">从头画</button>
-              <button id="previous">上一步</button>
-              <button id="toggle" class="ink">播放</button>
-              <button id="next">下一步</button>
-              <button id="finish">成纹</button>
-            </div>
-            <div id="speed" class="row" role="group" aria-label="播放速度">
-              <button data-speed="0.5">0.5×</button>
-              <button data-speed="1" aria-pressed="true">1×</button>
-              <button data-speed="2">2×</button>
-            </div>
-          </div>
-          <div id="compare" hidden>
-            <h2>底稿与成纹</h2>
-            <p id="hint">在纹样上左右拖动分界线，对照圆规、直尺留下的辅助线与最终轮廓。</p>
-            <input type="range" id="position" min="0" max="100" value="50" aria-label="底稿覆盖比例">
-            <div class="row" id="splits">
-              <button data-position="100">只看底稿</button>
-              <button data-position="50">对半</button>
-              <button data-position="0">只看成纹</button>
-            </div>
-            <label id="guide-toggle"><input id="guides" type="checkbox" checked> 显示辅助线与圆心</label>
-          </div>
-          <div id="still" hidden>
-            <p>上游仅提供成纹，暂无作图步骤。</p>
-            <button data-demo="compare">对照轮廓</button>
-          </div>
-          <div id="details"></div>
-        </div>
-      </div>
-      <div id="related">
-        <div class="row">
-          <h2 id="siblings"></h2>
-          <div class="row">
-            <button id="expand" aria-expanded="false" aria-controls="variants">展开</button>
-            <button data-demo="catalogue">全部家纹</button>
-          </div>
-        </div>
-        <div class="grid" id="variants"></div>
-      </div>
-    </section>
-    <p id="error" role="alert" hidden>未能加载家纹。<button id="retry">重试</button></p>
-  </main>
-  <dialog id="picker" aria-labelledby="choose-title">
-    <div class="row">
-      <h2 id="choose-title">选择母题</h2>
-      <button id="close">关闭</button>
-    </div>
-    <input id="search-unit" type="search" placeholder="搜索母题或日文原名" aria-label="搜索母题或日文原名">
-    <div class="grid" id="unit-list"></div>
-    <p id="empty" hidden>没有匹配的母题，请调整关键词。</p>
-  </dialog>
+  <main class="material-layout">正在加载家纹图录…</main>
 </body>
 </html>
