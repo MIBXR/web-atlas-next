@@ -1,5 +1,8 @@
-const $ = selector => document.querySelector(selector);
-const all = selector => document.querySelectorAll(selector);
+import {
+  h, createRoot, useState, useEffect, useRef, Button, SearchField, Select,
+  SegmentedControl, Checkbox, Slider, RotateCcw, Download
+} from '../../../../site/runtime/material-shell.js';
+
 const categories = {
   accessibility:'无障碍', account:'账号', animals:'动物', arrows:'箭头', buildings:'建筑',
   charts:'图表', communication:'沟通', connectivity:'连接', cursors:'指针', design:'设计',
@@ -26,162 +29,175 @@ const chinese = {
   '消息':'message', '聊天':'message', '文件夹':'folder', '发送':'send', '密码':'lock', '太阳':'sun', '月亮':'moon'
 };
 const toPascal = name => name.split('-').map(x => x[0].toUpperCase() + x.slice(1)).join('');
-const size = $('#size'), stroke = $('#stroke'), absolute = $('#absolute');
-const query = $('#query'), category = $('#category');
-const colors = {'跟随文字':'currentColor','红色':'#ed4242','蓝色':'#4271ef','绿色':'#13986c','紫色':'#9653ea'};
+
+const options = labels => Object.entries(labels).map(([value, label]) => ({ value, label }));
+const groups = options({ all:'全部', edit:'编辑', travel:'旅行', audio:'音乐' });
+const choices = options({ all:'全部分类', ...categories });
+const colors = { '站点绿':'var(--accent-strong)', '跟随文字':'currentColor', '蓝色':'#4271ef', '青色':'#13986c', '紫色':'#9653ea' };
 const limit = 48;
-let scene, active, catalog, results, page, bridge, svgText;
-let color = colors.红色;
-let blobUrl;
 
-function icon(name, px, weight = 2, tint = 'currentColor') {
-  return lucide.createElement(lucide.icons[name], {
-    width:px, height:px, stroke:tint, 'stroke-width':weight, 'aria-hidden':'true'
-  });
+function glyph(name, size = 16, width = 2, color = 'currentColor') {
+  return h('svg', { width:size, height:size, viewBox:'0 0 24 24', stroke:color, fill:'none',
+    strokeWidth:width, strokeLinecap:'round', strokeLinejoin:'round', 'aria-hidden':true },
+    lucide.icons[toPascal(name)].map(([tag, attrs], key) => h(tag, { key, ...attrs })));
 }
 
-function update() {
-  const px = size.valueAsNumber;
-  const width = stroke.valueAsNumber;
-  const weight = absolute.checked ? width * 24 / px : width;
-  const key = toPascal(active);
-  $('#name').textContent = active;
-  $('#drawing').replaceChildren(icon(key, 24, weight, color));
-  for (const el of all('.choice')) el.replaceChildren(icon(key, px, weight, color));
-  $('output[for=size]').textContent = px + ' px';
-  $('output[for=stroke]').textContent = width + (absolute.checked ? ' px' : '');
-  for (const button of all('#colors button')) button.setAttribute('aria-pressed', colors[button.title] === color);
-  const svg = icon(key, px, weight, color);
-  svg.removeAttribute('aria-hidden');
-  svgText = svg.outerHTML;
-  if (blobUrl) URL.revokeObjectURL(blobUrl);
-  blobUrl = URL.createObjectURL(new Blob([svgText], {type:'image/svg+xml'}));
-  $('#download').href = blobUrl;
-  $('#download').download = active + '.svg';
-  $('#notice').textContent = '';
-  $('textarea').hidden = true;
-}
+function Inspector({ name, scene }) {
+  const [px, setSize] = useState(24);
+  const [width, setWidth] = useState(2);
+  const [absolute, setAbsolute] = useState(false);
+  const [color, setColor] = useState(colors.站点绿);
+  const [notice, setNotice] = useState('');
+  const [fallback, setFallback] = useState('');
+  const [action, item] = scenes[scene];
+  const weight = absolute ? width * 24 / px : width;
+  const sample = () => glyph(name, px, weight, color);
 
-function paint() {
-  const grid = $('.icons');
-  grid.replaceChildren();
-  $('#count').textContent = results.length + ' 个';
-  if (!results.length) {
-    const message = document.createElement('p');
-    message.textContent = '没有匹配项，试试切换场景、分类或搜索词。';
-    grid.append(message);
+  useEffect(() => { setNotice(''); setFallback(''); }, [name, px, width, absolute, color]);
+  function reset() {
+    setSize(24);
+    setWidth(2);
+    setAbsolute(false);
+    setColor(colors.站点绿);
   }
-  for (const name of results.slice(page * limit, (page + 1) * limit)) {
-    const button = document.createElement('button');
-    button.title = name;
-    button.setAttribute('aria-pressed', name === active);
-    const caption = document.createElement('span');
-    caption.textContent = name;
-    button.append(icon(toPascal(name), 26), caption);
-    button.onclick = () => {
-      active = name;
-      $('.icons [aria-pressed=true]')?.setAttribute('aria-pressed', false);
-      button.setAttribute('aria-pressed', true);
-      update();
-      if (matchMedia('(max-width:755px)').matches) $('.inspector').scrollIntoView();
-    };
-    grid.append(button);
+  function source() {
+    const stroke = color === colors.站点绿
+      ? getComputedStyle(document.documentElement).getPropertyValue('--accent-strong').trim()
+      : color;
+    return lucide.createElement(lucide.icons[toPascal(name)], {
+      width:px, height:px, stroke, 'stroke-width':weight
+    }).outerHTML;
   }
-  const count = Math.ceil(results.length / limit);
-  $('footer').hidden = count <= 1;
-  $('#pages').textContent = (page + 1) + ' / ' + count;
-  $('#prev').disabled = !page;
-  $('#next').disabled = page + 1 >= count;
+  async function copy() {
+    const code = source();
+    try {
+      await navigator.clipboard.writeText(code);
+      setNotice('已复制 ' + name + '.svg');
+    } catch {
+      setFallback(code);
+      setNotice('请手动复制所选代码');
+    }
+  }
+  function download() {
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(new Blob([source()], { type:'image/svg+xml' }));
+    link.download = name + '.svg';
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+  }
+
+  return h('section', { className:'inspector', 'aria-label':'图标试用' },
+    h('div', { className:'stage' },
+      h('div', { id:'drawing' }, glyph(name, 96, weight, color), h('span', null, '放大预览')),
+      h('div', { className:'placements' },
+        h('div', { className:'toolbar' }, glyph('panel-left', 17), glyph('search', 17), sample()),
+        h('div', { className:'action' }, sample(), action),
+        h('div', { className:'row' }, sample(), item, glyph('chevron-right', 17)))),
+    h('div', { className:'controls' },
+      h('div', { className:'material-toolbar' },
+        h('h1', null, name),
+        h(Button, { id:'reset', variant:'ghost', size:'sm', onClick:reset }, h(RotateCcw), '重置')),
+      h('div', { className:'sliders' },
+        h(Slider, { label:'图标尺寸', min:12, max:40, step:1, value:px, onValueChange:setSize, format:n => n + ' px' }),
+        h(Slider, { label:'线宽', min:0.5, max:3, step:0.25, value:width, onValueChange:setWidth, format:n => n + (absolute ? ' px' : '') })),
+      h('div', { className:'material-toolbar' },
+        h(Checkbox, { id:'absolute', label:'绝对线宽', checked:absolute, onCheckedChange:setAbsolute }),
+        h('div', { id:'colors', role:'group', 'aria-label':'描边色' },
+          Object.entries(colors).map(([label, tint]) => h('button', { key:label, title:label,
+            'aria-label':label, 'aria-pressed':tint === color, onClick:() => setColor(tint), style:{ '--swatch':tint } })))),
+      h('div', { className:'material-actions' },
+        h(Button, { size:'sm', id:'copy', onClick:copy }, glyph('copy'), '复制 SVG'),
+        h(Button, { variant:'secondary', size:'sm', id:'download', onClick:download }, h(Download), '下载')),
+      h('p', { role:'status' }, notice),
+      fallback && h('textarea', { 'aria-label':'SVG 源码', readOnly:true, value:fallback, autoFocus:true, onFocus:e => e.target.select() })));
 }
 
-function filter() {
-  const terms = query.value.trim().toLowerCase().split(/\s+/);
+function filter(catalog, scene, query, category) {
+  const terms = query.trim().toLowerCase().split(/\s+/);
   const picks = scenes[scene][2].split(' ');
   const groups = scenes[scene][3]?.split(' ');
-  results = [...new Set([...picks, ...Object.keys(catalog)])].filter(name => {
+  const results = [...new Set([...picks, ...Object.keys(catalog)])].filter(name => {
     const [cats, tags] = catalog[name];
     if (groups && !picks.includes(name) && !cats.some(c => groups.includes(c))) return false;
-    if (category.value && !cats.includes(category.value)) return false;
+    if (category !== 'all' && !cats.includes(category)) return false;
     const text = [name, name.replaceAll('-', ''), tags, ...cats, ...cats.map(c => categories[c])].join(' ').toLowerCase();
     return terms.every(t => text.includes(t) || chinese[t]?.split(' ').some(part => name.split('-').includes(part) || name.includes(part) && part.length > 1));
   });
-  const exact = results.indexOf(query.value.trim().toLowerCase());
+  const exact = results.indexOf(query.trim().toLowerCase());
   if (exact > 0) results.unshift(...results.splice(exact, 1));
-  page = 0;
-  paint();
+  return results;
 }
 
-function select(id) {
-  scene = Object.hasOwn(scenes, id) ? id : 'all';
-  const [action, item, picks] = scenes[scene];
-  active = picks.split(' ')[0];
-  $('#action').textContent = action;
-  $('#item').textContent = item;
-  query.value = category.value = '';
-  for (const b of all('nav button')) b.setAttribute('aria-pressed', b.dataset.demo === scene);
-  filter();
-  update();
-  bridge?.changed();
+const fromUrl = () => new URLSearchParams(location.search).get('demo') || 'all';
+const firstIcon = id => scenes[id][2].split(' ')[0];
+
+function App({ catalog }) {
+  const [scene, setScene] = useState(() => Object.hasOwn(scenes, fromUrl()) ? fromUrl() : 'all');
+  const [active, setActive] = useState(() => firstIcon(scene));
+  const [query, setQuery] = useState('');
+  const [category, setCategory] = useState('all');
+  const [page, setPage] = useState(0);
+  const current = useRef(scene);
+  const bridge = useRef();
+  function select(id) {
+    if (!Object.hasOwn(scenes, id)) return false;
+    current.current = id;
+    setScene(id);
+    setActive(firstIcon(id));
+    setQuery('');
+    setCategory('all');
+    setPage(0);
+    bridge.current?.changed();
+    return true;
+  }
+  useEffect(() => {
+    bridge.current = window.AtlasEmbedDemo.connect({
+      read: () => current.current,
+      select: target => select(target.query?.demo ?? target.id)
+    });
+    const back = () => select(fromUrl());
+    addEventListener('popstate', back);
+    return () => {
+      removeEventListener('popstate', back);
+      bridge.current.dispose();
+    };
+  }, []);
+  const results = filter(catalog, scene, query, category);
+  const count = Math.ceil(results.length / limit);
+  function choose(name) {
+    setActive(name);
+    const preview = document.querySelector('.inspector');
+    if (preview.getBoundingClientRect().top < 0) preview.scrollIntoView();
+  }
+  return h('div', { className:'studio' },
+    h('header', { className:'material-toolbar' },
+      h(SegmentedControl, { options:groups, label:'选图场景', value:scene, onValueChange:select }),
+      h('div', { className:'filters' },
+        h(SearchField, { id:'query', label:'搜索图标', placeholder:'搜索图标', value:query, onValueChange:value => { setQuery(value); setPage(0); } }),
+        h(Select, { id:'category', label:'图标分类', options:choices, value:category, onValueChange:value => { setCategory(value); setPage(0); } }))),
+    h(Inspector, { name:active, scene }),
+    h('nav', { className:'material-toolbar' },
+      h('strong', { 'aria-live':'polite' }, results.length + ' 个图标'),
+      count > 1 && h('div', { className:'material-actions' },
+        h(Button, { id:'prev', size:'sm', variant:'secondary', disabled:!page, onClick:() => setPage(page - 1) }, '上页'),
+        h('span', null, (page + 1) + ' / ' + count),
+        h(Button, { id:'next', size:'sm', variant:'secondary', disabled:page + 1 >= count, onClick:() => setPage(page + 1) }, '下页'))),
+    h('div', { className:'icons' }, results.slice(page * limit, (page + 1) * limit).map(name =>
+      h('button', { key:name, title:name, 'aria-pressed':active === name, onClick:() => choose(name) },
+        glyph(name, 30), h('span', null, name)))),
+    !results.length && h('p', { className:'empty' }, '没有匹配项，试试切换场景、分类或搜索词。'));
 }
 
+const root = createRoot(document.querySelector('main'));
 async function init() {
+  let catalog;
   try {
-    const response = await fetch('demo/catalog.json');
-    catalog = await response.json();
+    catalog = await (await fetch('demo/catalog.json')).json();
     if (!window.lucide) throw new Error('图标库未载入');
   } catch {
-    const retry = document.createElement('button');
-    retry.textContent = '重新载入';
-    retry.onclick = () => location.reload();
-    $('#loading').replaceChildren('载入失败。', retry);
+    root.render(h('div', { className:'material-actions' }, '载入失败。', h(Button, { size:'sm', onClick:() => location.reload() }, '重新载入')));
     return;
   }
-  for (const el of all('[data-i]')) el.append(icon(el.dataset.i, 17));
-  for (const [key, label] of Object.entries(categories)) category.add(new Option(label, key));
-  for (const [name, value] of Object.entries(colors)) {
-    const b = document.createElement('button');
-    b.title = name;
-    b.setAttribute('aria-label', name);
-    b.style.setProperty('--swatch', value);
-    b.onclick = () => { color = value; update(); };
-    $('#colors').append(b);
-  }
-  for (const b of all('nav button')) b.onclick = () => select(b.dataset.demo);
-  for (const input of [size, stroke, absolute]) input.oninput = update;
-  query.oninput = category.onchange = filter;
-  $('#reset').onclick = () => {
-    size.value = size.defaultValue;
-    stroke.value = stroke.defaultValue;
-    absolute.checked = false;
-    color = colors.红色;
-    update();
-  };
-  for (const [id, step] of [['prev',-1], ['next',1]]) {
-    $('#' + id).onclick = () => {
-      page += step;
-      paint();
-      $('.browser').scrollIntoView();
-    };
-  }
-  $('#copy').onclick = async () => {
-    try {
-      await navigator.clipboard.writeText(svgText);
-      $('#notice').textContent = '已复制 ' + active + '.svg';
-    } catch {
-      $('textarea').hidden = false;
-      $('textarea').value = svgText;
-      $('textarea').select();
-      $('#notice').textContent = '请手动复制所选代码';
-    }
-  };
-  const readLocation = () => select(new URLSearchParams(location.search).get('demo'));
-  readLocation();
-  bridge = window.AtlasEmbedDemo.connect({
-    read: () => scene,
-    select: target => select(target.query?.demo ?? target.id)
-  });
-  addEventListener('popstate', readLocation);
-  $('#loading').hidden = true;
-  $('main').hidden = false;
+  root.render(h(App, { catalog }));
 }
 init();

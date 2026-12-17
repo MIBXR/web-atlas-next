@@ -1,9 +1,10 @@
 const $ = selector => document.querySelector(selector);
 const modes = { outlined: 'Outlined', rounded: 'Rounded', sharp: 'Sharp' };
 const controls = [...document.querySelectorAll('input[type=range]')];
+const optics = document.querySelectorAll('[data-opsz]');
 const search = $('input[type=search]');
 const sets = {
-  界面: 'favorite:爱心喜欢收藏 home:主页首页房子 search:搜索查找 settings:设置 notifications:通知铃铛 bookmark:书签收藏 chat:聊天会话 person:个人用户 schedule:时间时钟 share:分享 download:下载 folder:文件夹 add_circle:加新增 edit:编辑 delete:删除 mail:邮件信件 verified:认证 lock:锁定 visibility:查看眼睛 shopping_cart:购物车 menu:菜单 tune:调节过滤 apps:应用 thumb_up:点赞',
+  界面: 'chat:聊天会话对话框消息 favorite:爱心喜欢收藏 home:主页首页房子 search:搜索查找 settings:设置 notifications:通知铃铛 bookmark:书签收藏 person:个人用户 schedule:时间时钟 share:分享 download:下载 folder:文件夹 add_circle:加新增 edit:编辑 delete:删除 mail:邮件信件 verified:认证 lock:锁定 visibility:查看眼睛 shopping_cart:购物车 menu:菜单 tune:调节过滤 apps:应用 thumb_up:点赞',
   创作: 'interests:兴趣图形 palette:调色板 colors:色彩颜色 music_note:音乐音符 camera_alt:相机拍照 brush:画笔 movie:电影 auto_awesome:星光魔法 draw:绘画 extension:拼图 play_circle:播放 headphones:耳机 video_library:视频 piano:钢琴 image:图片 theater_comedy:戏剧 architecture:建筑几何 shapes:形状图形 deployed_code:立方体代码 rocket_launch:火箭启动',
   出行: 'explore:探索指南针 map:地图 flight:飞机航班 near_me:定位导航 train:火车 sailing:帆船 directions_car:汽车 directions_bike:骑行自行车 camping:露营 restaurant:餐厅美食 beach_access:沙滩雨伞 travel_explore:旅行 public:地球公共',
   自然: 'local_florist:花朵 light_mode:明亮太阳 dark_mode:暗色月亮 pets:宠物脚印 star:星星收藏 bolt:闪电 cloud:云 rainy:下雨 partly_cloudy_day:多云 forest:森林树 park:公园 potted_plant:盆栽植物 landscape:山风景 eco:叶子生态 filter_vintage:花朵复古 cruelty_free:兔子动物'
@@ -33,12 +34,17 @@ function clearStatus() {
   $('textarea').hidden = true;
 }
 
+function axes(opsz) {
+  return controls.map(input => "'" + input.id + "' " + (input.id === 'opsz' ? opsz : input.value)).join(', ');
+}
+
 function update() {
-  const axes = controls.map(input => {
-    input.nextElementSibling.value = input.value;
-    return "'" + input.id + "' " + input.value;
-  }).join(', ');
-  $('#workbench').style.setProperty('--axes', axes);
+  for (const input of controls) input.nextElementSibling.value = input.value;
+  $('#workbench').style.setProperty('--axes', axes($('#opsz').value));
+  for (const button of optics) {
+    button.style.setProperty('--axes', axes(button.dataset.opsz));
+    button.setAttribute('aria-pressed', button.dataset.opsz === $('#opsz').value);
+  }
   $('#sample').setAttribute('aria-pressed', $('#FILL').valueAsNumber >= .5);
   $('#hint').textContent = $('#FILL').valueAsNumber >= .5 ? '点按镂空' : '点按填充';
   clearStatus();
@@ -48,7 +54,10 @@ function select(name) {
   selected = name;
   $('#name').textContent = name;
   const point = points.get(name);
-  $('.identity').title = 'U+' + point.toUpperCase();
+  $('#point').textContent = 'U+' + point.toUpperCase();
+  $('#shape-note').textContent = name === 'chat'
+    ? '看外框的角和横线的两端。三种风格都可以填充。'
+    : '风格决定转角与线头，填充可单独调节。';
   document.querySelectorAll('.studio .symbol').forEach(symbol => {
     symbol.textContent = String.fromCodePoint(parseInt(point, 16));
     symbol.setAttribute('aria-hidden', 'true');
@@ -171,6 +180,12 @@ $('#reset').onclick = () => {
   update();
 };
 for (const input of controls) input.oninput = update;
+for (const button of optics) {
+  button.onclick = () => {
+    $('#opsz').value = button.dataset.opsz;
+    update();
+  };
+}
 for (const button of document.querySelectorAll('[data-mode]')) {
   button.onclick = () => changeMode(button.dataset.mode);
 }
@@ -215,7 +230,7 @@ async function init() {
     };
     $('nav').append(button);
   }
-  select('favorite');
+  select('chat');
   update();
   filter();
   await changeMode(fromUrl());

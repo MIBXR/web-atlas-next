@@ -7,7 +7,7 @@
     "title": "和田三造 · 配色辞典",
     "type": "color-palette",
     "category": "配色",
-    "summary": "在山海版画上试用和田三造的 348 组配色。选定一个色值，找出它在其他组合中的搭配，轮换日轮、远山和海面的用色。",
+    "summary": "翻阅和田三造的 348 组配色，在松枝、流水菊和菊枝三张日本型纸上试染。对照原书影印，按同色查找搭配。",
     "tags": [
       "A Dictionary of Colour Combinations",
       "Sanzo Wada",
@@ -21,7 +21,10 @@
       "四色",
       "CMYK",
       "HEX",
-      "CSS"
+      "CSS",
+      "型纸",
+      "染色",
+      "配色总鉴"
     ],
     "upstream": {
       "url": "https://github.com/mattdesl/dictionary-of-colour-combinations",
@@ -31,10 +34,10 @@
       "verifiedAt": "2026-12-17"
     },
     "license": {
-      "name": "MIT",
+      "name": "MIT、PDM、CC0",
       "url": "https://github.com/mattdesl/dictionary-of-colour-combinations/blob/c142bd0bc8049ea48db4da5eb397981f047e8ef4/LICENSE.md",
       "scope": "Matt DesLauriers 整理的数字配色数据。",
-      "notes": "再分发时保留版权和许可声明。山海版画与试色交互由 Web Atlas 制作。"
+      "notes": "数字色表按 MIT 许可保留署名。日本国立国会图书馆将五幅原书影印标为公有领域，大都会艺术博物馆以 CC0 开放三张型纸图像。"
     },
     "sources": [
       {
@@ -48,6 +51,30 @@
         "url": "https://github.com/mattdesl/dictionary-of-colour-combinations/blob/c142bd0bc8049ea48db4da5eb397981f047e8ef4/README.md",
         "note": "原书信息、Dain M. Blodorn Kim 的数据整理与 Matt DesLauriers 的色彩转换方法。",
         "evidence": "source"
+      },
+      {
+        "title": "《配色総鑑》第三辑 · 三色配合",
+        "url": "https://dl.ndl.go.jp/pid/1191862/1/18",
+        "note": "日本国立国会图书馆藏，1933 年。右上角第 35 号色票对应数字版第 155 组，按原书顺序排布。",
+        "evidence": "observed"
+      },
+      {
+        "title": "大都会艺术博物馆 · 松枝型纸",
+        "url": "https://www.metmuseum.org/art/collection/search/69278",
+        "note": "十九世纪日本染色型纸。局部纹样用于演示配色在不同面积上的效果。",
+        "evidence": "source"
+      },
+      {
+        "title": "大都会艺术博物馆 · 流水菊型纸",
+        "url": "https://www.metmuseum.org/art/collection/search/69367",
+        "note": "十九世纪日本染色型纸。局部纹样用于演示配色在不同面积上的效果。",
+        "evidence": "source"
+      },
+      {
+        "title": "大都会艺术博物馆 · 菊枝型纸",
+        "url": "https://www.metmuseum.org/art/collection/search/65308",
+        "note": "十九世纪日本染色型纸。局部纹样用于演示配色在不同面积上的效果。",
+        "evidence": "source"
       }
     ],
     "relatedEntries": [
@@ -60,12 +87,12 @@
     "preview": "previews/materials/dictionary-of-colour-combinations.png",
     "research": "docs/materials/dictionary-of-colour-combinations.md",
     "demo": "demos/materials/dictionary-of-colour-combinations/index.html",
-    "demoNote": "点色块复制 HEX，点「同色」查找含有该色的组合。轮换用色，拖动海面高度观察色彩面积对画面的影响。",
+    "demoNote": "点色块复制 HEX，点「同色」比较搭配。切换型纸，拖动分染位置，观察底色与纹样的关系。",
     "demos": [
       {
         "id": "print",
-        "title": "山海之间 · 套色版画",
-        "summary": "按编号、色名或 HEX 查询双色、三色与四色搭配，试配版画并复制当前角色对应的 CSS 变量。",
+        "title": "对开色票与型纸试染",
+        "summary": "第 155 组可对照原书右上方的第 35 号色票。轮换三色，试试哪种颜色更适合松针的细线。",
         "entrypoint": "demos/materials/dictionary-of-colour-combinations/index.html"
       }
     ],
@@ -75,7 +102,7 @@
     ],
     "constraints": [
       "屏幕色值来自印刷色转换，实物呈色会受纸张、油墨和色彩配置影响。",
-      "版画的角色与纸底为试色设定，组合本身不规定用色比例。"
+      "五幅原书影印覆盖 20 组配色。型纸试染为本站演示，实际分色与面积可自行调整。"
     ],
     "prompt": "从和田三造配色辞典选定一个组合，记录编号、色名和 HEX。先固定前景色调整面积，再轮换背景、主体与点缀的用色。将合适的角色映射为 CSS 变量，独立核对文字可读性。",
     "sourceFiles": [
@@ -83,24 +110,25 @@
       "demos/materials/dictionary-of-colour-combinations/demo/print.js",
       "demos/materials/dictionary-of-colour-combinations/demo/print.css",
       "demos/materials/dictionary-of-colour-combinations/vendor/dictionary-of-colour-combinations@1.0.2/colors.json",
-      "demos/materials/dictionary-of-colour-combinations/LICENSES.md"
+      "demos/materials/dictionary-of-colour-combinations/LICENSES.md",
+      "demos/materials/dictionary-of-colour-combinations/demo/paper.svg"
     ]
   },
   "documents": [
     {
       "path": "docs/materials/dictionary-of-colour-combinations.md",
       "role": "research",
-      "content": "# 和田三造 · 配色辞典\n\n[试用山海版画](../../demos/materials/dictionary-of-colour-combinations/index.html) · [完整色值](../../demos/materials/dictionary-of-colour-combinations/vendor/dictionary-of-colour-combinations@1.0.2/colors.json) · [许可与署名](../../demos/materials/dictionary-of-colour-combinations/LICENSES.md)\n\n## 用同一种红色找搭配\n\n第 155 组中，Jasper Red `#eb5324` 用于日轮，Benzol Green `#00978d` 用于近海，Deep Indigo `#051230` 用于远山。拖动「海面高度」改变青绿色的面积，再轮换用色，观察红色从日轮移到远山和近海时，画面重心如何变化。\n\n点击红色旁的「同色 4 组」，用箭头翻看其余组合。第 194 组仍有这轮红日，近海和山体改用贝壳粉与蓝色。清空搜索可以重新浏览目录。也可以输入组合编号、英文色名或完整 HEX。\n\n## 取用与角色\n\n点色块或色名复制 HEX。「复制整组 CSS」提供 `--sun`、`--sea`、`--mountain`、`--sky` 四个角色。双色共用山海一色，双色和三色以暖纸色 `#f8f3df` 衬底，四色由第三色填天空。纸底和角色分配属于[本页版画](../../demos/materials/dictionary-of-colour-combinations/demo/print.js)的设计。要提取原组合，可直接使用数据中的颜色。\n\n## 数据与色彩转换\n\n[A Dictionary of Colour Combinations](https://github.com/mattdesl/dictionary-of-colour-combinations/blob/c142bd0bc8049ea48db4da5eb397981f047e8ef4/README.md) 由 Dain M. Blodorn Kim 整理数字数据，Matt DesLauriers 校订并转换为屏幕色值。每条颜色记录的 `combinations` 列出它参与的组合编号。按编号聚合 159 条记录，可得到 120 组双色、120 组三色和 108 组四色搭配。\n\n上游采用 U.S. Web Coated (SWOP) v2 和 sRGB IEC61966-2.1 配置转换 CMYK，使用相对比色与黑点补偿。屏幕呈色与原书印刷有偏差，印制时应按实际纸张和油墨打样。\n"
+      "content": "# 和田三造 · 配色辞典\n\n[打开试色页](../../demos/materials/dictionary-of-colour-combinations/index.html) · [数字色表](../../demos/materials/dictionary-of-colour-combinations/vendor/dictionary-of-colour-combinations@1.0.2/colors.json) · [原书、型纸与许可](../../demos/materials/dictionary-of-colour-combinations/LICENSES.md)\n\n## 从第 155 组看原书\n\n点「对照原书」，看和田三造编《配色総鑑》[第 3 辑第 18 幅](https://dl.ndl.go.jp/pid/1191862/1/18)右上方的第 35 号色票。从左到右依次为苯绿、碧玉红、深靛蓝。数字辞典把三色配合排在 120 组双色之后，因此这张色票的数字编号为 155。对开页按右上、右下、左上、左下的顺序阅读。\n\n本页收录五幅影印，覆盖 20 组色票。有对应页时直接打开该页，其他组合可以打开「原书选页」浏览。数字色表用组合编号记录哪些颜色搭配在一起，第 155 组按影印排列，其余按数据顺序排布。中文译名辅助检索，英文名沿用色表。\n\n## 用型纸试染\n\n型纸是染色时用来控制纹样的镂空纸版。右页用大都会艺术博物馆藏的三件十九世纪日本型纸，模拟不同色块在图案中的分布。点「馆藏原件」可以看到纸版本身。试染图案和分色位置由本站设计，和田三造的配色数据只规定组合。\n\n拖动「分染位置」改变底色交界。双色在两侧交换底色和纹样色，三色用第三色贯穿纹样，四色用第三和第四色分别印在两侧。点「轮换用色」让碧玉红从底色移到纹样上，再比较松枝的细线和流水菊的大面积留白。\n\n点击「同色」找出共享一个色值的组合，也可以按中英文色名、编号或 HEX 检索。点击色票或色名复制 HEX。「复制整组 CSS」按屏幕上的排列导出 `--wada-1` 起的变量。画面带有模拟纸纹，取色请用复制按钮。\n\n## 数据与印刷\n\n[A Dictionary of Colour Combinations](https://github.com/mattdesl/dictionary-of-colour-combinations/blob/c142bd0bc8049ea48db4da5eb397981f047e8ef4/README.md) 由 Dain M. Blodorn Kim 整理数字数据，Matt DesLauriers 校订并转换为屏幕色值。159 条颜色记录按 `combinations` 聚合，组成 120 组双色、120 组三色和 108 组四色搭配。\n\n上游使用 U.S. Web Coated (SWOP) v2 和 sRGB IEC61966-2.1 配置转换 CMYK，应用相对比色与黑点补偿。纸张、油墨、扫描和显示设备都会影响呈色，印制时应按实际纸张和油墨打样。\n"
     },
     {
       "path": "prompts/materials/dictionary-of-colour-combinations.md",
       "role": "prompt",
-      "content": "# 和田三造 · 配色辞典 · 复用 Prompt\n\n[结构化条目](../../entries/materials/dictionary-of-colour-combinations.json)\n\n从和田三造配色辞典选定一个组合，记录编号、色名和 HEX。先固定前景色调整面积，再轮换背景、主体与点缀的用色。将合适的角色映射为 CSS 变量，独立核对文字可读性。\n\n## 制作约束\n\n- 屏幕色值来自印刷色转换，实物呈色会受纸张、油墨和色彩配置影响。\n- 版画的角色与纸底为试色设定，组合本身不规定用色比例。\n"
+      "content": "# 和田三造 · 配色辞典 · 复用 Prompt\n\n[结构化条目](../../entries/materials/dictionary-of-colour-combinations.json)\n\n从和田三造配色辞典选定一个组合，记录编号、色名和 HEX。先固定前景色调整面积，再轮换背景、主体与点缀的用色。将合适的角色映射为 CSS 变量，独立核对文字可读性。\n\n## 制作约束\n\n- 屏幕色值来自印刷色转换，实物呈色会受纸张、油墨和色彩配置影响。\n- 五幅原书影印覆盖 20 组配色。型纸试染为本站演示，实际分色与面积可自行调整。\n"
     },
     {
       "path": "demos/materials/dictionary-of-colour-combinations/LICENSES.md",
       "role": "license",
-      "content": "# 和田三造配色辞典 · 许可与署名\n\n[数字配色数据](vendor/dictionary-of-colour-combinations@1.0.2/colors.json)出自 [Matt DesLauriers 整理的 1.0.2 版](https://github.com/mattdesl/dictionary-of-colour-combinations/tree/c142bd0bc8049ea48db4da5eb397981f047e8ef4)。© 2020 Matt DesLauriers，适用 [MIT 许可](vendor/dictionary-of-colour-combinations@1.0.2/LICENSE.md)，再分发时保留版权与许可声明。\n\n配色来源为和田三造编纂、青幻舍出版的《配色辞典》。Dain M. Blodorn Kim 整理原始数据，Matt DesLauriers 校订并转换色值。许可范围为上游发布的数据。山海版画和交互页面由 Web Atlas 制作。\n"
+      "content": "# 和田三造配色辞典 · 许可与署名\n\n## 数字色表\n\n[数字配色数据](vendor/dictionary-of-colour-combinations@1.0.2/colors.json)由 Dain M. Blodorn Kim 整理、Matt DesLauriers 校订并转换，来自 [1.0.2 版](https://github.com/mattdesl/dictionary-of-colour-combinations/tree/c142bd0bc8049ea48db4da5eb397981f047e8ef4)。© 2020 Matt DesLauriers，适用 [MIT 许可](vendor/dictionary-of-colour-combinations@1.0.2/LICENSE.md)，再分发时保留版权和许可声明。\n\n## 原书选页\n\n和田三造编《配色総鑑》，东京博美社。日本国立国会图书馆数字馆藏标注为公有领域（PDM），见[第 2 辑](https://ndlsearch.ndl.go.jp/books/R100000039-I1191860)、[第 3 辑](https://ndlsearch.ndl.go.jp/books/R100000039-I1191862)、[第 5 辑](https://ndlsearch.ndl.go.jp/books/R100000039-I1191868)与[转载说明](https://www.ndl.go.jp/use/reproduction)。影印页保留馆方 IIIF 返回的 JPEG，文件名依次标出馆藏号、画面序号和宽度。\n\n| 数字色表 | 影印页 | 馆藏 |\n| --- | --- | --- |\n| 075–078 | [第 2 辑，1933](assets/1191860-6-1600.jpg) | [第 6 幅](https://dl.ndl.go.jp/pid/1191860/1/6) |\n| 147–150 | [第 3 辑，1933](assets/1191862-15-2000.jpg) | [第 15 幅](https://dl.ndl.go.jp/pid/1191862/1/15) |\n| 151–154 | [第 3 辑，1933](assets/1191862-16-2000.jpg) | [第 16 幅](https://dl.ndl.go.jp/pid/1191862/1/16) |\n| 155–158 | [第 3 辑，1933](assets/1191862-18-2000.jpg) | [第 18 幅](https://dl.ndl.go.jp/pid/1191862/1/18) |\n| 251–254 | [第 5 辑，1934](assets/1191868-8-2000.jpg) | [第 8 幅](https://dl.ndl.go.jp/pid/1191868/1/8) |\n\n## 试色型纸\n\n十九世纪日本染色型纸，The Metropolitan Museum of Art。馆方将以下作品标为 Public Domain，图像按[开放获取计划](https://www.metmuseum.org/about-the-met/policies-and-documents/open-access)以 CC0 提供。文件保留原图，网页裁取纹样并按当前色票模拟染色。\n\n- [松枝](assets/69278.jpg) · [Stencil，69278](https://www.metmuseum.org/art/collection/search/69278)\n- [流水菊](assets/69367.jpg) · [Stencil with Pattern of Chrysanthemums in Rushing Water，69367](https://www.metmuseum.org/art/collection/search/69367)\n- [菊枝](assets/65308.jpg) · [Stencil with Chrysanthemums，65308](https://www.metmuseum.org/art/collection/search/65308)\n\n中文色名为本站便于检索所作的译名。对开试色页与封面由 Web Atlas 根据数字色表和型纸制作。\n"
     },
     {
       "path": "demos/materials/dictionary-of-colour-combinations/vendor/dictionary-of-colour-combinations@1.0.2/LICENSE.md",
@@ -112,6 +140,42 @@
     {
       "path": "demos/materials/dictionary-of-colour-combinations/LICENSES.md",
       "role": "license"
+    },
+    {
+      "path": "demos/materials/dictionary-of-colour-combinations/assets/1191860-6-1600.jpg",
+      "role": "asset"
+    },
+    {
+      "path": "demos/materials/dictionary-of-colour-combinations/assets/1191862-15-2000.jpg",
+      "role": "asset"
+    },
+    {
+      "path": "demos/materials/dictionary-of-colour-combinations/assets/1191862-16-2000.jpg",
+      "role": "asset"
+    },
+    {
+      "path": "demos/materials/dictionary-of-colour-combinations/assets/1191862-18-2000.jpg",
+      "role": "asset"
+    },
+    {
+      "path": "demos/materials/dictionary-of-colour-combinations/assets/1191868-8-2000.jpg",
+      "role": "asset"
+    },
+    {
+      "path": "demos/materials/dictionary-of-colour-combinations/assets/65308.jpg",
+      "role": "asset"
+    },
+    {
+      "path": "demos/materials/dictionary-of-colour-combinations/assets/69278.jpg",
+      "role": "asset"
+    },
+    {
+      "path": "demos/materials/dictionary-of-colour-combinations/assets/69367.jpg",
+      "role": "asset"
+    },
+    {
+      "path": "demos/materials/dictionary-of-colour-combinations/demo/paper.svg",
+      "role": "source"
     },
     {
       "path": "demos/materials/dictionary-of-colour-combinations/demo/print.css",
@@ -159,6 +223,7 @@
     "demos/materials/dictionary-of-colour-combinations/demo/print.js",
     "demos/materials/dictionary-of-colour-combinations/demo/print.css",
     "demos/materials/dictionary-of-colour-combinations/vendor/dictionary-of-colour-combinations@1.0.2/colors.json",
-    "demos/materials/dictionary-of-colour-combinations/LICENSES.md"
+    "demos/materials/dictionary-of-colour-combinations/LICENSES.md",
+    "demos/materials/dictionary-of-colour-combinations/demo/paper.svg"
   ]
 }

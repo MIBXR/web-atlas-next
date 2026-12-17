@@ -16,7 +16,7 @@ import { Compass } from 'lucide-react';
 </button>
 ```
 
-选择「跟随文字」可导出采用 `currentColor` 的 SVG，内联到按钮后会继承文字颜色。独立图片文件需要固定颜色时，选择其余色样。分发时请一并保留[上游许可](../../demos/materials/lucide/LICENSES.md)。
+默认「站点绿」会随预览主题变化，复制或下载时写入当前的绿色值。选择「跟随文字」可导出采用 `currentColor` 的 SVG，内联到按钮后会继承文字颜色。需要固定颜色时还可选择蓝色、青色或紫色。分发时请一并保留[上游许可](../../demos/materials/lucide/LICENSES.md)。
 
 ## 从语义选图
 
@@ -26,4 +26,4 @@ Lucide 由开源社区维护。pqoqubbw 独立维护的 [Lucide Animated](lucide
 
 ## 制作与取材
 
-[演示脚本](../../demos/materials/lucide/demo/studio.js)中的 `scenes` 指定场景候选与控件文案，`chinese` 补充中文检索，`update` 计算预览和导出的描边。图形由固定版本的 Lucide 运行库直接生成。在仓库根目录用 Python 3.9 或更高版本运行 `python demos/materials/lucide/source/catalog.py`，从同目录的图标元数据压缩包生成检索目录。
+[演示脚本](../../demos/materials/lucide/demo/studio.js)中的 `scenes` 指定场景候选与控件文案，`chinese` 补充中文检索，`Inspector` 计算预览和导出的描边。搜索框、分类选择、分段控件、滑杆、复选框和操作按钮复用站点的 Arc UI。图形由固定版本的 Lucide 运行库提供。在仓库根目录用 Python 3.9 或更高版本运行 `python demos/materials/lucide/source/catalog.py`，从同目录的图标元数据压缩包生成检索目录。
