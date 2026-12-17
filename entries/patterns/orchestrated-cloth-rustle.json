@@ -1,0 +1,88 @@
+{
+  "id": "orchestrated-cloth-rustle",
+  "order": 217,
+  "title": "用同一段布料录音回应轻触和擦动",
+  "category": "交互反馈",
+  "experienceTypes": [
+    "sound",
+    "micro-motion"
+  ],
+  "summary": "把触碰时的一小声和持续擦过的沙沙声分开控制，两者都来自同一段真实录音。",
+  "mechanism": "触点进入时触发一次带音高变化的采样。另用循环源穿过带通滤波器，以接触开关和指针速度共同调增益，纵向位置调共振，横向位置调声像。静止一段时间再动便重起摩擦，手指按下用独立增益和保持时间。",
+  "trigger": "开启声音，指针掠过可变形媒体，急停后重新掠过，或轻触其表面。",
+  "effect": "画面受力的位置听起来也有材质，轻点的起音与横向擦动的延续可以分辨。",
+  "useCases": [
+    "软质展品的试听",
+    "可被拨动的布面海报与杂志图像"
+  ],
+  "avoid": [
+    "以人声讲解为主要内容的界面"
+  ],
+  "constraints": [
+    "声音由用户启用，共用总静音。",
+    "把点触、持续摩擦和停手包络分开，不能按每个移动事件重播整段录音。"
+  ],
+  "composition": {
+    "role": "accent",
+    "pairsWellWith": [
+      "orchestrated-cloth",
+      "sound-opt-in"
+    ],
+    "conflicts": []
+  },
+  "parameters": [
+    {
+      "name": "触摸",
+      "value": "点击增益 0.6，保持 500 ms，速度系数 2.5",
+      "note": "原站 cloth.tap、rustle.touch 与触摸处理。"
+    },
+    {
+      "name": "带通中心",
+      "value": "约 239.35 Hz，速度增亮系数 0.8",
+      "note": "原站声音工程。位置和速度还会调制滤波与声像。"
+    },
+    {
+      "name": "停手",
+      "value": "90 ms 判静止，释放参数约 0.627 秒",
+      "note": "原站连续摩擦的运动窗口与 rustle.stop。"
+    }
+  ],
+  "prompt": "给【布面】用同一条有授权的摩擦录音制作两路声音。接触触发短采样，持续划动由带通循环跟随速度、位置与接触状态。静止 90 ms 后渐退，下一次划动重新起音，触屏首按保留半秒触感。和画面受力一起检查，关闭声音后保持视觉交互。",
+  "sources": [
+    {
+      "caseId": "orchestrated",
+      "locator": "entries/cases/orchestrated.json#interaction/18",
+      "observation": "开声后划过影片、图片或肖像可以听到布料摩擦。扫动更快时亮度和音量都变，停手后摩擦收住。手机按下还会立即响一声。",
+      "evidence": "observed",
+      "referenceUrl": "https://orchestrated.nl/",
+      "capturedAt": "2026-12-17",
+      "focus": {
+        "target": "[data-sound-cloth]",
+        "label": "肖像上的摩擦声",
+        "instruction": "先在作品内开声。在肖像表面来回轻扫再急停，把指针移到旁边文字上比较。",
+        "prepare": [
+          {
+            "scroll": "[data-sound-cloth]"
+          },
+          {
+            "images": "[data-sound-cloth]"
+          }
+        ]
+      }
+    }
+  ],
+  "sourceFiles": [
+    "entries/cases/orchestrated.json",
+    "docs/cases/orchestrated.md",
+    "demos/cases/orchestrated/fidelity.md",
+    "demos/cases/orchestrated/index.html",
+    "demos/cases/orchestrated/demo/audio/index.js",
+    "demos/cases/orchestrated/demo/audio/banks.js",
+    "demos/cases/orchestrated/demo/audio/mixer.js",
+    "demos/cases/orchestrated/demo/audio/world.js",
+    "demos/cases/orchestrated/demo/gallery/images.js",
+    "demos/cases/orchestrated/assets/sound.json",
+    "demos/cases/orchestrated/assets/sound/s1xkb33s11c4.mp3"
+  ],
+  "preview": "previews/patterns/orchestrated-cloth-rustle.jpg"
+}

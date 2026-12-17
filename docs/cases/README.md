@@ -1,6 +1,6 @@
 # 案例索引
 
-由 entries/cases/ 自动生成，共 46 项。真实网站案例按原始网址与采集日期固定归档。国家/地区按具体机构与创作来源收录。详细比较见 [国别案例比较](../country-comparison.md)。
+由 entries/cases/ 自动生成，共 47 项。真实网站案例按原始网址与采集日期固定归档。国家/地区按具体机构与创作来源收录。详细比较见 [国别案例比较](../country-comparison.md)。
 
 | 顺序 | 案例 | 分类 | 国家/地区 | 类型 | 采集日期 | 可查询资料 |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -50,3 +50,4 @@
 | 78 | [Taste Skill · AI 编码 Agent 的网页设计 skill 官网](https://web-atlas-library.mibxranime.chatgpt.site/#/cases/taste-skill-site) | 产品 | 德国 | 原站局部复现 | 2026-11-19 | [原始案例](https://www.tasteskill.dev/) · [研究](taste-skill-site.md) · [Prompt数据](../../entries/cases/taste-skill-site.json) · [Demo](../../demos/cases/taste-skill-site/index.html) |
 | 79 | [Allo · 可变字体交互样张](https://web-atlas-library.mibxranime.chatgpt.site/#/cases/allo-site) | 产品 | 未确认 | 原站局部复现 | 2026-12-14 | [原始案例](https://allo.joshpuckett.me/) · [研究](allo-site.md) · [Prompt数据](../../entries/cases/allo-site.json) · [Demo](../../demos/cases/allo-site/index.html) |
 | 80 | [Allo Configure · 分步字集定制器](https://web-atlas-library.mibxranime.chatgpt.site/#/cases/allo-configure) | 产品 | 未确认 | 原站局部复现 | 2026-12-13 | [原始案例](https://allo.joshpuckett.me/configure) · [研究](allo-configure.md) · [Prompt数据](../../entries/cases/allo-configure.json) · [Demo](../../demos/cases/allo-configure/index.html) |
+| 81 | [Orchestrated · 会发光、会发声的作品集](https://web-atlas-library.mibxranime.chatgpt.site/#/cases/orchestrated) | 艺术/文化 | 荷兰 | 原站局部复现 | 2026-12-17 | [原始案例](https://orchestrated.nl/) · [研究](orchestrated.md) · [Prompt数据](../../entries/cases/orchestrated.json) · [Demo](../../demos/cases/orchestrated/index.html) |

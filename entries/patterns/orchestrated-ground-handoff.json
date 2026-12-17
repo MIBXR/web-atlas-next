@@ -1,0 +1,83 @@
+{
+  "id": "orchestrated-ground-handoff",
+  "order": 209,
+  "title": "从三维岩谷接到可无限滚动的石面",
+  "category": "滚动叙事",
+  "experienceTypes": [
+    "page-motion",
+    "visual"
+  ],
+  "summary": "把第一屏的实体地形交给另一套视差地面。用共同的高度纹理和不同的光线求交方式延续空间感。",
+  "mechanism": "在首屏末段降低三维画布权重，同步引入平铺的高度图。片元沿视线逐层步进并在相交层插值，再向灯光方向测试遮挡。把拉远曲线的速度积分成纹理相位。手机以滚程驱动灯位，翻片进度另调缩放、倾角和底色。",
+  "trigger": "进入自述、慢滚到作品集，在暗处扫动指针，再打开和关闭详情。",
+  "effect": "长文阅读时仍可辨认岩石的厚度。视角逐渐放平，背景不会因为焦距变化突然折返。",
+  "useCases": [
+    "从短三维片头延伸到长正文",
+    "有浮雕材质和可展开作品的档案页"
+  ],
+  "avoid": [
+    "需要整页相机自由回看的漫游"
+  ],
+  "constraints": [
+    "使用同源的高度、反照率和粗糙度，区分首屏实体遮挡与正文材质自阴影。",
+    "把缩放速度积分为位移，反向滚动也应回到同一岩缝。"
+  ],
+  "composition": {
+    "role": "foundation",
+    "pairsWellWith": [
+      "orchestrated-terrain-lamp",
+      "orchestrated-wall-turn"
+    ],
+    "conflicts": []
+  },
+  "parameters": [
+    {
+      "name": "交接",
+      "value": "0.85H–1.00H，起始倾角 60°",
+      "note": "原站首页与全站模块，H 为视口高度。"
+    },
+    {
+      "name": "取样预算",
+      "value": "视差桌面 20 步、触屏 12 步，自阴影 12 步",
+      "note": "原站作品地面着色器与 WebGL 实参。"
+    },
+    {
+      "name": "灯位",
+      "value": "触屏横向 0.5 + 0.28 sin(1.3y/H)，纵向 0.45 + 0.18 cos(0.9y/H)",
+      "note": "原站粗指针分支。结果按宽高分别归一化。"
+    }
+  ],
+  "prompt": "让【三维封面】在最后 15% 的滚程交给一张可平铺的视差地面。保持高度纹理、粗糙度和光色一致，按视向求交后再向光源测试遮挡。沿滚程积分地面速度，逐渐放平视角。触屏用连续的滚动函数移动灯，卡片展开时再推近地面。",
+  "sources": [
+    {
+      "caseId": "orchestrated",
+      "locator": "entries/cases/orchestrated.json#interaction/9",
+      "observation": "接近一屏时天空和立体岩谷逐渐退出，文字下方接过一块向远处倾斜的石面。继续移动指针仍能看见沟槽的暗面。翻开作品时它随之推近、倾斜、染色。",
+      "evidence": "observed",
+      "referenceUrl": "https://orchestrated.nl/",
+      "capturedAt": "2026-12-17",
+      "focus": {
+        "target": "#collaboration",
+        "label": "接棒的第二块岩面",
+        "instruction": "在文字旁的岩面上移动指针。向上回到发光标志，再缓慢下滚，留意地面何时放平。",
+        "prepare": [
+          {
+            "scroll": "#collaboration"
+          }
+        ]
+      }
+    }
+  ],
+  "sourceFiles": [
+    "entries/cases/orchestrated.json",
+    "docs/cases/orchestrated.md",
+    "demos/cases/orchestrated/fidelity.md",
+    "demos/cases/orchestrated/index.html",
+    "demos/cases/orchestrated/demo/graphics/ground.js",
+    "demos/cases/orchestrated/demo/graphics/surface.js",
+    "demos/cases/orchestrated/demo/graphics/hero.js",
+    "demos/cases/orchestrated/demo/gallery/turn.js",
+    "demos/cases/orchestrated/assets/webgl/rocks02/rocks_ground_02_height_2k.webp"
+  ],
+  "preview": "previews/patterns/orchestrated-ground-handoff.jpg"
+}

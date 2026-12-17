@@ -1,0 +1,94 @@
+{
+  "id": "orchestrated-pull-close",
+  "order": 215,
+  "title": "读到底再拉一次，带着余力收起详情",
+  "category": "导航与状态",
+  "experienceTypes": [
+    "page-motion",
+    "sound",
+    "structure"
+  ],
+  "summary": "区分滚动惯性和主动再拉。最后一段额外行程同时驱动页面、圆环、薄膜光和听觉滤波。",
+  "mechanism": "先识别末端的新一轮输入，再累计滚量，反向双倍抵消。把比例映成缓出曲线，拖动用短阻尼，未到阈值松开便以临界阻尼回零。拉满后等画面接近终点再关，滤波器按同一个量收窄后重开。",
+  "trigger": "到达详情末尾后停一停，再滚动或向上拖。途中松手、回拉，或越过完成阈值。",
+  "effect": "一次惯性甩动不会轻易误关长文。读者能预知还差多远，也能在提交前把手势撤回。",
+  "useCases": [
+    "向下滚动阅读的长案例",
+    "可以从文末连续退回列表的详情页"
+  ],
+  "avoid": [
+    "触底要加载下一页或会触发交易的页面"
+  ],
+  "constraints": [
+    "在末端判断滚轮的新冲击与触屏的新手势，保留显式关闭、键盘和焦点返回。",
+    "视觉进度达到 0.985 后才兑现已提交的关闭。"
+  ],
+  "composition": {
+    "role": "support",
+    "pairsWellWith": [
+      "orchestrated-wall-turn",
+      "orchestrated-oil-stretch"
+    ],
+    "conflicts": []
+  },
+  "parameters": [
+    {
+      "name": "触发量",
+      "value": "滚轮累计 600 px，触屏新手势 130 px",
+      "note": "原站末端输入处理。触屏到底停留 350 ms。"
+    },
+    {
+      "name": "曲线与回弹",
+      "value": "1−(1−p)^2.2，跟随 60 ms，120 ms 无输入后回弹",
+      "note": "原站详情页弹簧。内容最大偏移为面板高度的 12%。"
+    },
+    {
+      "name": "声音开合",
+      "value": "低通下限约 261 Hz，重新放开约 0.651 秒",
+      "note": "原站声音工程 pull 参数。"
+    }
+  ],
+  "prompt": "让【详情页】滚到底后用下一次输入拉动关闭。轮滚 600 px 或触屏停 350 ms 后再上拉 130 px，对应一次完整进度。把环形进度、12% 内容位移、底部虹光和低通截止频率绑在一起。松手临界阻尼回弹，越过阈值再关闭，保留按钮和 Esc。",
+  "sources": [
+    {
+      "caseId": "orchestrated",
+      "locator": "entries/cases/orchestrated.json#interaction/16",
+      "observation": "作品详情底部出现 Scroll to close。继续少量滚动，圆环、内容和底部彩光一起移动，松手后回弹。再拉满，声音先变闷后放开，详情折回原卡。",
+      "evidence": "observed",
+      "referenceUrl": "https://orchestrated.nl/",
+      "capturedAt": "2026-12-17",
+      "focus": {
+        "target": "[data-case-overlay][data-covered] footer .pull",
+        "label": "详情末端的回弹环",
+        "instruction": "在面板内继续小幅下滚后松手，等圆环退回。再下滚一大段，或在手机上停一下再上划，直到返回封面。",
+        "prepare": [
+          {
+            "scroll": "[data-feature-index=\"0\"] [data-frame]"
+          },
+          {
+            "images": "[data-feature-index=\"0\"]"
+          },
+          {
+            "click": "html:not([data-case-open]) [data-feature-index=\"0\"] [data-frame-action] button",
+            "waitFor": "[data-case-overlay][data-covered]"
+          }
+        ]
+      }
+    }
+  ],
+  "sourceFiles": [
+    "entries/cases/orchestrated.json",
+    "docs/cases/orchestrated.md",
+    "demos/cases/orchestrated/fidelity.md",
+    "demos/cases/orchestrated/index.html",
+    "demos/cases/orchestrated/demo/gallery/pull.js",
+    "demos/cases/orchestrated/demo/gallery/case.js",
+    "demos/cases/orchestrated/demo/gallery/turn.js",
+    "demos/cases/orchestrated/demo/gallery/canvas.js",
+    "demos/cases/orchestrated/demo/gallery/paper.js",
+    "demos/cases/orchestrated/demo/audio/world.js",
+    "demos/cases/orchestrated/demo/audio/mixer.js",
+    "demos/cases/orchestrated/assets/sound.json"
+  ],
+  "preview": "previews/patterns/orchestrated-pull-close.jpg"
+}

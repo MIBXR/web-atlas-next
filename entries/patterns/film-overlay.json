@@ -8,7 +8,7 @@
     "structure"
   ],
   "summary": "将有声观看与普通页面阅读分别组织。",
-  "mechanism": "用户激活播放入口后打开独立影片层，提供原生进度、暂停和音量控件；打开时暂停背景媒体，关闭时暂停影片。按 Escape 关闭影片层后，焦点回到播放入口。",
+  "mechanism": "用户激活播放入口后打开独立影片层，提供进度、暂停和声音控制。主场景让出画面，背景声暂停或按场景压低。按 Escape 或点击关闭时结束影片并把焦点还给播放入口。",
   "trigger": "主动观看/关闭影片",
   "effect": "用户明确选择进入专注观看状态。",
   "useCases": [
@@ -23,15 +23,21 @@
   ],
   "composition": {
     "role": "support",
-    "notes": "只在主动观看时使用独立层，打开后暂停背景媒体，关闭后停止前景影片，并将焦点恢复到播放入口。静音首屏演示、BGM与完整影片分别标明职责及音轨。",
+    "notes": "静音首屏演示、背景音乐与完整影片分别管理。打开时暂停或压低背景，关闭时停止前景影片并恢复触发焦点。",
     "pairsWellWith": [
       "product-entrance-film",
       "sound-opt-in"
     ],
     "conflicts": []
   },
-  "parameters": [],
-  "prompt": "为【目标页面/组件】实现「主动观看的独立影片层」。用户激活播放入口后打开独立影片层，提供原生进度、暂停和音量；关闭即暂停，背景媒体让出。触发：主动观看/关闭影片。可见结果：观看变成明确选择的专注状态。适用任务：产品或游戏宣传片。是否有音轨按实际文件确认；Uma Musume影片无声，MV1当次源播放未通过。键盘：dialog提供关闭按钮、Escape及焦点恢复，原生媒体控件可操作。减少动态：停用自动推进与大幅运动，手动选择即时完成，终态内容及状态说明保持可见。组合边界：只在主动观看时占据独立层，打开后暂停背景媒体，关闭停止前景影片并恢复触发焦点。静音首屏演示、BGM与完整影片分别标明职责及音轨。",
+  "parameters": [
+    {
+      "name": "Orchestrated 看片与退场",
+      "value": "片层进入 0.8 秒，退出 26/30 秒，闲置 3 秒收控件",
+      "note": "原站影片时间线。桌面与手机各有 AAC 音轨，原片开关独立于背景声。"
+    }
+  ],
+  "prompt": "让【作品短片】在用户主动激活播放按钮后进入独立影片层。提供暂停、拖动进度、音量或静音控制，使用自定义控件时保留键盘操作。弹层内限制焦点，关闭按钮与 Escape 均能退出，焦点归还原播放入口。区分静音预览与完整影片的真实音轨，打开时处理背景媒体和配乐，关闭时停止前景声音。减少动态时缩短位移，保留完整看片路径。",
   "sources": [
     {
       "caseId": "apple-product",
@@ -95,6 +101,24 @@
           }
         ]
       }
+    },
+    {
+      "caseId": "orchestrated",
+      "locator": "entries/cases/orchestrated.json#interaction/6",
+      "observation": "点击 Play Reel，主镜头退让，长片从下方进入。点击画面或用空格暂停，拖进度、用方向键跳转或单独静音。片尾停留可重播，关闭时声音跟随影片一起退场。",
+      "evidence": "observed",
+      "referenceUrl": "https://orchestrated.nl/",
+      "capturedAt": "2026-12-17",
+      "focus": {
+        "target": "[data-logo-hit]",
+        "label": "主动播放影片",
+        "instruction": "点击发光标志打开长片。暂停后拖动底部进度，再按 Esc，留意片声和背景声的交接。",
+        "prepare": [
+          {
+            "scroll": "#hero"
+          }
+        ]
+      }
     }
   ],
   "sourceFiles": [
@@ -115,7 +139,17 @@
     "entries/cases/monument-valley-game.json",
     "entries/cases/uma-musume.json",
     "docs/cases/monument-valley-game.md",
-    "docs/cases/uma-musume.md"
+    "docs/cases/uma-musume.md",
+    "entries/cases/orchestrated.json",
+    "docs/cases/orchestrated.md",
+    "demos/cases/orchestrated/fidelity.md",
+    "demos/cases/orchestrated/index.html",
+    "demos/cases/orchestrated/demo/overlays.js",
+    "demos/cases/orchestrated/demo/graphics/motion.js",
+    "demos/cases/orchestrated/demo/audio/world.js",
+    "demos/cases/orchestrated/demo/ui.css",
+    "demos/cases/orchestrated/assets/video/showreel.mp4",
+    "demos/cases/orchestrated/assets/video/showreel_mobile.mp4"
   ],
   "preview": "previews/patterns/film-overlay.jpg"
 }

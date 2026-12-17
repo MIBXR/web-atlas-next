@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "patternCount": 198,
+  "patternCount": 216,
   "repository": "https://github.com/MIBXR/web-atlas-next",
   "patterns": [
     {
@@ -13,7 +13,7 @@
         "structure"
       ],
       "summary": "将有声观看与普通页面阅读分别组织。",
-      "mechanism": "用户激活播放入口后打开独立影片层，提供原生进度、暂停和音量控件；打开时暂停背景媒体，关闭时暂停影片。按 Escape 关闭影片层后，焦点回到播放入口。",
+      "mechanism": "用户激活播放入口后打开独立影片层，提供进度、暂停和声音控制。主场景让出画面，背景声暂停或按场景压低。按 Escape 或点击关闭时结束影片并把焦点还给播放入口。",
       "trigger": "主动观看/关闭影片",
       "effect": "用户明确选择进入专注观看状态。",
       "useCases": [
@@ -28,15 +28,21 @@
       ],
       "composition": {
         "role": "support",
-        "notes": "只在主动观看时使用独立层，打开后暂停背景媒体，关闭后停止前景影片，并将焦点恢复到播放入口。静音首屏演示、BGM与完整影片分别标明职责及音轨。",
+        "notes": "静音首屏演示、背景音乐与完整影片分别管理。打开时暂停或压低背景，关闭时停止前景影片并恢复触发焦点。",
         "pairsWellWith": [
           "product-entrance-film",
           "sound-opt-in"
         ],
         "conflicts": []
       },
-      "parameters": [],
-      "prompt": "为【目标页面/组件】实现「主动观看的独立影片层」。用户激活播放入口后打开独立影片层，提供原生进度、暂停和音量；关闭即暂停，背景媒体让出。触发：主动观看/关闭影片。可见结果：观看变成明确选择的专注状态。适用任务：产品或游戏宣传片。是否有音轨按实际文件确认；Uma Musume影片无声，MV1当次源播放未通过。键盘：dialog提供关闭按钮、Escape及焦点恢复，原生媒体控件可操作。减少动态：停用自动推进与大幅运动，手动选择即时完成，终态内容及状态说明保持可见。组合边界：只在主动观看时占据独立层，打开后暂停背景媒体，关闭停止前景影片并恢复触发焦点。静音首屏演示、BGM与完整影片分别标明职责及音轨。",
+      "parameters": [
+        {
+          "name": "Orchestrated 看片与退场",
+          "value": "片层进入 0.8 秒，退出 26/30 秒，闲置 3 秒收控件",
+          "note": "原站影片时间线。桌面与手机各有 AAC 音轨，原片开关独立于背景声。"
+        }
+      ],
+      "prompt": "让【作品短片】在用户主动激活播放按钮后进入独立影片层。提供暂停、拖动进度、音量或静音控制，使用自定义控件时保留键盘操作。弹层内限制焦点，关闭按钮与 Escape 均能退出，焦点归还原播放入口。区分静音预览与完整影片的真实音轨，打开时处理背景媒体和配乐，关闭时停止前景声音。减少动态时缩短位移，保留完整看片路径。",
       "sources": [
         {
           "caseId": "apple-product",
@@ -100,6 +106,24 @@
               }
             ]
           }
+        },
+        {
+          "caseId": "orchestrated",
+          "locator": "entries/cases/orchestrated.json#interaction/6",
+          "observation": "点击 Play Reel，主镜头退让，长片从下方进入。点击画面或用空格暂停，拖进度、用方向键跳转或单独静音。片尾停留可重播，关闭时声音跟随影片一起退场。",
+          "evidence": "observed",
+          "referenceUrl": "https://orchestrated.nl/",
+          "capturedAt": "2026-12-17",
+          "focus": {
+            "target": "[data-logo-hit]",
+            "label": "主动播放影片",
+            "instruction": "点击发光标志打开长片。暂停后拖动底部进度，再按 Esc，留意片声和背景声的交接。",
+            "prepare": [
+              {
+                "scroll": "#hero"
+              }
+            ]
+          }
         }
       ],
       "sourceFiles": [
@@ -120,7 +144,17 @@
         "entries/cases/monument-valley-game.json",
         "entries/cases/uma-musume.json",
         "docs/cases/monument-valley-game.md",
-        "docs/cases/uma-musume.md"
+        "docs/cases/uma-musume.md",
+        "entries/cases/orchestrated.json",
+        "docs/cases/orchestrated.md",
+        "demos/cases/orchestrated/fidelity.md",
+        "demos/cases/orchestrated/index.html",
+        "demos/cases/orchestrated/demo/overlays.js",
+        "demos/cases/orchestrated/demo/graphics/motion.js",
+        "demos/cases/orchestrated/demo/audio/world.js",
+        "demos/cases/orchestrated/demo/ui.css",
+        "demos/cases/orchestrated/assets/video/showreel.mp4",
+        "demos/cases/orchestrated/assets/video/showreel_mobile.mp4"
       ],
       "preview": "previews/patterns/film-overlay.jpg",
       "paths": {
@@ -1517,6 +1551,11 @@
           "name": "终末地本地真实后台检查",
           "value": "hidden 8.025秒：Lore frame542/angle.5491946559、BGM t8.031918保持；返回frame557/angle.6241946、BGM t8.605204",
           "note": "2040×939真实切后台/返回，非派发模拟事件；仅本地当前模块，不推广为源站或全部35人物链路通过。"
+        },
+        {
+          "name": "Orchestrated 焦点影片",
+          "value": "可见比例至少 0.6，上一焦点加 0.15",
+          "note": "原站粗指针分支。用可见比例减去中心距离，再加入当前影片的保留权重。手动选择独立于自动轮换。"
         }
       ],
       "prompt": "为【目标页面/组件】实现「视口与前台驱动的动态生命周期」。用进入/离开视口及页面可见性控制媒体和演示计时，用户暂停优先于自动恢复；减少动态直接给可读状态。触发：进入/离开视口、切后台或用户暂停。可见结果：观看控制清楚，离屏不会继续夺取状态。适用任务：自动产品演示与动态主视觉。恢复策略按任务明确，自动计时不能覆盖手动状态。键盘：暂停/播放按钮文字与实际媒体事件同步，状态可读；所有手动选择保留。减少动态：停用自动推进与大幅运动，手动选择即时完成，终态内容及状态说明保持可见。组合边界：负责是否运行帧/媒体计时，具体换图、任务或粒子负责内容状态。可共享可见性信号，用户暂停意图仍独立保留，重入不能无条件重启。 终末地作为本地适配补充：同时控制点云GPU帧与已主动开启的BGM，真实切后台期间时间/角度冻结，返回按先前意图恢复。此证据只证明当前本地模块，未完整观察源站相同visibility自然行为，也未逐项验收全部媒体组合；不要将适配标为原站observed。",
@@ -1658,6 +1697,27 @@
             "instruction": "观察香气场；滚出香气区域或切到其他标签页后暂停，返回时继续绘制。",
             "entrypoint": "demos/cases/hallmark/themes/atelier/index.html"
           }
+        },
+        {
+          "caseId": "orchestrated",
+          "locator": "entries/cases/orchestrated.json#interaction/12",
+          "observation": "桌面可见影片并行静音循环，手动暂停离开再回来仍暂停。触屏优先播放居中的影片，快速滑动时推迟解码。开启减少动态后保留封面与主动播放。",
+          "evidence": "observed",
+          "referenceUrl": "https://orchestrated.nl/",
+          "capturedAt": "2026-12-17",
+          "focus": {
+            "target": "[data-feature-index=\"1\"] [data-frame]",
+            "label": "可见影片与手动暂停",
+            "instruction": "停在这部竖片上，点角落的播放环暂停。滚过一屏再回来，检查手动暂停有没有被覆盖。",
+            "prepare": [
+              {
+                "scroll": "[data-feature-index=\"1\"] [data-frame]"
+              },
+              {
+                "images": "[data-feature-index=\"1\"]"
+              }
+            ]
+          }
         }
       ],
       "sourceFiles": [
@@ -1733,7 +1793,16 @@
         "docs/cases/hallmark.md",
         "demos/cases/hallmark/fidelity.md",
         "demos/cases/hallmark/themes/atelier/air.js",
-        "demos/cases/hallmark/themes/coral/scene.js"
+        "demos/cases/hallmark/themes/coral/scene.js",
+        "entries/cases/orchestrated.json",
+        "docs/cases/orchestrated.md",
+        "demos/cases/orchestrated/fidelity.md",
+        "demos/cases/orchestrated/index.html",
+        "demos/cases/orchestrated/demo/gallery/canvas.js",
+        "demos/cases/orchestrated/demo/gallery/images.js",
+        "demos/cases/orchestrated/demo/gallery/video.js",
+        "demos/cases/orchestrated/demo/gallery/layout.js",
+        "demos/cases/orchestrated/assets/work.json"
       ],
       "preview": "previews/patterns/viewport-animation-lifecycle.jpg",
       "paths": {
@@ -2542,6 +2611,11 @@
           "name": "Arknights来源音量",
           "value": "600ms进入 / 300ms退出",
           "note": "原站BGM参数；其他来源另行选择"
+        },
+        {
+          "name": "Orchestrated 换段",
+          "value": "74 BPM，32 拍循环，交叠 2.5 秒",
+          "note": "原站声音工程按当前小节安排下个换段点。新声部按已有拍位切入。"
         }
       ],
       "prompt": "为【目标页面/组件】实现「跨章节连续的环境声音」。用户开启后BGM跨章节保持同一播放位置，启停使用有依据的音量渐变；人物语音与环境音乐分开管理。触发：主动开启或关闭BGM、切换章节。可见结果：章切保留世界氛围，声音职责可辨认。适用任务：有真实授权音轨的游戏世界。默认静音，后台暂停，动态暂停独立于声音选择。键盘：独立BGM按钮有当前启用/静音状态，可随时停止。减少动态：停用自动推进与大幅运动，手动选择即时完成，终态内容及状态说明保持可见。组合边界：只连接环境氛围，人物台词仍单独启停，前景影片开启时需要制定混音或暂停策略。声音必须主动启用，减少动态时保留用户的声音选择。",
@@ -2594,6 +2668,24 @@
               }
             ]
           }
+        },
+        {
+          "caseId": "orchestrated",
+          "locator": "entries/cases/orchestrated.json#interaction/19",
+          "observation": "音乐按首屏、自述、作品和联系四个区域换编配。每组声部与同一小节时钟对齐，换区后仍沿原来的拍位往下走。致谢、详情和长片各自覆盖混音。",
+          "evidence": "observed",
+          "referenceUrl": "https://orchestrated.nl/",
+          "capturedAt": "2026-12-17",
+          "focus": {
+            "target": "#power",
+            "label": "连续配乐的场景变化",
+            "instruction": "开声后依次滚到自述、作品和页尾，每处停几秒。听和声的拍位，再打开和关闭一个详情。",
+            "prepare": [
+              {
+                "scroll": "#hero"
+              }
+            ]
+          }
         }
       ],
       "sourceFiles": [
@@ -2609,7 +2701,17 @@
         "entries/cases/arknights-world.json",
         "entries/cases/zelda-world.json",
         "docs/cases/arknights-world.md",
-        "docs/cases/zelda-world.md"
+        "docs/cases/zelda-world.md",
+        "entries/cases/orchestrated.json",
+        "docs/cases/orchestrated.md",
+        "demos/cases/orchestrated/fidelity.md",
+        "demos/cases/orchestrated/index.html",
+        "demos/cases/orchestrated/demo/audio/index.js",
+        "demos/cases/orchestrated/demo/audio/world.js",
+        "demos/cases/orchestrated/demo/audio/mixer.js",
+        "demos/cases/orchestrated/demo/audio/score.js",
+        "demos/cases/orchestrated/demo/audio/synth.js",
+        "demos/cases/orchestrated/assets/sound.json"
       ],
       "preview": "previews/patterns/continuous-bgm-bridge.jpg",
       "paths": {
@@ -2923,7 +3025,7 @@
         "sound"
       ],
       "summary": "先征求声音选择，再进入听觉体验。",
-      "mechanism": "声音初始关闭，用户明确开启后才初始化或播放；关闭声音或离开前台都能停止当前声音。",
+      "mechanism": "初始允许无声进入，用户通过邀请、开关或键盘开启。区分预先准备音色、获准播放与实际发声三个状态。切换静音或进入后台时把声音停下。",
       "trigger": "开启/关闭声音",
       "effect": "用户掌握听觉环境，浏览正文不被自动出声打断。",
       "useCases": [
@@ -2934,7 +3036,7 @@
       ],
       "constraints": [
         "声音和动态暂停分别管理；偏好减少动态时，仍可主动选择声音。",
-        "操作短音绑定实际点击/键盘选择，悬停与聚焦不额外发声；关闭声音或进入后台时停止短效，返回前台不续播过期反馈。",
+        "短音跟随同一声音开关。一般操作音绑定点击或键盘选择。带有探索声景的 Orchestrated 在启用后还区分悬停、离开与擦动。后台返回时不补播已经过期的提示。",
         "迁移时替换为有使用权的素材与真实内容，来源快照的数值需按目标任务重新验证。"
       ],
       "composition": {
@@ -2945,7 +3047,13 @@
         ],
         "conflicts": []
       },
-      "parameters": [],
+      "parameters": [
+        {
+          "name": "Orchestrated 声音门",
+          "value": "启用时间常数 0.12 秒，静音 0.08 秒，450 ms 后挂起",
+          "note": "原站总线控制。触屏点邀请或开关，精细指针另有首个按压手势路径。主动静音会被记住。"
+        }
+      ],
       "prompt": "为【目标页面/组件】实现「声音主动启用与随时停止」。声音初始关闭，用户明确开启后才初始化或播放；关闭与离开前台都能停止当前声音。触发：开启/关闭声音。可见结果：用户掌握听觉环境，浏览正文不被自动出声打断。适用任务：互动乐器、游戏世界与品牌影片。声音和动态暂停分别管理，降低动态偏好不剥夺主动声音选择。键盘：开启、静音与停止均用有明确可访问名称的按钮，图标按钮提供aria-label，aria-pressed与实际声音状态一致。减少动态：停用自动推进与大幅运动，手动选择即时完成，终态内容及状态说明保持可见。 操作短音在实际选择或切换时立即触发，跟随同一声音开关；返回前台不重放过期短效。",
       "sources": [
         {
@@ -3041,6 +3149,25 @@
             "instruction": "点击 Listen 才会启用声音；再次点击 Stop，或按 Escape，即可停止。",
             "entrypoint": "demos/cases/hallmark/themes/ribbon/index.html"
           }
+        },
+        {
+          "caseId": "orchestrated",
+          "locator": "entries/cases/orchestrated.json#interaction/1",
+          "observation": "触屏可轻点邀请启用声音，也可以直接等待首屏出现。右下波线切换声音，键盘 M 控制当前声源。桌面还有首次按下指针的启用路径，主动静音会被记住。",
+          "evidence": "observed",
+          "referenceUrl": "https://orchestrated.nl/",
+          "capturedAt": "2026-12-17",
+          "focus": {
+            "target": "#power",
+            "label": "声音开关",
+            "instruction": "点右下波线或在作品内按 M，听声部淡入。移过按钮再关闭，观察波线跟随响度收回。",
+            "viewport": "mobile",
+            "prepare": [
+              {
+                "scroll": "#hero"
+              }
+            ]
+          }
         }
       ],
       "sourceFiles": [
@@ -3072,7 +3199,16 @@
         "demos/cases/hallmark/fidelity.md",
         "demos/cases/hallmark/themes/bloom/page.js",
         "demos/cases/hallmark/themes/bloom/arrange.js",
-        "demos/cases/hallmark/themes/ribbon/night.js"
+        "demos/cases/hallmark/themes/ribbon/night.js",
+        "entries/cases/orchestrated.json",
+        "docs/cases/orchestrated.md",
+        "demos/cases/orchestrated/fidelity.md",
+        "demos/cases/orchestrated/index.html",
+        "demos/cases/orchestrated/demo/main.js",
+        "demos/cases/orchestrated/demo/audio/index.js",
+        "demos/cases/orchestrated/demo/audio/mixer.js",
+        "demos/cases/orchestrated/demo/waves.js",
+        "demos/cases/orchestrated/demo/ui.css"
       ],
       "preview": "previews/patterns/sound-opt-in.jpg",
       "paths": {
@@ -7412,6 +7548,11 @@
           "name": "终末地入口退出",
           "value": "黄wipe scale0→1；正文1500ms序列/退出2400ms",
           "note": "源外观与本地状态时序；本地冷载43→100、86→100，scale0/.0251998/.302011/1及opacity.625881已采帧。"
+        },
+        {
+          "name": "Orchestrated 首帧交接",
+          "value": "0.8 秒最短时钟，0.4 秒震动，0.12 秒弹起",
+          "note": "来自原站加载模块。四个等待项中只有三个报告数值。标志弹起结束前 16 ms 放行三维入场。"
         }
       ],
       "prompt": "为【资源较重的入口】实现真实资源驱动的全屏载入。列出当前入口必需图片/字体，按完成任务显示进度，不按时间伪造百分比或等待全站影片/BGM；完成比例与成功条件分开。关键任务失败即使100%也显示可读错误和重试/继续，只有成功或用户明确继续才移交场景。可用静态品牌/短wipe承接退出，正文和目标章节可达；同一入口不叠第二套欢迎。明日方舟使用五图基线，终末地使用本地关键首页、干员图与字体任务集。键盘可操作失败路径，加载状态用文本可读；减少动态保留真实进度并即时移交终态。分别验证冷/暖载、失败/重试和入口退出时序，源码外观、本地任务集和实测范围明确区分。",
@@ -7443,6 +7584,20 @@
             "instruction": "重新载入时，看 Updating 图形与真实资源完成进度一起移交首页。",
             "phase": "loading"
           }
+        },
+        {
+          "caseId": "orchestrated",
+          "locator": "entries/cases/orchestrated.json#interaction/0",
+          "observation": "加载数字把场景、第二块地面和声音的实进度各按四分之一计入，再乘 0.8 秒的最短时钟。字体只参与等待。标志先蓄力震动，弹起时把位置交给 WebGL 第一帧。",
+          "evidence": "observed",
+          "referenceUrl": "https://orchestrated.nl/",
+          "capturedAt": "2026-12-17",
+          "focus": {
+            "target": "#launch img",
+            "label": "加载标志与首帧交接",
+            "instruction": "留意数字与中央标志。等待震动、弹起，再看立体标志从同一位置接过来。用重播重看首入。",
+            "phase": "loading"
+          }
         }
       ],
       "sourceFiles": [
@@ -7461,7 +7616,17 @@
         "demos/cases/endfield-industrial/index.html",
         "demos/cases/endfield-industrial/reference.css",
         "demos/cases/endfield-industrial/state.css",
-        "demos/cases/endfield-industrial/app.js"
+        "demos/cases/endfield-industrial/app.js",
+        "entries/cases/orchestrated.json",
+        "docs/cases/orchestrated.md",
+        "demos/cases/orchestrated/fidelity.md",
+        "demos/cases/orchestrated/index.html",
+        "demos/cases/orchestrated/demo/main.js",
+        "demos/cases/orchestrated/demo/site.css",
+        "demos/cases/orchestrated/demo/graphics/hero.js",
+        "demos/cases/orchestrated/demo/graphics/motion.js",
+        "demos/cases/orchestrated/demo/audio/index.js",
+        "demos/cases/orchestrated/assets/mark.svg"
       ],
       "preview": "previews/patterns/resource-bound-fullscreen-loading.jpg",
       "paths": {
@@ -16395,6 +16560,1577 @@
       "preview": "previews/patterns/allo-census-receipt-poster.jpg",
       "paths": {
         "bundle": "agent/patterns/allo-census-receipt-poster.json"
+      }
+    },
+    {
+      "id": "orchestrated-inward-cursor",
+      "order": 203,
+      "title": "指向主角的三角与慢半拍的圆点",
+      "category": "交互反馈",
+      "experienceTypes": [
+        "micro-motion"
+      ],
+      "summary": "把方向和点击位置拆给两个跟随物。急转时能看见它们的速度差，命中目标后只留下操作提示。",
+      "mechanism": "用视口中心减去指针坐标，取 atan2 给三角定向。给三角、圆点与关闭图形各自一对可改目标的缓动。命中链接、聚焦的播放区或吸附按钮时切换圆环，弹层外侧优先显示关闭盘。离开首屏文字上方区域时隐藏三角。",
+      "trigger": "移进首屏空地、转弯、停住、经过按钮，或从弹层内容移到遮罩。",
+      "effect": "快速横穿时圆点和三角拉开，停住又重合。三角给出探索方向，圆环说明能点，叉号说明点击外侧会关闭。",
+      "useCases": [
+        "以单个立体标志为播放入口的作品集",
+        "需要同时暗示方向和点击结果的沉浸式封面"
+      ],
+      "avoid": [
+        "精确绘制、框选或表格编辑"
+      ],
+      "constraints": [
+        "光标层禁用指针事件，实际点击仍落在 DOM 按钮上。",
+        "细指针才显示跟随物。触屏保留明确的播放和关闭入口。"
+      ],
+      "composition": {
+        "role": "accent",
+        "pairsWellWith": [
+          "orchestrated-reel-projection",
+          "film-overlay"
+        ],
+        "conflicts": []
+      },
+      "parameters": [
+        {
+          "name": "三种追随时长",
+          "value": "0.10 / 0.45 / 0.30 秒",
+          "note": "原站全站模块，依次为三角、圆点和叉号。"
+        },
+        {
+          "name": "外径",
+          "value": "14 / 28 / 80 px",
+          "note": "原站运行样式，分别对应点、环和关闭盘。"
+        }
+      ],
+      "prompt": "为【主视觉】做一组有方向的光标。三角用 atan2 指向主体并在 100 ms 内追上指针，白点用 450 ms 缓动追上。可操作区域让白点扩成空心环，影片外侧改成带关闭符的磨砂圆盘。只在精细指针上启用，保留原生按钮与键盘焦点。",
+      "sources": [
+        {
+          "caseId": "orchestrated",
+          "locator": "entries/cases/orchestrated.json#interaction/2",
+          "observation": "桌面在标志外移动，空心三角始终朝向视口中心，白点走得更慢。经过可操作位置，点变成圆环。移到影片或致谢的外侧，圆环变成带叉的玻璃圆盘。",
+          "evidence": "observed",
+          "referenceUrl": "https://orchestrated.nl/",
+          "capturedAt": "2026-12-17",
+          "focus": {
+            "target": "#hero",
+            "label": "双速指针",
+            "instruction": "在字标和岩石之间快速画折线，再移到右上角 Credits。停住时看点与三角如何靠拢。",
+            "viewport": "wide"
+          }
+        }
+      ],
+      "sourceFiles": [
+        "entries/cases/orchestrated.json",
+        "docs/cases/orchestrated.md",
+        "demos/cases/orchestrated/fidelity.md",
+        "demos/cases/orchestrated/index.html",
+        "demos/cases/orchestrated/demo/interaction.js",
+        "demos/cases/orchestrated/demo/home.js",
+        "demos/cases/orchestrated/demo/ui.css"
+      ],
+      "preview": "previews/patterns/orchestrated-inward-cursor.jpg",
+      "paths": {
+        "bundle": "agent/patterns/orchestrated-inward-cursor.json"
+      }
+    },
+    {
+      "id": "orchestrated-terrain-lamp",
+      "order": 204,
+      "title": "让指针光源贴着岩面走",
+      "category": "交互反馈",
+      "experienceTypes": [
+        "visual",
+        "micro-motion"
+      ],
+      "summary": "用鼠标射线找到落脚点，让凹坡、石尖和不同粗糙度的表面分别接光。",
+      "mechanism": "从相机沿指针对应的世界射线行进，在 GPU 地形回读的高度表里定位第一次穿过表面的位置，再二分求交。灯位向上偏移并平滑追随。移动速度分别控制亮起与熄灭，片元结合反照率、法线、粗糙度和视向计算照度。",
+      "trigger": "指针移入地形的屏幕投影，在远近不同的岩面间划动或停住。",
+      "effect": "光点越过山脊时会改变形状。相机运动后灯还钉在射线照到的石面附近，停止探索后让位于中央主光。",
+      "useCases": [
+        "展品细部材质浏览",
+        "有明显高低差的夜景、洞穴或沙盘"
+      ],
+      "avoid": [
+        "无高度信息且视角恒定的图片"
+      ],
+      "constraints": [
+        "回读与绘制共享同一高度场、世界缩放和下沉量。",
+        "只在地形生成时读回高度。射线脱靶时退光，别把光钉在远平面。"
+      ],
+      "composition": {
+        "role": "support",
+        "pairsWellWith": [
+          "orchestrated-light-trails",
+          "orchestrated-ground-handoff"
+        ],
+        "conflicts": []
+      },
+      "parameters": [
+        {
+          "name": "取样与求交",
+          "value": "256² 高度表，步长 0.25，细分 8 次",
+          "note": "原站地形读回与鼠标求交代码。"
+        },
+        {
+          "name": "灯位与亮度",
+          "value": "高出 0.5，位置 0.14 秒，增亮 0.15 秒，减亮 0.90 秒",
+          "note": "原站全站模块中的世界单位和指数阻尼时间常数。"
+        }
+      ],
+      "prompt": "在【三维地形】中从相机向指针发射射线，按 0.25 个世界单位步进，在共享高度表上二分求交八次。把暖灯放在表面上方 0.5 处。位置用 0.14 秒阻尼，强度按移动速度快起慢灭，让粗糙度和法线改变亮斑形状，再试停顿、反向和射线落空。",
+      "sources": [
+        {
+          "caseId": "orchestrated",
+          "locator": "entries/cases/orchestrated.json#interaction/3",
+          "observation": "沿首屏下方岩石横扫，暖光贴着起伏移动。停下时亮度比位置退得慢，重新划过同一处仍能认出轮廓与反光。",
+          "evidence": "observed",
+          "referenceUrl": "https://orchestrated.nl/",
+          "capturedAt": "2026-12-17",
+          "focus": {
+            "target": "#hero",
+            "label": "岩面求交灯",
+            "instruction": "把指针从左下方的暗石快速移到近处山脊，再停约一秒。比较凸起处的高光和背面的暗部。",
+            "viewport": "wide"
+          }
+        }
+      ],
+      "sourceFiles": [
+        "entries/cases/orchestrated.json",
+        "docs/cases/orchestrated.md",
+        "demos/cases/orchestrated/fidelity.md",
+        "demos/cases/orchestrated/index.html",
+        "demos/cases/orchestrated/demo/graphics/hero.js",
+        "demos/cases/orchestrated/demo/graphics/motion.js",
+        "demos/cases/orchestrated/demo/graphics/surface.js",
+        "demos/cases/orchestrated/demo/graphics/gl.js",
+        "demos/cases/orchestrated/assets/webgl/rocks02/rocks_ground_02_height_2k.webp",
+        "demos/cases/orchestrated/assets/webgl/rocks02/rocks_ground_02_rough_2k.webp"
+      ],
+      "preview": "previews/patterns/orchestrated-terrain-lamp.jpg",
+      "paths": {
+        "bundle": "agent/patterns/orchestrated-terrain-lamp.json"
+      }
+    },
+    {
+      "id": "orchestrated-light-trails",
+      "order": 205,
+      "title": "被岩石遮住、也能照亮岩石的粒子",
+      "category": "交互反馈",
+      "experienceTypes": [
+        "visual",
+        "page-motion"
+      ],
+      "summary": "每颗粒子有三维位置、前一帧速度与寿命。飞过地形时，拖影会被遮住，发出的光仍能落在岩面上。",
+      "mechanism": "三个浮点目标轮换记录位置与年龄。用最新两帧之差取惯性，叠加吸引力、旋度噪声、地面碰撞和标志排斥。位置与相机矩阵一起回看半帧，分九次相加。光点读深度但不写入，附近粒子另向地形坐标投射一张加色光照图，给下一帧的材质取样。",
+      "trigger": "入场后沿山脊横移、急转、停住，再滚过首屏并返回。",
+      "effect": "快速划动时留下有透视和遮挡的弧线，停下仍有细小回旋。粒子与环境能互相影响。",
+      "useCases": [
+        "有不透明前景的夜景微光",
+        "环绕三维展品的悬浮粒子"
+      ],
+      "avoid": [
+        "无法得到主场景深度的跨域叠层"
+      ],
+      "constraints": [
+        "地面与主体先写同一深度缓冲，光点用加色混合。",
+        "历史投影也要保存。相机移动时只插值世界位置会丢失相机造成的拖影。"
+      ],
+      "composition": {
+        "role": "foundation",
+        "pairsWellWith": [
+          "orchestrated-terrain-lamp",
+          "orchestrated-disperse"
+        ],
+        "conflicts": []
+      },
+      "parameters": [
+        {
+          "name": "状态纹理",
+          "value": "3 × 32 × 32，RGBA32F",
+          "note": "原站图形调用与粒子积分程序。前三通道放位置，第四通道放年龄。"
+        },
+        {
+          "name": "运动",
+          "value": "惯性 0.95，吸引 1.04，噪声频率 0.2、幅度 0.5",
+          "note": "原站粒子初始化参数。"
+        },
+        {
+          "name": "拖影与反照",
+          "value": "9,216 个光点样本，2,048² 地面光照图",
+          "note": "原站完整效果模式的绘制调用。"
+        }
+      ],
+      "prompt": "为【场景】建立 1,024 颗受地形和主体约束的光粒。用三张浮点纹理轮换更新位置、年龄和历史速度，加入连续旋度场与指针吸引。主渲染先写实物深度，再叠加九份历史投影样本。另按粒子离地高度衰减，把能量投到地面 UV，在下一帧反照。核对前景遮挡、停手惯性和镜头反转。",
+      "sources": [
+        {
+          "caseId": "orchestrated",
+          "locator": "entries/cases/orchestrated.json#interaction/4",
+          "observation": "指针掠过首屏会牵起一群弯曲的光迹，停止后光迹继续游动。粒子靠近岩脊时会被前景截断，地表会收到粒子投射的光。",
+          "evidence": "observed",
+          "referenceUrl": "https://orchestrated.nl/",
+          "capturedAt": "2026-12-17",
+          "focus": {
+            "target": "#hero",
+            "label": "光迹与遮挡",
+            "instruction": "贴着下方山脊横扫后急停。看光点从石后出现，随后把页面往下滚半屏再拉回。",
+            "viewport": "wide"
+          }
+        }
+      ],
+      "sourceFiles": [
+        "entries/cases/orchestrated.json",
+        "docs/cases/orchestrated.md",
+        "demos/cases/orchestrated/fidelity.md",
+        "demos/cases/orchestrated/index.html",
+        "demos/cases/orchestrated/demo/graphics/particles.js",
+        "demos/cases/orchestrated/demo/graphics/hero.js",
+        "demos/cases/orchestrated/demo/graphics/surface.js",
+        "demos/cases/orchestrated/demo/graphics/gl.js",
+        "demos/cases/orchestrated/demo/graphics/bloom.js"
+      ],
+      "preview": "previews/patterns/orchestrated-light-trails.jpg",
+      "paths": {
+        "bundle": "agent/patterns/orchestrated-light-trails.json"
+      }
+    },
+    {
+      "id": "orchestrated-reel-projection",
+      "order": 206,
+      "title": "把影片预告嵌进发光标志",
+      "category": "加载与媒体",
+      "experienceTypes": [
+        "micro-motion",
+        "visual",
+        "sound"
+      ],
+      "summary": "射线命中三维标志时，模型内的循环预告变亮。播放按钮随模型投影移动，文字和图标各自回弹。",
+      "mechanism": "用鼠标射线检测包围球。影片平面使用标志的模型矩阵并参与深度测试，取样时向边缘散开并衰减。独立把中心投到屏幕，带动语义按钮的位置。模型径向和竖向使用不同跟随速度，提示的字、圈、三角各自受指针吸引。",
+      "trigger": "鼠标进入和离开三维标志，或用键盘聚焦播放按钮。",
+      "effect": "可以先看到播放内容的局部，再决定是否打开全片。镜头偏移时入口仍贴合主体。",
+      "useCases": [
+        "把短样片藏在三维字标里的导演作品集",
+        "实物展品上的主动播放入口"
+      ],
+      "avoid": [
+        "首屏必须明确交代全片信息的新闻视频"
+      ],
+      "constraints": [
+        "短预览静音循环，单击才打开独立长片。",
+        "粗指针模式直接展示入口，不加载悬停短片。投影与无障碍焦点保留同一按钮。"
+      ],
+      "composition": {
+        "role": "support",
+        "pairsWellWith": [
+          "orchestrated-inward-cursor",
+          "film-overlay"
+        ],
+        "conflicts": []
+      },
+      "parameters": [
+        {
+          "name": "命中与投影",
+          "value": "球半径 2，纵向中心偏置 0.0075H",
+          "note": "原站相机射线与屏幕投影计算，H 为视口高度。"
+        },
+        {
+          "name": "增长与显影",
+          "value": "最大缩放 1.10，混合目标从 0.05 到 0.60",
+          "note": "原站全站模块。水平与竖向每帧权重分别为 min(1,10Δt) 与 min(1,6Δt)。"
+        },
+        {
+          "name": "悬停提示",
+          "value": "0 / 40 / 80 ms",
+          "note": "原站首页播放文案从左到右的入场延迟。"
+        }
+      ],
+      "prompt": "将【预告片】做成主体局部坐标中的静音纹理。鼠标射线命中包围球时提高影片透明度，让主体横纵轴以不同速度增大约一成。每帧投影中心，定位一个能键盘操作的真实播放按钮。粗指针直接显示入口，长片只在主动点击时播放。",
+      "sources": [
+        {
+          "caseId": "orchestrated",
+          "locator": "entries/cases/orchestrated.json#interaction/5",
+          "observation": "指针进入发光标志，环内的预告由暗转亮，标志沿不同轴略有先后地鼓起，播放字样在投影位置出现。离开时提示退去，开声后还会听到降调回应。",
+          "evidence": "observed",
+          "referenceUrl": "https://orchestrated.nl/",
+          "capturedAt": "2026-12-17",
+          "focus": {
+            "target": "[data-logo-hit]",
+            "label": "标志中的预告",
+            "instruction": "把指针从岩石移进白色标志，稍停再移开。开启声音后重复一次，听进入与离开的音高差。",
+            "viewport": "wide",
+            "prepare": [
+              {
+                "scroll": "#hero"
+              }
+            ]
+          }
+        }
+      ],
+      "sourceFiles": [
+        "entries/cases/orchestrated.json",
+        "docs/cases/orchestrated.md",
+        "demos/cases/orchestrated/fidelity.md",
+        "demos/cases/orchestrated/index.html",
+        "demos/cases/orchestrated/demo/home.js",
+        "demos/cases/orchestrated/demo/interaction.js",
+        "demos/cases/orchestrated/demo/graphics/hero.js",
+        "demos/cases/orchestrated/demo/graphics/motion.js",
+        "demos/cases/orchestrated/demo/audio/world.js",
+        "demos/cases/orchestrated/assets/webgl/header_reel_edit.mp4"
+      ],
+      "preview": "previews/patterns/orchestrated-reel-projection.jpg",
+      "paths": {
+        "bundle": "agent/patterns/orchestrated-reel-projection.json"
+      }
+    },
+    {
+      "id": "orchestrated-disperse",
+      "order": 207,
+      "title": "同一道滚动阈值触发散开与回聚",
+      "category": "滚动叙事",
+      "experienceTypes": [
+        "page-motion",
+        "sound"
+      ],
+      "summary": "分开管理镜头的连续行程和跨过界线的一次性事件。反向时光点就地折返，听觉也给出方向。",
+      "mechanism": "按滚程取场景中两段事件间的相机、标志和天空曲线。另在阈值翻转时改变粒子的飞散目标，沿现有进度升降后平方使用，抑制吸引与老化。声音用不同和弦短音叠加移动的 HRTF 噪声源，回程反向扫频并缩短。",
+      "trigger": "越过首屏 0.35H，再以相同或更短的行程反向越线。",
+      "effect": "往复小滚时镜头不跳切。感到穿过边界的时刻很清楚，松手后光迹还会沿原来的动量走一段。",
+      "useCases": [
+        "立体封面进入正文的交接",
+        "允许随时回退的滚动章节"
+      ],
+      "avoid": [
+        "大量间距很小、频繁跨越的分节"
+      ],
+      "constraints": [
+        "判断过线用滚动位置，渲染保留当前进度和速度。",
+        "声音只在边界翻转时触发，静音仍要看得到完整回程。"
+      ],
+      "composition": {
+        "role": "foundation",
+        "pairsWellWith": [
+          "orchestrated-light-trails",
+          "orchestrated-ground-handoff",
+          "continuous-bgm-bridge"
+        ],
+        "conflicts": []
+      },
+      "parameters": [
+        {
+          "name": "镜头区间",
+          "value": "7.7667–8.7167 秒，跟随系数 1−exp(−14Δt)",
+          "note": "原场景数据的 content-transition 至 content 与播放器的阻尼。"
+        },
+        {
+          "name": "飞散量",
+          "value": "超过 0.35H 开始，升 0.90 秒、落 0.35 秒",
+          "note": "原站粒子程序，平方后的权重才进入积分。"
+        },
+        {
+          "name": "擦过声",
+          "value": "450→1,300 Hz，1.8 秒。反向 1.44 秒，峰值减半",
+          "note": "原站声音工程的 whoosh 及空间声源控制。"
+        }
+      ],
+      "prompt": "把【首屏】的相机曲线沿一屏滚程采样。0.35 屏处切换粒子散开目标，出程 0.9 秒、回程 0.35 秒，当前量平方后再调吸引和推力。开声时只在翻转瞬间触发对应的短和弦与 HRTF 扫频。用连续小反向验证光迹和声音的衔接。",
+      "sources": [
+        {
+          "caseId": "orchestrated",
+          "locator": "entries/cases/orchestrated.json#interaction/7",
+          "observation": "在约 35% 屏高处来回滚动，镜头连续俯移，发光标志像被提起，粒子向镜头散开又收拢。两次过线各有一组不同的亮音和扫过耳边的气声。",
+          "evidence": "observed",
+          "referenceUrl": "https://orchestrated.nl/",
+          "capturedAt": "2026-12-17",
+          "focus": {
+            "target": "#hero",
+            "label": "首屏的散开与回聚",
+            "instruction": "在作品内开声。缓慢下滚约三分之一屏，刚看到光点散开就回滚，再加速重复。"
+          }
+        }
+      ],
+      "sourceFiles": [
+        "entries/cases/orchestrated.json",
+        "docs/cases/orchestrated.md",
+        "demos/cases/orchestrated/fidelity.md",
+        "demos/cases/orchestrated/index.html",
+        "demos/cases/orchestrated/demo/graphics/hero.js",
+        "demos/cases/orchestrated/demo/graphics/motion.js",
+        "demos/cases/orchestrated/demo/graphics/particles.js",
+        "demos/cases/orchestrated/demo/audio/world.js",
+        "demos/cases/orchestrated/demo/audio/gestures.js",
+        "demos/cases/orchestrated/demo/audio/banks.js",
+        "demos/cases/orchestrated/assets/webgl/Scene.e7a7fc69.json",
+        "demos/cases/orchestrated/assets/sound.json"
+      ],
+      "preview": "previews/patterns/orchestrated-disperse.jpg",
+      "paths": {
+        "bundle": "agent/patterns/orchestrated-disperse.json"
+      }
+    },
+    {
+      "id": "orchestrated-credits-rotation",
+      "order": 208,
+      "title": "中途关闭时让旋转顺着原方向接下去",
+      "category": "导航与状态",
+      "experienceTypes": [
+        "page-motion",
+        "structure",
+        "sound"
+      ],
+      "summary": "弹层有进入和退出两条相机路径。途中关闭时保留当前朝向，把离场角度展开到同一圈。",
+      "mechanism": "按场景事件分别读取转入和转出曲线。中断时先估计转到的角度，用整圈偏移让下一段落在当前旋向，再过渡混合旧路径的后续姿态和新路径。文字和关闭控件单独排时，回到主镜头才解除滚动锁。",
+      "trigger": "打开致谢，在入场尚未结束时按 Escape 或点外侧。",
+      "effect": "快速反悔时标志保持转动惯性，不会突然倒转或在两个镜头之间闪跳。",
+      "useCases": [
+        "可以随时关闭的三维署名页",
+        "有明确旋转方向的产品背面介绍"
+      ],
+      "avoid": [
+        "需要瞬时退回工作区的紧急提示"
+      ],
+      "constraints": [
+        "不能直接在两个相差一圈的欧拉角之间插值。",
+        "在转入、转出和再次打断时分别管理相机、焦点和滚动锁。"
+      ],
+      "composition": {
+        "role": "support",
+        "pairsWellWith": [
+          "orchestrated-reel-projection",
+          "layer-focus-dimming"
+        ],
+        "conflicts": []
+      },
+      "parameters": [
+        {
+          "name": "源片段",
+          "value": "3.4333→5.5000→6.8833 秒",
+          "note": "来自场景事件 credits-in、credits-out 与 hover-in。"
+        },
+        {
+          "name": "中断混合",
+          "value": "0.8 秒，角度差上界 300°",
+          "note": "原站相机控制。非相邻静止姿态切入用 1 秒。"
+        },
+        {
+          "name": "姓名出现",
+          "value": "延后 1 秒，逐行间隔 40 ms",
+          "note": "原站致谢文字时间线。"
+        }
+      ],
+      "prompt": "为【可反悔的三维弹层】编排两段相机曲线。用户未等转完就关闭时，保留当前姿态和转向，按整圈展开下一段的角度，在 0.8 秒内接到退出路径。文字独立错峰退场。恢复焦点，等镜头到位才解锁滚动。",
+      "sources": [
+        {
+          "caseId": "orchestrated",
+          "locator": "entries/cases/orchestrated.json#interaction/8",
+          "observation": "打开 Credits，镜头绕过发光标志后逐行露出六个姓名。趁镜头还在转时按 Esc，画面顺着当前转向收回，等运动完成再允许页面滚动。",
+          "evidence": "observed",
+          "referenceUrl": "https://orchestrated.nl/",
+          "capturedAt": "2026-12-17",
+          "focus": {
+            "target": "#thanks",
+            "label": "可中断的致谢镜头",
+            "instruction": "点 Credits，刚开始旋转就按 Esc。回到首屏后再完整打开一次，比较两条回程。",
+            "prepare": [
+              {
+                "scroll": "#hero"
+              }
+            ]
+          }
+        }
+      ],
+      "sourceFiles": [
+        "entries/cases/orchestrated.json",
+        "docs/cases/orchestrated.md",
+        "demos/cases/orchestrated/fidelity.md",
+        "demos/cases/orchestrated/index.html",
+        "demos/cases/orchestrated/demo/graphics/motion.js",
+        "demos/cases/orchestrated/demo/overlays.js",
+        "demos/cases/orchestrated/demo/interaction.js",
+        "demos/cases/orchestrated/demo/audio/world.js",
+        "demos/cases/orchestrated/assets/webgl/Scene.e7a7fc69.json",
+        "demos/cases/orchestrated/assets/credits.json"
+      ],
+      "preview": "previews/patterns/orchestrated-credits-rotation.jpg",
+      "paths": {
+        "bundle": "agent/patterns/orchestrated-credits-rotation.json"
+      }
+    },
+    {
+      "id": "orchestrated-ground-handoff",
+      "order": 209,
+      "title": "从三维岩谷接到可无限滚动的石面",
+      "category": "滚动叙事",
+      "experienceTypes": [
+        "page-motion",
+        "visual"
+      ],
+      "summary": "把第一屏的实体地形交给另一套视差地面。用共同的高度纹理和不同的光线求交方式延续空间感。",
+      "mechanism": "在首屏末段降低三维画布权重，同步引入平铺的高度图。片元沿视线逐层步进并在相交层插值，再向灯光方向测试遮挡。把拉远曲线的速度积分成纹理相位。手机以滚程驱动灯位，翻片进度另调缩放、倾角和底色。",
+      "trigger": "进入自述、慢滚到作品集，在暗处扫动指针，再打开和关闭详情。",
+      "effect": "长文阅读时仍可辨认岩石的厚度。视角逐渐放平，背景不会因为焦距变化突然折返。",
+      "useCases": [
+        "从短三维片头延伸到长正文",
+        "有浮雕材质和可展开作品的档案页"
+      ],
+      "avoid": [
+        "需要整页相机自由回看的漫游"
+      ],
+      "constraints": [
+        "使用同源的高度、反照率和粗糙度，区分首屏实体遮挡与正文材质自阴影。",
+        "把缩放速度积分为位移，反向滚动也应回到同一岩缝。"
+      ],
+      "composition": {
+        "role": "foundation",
+        "pairsWellWith": [
+          "orchestrated-terrain-lamp",
+          "orchestrated-wall-turn"
+        ],
+        "conflicts": []
+      },
+      "parameters": [
+        {
+          "name": "交接",
+          "value": "0.85H–1.00H，起始倾角 60°",
+          "note": "原站首页与全站模块，H 为视口高度。"
+        },
+        {
+          "name": "取样预算",
+          "value": "视差桌面 20 步、触屏 12 步，自阴影 12 步",
+          "note": "原站作品地面着色器与 WebGL 实参。"
+        },
+        {
+          "name": "灯位",
+          "value": "触屏横向 0.5 + 0.28 sin(1.3y/H)，纵向 0.45 + 0.18 cos(0.9y/H)",
+          "note": "原站粗指针分支。结果按宽高分别归一化。"
+        }
+      ],
+      "prompt": "让【三维封面】在最后 15% 的滚程交给一张可平铺的视差地面。保持高度纹理、粗糙度和光色一致，按视向求交后再向光源测试遮挡。沿滚程积分地面速度，逐渐放平视角。触屏用连续的滚动函数移动灯，卡片展开时再推近地面。",
+      "sources": [
+        {
+          "caseId": "orchestrated",
+          "locator": "entries/cases/orchestrated.json#interaction/9",
+          "observation": "接近一屏时天空和立体岩谷逐渐退出，文字下方接过一块向远处倾斜的石面。继续移动指针仍能看见沟槽的暗面。翻开作品时它随之推近、倾斜、染色。",
+          "evidence": "observed",
+          "referenceUrl": "https://orchestrated.nl/",
+          "capturedAt": "2026-12-17",
+          "focus": {
+            "target": "#collaboration",
+            "label": "接棒的第二块岩面",
+            "instruction": "在文字旁的岩面上移动指针。向上回到发光标志，再缓慢下滚，留意地面何时放平。",
+            "prepare": [
+              {
+                "scroll": "#collaboration"
+              }
+            ]
+          }
+        }
+      ],
+      "sourceFiles": [
+        "entries/cases/orchestrated.json",
+        "docs/cases/orchestrated.md",
+        "demos/cases/orchestrated/fidelity.md",
+        "demos/cases/orchestrated/index.html",
+        "demos/cases/orchestrated/demo/graphics/ground.js",
+        "demos/cases/orchestrated/demo/graphics/surface.js",
+        "demos/cases/orchestrated/demo/graphics/hero.js",
+        "demos/cases/orchestrated/demo/gallery/turn.js",
+        "demos/cases/orchestrated/assets/webgl/rocks02/rocks_ground_02_height_2k.webp"
+      ],
+      "preview": "previews/patterns/orchestrated-ground-handoff.jpg",
+      "paths": {
+        "bundle": "agent/patterns/orchestrated-ground-handoff.json"
+      }
+    },
+    {
+      "id": "orchestrated-line-spacing",
+      "order": 210,
+      "title": "用每行剩余宽度收拢词距",
+      "category": "滚动叙事",
+      "experienceTypes": [
+        "page-motion",
+        "micro-motion"
+      ],
+      "summary": "把右端剩余的空间均摊给行内词隙。文字刚露出时松散，接近阅读区时自行靠拢。",
+      "mechanism": "按实际字体拆行，量出末词到段落右边的余量。把余量除以间隙数后限幅，第 i 个词平移 i 倍间隙。用行中心相对视口的位置控制收拢，整行位移和透明度另走时间线。字符调光跟随鼠标距离，选区内暂让。",
+      "trigger": "从视口底部缓慢送入一段文字，再反向滚出或移动指针选择一段。",
+      "effect": "长行与短行有不同的张开幅度。文字进入阅读区后恢复排印时的换行和字距。",
+      "useCases": [
+        "以成段自述衔接视觉开场",
+        "有较长留白的英文编辑版面"
+      ],
+      "avoid": [
+        "按固定列位比较数字的报表",
+        "没有显式词界且未做分词的正文"
+      ],
+      "constraints": [
+        "字体就绪再测量，改变宽度时撤销拆分后重排。",
+        "保留可读连续文本、原有链接、选区和减少动态时的正常行流。"
+      ],
+      "composition": {
+        "role": "support",
+        "pairsWellWith": [
+          "orchestrated-word-ribbon"
+        ],
+        "conflicts": []
+      },
+      "parameters": [
+        {
+          "name": "间隙上限",
+          "value": "每一词隙 26 px",
+          "note": "原站首页拆行与行末测量。"
+        },
+        {
+          "name": "收拢区",
+          "value": "行中心从 105%H 到 80%H",
+          "note": "原站位置曲线。进入回放阈值在视口 95% 与 5%。"
+        },
+        {
+          "name": "整行入场",
+          "value": "上移 60 px，1.1 秒，每行相隔 40 ms",
+          "note": "原站通用正文时间线。"
+        }
+      ],
+      "prompt": "为【自述段落】按实排测量每行余宽，以每隙至多 26 px 向右散开单词。行中心由 105%H 进入 80%H 时把偏移平滑归零，另让每行错开 40 ms 向上显现。选区操作优先，缩放或换行后重新测量，减少动态时直接排版。",
+      "sources": [
+        {
+          "caseId": "orchestrated",
+          "locator": "entries/cases/orchestrated.json#interaction/10",
+          "observation": "自述的每一行从下方逐次升起。行内词语先散在可用宽度里，随行中心升高逐渐靠拢。鼠标掠过时只有附近字母变亮，选中文字时让出高亮。",
+          "evidence": "observed",
+          "referenceUrl": "https://orchestrated.nl/",
+          "capturedAt": "2026-12-17",
+          "focus": {
+            "target": "#statement",
+            "label": "逐行收紧词距",
+            "instruction": "向上滚到这段文字刚露出的位置，再慢慢向下。看每行末词与前几个词的位移差。",
+            "prepare": [
+              {
+                "scroll": "#statement"
+              }
+            ]
+          }
+        }
+      ],
+      "sourceFiles": [
+        "entries/cases/orchestrated.json",
+        "docs/cases/orchestrated.md",
+        "demos/cases/orchestrated/fidelity.md",
+        "demos/cases/orchestrated/index.html",
+        "demos/cases/orchestrated/demo/words.js",
+        "demos/cases/orchestrated/demo/site.css",
+        "demos/cases/orchestrated/demo/shared.js"
+      ],
+      "preview": "previews/patterns/orchestrated-line-spacing.jpg",
+      "paths": {
+        "bundle": "agent/patterns/orchestrated-line-spacing.json"
+      }
+    },
+    {
+      "id": "orchestrated-word-ribbon",
+      "order": 211,
+      "title": "正文中的一个词展开整条标识带",
+      "category": "内容组织",
+      "experienceTypes": [
+        "structure",
+        "micro-motion"
+      ],
+      "summary": "把合作方和奖项放进句子。鼠标读到关键词时出现跟随条，触摸时可就地横拖。",
+      "mechanism": "同一时刻只选择一个名录。细指针下把条带放到跟随层，利用横向速度调节倾角。粗指针下把它放回段落旁的固定位置，判别拖动方向，水平方向移交给条带。复制一次轨道，用一份宽度取模，抬手时保留末速度再收敛。",
+      "trigger": "悬停、键盘聚焦或点按关键词，横拖标识，点外侧或按 Escape。",
+      "effect": "正文先完整讲清合作经验，想看证据时不必离开这一句。快速横滑可以直接找到后面的品牌。",
+      "useCases": [
+        "作品简介里的客户与奖项",
+        "访谈里可展开的术语范例"
+      ],
+      "avoid": [
+        "每一个项目都应提供独立永久链接的目录"
+      ],
+      "constraints": [
+        "关键词能聚焦，关闭后留在原句。复制轨道不参与读屏。",
+        "触屏先判断横纵方向，竖向交给页面滚动。"
+      ],
+      "composition": {
+        "role": "support",
+        "pairsWellWith": [
+          "orchestrated-line-spacing"
+        ],
+        "conflicts": []
+      },
+      "parameters": [
+        {
+          "name": "标识与数量",
+          "value": "11 个品牌，5 组奖项，触屏预留 72 px",
+          "note": "源端正文、标志尺寸表与触屏实测。"
+        },
+        {
+          "name": "拖拽判别",
+          "value": "6 px 开始，80 ms 内有效，末速度限 ±3,000 px/s",
+          "note": "原站标识模块。"
+        },
+        {
+          "name": "匀速回落",
+          "value": "1.6 秒回至 60 px/s",
+          "note": "原站触屏松手时间线。"
+        }
+      ],
+      "prompt": "在【介绍段落】用两个关键词分别召出客户标识和奖项计数。桌面跟随指针并带一点倾角，键盘聚焦能看，手机轻点切换并允许横甩。用完整轨道宽度取模衔接副本。松手用 1.6 秒回到每秒 60 px 的速度，外点与 Esc 关闭。",
+      "sources": [
+        {
+          "caseId": "orchestrated",
+          "locator": "entries/cases/orchestrated.json#interaction/11",
+          "observation": "移到 brands 或 awards，分别出现 11 个合作标识或 5 组奖项计数，条带随指针轻微倾斜。手机上轻点切换，再横向甩动条带，松手后慢慢回到匀速。",
+          "evidence": "observed",
+          "referenceUrl": "https://orchestrated.nl/",
+          "capturedAt": "2026-12-17",
+          "focus": {
+            "target": "#collab-text",
+            "label": "正文里的名录",
+            "instruction": "依次停在 brands、awards 上。触屏轻点切换，再横拖出现的条带，观察松手后的速度。",
+            "prepare": [
+              {
+                "scroll": "#collab-text"
+              }
+            ]
+          }
+        }
+      ],
+      "sourceFiles": [
+        "entries/cases/orchestrated.json",
+        "docs/cases/orchestrated.md",
+        "demos/cases/orchestrated/fidelity.md",
+        "demos/cases/orchestrated/index.html",
+        "demos/cases/orchestrated/demo/panels.js",
+        "demos/cases/orchestrated/demo/waves.js",
+        "demos/cases/orchestrated/demo/words.js",
+        "demos/cases/orchestrated/demo/ui.css",
+        "demos/cases/orchestrated/assets/logos.json"
+      ],
+      "preview": "previews/patterns/orchestrated-word-ribbon.jpg",
+      "paths": {
+        "bundle": "agent/patterns/orchestrated-word-ribbon.json"
+      }
+    },
+    {
+      "id": "orchestrated-cloth",
+      "order": 212,
+      "title": "让指针划痕在影像布面上传播",
+      "category": "交互反馈",
+      "experienceTypes": [
+        "micro-motion",
+        "visual",
+        "sound"
+      ],
+      "summary": "一处划动能把邻近的图像一起带走，松手后凹痕向四周传开。方向、速度、位置都参与受力。",
+      "mechanism": "按卡片高度统一三轴位移的单位。对横向距离做宽高比补偿，把指针速度分解为平面牵引和向内压力。每个格点由相邻位移、回正力、阻尼和高斯外力共同推进。把位移纹理传给绘制网格，片元仍用原始 UV 采样媒体与控件。",
+      "trigger": "在影片、静图或肖像上扫动，突然停住、折返，或在触屏上短按。",
+      "effect": "受力只发生在手经过的地方，波会沿表面传到手没有经过的地方。移动、短按和回弹的手感可以分别调整。",
+      "useCases": [
+        "有连续图像的作品墙",
+        "能被触碰的肖像或杂志封面"
+      ],
+      "avoid": [
+        "要求像素精确选取或文字不形变的编辑器"
+      ],
+      "constraints": [
+        "保留时间余数，小步积分，四边镜像取样。",
+        "手势结束后让波自然阻尼。区分轻点和滚动，别在拖动时误开详情。"
+      ],
+      "composition": {
+        "role": "foundation",
+        "pairsWellWith": [
+          "orchestrated-oil-stretch",
+          "orchestrated-wall-turn"
+        ],
+        "conflicts": []
+      },
+      "parameters": [
+        {
+          "name": "模拟与绘制",
+          "value": "32 列，行数夹在 12–40 行，绘制网格 24 × 48",
+          "note": "原站作品网格程序。16∶9 的模拟为 32 × 18。"
+        },
+        {
+          "name": "速度传播 / 回正 / 阻尼",
+          "value": "扫动 1.56 / 13.4 / 8.15，触按 2 / 8 / 4",
+          "note": "原站三轴波动方程的两组参数。"
+        },
+        {
+          "name": "施力尺度",
+          "value": "扫动半径 0.14H，短按 0.26H，位移上界 0.105H",
+          "note": "H 指这张卡自身高度。原站在上界的 70% 开始软限制。"
+        }
+      ],
+      "prompt": "把【媒体卡】接到三轴波动网格。用卡高归一距离，按横纵速度牵引，用速率向里压，按高斯衰减扩散。步长至多 1/120 秒，镜像边界，临近 0.105 倍卡高时平滑限幅。短按改用较宽的向内冲量。让媒体和播放环共用位移后的网格，文字说明留在外面。",
+      "sources": [
+        {
+          "caseId": "orchestrated",
+          "locator": "entries/cases/orchestrated.json#interaction/13",
+          "observation": "桌面横扫作品时，影片、边框和控件沿划动方向凹陷，停住后相邻区域还有余波。手机短按在接触点压出一个较宽的坑。页尾肖像也会响应。",
+          "evidence": "observed",
+          "referenceUrl": "https://orchestrated.nl/",
+          "capturedAt": "2026-12-17",
+          "focus": {
+            "target": "[data-feature-index=\"3\"] [data-frame]",
+            "label": "可受力的 Coach 静图",
+            "instruction": "在静图中央急划一个折线后停手，观察凹痕向两侧传播。手机轻点图面，避开 View case。",
+            "prepare": [
+              {
+                "scroll": "[data-feature-index=\"3\"] [data-frame]"
+              },
+              {
+                "images": "[data-feature-index=\"3\"]"
+              }
+            ]
+          }
+        }
+      ],
+      "sourceFiles": [
+        "entries/cases/orchestrated.json",
+        "docs/cases/orchestrated.md",
+        "demos/cases/orchestrated/fidelity.md",
+        "demos/cases/orchestrated/index.html",
+        "demos/cases/orchestrated/demo/gallery/cloth.js",
+        "demos/cases/orchestrated/demo/gallery/canvas.js",
+        "demos/cases/orchestrated/demo/gallery/images.js",
+        "demos/cases/orchestrated/demo/gallery/paper.js",
+        "demos/cases/orchestrated/demo/gallery/layout.js",
+        "demos/cases/orchestrated/demo/audio/index.js",
+        "demos/cases/orchestrated/demo/audio/world.js",
+        "demos/cases/orchestrated/assets/work.json",
+        "demos/cases/orchestrated/assets/sound.json"
+      ],
+      "preview": "previews/patterns/orchestrated-cloth.jpg",
+      "paths": {
+        "bundle": "agent/patterns/orchestrated-cloth.json"
+      }
+    },
+    {
+      "id": "orchestrated-oil-stretch",
+      "order": 213,
+      "title": "滚动拉伸与视口底缘的油膜虹彩",
+      "category": "滚动叙事",
+      "experienceTypes": [
+        "page-motion",
+        "visual"
+      ],
+      "summary": "滚动方向决定作品的哪条边落后。靠近视口底部时，另一个场让画面起伏、张开并出现游动的彩纹。",
+      "mechanism": "把有方向的速度和绝对速率分两路平滑。前者选择滞后边、弓高和收腰，后者放大局部波动。将视口下方 45% 的渐变量取三次方，调制顶点与油膜。片元绕灰轴旋转原色，再混入三个错相的余弦色带。",
+      "trigger": "让作品横跨视口中部与下沿，快速滚动、停住，然后立刻回滚。",
+      "effect": "速度看得见，同时还能区分停下后仍有的薄膜光与逐渐消散的拉力。画面中部保持作品原色。",
+      "useCases": [
+        "希望观众放慢速度细看单件影像的滚动作品集",
+        "深色材质上的动感预览"
+      ],
+      "avoid": [
+        "用于校色、审片或精确比色的画面"
+      ],
+      "constraints": [
+        "有符号速度和速率分开积累，反向时不能丢掉原来的惯性。",
+        "控制图形与媒体共同变形。减少动态时保留原比例和静态控件。"
+      ],
+      "composition": {
+        "role": "accent",
+        "pairsWellWith": [
+          "orchestrated-cloth",
+          "orchestrated-pull-close"
+        ],
+        "conflicts": []
+      },
+      "parameters": [
+        {
+          "name": "速度饱和与响应",
+          "value": "3,200 px/s，加速 60 ms，衰减 300 ms",
+          "note": "原站作品循环，强度与方向各有一个状态。"
+        },
+        {
+          "name": "形变",
+          "value": "拉伸系数 0.09，竖波幅 0.035 倍卡高，每屏推进 1.4 周",
+          "note": "原站作品顶点程序和滚程相位。"
+        },
+        {
+          "name": "虹彩",
+          "value": "smoothstep(0.55, 1, y/H)³，油膜系数 0.58",
+          "note": "原站片元程序与运行参数，H 指视口高度。"
+        }
+      ],
+      "prompt": "给【滚动影像】分开积累带方向的速度和绝对速率，60 ms 起、300 ms 落。令滞后边弯曲，中心比两侧延展更多。另在视口下 45% 引入三次衰减带，以滚程控制波相，以时间控制薄膜色带。绕灰轴扭转色相，让停滚时局部虹彩继续微动。",
+      "sources": [
+        {
+          "caseId": "orchestrated",
+          "locator": "entries/cases/orchestrated.json#interaction/14",
+          "observation": "加速下滚时作品下缘被拖长，反滚后另一端接手。靠近视口下沿的区域会横向张开并出现虹彩。停滚后拉伸复位，底缘仍有缓慢流动的彩纹。",
+          "evidence": "observed",
+          "referenceUrl": "https://orchestrated.nl/",
+          "capturedAt": "2026-12-17",
+          "focus": {
+            "target": "[data-feature-index=\"4\"] [data-frame]",
+            "label": "作品底缘的拉伸和虹彩",
+            "instruction": "让画面下半截落在视口下沿，快速滚动后突然反向。停住比较上缘、下缘的恢复和余光。",
+            "prepare": [
+              {
+                "scroll": "[data-feature-index=\"4\"] [data-frame]"
+              },
+              {
+                "images": "[data-feature-index=\"4\"]"
+              }
+            ]
+          }
+        }
+      ],
+      "sourceFiles": [
+        "entries/cases/orchestrated.json",
+        "docs/cases/orchestrated.md",
+        "demos/cases/orchestrated/fidelity.md",
+        "demos/cases/orchestrated/index.html",
+        "demos/cases/orchestrated/demo/gallery/canvas.js",
+        "demos/cases/orchestrated/demo/gallery/images.js",
+        "demos/cases/orchestrated/demo/gallery/paper.js",
+        "demos/cases/orchestrated/demo/gallery/cloth.js",
+        "demos/cases/orchestrated/demo/gallery/work.css",
+        "demos/cases/orchestrated/assets/work.json"
+      ],
+      "preview": "previews/patterns/orchestrated-oil-stretch.jpg",
+      "paths": {
+        "bundle": "agent/patterns/orchestrated-oil-stretch.json"
+      }
+    },
+    {
+      "id": "orchestrated-wall-turn",
+      "order": 214,
+      "title": "把作品沿墙角翻成详情页",
+      "category": "导航与状态",
+      "experienceTypes": [
+        "page-motion",
+        "structure"
+      ],
+      "summary": "让同一张作品沿墙、圆角和地板运动，翻出背面后铺成阅读面。关闭时按原路径回到发起位置。",
+      "mechanism": "按卡片在视口内的真实矩形构造一条分段路径。网格各行以到前缘的弧长差依次穿过竖墙、两个四分之一圆、地面和对面墙。用深度做透视，跨过第二个转角才向面板四角展开，分别编排文字、底色与滚动归还。",
+      "trigger": "从某张作品进入详情，直接关闭、早退或从末尾继续滚动退出。",
+      "effect": "看得出详情来自哪件作品。回程能接回同一张卡，旁边的作品和文字稍后跟着恢复。",
+      "useCases": [
+        "作品集和项目长文之间的可逆展开",
+        "从封面进入独立阅读面的数字出版物"
+      ],
+      "avoid": [
+        "频繁开关、必须即时响应的工具提示"
+      ],
+      "constraints": [
+        "保留出发卡的实际位置，锁住外层滚动，面板另管滚程。",
+        "展开中收到关闭请求要先完成覆盖再返程，减少动态时直接落到可读终态。"
+      ],
+      "composition": {
+        "role": "foundation",
+        "pairsWellWith": [
+          "orchestrated-cloth",
+          "orchestrated-ground-handoff",
+          "orchestrated-pull-close"
+        ],
+        "conflicts": []
+      },
+      "parameters": [
+        {
+          "name": "弧线",
+          "value": "半径 0.13H，地平面至少 0.80H，投影距离 max(1,000 px, 1.6H)",
+          "note": "原站翻片路径。H 为视口高度。"
+        },
+        {
+          "name": "展开",
+          "value": "0.47 秒引入阅读内容，0.85 秒完成覆盖",
+          "note": "原站作品控制与面板时间线。"
+        },
+        {
+          "name": "落回",
+          "value": "退字 0.25 秒，返程 0.88 秒，波纹持续至返程第 1.54 秒",
+          "note": "原站关闭时间线。"
+        }
+      ],
+      "prompt": "把【选中作品】向前翻成详情面板。按卡片矩形构造包含两段四分之一圆的墙面路径，逐行按弧长弯曲并透视投影。到末段才向面板四角展开。0.47 秒引入文字，0.85 秒完成覆盖。关闭时反向折回原卡，让地面、其他作品和回落涟漪分时恢复。",
+      "sources": [
+        {
+          "caseId": "orchestrated",
+          "locator": "entries/cases/orchestrated.json#interaction/15",
+          "observation": "点 View case，画面边走边弯，沿两个圆角翻上来，背面撑开为独立阅读区，岩面同步推近。关闭后它落回原位，涟漪还会继续。",
+          "evidence": "observed",
+          "referenceUrl": "https://orchestrated.nl/",
+          "capturedAt": "2026-12-17",
+          "focus": {
+            "target": "[data-feature-index=\"0\"] [data-frame-action] button",
+            "label": "封面翻成阅读面",
+            "instruction": "点 View case，盯住画面的前缘和背面。关闭再打开，第二次在中途按 Esc。",
+            "prepare": [
+              {
+                "scroll": "[data-feature-index=\"0\"] [data-frame]"
+              },
+              {
+                "images": "[data-feature-index=\"0\"]"
+              }
+            ]
+          }
+        }
+      ],
+      "sourceFiles": [
+        "entries/cases/orchestrated.json",
+        "docs/cases/orchestrated.md",
+        "demos/cases/orchestrated/fidelity.md",
+        "demos/cases/orchestrated/index.html",
+        "demos/cases/orchestrated/demo/gallery/turn.js",
+        "demos/cases/orchestrated/demo/gallery/case.js",
+        "demos/cases/orchestrated/demo/gallery/canvas.js",
+        "demos/cases/orchestrated/demo/gallery/images.js",
+        "demos/cases/orchestrated/demo/gallery/paper.js",
+        "demos/cases/orchestrated/demo/gallery/index.js",
+        "demos/cases/orchestrated/demo/graphics/ground.js",
+        "demos/cases/orchestrated/demo/gallery/work.css",
+        "demos/cases/orchestrated/assets/work.json"
+      ],
+      "preview": "previews/patterns/orchestrated-wall-turn.jpg",
+      "paths": {
+        "bundle": "agent/patterns/orchestrated-wall-turn.json"
+      }
+    },
+    {
+      "id": "orchestrated-pull-close",
+      "order": 215,
+      "title": "读到底再拉一次，带着余力收起详情",
+      "category": "导航与状态",
+      "experienceTypes": [
+        "page-motion",
+        "sound",
+        "structure"
+      ],
+      "summary": "区分滚动惯性和主动再拉。最后一段额外行程同时驱动页面、圆环、薄膜光和听觉滤波。",
+      "mechanism": "先识别末端的新一轮输入，再累计滚量，反向双倍抵消。把比例映成缓出曲线，拖动用短阻尼，未到阈值松开便以临界阻尼回零。拉满后等画面接近终点再关，滤波器按同一个量收窄后重开。",
+      "trigger": "到达详情末尾后停一停，再滚动或向上拖。途中松手、回拉，或越过完成阈值。",
+      "effect": "一次惯性甩动不会轻易误关长文。读者能预知还差多远，也能在提交前把手势撤回。",
+      "useCases": [
+        "向下滚动阅读的长案例",
+        "可以从文末连续退回列表的详情页"
+      ],
+      "avoid": [
+        "触底要加载下一页或会触发交易的页面"
+      ],
+      "constraints": [
+        "在末端判断滚轮的新冲击与触屏的新手势，保留显式关闭、键盘和焦点返回。",
+        "视觉进度达到 0.985 后才兑现已提交的关闭。"
+      ],
+      "composition": {
+        "role": "support",
+        "pairsWellWith": [
+          "orchestrated-wall-turn",
+          "orchestrated-oil-stretch"
+        ],
+        "conflicts": []
+      },
+      "parameters": [
+        {
+          "name": "触发量",
+          "value": "滚轮累计 600 px，触屏新手势 130 px",
+          "note": "原站末端输入处理。触屏到底停留 350 ms。"
+        },
+        {
+          "name": "曲线与回弹",
+          "value": "1−(1−p)^2.2，跟随 60 ms，120 ms 无输入后回弹",
+          "note": "原站详情页弹簧。内容最大偏移为面板高度的 12%。"
+        },
+        {
+          "name": "声音开合",
+          "value": "低通下限约 261 Hz，重新放开约 0.651 秒",
+          "note": "原站声音工程 pull 参数。"
+        }
+      ],
+      "prompt": "让【详情页】滚到底后用下一次输入拉动关闭。轮滚 600 px 或触屏停 350 ms 后再上拉 130 px，对应一次完整进度。把环形进度、12% 内容位移、底部虹光和低通截止频率绑在一起。松手临界阻尼回弹，越过阈值再关闭，保留按钮和 Esc。",
+      "sources": [
+        {
+          "caseId": "orchestrated",
+          "locator": "entries/cases/orchestrated.json#interaction/16",
+          "observation": "作品详情底部出现 Scroll to close。继续少量滚动，圆环、内容和底部彩光一起移动，松手后回弹。再拉满，声音先变闷后放开，详情折回原卡。",
+          "evidence": "observed",
+          "referenceUrl": "https://orchestrated.nl/",
+          "capturedAt": "2026-12-17",
+          "focus": {
+            "target": "[data-case-overlay][data-covered] footer .pull",
+            "label": "详情末端的回弹环",
+            "instruction": "在面板内继续小幅下滚后松手，等圆环退回。再下滚一大段，或在手机上停一下再上划，直到返回封面。",
+            "prepare": [
+              {
+                "scroll": "[data-feature-index=\"0\"] [data-frame]"
+              },
+              {
+                "images": "[data-feature-index=\"0\"]"
+              },
+              {
+                "click": "html:not([data-case-open]) [data-feature-index=\"0\"] [data-frame-action] button",
+                "waitFor": "[data-case-overlay][data-covered]"
+              }
+            ]
+          }
+        }
+      ],
+      "sourceFiles": [
+        "entries/cases/orchestrated.json",
+        "docs/cases/orchestrated.md",
+        "demos/cases/orchestrated/fidelity.md",
+        "demos/cases/orchestrated/index.html",
+        "demos/cases/orchestrated/demo/gallery/pull.js",
+        "demos/cases/orchestrated/demo/gallery/case.js",
+        "demos/cases/orchestrated/demo/gallery/turn.js",
+        "demos/cases/orchestrated/demo/gallery/canvas.js",
+        "demos/cases/orchestrated/demo/gallery/paper.js",
+        "demos/cases/orchestrated/demo/audio/world.js",
+        "demos/cases/orchestrated/demo/audio/mixer.js",
+        "demos/cases/orchestrated/assets/sound.json"
+      ],
+      "preview": "previews/patterns/orchestrated-pull-close.jpg",
+      "paths": {
+        "bundle": "agent/patterns/orchestrated-pull-close.json"
+      }
+    },
+    {
+      "id": "orchestrated-woven-controls",
+      "order": 216,
+      "title": "把播放环和玻璃按钮画进作品表面",
+      "category": "交互反馈",
+      "experienceTypes": [
+        "visual",
+        "micro-motion"
+      ],
+      "summary": "点击交给真正的按钮，外观交给影像的同一组着色器。表面弯曲时，播放环、玻璃和图标也跟着弯曲。",
+      "mechanism": "用真实 DOM 定义命中和键盘行为。文字按字体量好写入小纹理，在媒体 UV 中用距离函数画进度圆、暂停条与胶囊。胶囊内从影像取多点模糊，外框和文字分别跟随指针。最后把这张带控件的表面送入同一透视和形变。",
+      "trigger": "靠近影片右上角或左下角按钮，停在边缘，滚动后用键盘聚焦并操作。",
+      "effect": "画面起伏时控件不会像贴在屏幕表面一样滑开，形变停下又能清楚辨认图标和进度。",
+      "useCases": [
+        "可弯曲的影片封面",
+        "动态曲面上的小型播放或展开控件"
+      ],
+      "avoid": [
+        "需要精确拖曳或勾选很多目标的表单"
+      ],
+      "constraints": [
+        "可聚焦按钮要有准确名称并同步当前播放状态。",
+        "形变要限制在命中区附近。关闭 WebGL 后用 DOM 呈现相同控制。"
+      ],
+      "composition": {
+        "role": "support",
+        "pairsWellWith": [
+          "orchestrated-cloth",
+          "orchestrated-oil-stretch",
+          "viewport-animation-lifecycle"
+        ],
+        "conflicts": []
+      },
+      "parameters": [
+        {
+          "name": "播放环",
+          "value": "半径 22.75 px，窄屏按 40/48 缩放",
+          "note": "原站播放环着色参数，圆心到边缘为 44 或 34 px。"
+        },
+        {
+          "name": "玻璃取样",
+          "value": "半径 8 px，16 点",
+          "note": "原站片元程序，按黄金角排布取样位置。"
+        },
+        {
+          "name": "磁吸上限",
+          "value": "表面 13 px、标签 3 px，离开各用 0.9、1.35 秒",
+          "note": "原站磁吸控件，内层回弹延后 0.15 秒。"
+        }
+      ],
+      "prompt": "在【可形变影像】的 UV 中直接绘制播放进度、暂停条和玻璃按钮。用原画面做 16 点模糊，用实测字形做标签纹理，外框与标签采用两档磁吸。保留对应的真实按钮、键盘焦点和播放状态。拖动表面时检查环与图像是否一起弯曲。",
+      "sources": [
+        {
+          "caseId": "orchestrated",
+          "locator": "entries/cases/orchestrated.json#interaction/17",
+          "observation": "停在作品上，播放环随片长推进。靠近 View case 时外框和标签以不同幅度被吸引。滚动或划过时控件与画面一起起伏，键盘仍能选中。",
+          "evidence": "observed",
+          "referenceUrl": "https://orchestrated.nl/",
+          "capturedAt": "2026-12-17",
+          "focus": {
+            "target": "[data-feature-index=\"2\"] [data-frame]",
+            "label": "布面上的播放环",
+            "instruction": "停在 Getty 作品右上角，点击播放环，再移动到左下角按钮。缓慢滚动，查看两处控件如何跟着画面弯曲。",
+            "prepare": [
+              {
+                "scroll": "[data-feature-index=\"2\"] [data-frame]"
+              },
+              {
+                "images": "[data-feature-index=\"2\"]"
+              }
+            ]
+          }
+        }
+      ],
+      "sourceFiles": [
+        "entries/cases/orchestrated.json",
+        "docs/cases/orchestrated.md",
+        "demos/cases/orchestrated/fidelity.md",
+        "demos/cases/orchestrated/index.html",
+        "demos/cases/orchestrated/demo/gallery/layout.js",
+        "demos/cases/orchestrated/demo/gallery/video.js",
+        "demos/cases/orchestrated/demo/gallery/canvas.js",
+        "demos/cases/orchestrated/demo/gallery/images.js",
+        "demos/cases/orchestrated/demo/gallery/paper.js",
+        "demos/cases/orchestrated/demo/interaction.js",
+        "demos/cases/orchestrated/demo/gallery/work.css"
+      ],
+      "preview": "previews/patterns/orchestrated-woven-controls.jpg",
+      "paths": {
+        "bundle": "agent/patterns/orchestrated-woven-controls.json"
+      }
+    },
+    {
+      "id": "orchestrated-cloth-rustle",
+      "order": 217,
+      "title": "用同一段布料录音回应轻触和擦动",
+      "category": "交互反馈",
+      "experienceTypes": [
+        "sound",
+        "micro-motion"
+      ],
+      "summary": "把触碰时的一小声和持续擦过的沙沙声分开控制，两者都来自同一段真实录音。",
+      "mechanism": "触点进入时触发一次带音高变化的采样。另用循环源穿过带通滤波器，以接触开关和指针速度共同调增益，纵向位置调共振，横向位置调声像。静止一段时间再动便重起摩擦，手指按下用独立增益和保持时间。",
+      "trigger": "开启声音，指针掠过可变形媒体，急停后重新掠过，或轻触其表面。",
+      "effect": "画面受力的位置听起来也有材质，轻点的起音与横向擦动的延续可以分辨。",
+      "useCases": [
+        "软质展品的试听",
+        "可被拨动的布面海报与杂志图像"
+      ],
+      "avoid": [
+        "以人声讲解为主要内容的界面"
+      ],
+      "constraints": [
+        "声音由用户启用，共用总静音。",
+        "把点触、持续摩擦和停手包络分开，不能按每个移动事件重播整段录音。"
+      ],
+      "composition": {
+        "role": "accent",
+        "pairsWellWith": [
+          "orchestrated-cloth",
+          "sound-opt-in"
+        ],
+        "conflicts": []
+      },
+      "parameters": [
+        {
+          "name": "触摸",
+          "value": "点击增益 0.6，保持 500 ms，速度系数 2.5",
+          "note": "原站 cloth.tap、rustle.touch 与触摸处理。"
+        },
+        {
+          "name": "带通中心",
+          "value": "约 239.35 Hz，速度增亮系数 0.8",
+          "note": "原站声音工程。位置和速度还会调制滤波与声像。"
+        },
+        {
+          "name": "停手",
+          "value": "90 ms 判静止，释放参数约 0.627 秒",
+          "note": "原站连续摩擦的运动窗口与 rustle.stop。"
+        }
+      ],
+      "prompt": "给【布面】用同一条有授权的摩擦录音制作两路声音。接触触发短采样，持续划动由带通循环跟随速度、位置与接触状态。静止 90 ms 后渐退，下一次划动重新起音，触屏首按保留半秒触感。和画面受力一起检查，关闭声音后保持视觉交互。",
+      "sources": [
+        {
+          "caseId": "orchestrated",
+          "locator": "entries/cases/orchestrated.json#interaction/18",
+          "observation": "开声后划过影片、图片或肖像可以听到布料摩擦。扫动更快时亮度和音量都变，停手后摩擦收住。手机按下还会立即响一声。",
+          "evidence": "observed",
+          "referenceUrl": "https://orchestrated.nl/",
+          "capturedAt": "2026-12-17",
+          "focus": {
+            "target": "[data-sound-cloth]",
+            "label": "肖像上的摩擦声",
+            "instruction": "先在作品内开声。在肖像表面来回轻扫再急停，把指针移到旁边文字上比较。",
+            "prepare": [
+              {
+                "scroll": "[data-sound-cloth]"
+              },
+              {
+                "images": "[data-sound-cloth]"
+              }
+            ]
+          }
+        }
+      ],
+      "sourceFiles": [
+        "entries/cases/orchestrated.json",
+        "docs/cases/orchestrated.md",
+        "demos/cases/orchestrated/fidelity.md",
+        "demos/cases/orchestrated/index.html",
+        "demos/cases/orchestrated/demo/audio/index.js",
+        "demos/cases/orchestrated/demo/audio/banks.js",
+        "demos/cases/orchestrated/demo/audio/mixer.js",
+        "demos/cases/orchestrated/demo/audio/world.js",
+        "demos/cases/orchestrated/demo/gallery/images.js",
+        "demos/cases/orchestrated/assets/sound.json",
+        "demos/cases/orchestrated/assets/sound/s1xkb33s11c4.mp3"
+      ],
+      "preview": "previews/patterns/orchestrated-cloth-rustle.jpg",
+      "paths": {
+        "bundle": "agent/patterns/orchestrated-cloth-rustle.json"
+      }
+    },
+    {
+      "id": "orchestrated-footer-arpeggio",
+      "order": 218,
+      "title": "把页尾变成一架跟着和弦换音的乐器",
+      "category": "交互反馈",
+      "experienceTypes": [
+        "sound"
+      ],
+      "summary": "横向位置挑选当前和弦中的音，纵向位置控制明暗，划动速度决定下一颗音何时有机会响起。",
+      "mechanism": "把伴奏正在播放的和弦去重并按音级排序，横向映到三个八度，纵向用指数曲线改截止频率。按速度累计触发量，达到一次时把音符排到下一格，重复位置偶尔换相邻音。大幅甩动还给延迟器送入一小段信号。",
+      "trigger": "声音已启用，联络区进入视口，在肖像和邮箱附近快速或慢速划动。",
+      "effect": "读到最后一屏时，手能参与配乐，又不会脱离伴奏的和声与节拍。",
+      "useCases": [
+        "音乐人和动态设计师的联络区",
+        "由环境声过渡到主动演奏的互动结尾"
+      ],
+      "avoid": [
+        "需要读屏解说或维持严格安静的结账页"
+      ],
+      "constraints": [
+        "当前和弦与量化时钟来自同一个播放位置。",
+        "音符只在主动开声、进入联络区且达到速度阈值时触发，不能影响邮件复制。"
+      ],
+      "composition": {
+        "role": "accent",
+        "pairsWellWith": [
+          "continuous-bgm-bridge",
+          "sound-opt-in"
+        ],
+        "conflicts": []
+      },
+      "parameters": [
+        {
+          "name": "速度与节拍",
+          "value": "归一速度从 0.2 起累积，每四分之一拍一格",
+          "note": "原声音工程 fnote.from、fnote.grid 与 74 BPM 时钟。"
+        },
+        {
+          "name": "音区",
+          "value": "从第 4 八度起跨 3 个八度，截止频率 600–7,000 Hz",
+          "note": "原站 fnote 参数。"
+        },
+        {
+          "name": "甩动延迟",
+          "value": "速度阈值 0.65，发送增益 0.7，反馈 0.55",
+          "note": "原站 fplay 参数，独立于短音的速度判定。"
+        }
+      ],
+      "prompt": "把【联络区】接到已经在播放的和弦时钟。横向位置从当前和弦音中跨三个八度取音，纵向控制明暗，速度累积到阈值再量化到下一格。快速甩动送一点延迟尾声，离开区域逐渐退回伴奏。邮件和链接照常可用，静音时不触发音符。",
+      "sources": [
+        {
+          "caseId": "orchestrated",
+          "locator": "entries/cases/orchestrated.json#interaction/20",
+          "observation": "在页尾开声后左右划动，会在伴奏上听见一串音。高低位置改变声音的明暗，快速划过还会带出延迟尾声。离开联络区后这组反馈逐渐收回。",
+          "evidence": "observed",
+          "referenceUrl": "https://orchestrated.nl/",
+          "capturedAt": "2026-12-17",
+          "focus": {
+            "target": "#email",
+            "label": "页尾演奏区",
+            "instruction": "在作品内按 M 开声，在邮箱上方由左向右急划，换个高度再来一次。停一停再试，听当前和弦如何改变音高。",
+            "viewport": "wide",
+            "prepare": [
+              {
+                "scroll": "#email"
+              }
+            ]
+          }
+        }
+      ],
+      "sourceFiles": [
+        "entries/cases/orchestrated.json",
+        "docs/cases/orchestrated.md",
+        "demos/cases/orchestrated/fidelity.md",
+        "demos/cases/orchestrated/index.html",
+        "demos/cases/orchestrated/demo/audio/gestures.js",
+        "demos/cases/orchestrated/demo/audio/world.js",
+        "demos/cases/orchestrated/demo/audio/score.js",
+        "demos/cases/orchestrated/demo/audio/synth.js",
+        "demos/cases/orchestrated/demo/audio/mixer.js",
+        "demos/cases/orchestrated/assets/sound.json"
+      ],
+      "preview": "previews/patterns/orchestrated-footer-arpeggio.jpg",
+      "paths": {
+        "bundle": "agent/patterns/orchestrated-footer-arpeggio.json"
+      }
+    },
+    {
+      "id": "orchestrated-staggered-work",
+      "order": 219,
+      "title": "按相邻作品的画幅排一整行",
+      "category": "视觉构成",
+      "experienceTypes": [
+        "visual",
+        "structure"
+      ],
+      "summary": "相邻两件作品先比对画幅，再决定是否共用一行。长短边保留原比例，两列之间有错落的留白。",
+      "mechanism": "先从序列取当前和下一项的画幅。横竖、竖横与双竖按不同列宽配对，双横拆成独行，相邻行交替换侧。长竖图酌减一列，文字单独成行。以整行为单位决定初始数量与追加范围，图注继续跟随原语义顺序。",
+      "trigger": "从作品标题滚到各行，改变窗口宽度，或用 Show more work 展开剩余项目。",
+      "effect": "在大屏上用空隙显示项目之间的节奏。小屏仍按原顺序阅读，也不会把手机录屏硬裁成横图。",
+      "useCases": [
+        "横版与手机实录混排的作品集",
+        "图文比例不统一的项目档案"
+      ],
+      "avoid": [
+        "需要严格对齐同一字段的产品比较表"
+      ],
+      "constraints": [
+        "先排完整序列，再按行号控制本次出现的数量。",
+        "图片、视频和海报要声明准确比例，图注与作品在同一个 figure 里。"
+      ],
+      "composition": {
+        "role": "foundation",
+        "pairsWellWith": [
+          "orchestrated-wall-turn",
+          "viewport-animation-lifecycle"
+        ],
+        "conflicts": []
+      },
+      "parameters": [
+        {
+          "name": "桌面网格",
+          "value": "12 列，列隙 4vw，行隙 12vw",
+          "note": "原站作品样式，768 px 起采用分栏。"
+        },
+        {
+          "name": "画幅",
+          "value": "16∶9、4∶5、3∶5",
+          "note": "原站作品数据和版式槽位。"
+        },
+        {
+          "name": "追加",
+          "value": "默认取至第 5 项所在行，手动追加 4 项并补完整行",
+          "note": "原站首批与展开逻辑。默认数据首批即含全部六件。"
+        }
+      ],
+      "prompt": "用【影像序列】的相邻画幅决定 12 栏内的配对。横竖搭配保留比例，两横分行，窄长画面减宽，下一行换侧。把偏移量、图注与进入顺序交给同一份行数据。768 px 以下退为单栏。追加时把最后一行排完。",
+      "sources": [
+        {
+          "caseId": "orchestrated",
+          "locator": "entries/cases/orchestrated.json#interaction/21",
+          "observation": "作品区把横图、竖图和窄长画面排成不等宽的行，标题和图注保留在图外。窄屏按阅读顺序落成一列。限制首批数量时，展开操作会补齐整行。",
+          "evidence": "observed",
+          "referenceUrl": "https://orchestrated.nl/",
+          "capturedAt": "2026-12-17",
+          "focus": {
+            "target": "[data-feature-index=\"0\"]",
+            "label": "同一行的不同画幅",
+            "instruction": "观察第一横幅与右侧竖幅的错位，向下滚动找到 Show more work，展开后比较下一行。",
+            "entrypoint": "demos/cases/orchestrated/index.html?featured=1",
+            "viewport": "wide",
+            "prepare": [
+              {
+                "scroll": "[data-feature-index=\"0\"]"
+              },
+              {
+                "images": "[data-feature-index=\"0\"]"
+              }
+            ]
+          }
+        }
+      ],
+      "sourceFiles": [
+        "entries/cases/orchestrated.json",
+        "docs/cases/orchestrated.md",
+        "demos/cases/orchestrated/fidelity.md",
+        "demos/cases/orchestrated/index.html",
+        "demos/cases/orchestrated/demo/gallery/layout.js",
+        "demos/cases/orchestrated/demo/gallery/images.js",
+        "demos/cases/orchestrated/demo/gallery/index.js",
+        "demos/cases/orchestrated/demo/gallery/work.css",
+        "demos/cases/orchestrated/assets/work.json"
+      ],
+      "preview": "previews/patterns/orchestrated-staggered-work.jpg",
+      "paths": {
+        "bundle": "agent/patterns/orchestrated-staggered-work.json"
+      }
+    },
+    {
+      "id": "orchestrated-quality-choice",
+      "order": 220,
+      "title": "连续掉帧后再询问是否降低效果",
+      "category": "导航与状态",
+      "experienceTypes": [
+        "structure",
+        "micro-motion"
+      ],
+      "summary": "用两段连续帧耗时过滤短暂卡顿。只有持续吃力时才给出轻量入口，用户可以原地恢复。",
+      "mechanism": "每两秒对有效帧时长取中值，排除后台与样本不足的区间。连续两组超限才显示一次选择。用户接受后让精细投影、背景、布面和声音各自收束，保存偏好。恢复入口常驻，回到完整模式时重新测量。",
+      "trigger": "前台连续两次出现高帧耗时，或进入原站的低性能演示入口。",
+      "effect": "偶发的解码停顿不会打断阅读。确实跑不动时，用户也能在同一位置自行恢复流畅操作。",
+      "useCases": [
+        "同时用到多个 WebGL 与视频层的作品集",
+        "需要在不同硬件上保留内容入口的展示页"
+      ],
+      "avoid": [
+        "完全依赖某个效果才能完成的精密操作"
+      ],
+      "constraints": [
+        "以用户选择为准，避免在轻量与完整模式间自动振荡。",
+        "性能选择和操作系统的减少动态偏好分开处理。"
+      ],
+      "composition": {
+        "role": "support",
+        "pairsWellWith": [
+          "viewport-animation-lifecycle",
+          "sound-opt-in"
+        ],
+        "conflicts": []
+      },
+      "parameters": [
+        {
+          "name": "采样",
+          "value": "每 2 秒至少 8 帧，连续两窗中值大于 40 ms",
+          "note": "原站前台低性能判断。"
+        },
+        {
+          "name": "邀请",
+          "value": "演示入口延后 1.5 秒，常态邀请 20 秒后收起",
+          "note": "原站 lowperf 查询分支与提示计时。"
+        }
+      ],
+      "prompt": "为【高负载展示页】每两秒统计前台帧时的中值，连续两窗高于 40 ms 再给出一次减效邀请。保留内容和手动操作。选择后按模块减少绘制、过渡与声音，保存偏好，提供随时恢复的入口。",
+      "sources": [
+        {
+          "caseId": "orchestrated",
+          "locator": "entries/cases/orchestrated.json#interaction/22",
+          "observation": "持续低帧率时出现 Reduce effects?。选择后页面保留原来的内容和操作入口，运动与画面成本下降，声音静下，按钮改成返回完整效果。",
+          "evidence": "observed",
+          "referenceUrl": "https://orchestrated.nl/",
+          "capturedAt": "2026-12-17",
+          "focus": {
+            "target": "#quality button",
+            "label": "完整与轻量效果",
+            "instruction": "点 Reduce effects?，观察岩面和运动的变化，再用同一位置的按钮恢复完整效果。重播可重看邀请。",
+            "entrypoint": "demos/cases/orchestrated/index.html?lowperf",
+            "prepare": [
+              {
+                "waitFor": "#quality:not([hidden]) button"
+              }
+            ]
+          }
+        }
+      ],
+      "sourceFiles": [
+        "entries/cases/orchestrated.json",
+        "docs/cases/orchestrated.md",
+        "demos/cases/orchestrated/fidelity.md",
+        "demos/cases/orchestrated/index.html",
+        "demos/cases/orchestrated/demo/home.js",
+        "demos/cases/orchestrated/demo/shared.js",
+        "demos/cases/orchestrated/demo/graphics/hero.js",
+        "demos/cases/orchestrated/demo/graphics/bloom.js",
+        "demos/cases/orchestrated/demo/gallery/canvas.js",
+        "demos/cases/orchestrated/demo/audio/index.js",
+        "demos/cases/orchestrated/demo/ui.css"
+      ],
+      "preview": "previews/patterns/orchestrated-quality-choice.jpg",
+      "paths": {
+        "bundle": "agent/patterns/orchestrated-quality-choice.json"
       }
     }
   ]

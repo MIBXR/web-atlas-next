@@ -7,7 +7,7 @@
     "sound"
   ],
   "summary": "先征求声音选择，再进入听觉体验。",
-  "mechanism": "声音初始关闭，用户明确开启后才初始化或播放；关闭声音或离开前台都能停止当前声音。",
+  "mechanism": "初始允许无声进入，用户通过邀请、开关或键盘开启。区分预先准备音色、获准播放与实际发声三个状态。切换静音或进入后台时把声音停下。",
   "trigger": "开启/关闭声音",
   "effect": "用户掌握听觉环境，浏览正文不被自动出声打断。",
   "useCases": [
@@ -18,7 +18,7 @@
   ],
   "constraints": [
     "声音和动态暂停分别管理；偏好减少动态时，仍可主动选择声音。",
-    "操作短音绑定实际点击/键盘选择，悬停与聚焦不额外发声；关闭声音或进入后台时停止短效，返回前台不续播过期反馈。",
+    "短音跟随同一声音开关。一般操作音绑定点击或键盘选择。带有探索声景的 Orchestrated 在启用后还区分悬停、离开与擦动。后台返回时不补播已经过期的提示。",
     "迁移时替换为有使用权的素材与真实内容，来源快照的数值需按目标任务重新验证。"
   ],
   "composition": {
@@ -29,7 +29,13 @@
     ],
     "conflicts": []
   },
-  "parameters": [],
+  "parameters": [
+    {
+      "name": "Orchestrated 声音门",
+      "value": "启用时间常数 0.12 秒，静音 0.08 秒，450 ms 后挂起",
+      "note": "原站总线控制。触屏点邀请或开关，精细指针另有首个按压手势路径。主动静音会被记住。"
+    }
+  ],
   "prompt": "为【目标页面/组件】实现「声音主动启用与随时停止」。声音初始关闭，用户明确开启后才初始化或播放；关闭与离开前台都能停止当前声音。触发：开启/关闭声音。可见结果：用户掌握听觉环境，浏览正文不被自动出声打断。适用任务：互动乐器、游戏世界与品牌影片。声音和动态暂停分别管理，降低动态偏好不剥夺主动声音选择。键盘：开启、静音与停止均用有明确可访问名称的按钮，图标按钮提供aria-label，aria-pressed与实际声音状态一致。减少动态：停用自动推进与大幅运动，手动选择即时完成，终态内容及状态说明保持可见。 操作短音在实际选择或切换时立即触发，跟随同一声音开关；返回前台不重放过期短效。",
   "sources": [
     {
@@ -125,6 +131,25 @@
         "instruction": "点击 Listen 才会启用声音；再次点击 Stop，或按 Escape，即可停止。",
         "entrypoint": "demos/cases/hallmark/themes/ribbon/index.html"
       }
+    },
+    {
+      "caseId": "orchestrated",
+      "locator": "entries/cases/orchestrated.json#interaction/1",
+      "observation": "触屏可轻点邀请启用声音，也可以直接等待首屏出现。右下波线切换声音，键盘 M 控制当前声源。桌面还有首次按下指针的启用路径，主动静音会被记住。",
+      "evidence": "observed",
+      "referenceUrl": "https://orchestrated.nl/",
+      "capturedAt": "2026-12-17",
+      "focus": {
+        "target": "#power",
+        "label": "声音开关",
+        "instruction": "点右下波线或在作品内按 M，听声部淡入。移过按钮再关闭，观察波线跟随响度收回。",
+        "viewport": "mobile",
+        "prepare": [
+          {
+            "scroll": "#hero"
+          }
+        ]
+      }
     }
   ],
   "sourceFiles": [
@@ -156,7 +181,16 @@
     "demos/cases/hallmark/fidelity.md",
     "demos/cases/hallmark/themes/bloom/page.js",
     "demos/cases/hallmark/themes/bloom/arrange.js",
-    "demos/cases/hallmark/themes/ribbon/night.js"
+    "demos/cases/hallmark/themes/ribbon/night.js",
+    "entries/cases/orchestrated.json",
+    "docs/cases/orchestrated.md",
+    "demos/cases/orchestrated/fidelity.md",
+    "demos/cases/orchestrated/index.html",
+    "demos/cases/orchestrated/demo/main.js",
+    "demos/cases/orchestrated/demo/audio/index.js",
+    "demos/cases/orchestrated/demo/audio/mixer.js",
+    "demos/cases/orchestrated/demo/waves.js",
+    "demos/cases/orchestrated/demo/ui.css"
   ],
   "preview": "previews/patterns/sound-opt-in.jpg"
 }

@@ -46,6 +46,11 @@
       "name": "终末地入口退出",
       "value": "黄wipe scale0→1；正文1500ms序列/退出2400ms",
       "note": "源外观与本地状态时序；本地冷载43→100、86→100，scale0/.0251998/.302011/1及opacity.625881已采帧。"
+    },
+    {
+      "name": "Orchestrated 首帧交接",
+      "value": "0.8 秒最短时钟，0.4 秒震动，0.12 秒弹起",
+      "note": "来自原站加载模块。四个等待项中只有三个报告数值。标志弹起结束前 16 ms 放行三维入场。"
     }
   ],
   "prompt": "为【资源较重的入口】实现真实资源驱动的全屏载入。列出当前入口必需图片/字体，按完成任务显示进度，不按时间伪造百分比或等待全站影片/BGM；完成比例与成功条件分开。关键任务失败即使100%也显示可读错误和重试/继续，只有成功或用户明确继续才移交场景。可用静态品牌/短wipe承接退出，正文和目标章节可达；同一入口不叠第二套欢迎。明日方舟使用五图基线，终末地使用本地关键首页、干员图与字体任务集。键盘可操作失败路径，加载状态用文本可读；减少动态保留真实进度并即时移交终态。分别验证冷/暖载、失败/重试和入口退出时序，源码外观、本地任务集和实测范围明确区分。",
@@ -77,6 +82,20 @@
         "instruction": "重新载入时，看 Updating 图形与真实资源完成进度一起移交首页。",
         "phase": "loading"
       }
+    },
+    {
+      "caseId": "orchestrated",
+      "locator": "entries/cases/orchestrated.json#interaction/0",
+      "observation": "加载数字把场景、第二块地面和声音的实进度各按四分之一计入，再乘 0.8 秒的最短时钟。字体只参与等待。标志先蓄力震动，弹起时把位置交给 WebGL 第一帧。",
+      "evidence": "observed",
+      "referenceUrl": "https://orchestrated.nl/",
+      "capturedAt": "2026-12-17",
+      "focus": {
+        "target": "#launch img",
+        "label": "加载标志与首帧交接",
+        "instruction": "留意数字与中央标志。等待震动、弹起，再看立体标志从同一位置接过来。用重播重看首入。",
+        "phase": "loading"
+      }
     }
   ],
   "sourceFiles": [
@@ -95,7 +114,17 @@
     "demos/cases/endfield-industrial/index.html",
     "demos/cases/endfield-industrial/reference.css",
     "demos/cases/endfield-industrial/state.css",
-    "demos/cases/endfield-industrial/app.js"
+    "demos/cases/endfield-industrial/app.js",
+    "entries/cases/orchestrated.json",
+    "docs/cases/orchestrated.md",
+    "demos/cases/orchestrated/fidelity.md",
+    "demos/cases/orchestrated/index.html",
+    "demos/cases/orchestrated/demo/main.js",
+    "demos/cases/orchestrated/demo/site.css",
+    "demos/cases/orchestrated/demo/graphics/hero.js",
+    "demos/cases/orchestrated/demo/graphics/motion.js",
+    "demos/cases/orchestrated/demo/audio/index.js",
+    "demos/cases/orchestrated/assets/mark.svg"
   ],
   "preview": "previews/patterns/resource-bound-fullscreen-loading.jpg"
 }

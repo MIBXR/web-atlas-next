@@ -1,0 +1,75 @@
+{
+  "id": "orchestrated-terrain-lamp",
+  "order": 204,
+  "title": "让指针光源贴着岩面走",
+  "category": "交互反馈",
+  "experienceTypes": [
+    "visual",
+    "micro-motion"
+  ],
+  "summary": "用鼠标射线找到落脚点，让凹坡、石尖和不同粗糙度的表面分别接光。",
+  "mechanism": "从相机沿指针对应的世界射线行进，在 GPU 地形回读的高度表里定位第一次穿过表面的位置，再二分求交。灯位向上偏移并平滑追随。移动速度分别控制亮起与熄灭，片元结合反照率、法线、粗糙度和视向计算照度。",
+  "trigger": "指针移入地形的屏幕投影，在远近不同的岩面间划动或停住。",
+  "effect": "光点越过山脊时会改变形状。相机运动后灯还钉在射线照到的石面附近，停止探索后让位于中央主光。",
+  "useCases": [
+    "展品细部材质浏览",
+    "有明显高低差的夜景、洞穴或沙盘"
+  ],
+  "avoid": [
+    "无高度信息且视角恒定的图片"
+  ],
+  "constraints": [
+    "回读与绘制共享同一高度场、世界缩放和下沉量。",
+    "只在地形生成时读回高度。射线脱靶时退光，别把光钉在远平面。"
+  ],
+  "composition": {
+    "role": "support",
+    "pairsWellWith": [
+      "orchestrated-light-trails",
+      "orchestrated-ground-handoff"
+    ],
+    "conflicts": []
+  },
+  "parameters": [
+    {
+      "name": "取样与求交",
+      "value": "256² 高度表，步长 0.25，细分 8 次",
+      "note": "原站地形读回与鼠标求交代码。"
+    },
+    {
+      "name": "灯位与亮度",
+      "value": "高出 0.5，位置 0.14 秒，增亮 0.15 秒，减亮 0.90 秒",
+      "note": "原站全站模块中的世界单位和指数阻尼时间常数。"
+    }
+  ],
+  "prompt": "在【三维地形】中从相机向指针发射射线，按 0.25 个世界单位步进，在共享高度表上二分求交八次。把暖灯放在表面上方 0.5 处。位置用 0.14 秒阻尼，强度按移动速度快起慢灭，让粗糙度和法线改变亮斑形状，再试停顿、反向和射线落空。",
+  "sources": [
+    {
+      "caseId": "orchestrated",
+      "locator": "entries/cases/orchestrated.json#interaction/3",
+      "observation": "沿首屏下方岩石横扫，暖光贴着起伏移动。停下时亮度比位置退得慢，重新划过同一处仍能认出轮廓与反光。",
+      "evidence": "observed",
+      "referenceUrl": "https://orchestrated.nl/",
+      "capturedAt": "2026-12-17",
+      "focus": {
+        "target": "#hero",
+        "label": "岩面求交灯",
+        "instruction": "把指针从左下方的暗石快速移到近处山脊，再停约一秒。比较凸起处的高光和背面的暗部。",
+        "viewport": "wide"
+      }
+    }
+  ],
+  "sourceFiles": [
+    "entries/cases/orchestrated.json",
+    "docs/cases/orchestrated.md",
+    "demos/cases/orchestrated/fidelity.md",
+    "demos/cases/orchestrated/index.html",
+    "demos/cases/orchestrated/demo/graphics/hero.js",
+    "demos/cases/orchestrated/demo/graphics/motion.js",
+    "demos/cases/orchestrated/demo/graphics/surface.js",
+    "demos/cases/orchestrated/demo/graphics/gl.js",
+    "demos/cases/orchestrated/assets/webgl/rocks02/rocks_ground_02_height_2k.webp",
+    "demos/cases/orchestrated/assets/webgl/rocks02/rocks_ground_02_rough_2k.webp"
+  ],
+  "preview": "previews/patterns/orchestrated-terrain-lamp.jpg"
+}

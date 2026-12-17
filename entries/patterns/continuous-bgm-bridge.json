@@ -34,6 +34,11 @@
       "name": "Arknights来源音量",
       "value": "600ms进入 / 300ms退出",
       "note": "原站BGM参数；其他来源另行选择"
+    },
+    {
+      "name": "Orchestrated 换段",
+      "value": "74 BPM，32 拍循环，交叠 2.5 秒",
+      "note": "原站声音工程按当前小节安排下个换段点。新声部按已有拍位切入。"
     }
   ],
   "prompt": "为【目标页面/组件】实现「跨章节连续的环境声音」。用户开启后BGM跨章节保持同一播放位置，启停使用有依据的音量渐变；人物语音与环境音乐分开管理。触发：主动开启或关闭BGM、切换章节。可见结果：章切保留世界氛围，声音职责可辨认。适用任务：有真实授权音轨的游戏世界。默认静音，后台暂停，动态暂停独立于声音选择。键盘：独立BGM按钮有当前启用/静音状态，可随时停止。减少动态：停用自动推进与大幅运动，手动选择即时完成，终态内容及状态说明保持可见。组合边界：只连接环境氛围，人物台词仍单独启停，前景影片开启时需要制定混音或暂停策略。声音必须主动启用，减少动态时保留用户的声音选择。",
@@ -86,6 +91,24 @@
           }
         ]
       }
+    },
+    {
+      "caseId": "orchestrated",
+      "locator": "entries/cases/orchestrated.json#interaction/19",
+      "observation": "音乐按首屏、自述、作品和联系四个区域换编配。每组声部与同一小节时钟对齐，换区后仍沿原来的拍位往下走。致谢、详情和长片各自覆盖混音。",
+      "evidence": "observed",
+      "referenceUrl": "https://orchestrated.nl/",
+      "capturedAt": "2026-12-17",
+      "focus": {
+        "target": "#power",
+        "label": "连续配乐的场景变化",
+        "instruction": "开声后依次滚到自述、作品和页尾，每处停几秒。听和声的拍位，再打开和关闭一个详情。",
+        "prepare": [
+          {
+            "scroll": "#hero"
+          }
+        ]
+      }
     }
   ],
   "sourceFiles": [
@@ -101,7 +124,17 @@
     "entries/cases/arknights-world.json",
     "entries/cases/zelda-world.json",
     "docs/cases/arknights-world.md",
-    "docs/cases/zelda-world.md"
+    "docs/cases/zelda-world.md",
+    "entries/cases/orchestrated.json",
+    "docs/cases/orchestrated.md",
+    "demos/cases/orchestrated/fidelity.md",
+    "demos/cases/orchestrated/index.html",
+    "demos/cases/orchestrated/demo/audio/index.js",
+    "demos/cases/orchestrated/demo/audio/world.js",
+    "demos/cases/orchestrated/demo/audio/mixer.js",
+    "demos/cases/orchestrated/demo/audio/score.js",
+    "demos/cases/orchestrated/demo/audio/synth.js",
+    "demos/cases/orchestrated/assets/sound.json"
   ],
   "preview": "previews/patterns/continuous-bgm-bridge.jpg"
 }

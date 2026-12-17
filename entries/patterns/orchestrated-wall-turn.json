@@ -1,0 +1,91 @@
+{
+  "id": "orchestrated-wall-turn",
+  "order": 214,
+  "title": "把作品沿墙角翻成详情页",
+  "category": "导航与状态",
+  "experienceTypes": [
+    "page-motion",
+    "structure"
+  ],
+  "summary": "让同一张作品沿墙、圆角和地板运动，翻出背面后铺成阅读面。关闭时按原路径回到发起位置。",
+  "mechanism": "按卡片在视口内的真实矩形构造一条分段路径。网格各行以到前缘的弧长差依次穿过竖墙、两个四分之一圆、地面和对面墙。用深度做透视，跨过第二个转角才向面板四角展开，分别编排文字、底色与滚动归还。",
+  "trigger": "从某张作品进入详情，直接关闭、早退或从末尾继续滚动退出。",
+  "effect": "看得出详情来自哪件作品。回程能接回同一张卡，旁边的作品和文字稍后跟着恢复。",
+  "useCases": [
+    "作品集和项目长文之间的可逆展开",
+    "从封面进入独立阅读面的数字出版物"
+  ],
+  "avoid": [
+    "频繁开关、必须即时响应的工具提示"
+  ],
+  "constraints": [
+    "保留出发卡的实际位置，锁住外层滚动，面板另管滚程。",
+    "展开中收到关闭请求要先完成覆盖再返程，减少动态时直接落到可读终态。"
+  ],
+  "composition": {
+    "role": "foundation",
+    "pairsWellWith": [
+      "orchestrated-cloth",
+      "orchestrated-ground-handoff",
+      "orchestrated-pull-close"
+    ],
+    "conflicts": []
+  },
+  "parameters": [
+    {
+      "name": "弧线",
+      "value": "半径 0.13H，地平面至少 0.80H，投影距离 max(1,000 px, 1.6H)",
+      "note": "原站翻片路径。H 为视口高度。"
+    },
+    {
+      "name": "展开",
+      "value": "0.47 秒引入阅读内容，0.85 秒完成覆盖",
+      "note": "原站作品控制与面板时间线。"
+    },
+    {
+      "name": "落回",
+      "value": "退字 0.25 秒，返程 0.88 秒，波纹持续至返程第 1.54 秒",
+      "note": "原站关闭时间线。"
+    }
+  ],
+  "prompt": "把【选中作品】向前翻成详情面板。按卡片矩形构造包含两段四分之一圆的墙面路径，逐行按弧长弯曲并透视投影。到末段才向面板四角展开。0.47 秒引入文字，0.85 秒完成覆盖。关闭时反向折回原卡，让地面、其他作品和回落涟漪分时恢复。",
+  "sources": [
+    {
+      "caseId": "orchestrated",
+      "locator": "entries/cases/orchestrated.json#interaction/15",
+      "observation": "点 View case，画面边走边弯，沿两个圆角翻上来，背面撑开为独立阅读区，岩面同步推近。关闭后它落回原位，涟漪还会继续。",
+      "evidence": "observed",
+      "referenceUrl": "https://orchestrated.nl/",
+      "capturedAt": "2026-12-17",
+      "focus": {
+        "target": "[data-feature-index=\"0\"] [data-frame-action] button",
+        "label": "封面翻成阅读面",
+        "instruction": "点 View case，盯住画面的前缘和背面。关闭再打开，第二次在中途按 Esc。",
+        "prepare": [
+          {
+            "scroll": "[data-feature-index=\"0\"] [data-frame]"
+          },
+          {
+            "images": "[data-feature-index=\"0\"]"
+          }
+        ]
+      }
+    }
+  ],
+  "sourceFiles": [
+    "entries/cases/orchestrated.json",
+    "docs/cases/orchestrated.md",
+    "demos/cases/orchestrated/fidelity.md",
+    "demos/cases/orchestrated/index.html",
+    "demos/cases/orchestrated/demo/gallery/turn.js",
+    "demos/cases/orchestrated/demo/gallery/case.js",
+    "demos/cases/orchestrated/demo/gallery/canvas.js",
+    "demos/cases/orchestrated/demo/gallery/images.js",
+    "demos/cases/orchestrated/demo/gallery/paper.js",
+    "demos/cases/orchestrated/demo/gallery/index.js",
+    "demos/cases/orchestrated/demo/graphics/ground.js",
+    "demos/cases/orchestrated/demo/gallery/work.css",
+    "demos/cases/orchestrated/assets/work.json"
+  ],
+  "preview": "previews/patterns/orchestrated-wall-turn.jpg"
+}

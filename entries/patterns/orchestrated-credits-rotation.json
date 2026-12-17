@@ -1,0 +1,85 @@
+{
+  "id": "orchestrated-credits-rotation",
+  "order": 208,
+  "title": "中途关闭时让旋转顺着原方向接下去",
+  "category": "导航与状态",
+  "experienceTypes": [
+    "page-motion",
+    "structure",
+    "sound"
+  ],
+  "summary": "弹层有进入和退出两条相机路径。途中关闭时保留当前朝向，把离场角度展开到同一圈。",
+  "mechanism": "按场景事件分别读取转入和转出曲线。中断时先估计转到的角度，用整圈偏移让下一段落在当前旋向，再过渡混合旧路径的后续姿态和新路径。文字和关闭控件单独排时，回到主镜头才解除滚动锁。",
+  "trigger": "打开致谢，在入场尚未结束时按 Escape 或点外侧。",
+  "effect": "快速反悔时标志保持转动惯性，不会突然倒转或在两个镜头之间闪跳。",
+  "useCases": [
+    "可以随时关闭的三维署名页",
+    "有明确旋转方向的产品背面介绍"
+  ],
+  "avoid": [
+    "需要瞬时退回工作区的紧急提示"
+  ],
+  "constraints": [
+    "不能直接在两个相差一圈的欧拉角之间插值。",
+    "在转入、转出和再次打断时分别管理相机、焦点和滚动锁。"
+  ],
+  "composition": {
+    "role": "support",
+    "pairsWellWith": [
+      "orchestrated-reel-projection",
+      "layer-focus-dimming"
+    ],
+    "conflicts": []
+  },
+  "parameters": [
+    {
+      "name": "源片段",
+      "value": "3.4333→5.5000→6.8833 秒",
+      "note": "来自场景事件 credits-in、credits-out 与 hover-in。"
+    },
+    {
+      "name": "中断混合",
+      "value": "0.8 秒，角度差上界 300°",
+      "note": "原站相机控制。非相邻静止姿态切入用 1 秒。"
+    },
+    {
+      "name": "姓名出现",
+      "value": "延后 1 秒，逐行间隔 40 ms",
+      "note": "原站致谢文字时间线。"
+    }
+  ],
+  "prompt": "为【可反悔的三维弹层】编排两段相机曲线。用户未等转完就关闭时，保留当前姿态和转向，按整圈展开下一段的角度，在 0.8 秒内接到退出路径。文字独立错峰退场。恢复焦点，等镜头到位才解锁滚动。",
+  "sources": [
+    {
+      "caseId": "orchestrated",
+      "locator": "entries/cases/orchestrated.json#interaction/8",
+      "observation": "打开 Credits，镜头绕过发光标志后逐行露出六个姓名。趁镜头还在转时按 Esc，画面顺着当前转向收回，等运动完成再允许页面滚动。",
+      "evidence": "observed",
+      "referenceUrl": "https://orchestrated.nl/",
+      "capturedAt": "2026-12-17",
+      "focus": {
+        "target": "#thanks",
+        "label": "可中断的致谢镜头",
+        "instruction": "点 Credits，刚开始旋转就按 Esc。回到首屏后再完整打开一次，比较两条回程。",
+        "prepare": [
+          {
+            "scroll": "#hero"
+          }
+        ]
+      }
+    }
+  ],
+  "sourceFiles": [
+    "entries/cases/orchestrated.json",
+    "docs/cases/orchestrated.md",
+    "demos/cases/orchestrated/fidelity.md",
+    "demos/cases/orchestrated/index.html",
+    "demos/cases/orchestrated/demo/graphics/motion.js",
+    "demos/cases/orchestrated/demo/overlays.js",
+    "demos/cases/orchestrated/demo/interaction.js",
+    "demos/cases/orchestrated/demo/audio/world.js",
+    "demos/cases/orchestrated/assets/webgl/Scene.e7a7fc69.json",
+    "demos/cases/orchestrated/assets/credits.json"
+  ],
+  "preview": "previews/patterns/orchestrated-credits-rotation.jpg"
+}
