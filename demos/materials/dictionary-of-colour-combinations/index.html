@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>和田三造 · 配色辞典</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="../../../site/runtime/demo-scrollbars.css">
+  <link rel="stylesheet" href="demo/print.css">
+  <script type="module" src="demo/print.js"></script>
+</head>
+<body>
+<main>
+  <header>
+    <h1>配色辞典</h1><span>和田三造</span>
+    <button id="source">原书影印</button>
+    <div class="turn"><button id="prev" aria-label="上一组">←</button><output id="number"></output><button id="next" aria-label="下一组">→</button></div>
+  </header>
+  <section class="book" aria-label="色票与日本型纸试色">
+    <div class="page palette">
+      <div class="folio"><span id="kind"></span><span id="index"></span></div>
+      <div id="swatches"></div>
+      <div id="inks"></div>
+      <div class="foot"><span>色名 · 色值</span><button id="copy">复制整组 CSS</button></div>
+    </div>
+    <div class="page proof">
+      <div class="folio"><span>型纸试色</span><a id="museum" target="_blank" rel="noopener"></a></div>
+      <div class="plate">
+        <canvas width="840" height="960" role="img"></canvas>
+        <button id="retry" hidden>载入失败，重试</button>
+      </div>
+      <div id="motifs" class="foot" aria-label="选择型纸"></div>
+    </div>
+  </section>
+  <div class="controls">
+    <label for="level">分染位置</label><input type="range" min="0" max="100" value="48" id="level">
+    <button id="rotate">轮换用色</button><button id="reset">还原</button>
+  </div>
+  <section aria-label="组合目录">
+    <div class="tools">
+      <nav aria-label="色数"><button data-size="0">全部</button><button data-size="2">双色</button><button data-size="3">三色</button><button data-size="4">四色</button></nav>
+      <input id="query" type="search" placeholder="编号、色名或 HEX" aria-label="检索编号、中英文色名或 HEX">
+      <span id="count" aria-live="polite"></span>
+    </div>
+    <div id="grid"></div>
+    <p id="empty" hidden>没有匹配的组合。<button id="clear">清除筛选</button></p>
+  </section>
+</main>
+<output id="notice" aria-live="polite"></output>
+<dialog>
+  <form method="dialog"><strong>和田三造 ·《配色总鉴》</strong><button>关闭 ×</button></form>
+  <img id="scan" alt="和田三造《配色总鉴》原书对开色票">
+  <div id="pages"></div>
+  <p>日本国立国会图书馆藏。<a id="archive" target="_blank" rel="noopener">查看原件 ↗</a></p>
+  <p id="location"></p>
+  <p>对开页下方按数字辞典编号分组。右页试色所用的十九世纪日本染色型纸另取自大都会艺术博物馆。</p>
+</dialog>
+</body>
+</html>

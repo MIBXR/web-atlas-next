@@ -11,7 +11,7 @@ node scripts/atlas.mjs export linear-workflow --out <new-directory> [--code-only
 node scripts/atlas.mjs pattern-search "滚动" [--type page-motion] [--limit 5]
 node scripts/atlas.mjs pattern-show <id> [--source]
 node scripts/atlas.mjs pattern-export <id> --out <new-directory> [--code-only]
-node scripts/atlas.mjs material-search "字体" [--type font] [--limit 5]
+node scripts/atlas.mjs material-search "字体" [--category 字体与排版] [--type font] [--limit 5]
 node scripts/atlas.mjs material-show <id> [--source]
 node scripts/atlas.mjs material-export <id> --out <new-directory> [--code-only]
 

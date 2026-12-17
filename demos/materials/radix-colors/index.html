@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>Radix Colors · 界面试色</title>
+  <script src="../../../site/runtime/embed-theme.js"></script>
+  <script src="../../../site/runtime/embed-demo.js" data-standalone-history="push"></script>
+  <link rel="stylesheet" href="../../../site/runtime/demo-scrollbars.css">
+  <link rel="stylesheet" href="demo/studio.css">
+  <script type="module" src="demo/studio.js"></script>
+</head>
+<body>
+<main>
+  <header>
+    <div class="choice"><button id="solid">实色</button><button id="alpha">半透明</button></div>
+    <div class="row">
+      <button id="theme"></button>
+      <button id="export">导出 CSS ↓</button>
+    </div>
+  </header>
+  <div class="columns">
+    <section class="canvas" aria-label="阅读周报试色">
+      <article>
+        <div class="row">
+          <svg width="23" height="23" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M2 3 11 6V22L2 19ZM22 3 13 6V22L22 19Z"/></svg>
+          <strong>阅读周报</strong>
+          <button id="week">查看上周</button>
+        </div>
+        <div class="headline"><span id="duration"></span><span id="note"></span></div>
+        <div id="chart"></div>
+        <footer><span id="goal"></span><button id="action">设置目标</button></footer>
+        <div id="editor" hidden>
+          <label>每日目标 <output id="value"></output></label>
+          <input aria-label="每日阅读目标（分钟）" type="range" min="10" max="70" step="5" value="30">
+        </div>
+      </article>
+    </section>
+    <section class="picker">
+      <div class="line"><strong>强调色</strong><code id="name"></code></div>
+      <div id="accents" class="dots"></div>
+      <div class="line"><strong>中性灰</strong><code id="neutral"></code></div>
+      <div id="grays" class="dots"></div>
+    </section>
+  </div>
+  <div class="line">
+    <select id="scale" aria-label="查看色阶"></select>
+    <select id="space" aria-label="色彩空间"><option>sRGB</option><option>Display P3</option></select>
+  </div>
+  <div id="steps"></div>
+  <div class="line detail">
+    <div><strong id="role"></strong><p id="hint"></p></div>
+    <button id="copy"><code></code> <span>复制</span></button>
+  </div>
+  <textarea aria-label="手动复制色值" hidden readonly></textarea>
+  <div role="status"></div>
+</main>
+</body>
+</html>

@@ -662,8 +662,6 @@ function Gallery({ e }: { e: Entry }) {
 }
 
 export function MaterialDetail({ e }: { e: Entry }) {
-  const { data } = useAtlas();
-  const L = data.labels;
   const demoCtrl = useMaterialDemoController(e);
   const cur = demoCtrl.unregistered ? null : demoCtrl.activeDemo;
   return (
@@ -672,7 +670,6 @@ export function MaterialDetail({ e }: { e: Entry }) {
       e={e}
       subtitle={e.summary}
       meta={<>
-        <Badge>{lab(L, ["materials", "type"], e.type)}</Badge>
         <Badge>{e.category}</Badge>
         {e.upstream?.version ? <Badge>v{e.upstream.version}</Badge> : null}
         {e.license?.name ? <Badge tone="info">{e.license.name}</Badge> : null}

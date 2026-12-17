@@ -1,0 +1,179 @@
+{
+  "schemaVersion": 1,
+  "id": "radix-colors",
+  "material": {
+    "id": "radix-colors",
+    "order": 37,
+    "title": "Radix Colors · 12 阶界面试色",
+    "type": "color-palette",
+    "category": "配色",
+    "summary": "给阅读周报搭配强调色与中性灰。点选 12 个色阶，定位按钮的默认、悬停和按下状态，比较实色与半透明叠加，导出深浅主题 CSS。",
+    "tags": [
+      "Radix Colors",
+      "色板",
+      "语义色",
+      "透明色",
+      "主题",
+      "CSS",
+      "Display P3"
+    ],
+    "install": "npm install @radix-ui/colors@3.0.0",
+    "upstream": {
+      "repository": "radix-ui/colors",
+      "url": "https://www.radix-ui.com/colors",
+      "version": "3.0.0",
+      "commit": "c4d0e50006c71ec51c4d6ff349062ab261b57e67",
+      "verifiedAt": "2026-12-17"
+    },
+    "license": {
+      "name": "MIT",
+      "url": "https://github.com/radix-ui/colors/blob/c4d0e50006c71ec51c4d6ff349062ab261b57e67/LICENSE",
+      "scope": "Radix Colors 原版配色模块。",
+      "notes": "再分发时保留版权与许可声明。"
+    },
+    "sources": [
+      {
+        "title": "Radix Colors 3.0.0",
+        "url": "https://www.npmjs.com/package/@radix-ui/colors/v/3.0.0",
+        "note": "官方发布包提供 sRGB 和 Display P3 的深浅、透明与实色色阶。",
+        "evidence": "source"
+      },
+      {
+        "title": "12 个色阶的用途",
+        "url": "https://www.radix-ui.com/colors/docs/palette-composition/understanding-the-scale",
+        "note": "色阶与界面层级、控件状态及文字的对应关系。",
+        "evidence": "observed"
+      },
+      {
+        "title": "搭配强调色与灰阶",
+        "url": "https://www.radix-ui.com/colors/docs/palette-composition/composing-a-palette",
+        "note": "中性灰、强调色与前景色的搭配依据。",
+        "evidence": "observed"
+      }
+    ],
+    "preview": "previews/materials/radix-colors.png",
+    "research": "docs/materials/radix-colors.md",
+    "relatedEntries": [
+      {
+        "kind": "material",
+        "id": "material-color-utilities",
+        "note": "试试用一张图片或一枚源色生成整套界面角色色。"
+      }
+    ],
+    "demo": "demos/materials/radix-colors/index.html",
+    "demoNote": "点色阶，用虚线定位对应控件。切换周次、日期和阅读目标，观察不同状态，再导出两套主题变量。",
+    "demos": [
+      {
+        "id": "solid",
+        "title": "实色",
+        "summary": "搭配强调色和中性灰，点选 3 至 5 阶对照周次按钮的三种背景。",
+        "entrypoint": "demos/materials/radix-colors/index.html?demo=solid"
+      },
+      {
+        "id": "alpha",
+        "title": "半透明",
+        "summary": "更换灰色衬底观察叠色，检查棋盘格上的黑白透明色阶。",
+        "entrypoint": "demos/materials/radix-colors/index.html?demo=alpha"
+      }
+    ],
+    "useCases": [
+      "设计按钮和表单的层次与状态",
+      "为同一页面搭配深浅主题"
+    ],
+    "constraints": [
+      "透明色随下层背景变化，需在实际页面复核文字可读性。",
+      "Display P3 的显示效果与屏幕色域有关。"
+    ],
+    "prompt": "在 Radix Colors 中为界面选择一套强调色和一套中性灰。用 1 至 2 阶分层、3 至 5 阶表示组件状态、6 至 8 阶描边，9 至 10 阶承载主操作，11 至 12 阶区分辅助文字和标题。分别检查浅色、深色与透明叠加下的文字和控件。",
+    "sourceFiles": [
+      "demos/materials/radix-colors/index.html",
+      "demos/materials/radix-colors/demo/studio.js",
+      "demos/materials/radix-colors/demo/studio.css",
+      "demos/materials/radix-colors/vendor/radix-colors@3.0.0/index.mjs",
+      "demos/materials/radix-colors/LICENSES.md"
+    ]
+  },
+  "documents": [
+    {
+      "path": "docs/materials/radix-colors.md",
+      "role": "research",
+      "content": "# Radix Colors · 从阅读周报看色阶分工\n\n[界面试色](../../demos/materials/radix-colors/index.html) · [官方色阶指南](https://www.radix-ui.com/colors/docs/palette-composition/understanding-the-scale) · [上游与许可](../../demos/materials/radix-colors/LICENSES.md)\n\n在阅读周报里点选一根柱条，切换周次，再调整每日阅读目标。观察同一种强调色怎样区分可点击的日期、当前选中项和辅助说明。两周时长是演示数据。\n\n## 配一组界面色\n\n先选一种强调色，再为外层衬底与目标说明选择中性灰。在「中性灰阶」中还能将整张周报暂时切换到灰色，检查去掉彩色后的层次。回到「强调色阶」继续搭配。\n\n| 色阶 | 周报中的位置 | 可以试的操作 |\n| --- | --- | --- |\n| 1、2 | 卡片和图表背景 | 换深浅模式，看两个面是否仍分得开 |\n| 3、4、5 | 周次按钮 | 依次点选色阶固定默认、悬停、按下状态 |\n| 6、7、8 | 分隔线和按钮描边 | 比较静态分隔与交互边界 |\n| 9、10 | 设置目标按钮 | 检查悬停时按钮文字与底色的对比 |\n| 11、12 | 辅助文字和阅读时长 | 比较小字与主要数据的视觉权重 |\n\n虚线标出当前观察位置。点击色阶后，可在右下复制对应色值。浅亮的 sky、mint、lime、yellow、amber 在主按钮上搭配深色文字。迁移时应结合真实字号、状态与背景核对可读性。\n\n## 透明与色域\n\n[半透明试色](../../demos/materials/radix-colors/index.html?demo=alpha)采用 Radix 的独立透明色阶。选择同一强调色，分别放在暖灰 sand 和冷灰 slate 上观察混色。下拉菜单还能查看黑色遮罩与白色高光，这两套色阶只在棋盘格上展示。色值中的透明度与最终屏幕像素有区别。\n\n「导出 CSS」以 `:root` 和 `[data-theme=\"dark\"]` 输出当前挑选的强调色与中性灰的深浅两套变量。半透明模式额外导出透明阶、黑色遮罩和白色高光。选中 Display P3 后，导出文件保留 sRGB 基础值并在 `@supports` 内覆盖 P3 色值。实际可见范围取决于显示设备。\n\n## 接入与修改\n\n使用导出的 indigo 变量，或从 `@radix-ui/colors@3.0.0` 直接引入对应的色表。下例适用于演示导出的 CSS。\n\n```css\n.primary { background: var(--indigo-9); color: white; }\n.primary:hover { background: var(--indigo-10); }\n```\n\n[本地色表](../../demos/materials/radix-colors/vendor/radix-colors@3.0.0/index.mjs)提供 25 套彩色、6 套中性灰，以及黑白透明阶。[演示逻辑](../../demos/materials/radix-colors/demo/studio.js)的 `scale` 选择深浅、色域与透明变体，`roles` 对应观察位置，`rules` 生成变量。修改周报布局与交互态时查看[样式](../../demos/materials/radix-colors/demo/studio.css)。\n"
+    },
+    {
+      "path": "prompts/materials/radix-colors.md",
+      "role": "prompt",
+      "content": "# Radix Colors · 12 阶界面试色 · 复用 Prompt\n\n[结构化条目](../../entries/materials/radix-colors.json)\n\n在 Radix Colors 中为界面选择一套强调色和一套中性灰。用 1 至 2 阶分层、3 至 5 阶表示组件状态、6 至 8 阶描边，9 至 10 阶承载主操作，11 至 12 阶区分辅助文字和标题。分别检查浅色、深色与透明叠加下的文字和控件。\n\n## 制作约束\n\n- 透明色随下层背景变化，需在实际页面复核文字可读性。\n- Display P3 的显示效果与屏幕色域有关。\n"
+    },
+    {
+      "path": "demos/materials/radix-colors/LICENSES.md",
+      "role": "license",
+      "content": "# Radix Colors\n\n[Radix Colors 3.0.0](https://www.npmjs.com/package/@radix-ui/colors/v/3.0.0) 的 [ES 模块](vendor/radix-colors@3.0.0/index.mjs)与 [MIT 许可原文](vendor/radix-colors@3.0.0/LICENSE)取自官方 npm 包。Copyright © 2021 Radix。\n\n阅读周报、示例阅读时长、控件和色阶联动由 Web Atlas 制作。\n"
+    },
+    {
+      "path": "demos/materials/radix-colors/vendor/radix-colors@3.0.0/LICENSE",
+      "role": "license",
+      "content": "MIT License\n\nCopyright (c) 2021 Radix\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n"
+    }
+  ],
+  "files": [
+    {
+      "path": "demos/materials/radix-colors/LICENSES.md",
+      "role": "license"
+    },
+    {
+      "path": "demos/materials/radix-colors/demo/studio.css",
+      "role": "source"
+    },
+    {
+      "path": "demos/materials/radix-colors/demo/studio.js",
+      "role": "source"
+    },
+    {
+      "path": "demos/materials/radix-colors/index.html",
+      "role": "source"
+    },
+    {
+      "path": "demos/materials/radix-colors/vendor/radix-colors@3.0.0/LICENSE",
+      "role": "license"
+    },
+    {
+      "path": "demos/materials/radix-colors/vendor/radix-colors@3.0.0/index.mjs",
+      "role": "source"
+    },
+    {
+      "path": "docs/materials/radix-colors.md",
+      "role": "context"
+    },
+    {
+      "path": "entries/materials/radix-colors.json",
+      "role": "context"
+    },
+    {
+      "path": "previews/materials/radix-colors.png",
+      "role": "preview"
+    },
+    {
+      "path": "prompts/materials/radix-colors.md",
+      "role": "context"
+    },
+    {
+      "path": "site/runtime/demo-scrollbars.css",
+      "role": "source"
+    },
+    {
+      "path": "site/runtime/embed-demo.js",
+      "role": "source"
+    },
+    {
+      "path": "site/runtime/embed-theme.js",
+      "role": "source"
+    }
+  ],
+  "sourceFiles": [
+    "demos/materials/radix-colors/index.html",
+    "demos/materials/radix-colors/demo/studio.js",
+    "demos/materials/radix-colors/demo/studio.css",
+    "demos/materials/radix-colors/vendor/radix-colors@3.0.0/index.mjs",
+    "demos/materials/radix-colors/LICENSES.md"
+  ]
+}

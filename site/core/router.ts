@@ -16,9 +16,9 @@ export function safeDecode(value: string): string {
 
 function read(): string {
   let h = location.hash.replace(/^#/, "");
-  if (h && !h.startsWith("/") && legacyMap) {
-    const mapped = legacyMap(safeDecode(h));
-    if (mapped) { history.replaceState(null, "", "#" + mapped); h = mapped; }
+  if (h && h !== cachedKey && legacyMap) {
+    const mapped = legacyMap(h.startsWith("/") ? h : safeDecode(h));
+    if (mapped) { history.replaceState(history.state, "", "#" + mapped); h = mapped; }
   }
   return h || "/";
 }

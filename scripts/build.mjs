@@ -97,9 +97,9 @@ export function computeStaticBuildOutputs(root = defaultRoot) {
       const topic = title.startsWith(prefix) ? title.slice(prefix.length) : title;
       link = `[${clean(topic)}](${path.posix.relative('docs/materials', research)})`;
     }
-    return `| ${clean(entry.title)} | ${labels.materials.type[entry.type]} | ${link} |`;
+    return `| ${clean(entry.title)} | ${clean(entry.category)} | ${link} |`;
   });
-  outputs.set('docs/materials/README.md', `# 素材使用索引\n\n[浏览素材库](${siteUrl}/materials) · [Agent 取材](../agent.md#内容素材取材) · [维护规范](../../CONTRIBUTING.md#三类组织规范)\n\n| 素材 | 类型 | 中文使用说明 |\n| --- | --- | --- |\n${materialRows.join('\n')}\n`);
+  outputs.set('docs/materials/README.md', `# 素材使用索引\n\n[浏览素材库](${siteUrl}/materials) · [Agent 取材](../agent.md#内容素材取材) · [维护规范](../../CONTRIBUTING.md#三类组织规范)\n\n| 素材 | 分类 | 中文使用说明 |\n| --- | --- | --- |\n${materialRows.join('\n')}\n`);
 
   const html = value => value.replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
   const previews = fs.readdirSync(path.join(root, 'previews/cases'));

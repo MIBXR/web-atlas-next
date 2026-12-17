@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 export const defaultRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const encode = value => Buffer.from(JSON.stringify(value, null, 2) + '\n', 'utf8');
 const idPattern = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
-const materialTypes = ['component-library', 'image', 'sound', 'font', 'poster', 'agent-skill', 'prompt-kit'];
+const materialTypes = ['component-library', 'icon-library', 'color-palette', 'image', 'sound', 'font', 'poster', 'agent-skill', 'prompt-kit'];
 const summaryFields = ['id', 'title', 'type', 'category', 'summary', 'tags', 'useCases', 'avoid', 'constraints'];
 const isLicense = relative => /\/(?:LICENSE[^/]*|OFL[^/]*|[^/]*-(?:LICENSE|OFL)\.txt|reacticle-MIT-declaration\.txt|dependencies\.txt)$/i.test(relative);
 

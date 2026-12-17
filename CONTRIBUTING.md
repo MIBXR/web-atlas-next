@@ -179,7 +179,7 @@ Web Atlas 与 Motion Atlas 是姊妹站，内容互不交叉。基础导航、�
 | `#/`、`#/?q=关键词` | 总览与跨库搜索 |
 | `#/cases?q=关键词&category=产品&country=美国&sort=title&dir=desc&fav=1&view=list` | 案例列表、筛选、排序、收藏筛选与布局 |
 | `#/patterns?category=交互反馈&experience=micro-motion&source=animejs-site` | 巧思分类、体验类型与来源案例筛选 |
-| `#/materials?type=font&category=<分类>` | 素材类型与分类筛选 |
+| `#/materials?category=图标,配色` | 素材分类筛选，多选时匹配其中任一项 |
 | `#/cases/<id>?view=mobile&ref=1` | 案例详情、Demo 视口与原站截图对照 |
 | `#/patterns/<id>?source=<案例>` | 巧思详情与来源选择 |
 | `#/materials/<id>?demo=<样例>` | 素材详情与样例选择（仅记录已收录的 `demos[].id`；内嵌切换默认替换当前历史记录，跳至未收录子页时清空 `demo` 参数） |
@@ -196,7 +196,7 @@ Web Atlas 与 Motion Atlas 是姊妹站，内容互不交叉。基础导航、�
 | `cases.html#compare` | `#/compare` |
 | `cases.html?category=<分类>&country=<地区>&q=<词>&sort=title&dir=desc` | 参数写入案例路由；`products/games/classics/showcases/culture` 分别映射为“产品／游戏/IP／经典风格／示范作品／艺术/文化”；`category=favorites` 映射为 `fav=1`，其 `type` 映射为分类 |
 | `patterns.html#pattern/<id>?…`、`patterns.html#patterns?…`；无 hash | `#/patterns/<id>?…`、`#/patterns?…`；`#/patterns`；保留 `q/category/source/sort/dir`，`type` 映射为 `experience`，`favorites=1` 映射为 `fav=1` |
-| `materials.html#material/<id>?…`、`materials.html#materials?…`；无 hash | `#/materials/<id>?…`、`#/materials?…`；`#/materials`；保留 `q/category/type/sort/dir`，`favorites=1` 映射为 `fav=1` |
+| `materials.html#material/<id>?…`、`materials.html#materials?…`；无 hash | `#/materials/<id>?…`、`#/materials?…`、`#/materials`。列表保留 `q/category/sort/dir`，将 `type` 对应的取材分类写入 `category`，将 `favorites=1` 映射为 `fav=1` |
 | `docs.html?file=<文件>#<章节>`；无参数 | `#/docs?path=<文件>&h=<章节>`；`#/docs` |
 | `lab.html?style=<id>&embed=home#<章节>` | `#/tools/lab?style=<id>&embed=home&h=<章节>` |
 | `agent.html#<id>` | `#/tools/workflow?case=<id>`，预填案例搜索 |
@@ -306,9 +306,25 @@ Prompt 写明结构、尺度、素材、关键状态及交接、音乐和主题�
 
 `license.name`、`license.scope` 必填，说明许可状态与适用对象；`url` 仅在有真实许可或许可声明作为依据时填写，`notes` 记录独立补充信息，无内容时省略。作者网站和发布页面作为原始出处记录在 `upstream.url` 或 `sources`。`sources[].note` 说明该资料支持的事实。版权、许可和实际能力说明保留事实，页面不重复写来源身份或阶段性核验结论。
 
-| `type` | 显示名 |
+素材库按可直接取用的内容分组。每条素材选一个主分类 `category`，其他用途、风格与技术栈写进 `tags`。总览、列表筛选、卡片、详情和素材使用索引共用这个分类。
+
+| `category` | 取用内容 |
+| --- | --- |
+| 界面组件 | 控件、页面区块、界面组件库 |
+| 动效与图形 | 动画引擎、交互反馈、着色器、图形渲染工具 |
+| 图标 | 静态、可变或动态图标，包括图标字体 |
+| 配色 | 色板、颜色组合、主题生成工具 |
+| 字体与排版 | 文字字体、试排与文章排版组件 |
+| 图像与海报 | 图像作品、海报、生成艺术作品及其编辑器 |
+| Agent Skill | 可由 Agent 执行的技能与工作流原文 |
+
+`type` 记录资源的技术形式，供构建、资料包和命令行取材使用。例如图标字体归「图标」并使用 `icon-library`，文章排版组件归「字体与排版」并使用 `component-library`。
+
+| `type` | 资源形式 |
 | --- | --- |
 | `component-library` | 组件库 |
+| `icon-library` | 图标库 |
+| `color-palette` | 色板与配色 |
 | `image` | 图像 |
 | `sound` | 声音 |
 | `font` | 字体 |

@@ -1,0 +1,55 @@
+.studio { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); }
+header > * { min-width: 0; }
+.filters { flex: 1 1 370px; max-width: 508px; display: grid; grid-template-columns: minmax(0, 1fr) 124px; gap: var(--space-2); }
+.filters label { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); overflow: hidden; }
+.inspector { display: grid; grid-template-columns: minmax(0, 1fr) minmax(320px, 36%); border: 1px solid var(--border-strong); border-radius: 16px; overflow: hidden; }
+.stage { display: grid; grid-template-columns: 1fr 1fr; background: var(--surface-muted); }
+#drawing {
+  display: grid; place-items: center; padding-bottom: 24px; position: relative;
+  background: radial-gradient(circle, var(--border-strong) .75px, transparent 1px) center / 15px 15px;
+}
+#drawing svg { width: clamp(86px, 12vw, 125px); height: auto; }
+#drawing span { position: absolute; bottom: 12px; padding: 1px 10px; border-radius: 5px; background: var(--surface-muted); color: var(--text-secondary); font-size: 13px; }
+.placements { display: grid; align-content: center; gap: 8px; padding: clamp(12px, 2vw, 30px); border-inline: 1px solid var(--border-strong); background: var(--accent-subtle); }
+.placements > div { display: flex; align-items: center; gap: 6px; background: var(--surface); min-height: 44px; padding: 6px 12px; border-radius: 10px; font-size: 13px; white-space: nowrap; }
+.placements svg { flex: none; }
+.toolbar { justify-content: space-between; }
+.action { justify-content: center; }
+.row svg:last-child { margin-left: auto; }
+.controls { display: grid; gap: 14px; align-content: center; padding: clamp(14px, 2vw, 26px); }
+.controls > :first-child { flex-wrap: nowrap; }
+h1 { font: 600 clamp(18px, 2vw, 24px)/1.2 'Segoe UI', sans-serif; letter-spacing: -.025em; overflow-wrap: anywhere; }
+.sliders { display: grid; gap: 10px; }
+#colors { display: flex; align-items: center; gap: 9px; padding: 3px; }
+#colors button { cursor: pointer; width: 20px; height: 20px; padding: 0; border: none; border-radius: 50%; background: var(--swatch); }
+#colors button[aria-pressed=true] { box-shadow: 0 0 0 2px var(--background), 0 0 0 3px var(--swatch); }
+[role=status]:empty { display: none; }
+textarea { width: 100%; height: 110px; }
+nav span, .empty, .icons span, [role=status] { color: var(--text-secondary); font-size: 13px; }
+.empty { padding: 24px 0; text-align: center; }
+.icons { display: grid; grid-template-columns: repeat(auto-fill, minmax(108px, 1fr)); gap: 6px; }
+.icons button {
+  display: grid; place-items: center; border: none; background: none; border-radius: 10px;
+  cursor: pointer; align-content: center; gap: 10px; padding: 12px 4px; min-height: 96px; min-width: 0;
+}
+.icons button:hover { background: var(--surface-muted); }
+.icons span { line-height: 1.25; font-size: 12px; overflow-wrap: anywhere; max-width: 100%; }
+.icons button[aria-pressed=true] { color: var(--accent-strong); background: var(--accent-subtle); }
+.icons button[aria-pressed=true] span { color: inherit; font-weight: 600; }
+@media(max-width: 740px) {
+  .inspector { grid-template-columns: 1fr; }
+  .filters { flex-basis: 100%; max-width: none; }
+  .stage { grid-template-columns: minmax(0, 1fr) minmax(158px, 50%); }
+  .placements { gap: 5px; padding: 10px; border-right: none; }
+  .placements > div { padding: 6px 8px; min-height: 36px; }
+  #drawing span { bottom: 6px; font-size: 12px; }
+  .controls { gap: 10px; }
+  .sliders { grid-template-columns: 1fr 1fr; gap: 20px; }
+  .icons { grid-template-columns: repeat(auto-fill,minmax(90px,1fr)); gap: 4px; }
+  .icons button { min-height: 84px; }
+}
+@media(max-width: 420px) {
+  .sliders { grid-template-columns: 1fr; gap: 6px; }
+  .icons { grid-template-columns: repeat(3,minmax(0,1fr)); }
+  #colors { gap: 7px; }
+}
