@@ -1,0 +1,6 @@
+import{B as e,C as t,F as n,d as r,f as i,p as a,u as o,z as s}from"./shared-clock.js";const c=`M15.5 1C19.9 3.6 21.4 8.2 21.4 12.8V17.4Q21.4 18.6 20.2 18.6H10.8Q9.6 18.6 9.6 17.4V12.8C9.6 8.2 11.1 3.6 15.5 1Z`,l=n([[9.8,12],[9.8,18.6],[5.4,21.4],[5.4,16.4]],[0,0,1.2,1.4])+n([[21.2,12],[25.6,16.4],[25.6,21.4],[21.2,18.6]],[0,1.4,1.2,0]),u=`M15.5 26.4C13.2 24.8 12.6 22.6 13 20.4H18C18.4 22.6 17.8 24.8 15.5 26.4Z`;var d=e({name:`rocket`,category:`transport`,tags:[`launch`,`space`,`startup`,`boost`,`ship`],variants:[`check`,`clock`],svg:e=>`<g data-n="r">
+    <g data-n="fl"><g filter="${e.hi}"><path d="${u}" fill="${e.upS}"/></g><path d="${u}" ${o}/></g>
+    <path d="${a(12.6,17.6,5.8,3,.8)}" ${i}/>
+    <g filter="${e.sh}"><g filter="${e.hi}"><path d="${l}" fill="${e.upS}"/></g></g><path d="${l}" ${o}/>
+    <g filter="${e.sh}"><g filter="${e.hi}"><path d="${c}" fill="${e.loS}"/></g></g><path d="${c}" ${o}/>
+    <circle cx="15.5" cy="9.6" r="2.6" fill="#fff"/></g>`,target:e=>({y:e?-1.8:1.2,fl:+!!e}),draw(e,n){r(n.r,{transform:`translate(0 ${s(e.y)})`});let i=Math.max(.001,t(e.fl));r(n.fl,{transform:`translate(15.5 20.4) scale(${s(.7+.3*i)} ${s(i)}) translate(-15.5 -20.4)`,opacity:s(i)})}});export{d as t};

@@ -1,0 +1,3 @@
+import{B as e,C as t,F as n,L as r,P as i,p as a,z as o}from"./shared-clock.js";import{c as s,n as c,s as l}from"./shared-_commerce-charts.js";var u=e({name:`shopping-bag`,category:`commerce`,tags:[`bag`,`shop`,`buy`,`purchase`,`order`],variants:[`plus`,`minus`,`check`,`x`,`heart`,`star`,`clock`,`search`],svg:e=>`${s(e,a(6.3,7.4,18.4,15.4,2),e.loS,`bk`)}
+    <path data-n="hd" d="M11.4 10V6.8A4.1 4.1 0 0 1 19.6 6.8V10" fill="none" stroke-width="2.2" stroke-linecap="round" data-t="stroke:#2F6FE0"/>
+    ${c(e,n(i(6.3,9.6,18.4,13.2),[1.8,1.8,2.2,2.2]),e.up(13.2),`fr`)}`,target:e=>({o:+!!e}),draw(e,n){let i=t(e.o),a=`translate(0 ${o(-1.2*Math.sin(Math.PI*i/2))}) rotate(${o(r(i,9,3))} 15.5 2.7)`;l(n,[`bk`,`bkO`,`hd`,`fr`,`frO`],{transform:a})}});export{u as t};

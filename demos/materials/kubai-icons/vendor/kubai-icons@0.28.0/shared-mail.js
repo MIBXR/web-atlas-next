@@ -1,0 +1,7 @@
+import{B as e,F as t,M as n,R as r,d as i,k as a,p as o,u as s,v as c,w as l,z as u}from"./shared-clock.js";const d=3.3;var f=e({name:`mail`,category:`communication`,tags:[`email`,`envelope`,`letter`,`inbox`,`message`],variants:[`plus`,`check`,`x`,`alert`,`clock`,`star`,`heart`,`lock`,`search`,`sync`,`up`,`down`,`right`,`sparkle`],svg:e=>{let i=o(4,d,23,18.4,a),u=t([[4,7.1],[15.5,13.7],[27,7.1],[27,21.7],[4,21.7]],[.6,2.4,.6,a,a]);return`
+    <g filter="${e.sh}"><path d="${i}" fill="${e.lo(18.4)}"/></g>
+    <path d="${i}" ${s}/>
+    <g data-n="inG"><path data-n="inF" fill="${e.loS}"/><path data-n="inO" ${s}/></g>
+    <g data-n="letter"><path d="${o(7,0,17,12,n)}" fill="#fff"/><path d="${l(9.8,3.6,[7])}" ${r}/><path d="${l(9.8,6.8,[11.4])}" ${c}/></g>
+    <path d="${u}" fill="${e.up(15.6)}"/>
+    <g data-n="outG"><g filter="${e.hi}"><path data-n="outF" fill="${e.loS}"/></g><path data-n="outO" ${s}/></g>`},target:e=>({o:+!!e}),draw(e,n){let r=d,o=Math.max(0,Math.min(1,e.o)),s=1+-1.7*Math.min(1,o/.55),c=Math.max(0,Math.min(1,(o-.35)/.65)),l;if(s>=0)l=t([[4,r],[27,r],[27,r+3.8*s],[15.5,r+10.4*s],[4,r+3.8*s]],[a,a,.6,2.4,.6],!0);else{let e=Math.min(1,-s/.3),n=r+a*e,i=a*(1-e);l=t([[4,n],[27,n],[27,r],[15.5,r+10.4*s],[4,r]],[i,i,.8,2.4,.8],!0)}let f=s>=0;i(n.outF,{d:l}),i(n.outO,{d:l}),i(n.outG,{opacity:+!!f}),i(n.inF,{d:l}),i(n.inO,{d:l}),i(n.inG,{opacity:+!f}),i(n.letter,{transform:`translate(0 ${u(8.3+-6.5*c)})`})}});export{f as t};

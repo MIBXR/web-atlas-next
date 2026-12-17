@@ -1,0 +1,5 @@
+import{B as e,E as t,N as n,d as r,k as i,p as a,y as o,z as s}from"./shared-clock.js";import{i as c,n as l,r as u}from"./shared-_devices.js";var d=e({name:`router`,category:`devices`,tags:[`wifi`,`network`,`internet`,`modem`,`wireless`],variants:[`check`,`x`,`alert`,`lock`,`cog`,`sync`],off:!0,svg:e=>`${u(e,a(5.4,3,2.6,10,1.3),e.upS,{sh:!1})}${u(e,a(23,3,2.6,10,1.3),e.upS,{sh:!1})}
+      ${u(e,a(4,11.4,23,10.4,i),e.loS)}
+      <path d="${n(9,16.6,1.3)+n(13,16.6,1.3)+n(17,16.6,1.3)}" ${t}/>
+      <path data-n="w1" d="${l(15.5,10.2,2.8,-45,45)}" fill="none" stroke-width="2.2" stroke-linecap="round" ${o}/>
+      <path data-n="w2" d="${l(15.5,10.2,5.8,-45,45)}" fill="none" stroke-width="2.2" stroke-linecap="round" ${o}/>`,target:e=>({o:+!!e}),draw(e,t){r(t.w1,{opacity:s(.3+.7*c(e.o,0,.5))}),r(t.w2,{opacity:s(.3+.7*c(e.o,.35,.85))})}});export{d as t};

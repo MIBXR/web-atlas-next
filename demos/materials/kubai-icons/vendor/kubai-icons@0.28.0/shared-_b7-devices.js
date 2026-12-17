@@ -1,0 +1,1 @@
+import{F as e}from"./shared-clock.js";function t(e,t,n){let r=n*Math.PI/180,i=Math.sin(r),a=-Math.cos(r);return(n,r)=>[e+n*i-r*a,t+n*a+r*i]}function n(n,r,i,a,o,s){let c=t(n,r,i),l=o/2;return{barrel:e([c(s,-l),c(a,-l),c(a,l),c(s,l)],[.4,l*.9,l*.9,.4]),point:e([c(0,0),c(s+.6,-l),c(s+.6,l)],[.5,.3,.3])}}export{t as n,n as t};

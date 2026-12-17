@@ -1,0 +1,6 @@
+import{B as e,F as t,d as n,u as r,z as i}from"./shared-clock.js";const a=t([[5.4,6.6],[5.4,4],[12.4,4],[12.4,1.6],[18.6,1.6],[18.6,4],[25.6,4],[25.6,6.6]],[1,1,.5,.8,.8,.5,1,1]);var o=e({name:`trash`,allow:{leaves:`the lid lifts clear of the bin on hover`},category:`interface`,tags:[`delete`,`remove`,`bin`,`garbage`,`recycle`],variants:[`clock`,`x`],svg:e=>`
+    <g filter="${e.sh}"><path data-n="back" fill="${e.lo(18.6)}"/></g>
+    <g filter="${e.hi}"><path data-n="front" fill="${e.up(17.4)}"/></g>
+    <path data-n="frontO" ${r}/>
+    <path data-n="ribs" fill="none" stroke-width="1.6" stroke-linecap="round" data-t="stroke:#5393FF" stroke-opacity=".6"/>
+    <g data-n="lid"><g filter="${e.hi}"><path d="${a}" fill="${e.upS}"/></g><path d="${a}" ${r}/></g>`,target:e=>({back:[[7.4,6],[23.6,6],[22.4,23.4],[8.6,23.4]],front:e?[[6.6,6],[24.4,6],[22.6,23.4],[8.4,23.4]]:[[6.8,6],[24.2,6],[22.6,23.4],[8.4,23.4]],lid:e?[0,-5.8,-6]:[0,0,0]}),draw(e,r){n(r.back,{d:t(e.back,[.6,.6,2.8,2.8])});let a=t(e.front,[1.2,1.2,2.8,2.8]);n(r.front,{d:a}),n(r.frontO,{d:a});let o=e.front,s=o[0][1]+3.4;n(r.ribs,{d:[.36,.64].map(e=>`M${i(o[0][0]+(o[1][0]-o[0][0])*e)} ${i(s)}L${i(o[3][0]+(o[2][0]-o[3][0])*e)} 20.2`).join(``)}),n(r.lid,{transform:`translate(${i(e.lid[0])} ${i(e.lid[1])}) rotate(${i(e.lid[2])} 15.5 5.3)`})}});export{o as t};

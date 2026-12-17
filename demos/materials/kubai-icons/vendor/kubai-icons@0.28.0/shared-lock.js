@@ -1,0 +1,2 @@
+import{c as e,d as t,j as n,l as r,o as i,p as a,s as o,z as s}from"./shared-clock.js";var c=n({name:`lock`,tone:`#475569`,tags:[`lock`,`private`,`secure`,`protected`,`password`],svg:t=>r(t,`<path data-n="kbM" d="M-1.5 -0.4V-1.4A1.5 1.5 0 0 1 1.5 -1.4V-0.4" fill="none" stroke-width="1.6" stroke-linecap="round" ${e}/>
+    <path d="${a(-2.7,-.6,5.4,3.8,.9)}" ${i}/>`),target:e=>({s:e?1.14:1,y:e?-1.3:0}),draw(e,n){t(n.kbG,{transform:o(e.s)}),t(n.kbM,{transform:`translate(0 ${s(e.y)})`})}});export{c as t};

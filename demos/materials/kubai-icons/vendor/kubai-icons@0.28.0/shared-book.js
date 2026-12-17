@@ -1,0 +1,5 @@
+import{B as e,M as t,R as n,d as r,f as i,k as a,p as o,u as s,w as c,z as l}from"./shared-clock.js";var u=e({name:`book`,category:`education`,tags:[`read`,`library`,`novel`,`open book`],variants:[`plus`,`check`,`x`,`heart`,`star`,`search`,`lock`,`clock`,`sparkle`,`down`],svg:e=>{let r=o(6.3,1.5,18.4,22,a),l=o(6.3,1.5,18.4,19.4,a);return`<g filter="${e.sh}"><path d="${r}" fill="${e.loS}"/></g><path d="${r}" ${s}/>
+      <path d="${o(7.8,3,15.6,19.4,t)}" fill="#fff"/>
+      <path d="${c(11.4,8.4,[9.2,6.6])}" ${n}/>
+      <g data-n="cv"><g filter="${e.hi}"><path d="${l}" fill="${e.loS}"/></g><path data-n="sh" d="${l}" ${i} opacity="0"/><path d="${l}" ${s}/>
+        <path data-n="cl" d="${c(10.4,7.6,[10.2])}" class="ln" stroke="#fff" data-w="stroke"/></g>`},target:e=>({o:+!!e}),draw(e,t){let n=Math.max(0,Math.min(1,e.o));r(t.cv,{transform:`translate(6.3 0) scale(${l(Math.max(.001,1-.72*n))} 1) translate(-6.3 0)`}),r(t.sh,{opacity:l(.35*n)}),r(t.cl,{opacity:l(1-Math.min(1,n/.5))})}});export{u as t};

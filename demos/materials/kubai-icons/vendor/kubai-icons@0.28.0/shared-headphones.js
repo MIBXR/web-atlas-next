@@ -1,0 +1,12 @@
+import{B as e,C as t,F as n,P as r,V as i,b as a,d as o,k as s,p as c,u as l,z as u}from"./shared-clock.js";var d=e({name:`heart`,category:`people`,tags:[`like`,`love`,`favorite`,`health`],variants:[`plus`,`minus`,`check`,`x`],off:!0,svg:e=>{let t=`M0 9.6C-5.5 5.6 -10.9 1.4 -10.9 -3.6C-10.9 -7 -8.3 -9.6 -5.1 -9.6C-2.9 -9.6 -1.1 -8.4 0 -6.6C1.1 -8.4 2.9 -9.6 5.1 -9.6C8.3 -9.6 10.9 -7 10.9 -3.6C10.9 1.4 5.5 5.6 0 9.6Z`;return`<g data-n="g">
+      <g filter="${e.sh}"><g filter="${e.hi}"><path d="${t}" fill="${e.loS}"/></g></g><path d="${t}" ${l}/>
+      <g transform="translate(0 -0.6) scale(0.5)"><g filter="${e.hi}"><path d="${t}" fill="${e.upS}"/></g></g>
+    </g>`},target:e=>({s:e?1.12:1}),draw(e,t){o(t.g,{transform:`translate(15.5 13.2) scale(${u(e.s)})`})}}),f=e({name:`home`,category:`home`,tags:[`house`,`start`,`main`,`building`],variants:[`plus`,`check`,`x`,`heart`,`star`,`lock`,`search`,`cog`,`sparkle`],svg:e=>{let t=n([[3.6,12.6],[15.5,2.4],[27.4,12.6]],[1.4,2.2,1.4]),i=n(r(13.2,15.6,4.6,7.4),[1.2,1.2,0,0]);return`
+    <g filter="${e.sh}"><g filter="${e.hi}"><path d="${c(7.4,10.6,16.2,12.4,s)}" fill="${e.loS}"/></g></g>
+    <path d="${c(7.4,10.6,16.2,12.4,s)}" ${l}/>
+    <path d="${i}" fill="${e.pure(`#2F6FE0`)}"/>
+    <g data-n="door"><path d="${i}" fill="#fff"/></g>
+    <g filter="${e.hi}"><path d="${t}" fill="${e.upS}"/></g>
+    <path d="${t}" ${l}/>`},target:e=>({door:e?-.4:1}),draw(e,t){o(t.door,{transform:`translate(13.2 0) scale(${u(Math.abs(e.door)<.001?.001:e.door)} 1) translate(-13.2 0)`})}}),p=e({name:`headphones`,category:`media`,tags:[`audio`,`listen`,`music`,`headset`],variants:[`check`,`x`],off:!0,svg:e=>{let t=`M4.4 14.4A11.1 11.1 0 0 1 26.6 14.4H24A8.5 8.5 0 0 0 7 14.4Z`,n=c(0,0,6.8,10.6,3);return`<g data-n="bd"><g filter="${e.sh}"><g filter="${e.hi}"><path d="${t}" fill="${e.loS}"/></g></g><path d="${t}" ${l}/></g>
+      <g data-n="l"><g filter="${e.sh}"><g filter="${e.hi}"><path d="${n}" fill="${e.upS}"/></g></g><path d="${n}" ${l}/></g>
+      <g data-n="r"><g filter="${e.sh}"><g filter="${e.hi}"><path d="${n}" fill="${e.upS}"/></g></g><path d="${n}" ${l}/></g>`},target:e=>({o:+!!e}),draw(e,n){let r=a(t(e.o),e=>2.2*(1-e)*Math.sin(2*Math.PI*e)**2);o(n.bd,{transform:i(1+r/11.1,15.5,14.4,1)}),o(n.l,{transform:`translate(${u(3.6-r)} 12.6)`}),o(n.r,{transform:`translate(${u(20.6+r)} 12.6)`})}});export{f as n,d as r,p as t};

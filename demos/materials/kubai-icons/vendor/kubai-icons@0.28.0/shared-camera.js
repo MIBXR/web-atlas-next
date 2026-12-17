@@ -1,0 +1,4 @@
+import{B as e,C as t,F as n,N as r,P as i,d as a,f as o,k as s,p as c,u as l,z as u}from"./shared-clock.js";var d=e({name:`camera`,category:`media`,tags:[`photo`,`shutter`,`lens`,`picture`],variants:[`plus`,`check`,`x`,`lock`,`sync`,`cog`,`sparkle`,`bolt`],off:!0,svg:e=>{let t=c(4,6.6,23,15.1,s),a=n(i(9.6,3.6,7.4,4),[1.6,1.6,0,0]);return`<g filter="${e.sh}"><path d="${a}" fill="${e.loS}"/></g><path d="${a}" ${l}/>
+      <g filter="${e.sh}"><g filter="${e.hi}"><path d="${t}" fill="${e.loS}"/></g></g><path d="${t}" ${l}/>
+      <g filter="${e.hi}"><path data-n="lens" d="${r(15.5,14.2,5.4)}" fill="${e.upS}"/></g><path data-n="lensO" d="${r(15.5,14.2,5.4)}" ${l}/>
+      <circle data-n="iris" cx="15.5" cy="14.2" ${o}/>`},target:e=>({o:+!!e}),draw(e,n){let i=t(e.o),o=r(15.5,14.2,5.4+.8*i);a(n.lens,{d:o}),a(n.lensO,{d:o}),a(n.iris,{r:u(i<.5?2.8*(1-i*2):1.2*(i*2-1))})}});export{d as t};

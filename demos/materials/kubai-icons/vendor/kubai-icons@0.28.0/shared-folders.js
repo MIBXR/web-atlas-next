@@ -1,0 +1,8 @@
+import{B as e,F as t,d as n,k as r,p as i,u as a,v as o,z as s}from"./shared-clock.js";const c=[r,1.2,1.2,r,r,r];var l=e({name:`folders`,category:`files`,tags:[`directories`,`folders`,`collection`,`projects`,`workspace`],variants:[`plus`,`minus`,`check`,`x`,`alert`,`up`,`down`,`right`,`clock`,`star`,`heart`,`lock`,`search`,`sync`,`cog`,`sparkle`],svg:e=>{let n=t([[7.2,1.4],[12.6,1.4],[15,3.8],[27,3.8],[27,17],[7.2,17]],c),s=i(7.2,3.8,19.8,13.2,r);return`
+    <g data-n="rear"><g filter="${e.sh}"><path d="${n}" fill="${e.loS}"/></g><path d="${n}" ${a}/>
+      <g filter="${e.hi}"><path d="${s}" fill="${e.upS}"/></g><path d="${s}" ${a}/></g>
+    <g filter="${e.sh}"><path data-n="back" fill="${e.lo(15.4)}"/></g>
+    <path data-n="backO" ${a}/>
+    <g data-n="file"><path d="${i(0,0,14.6,8,1)}" fill="#fff"/><path d="M4.6 2.2H10" ${o} stroke-width="1"/></g>
+    <g filter="${e.hi}"><path data-n="front" fill="${e.up(12.8)}"/></g>
+    <path data-n="frontO" ${a}/>`},target:e=>({rear:e?-.8:0,back:e?[[4,9],[9.8,9],[12.4,11.6],[24,11.6],[24.5,23.4],[4.5,23.4]]:[[4,8],[9.8,8],[12.4,10.6],[24,10.6],[24,23.4],[4,23.4]],fx:e?7.4:6.6,front:e?[[6.4,16.2],[26,16.2],[24.5,23.4],[5.2,23.4]]:[[4,10.6],[24,10.6],[24,23.4],[4,23.4]],fr:e?1.8:r}),draw(e,r){n(r.rear,{transform:`translate(0 ${s(e.rear)})`});let i=t(e.back,c),a=t(e.front,e.fr);n(r.back,{d:i}),n(r.backO,{d:i}),n(r.file,{transform:`translate(${s(e.fx)} 12.2)`}),n(r.front,{d:a}),n(r.frontO,{d:a})}});export{l as t};

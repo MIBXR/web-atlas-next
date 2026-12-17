@@ -34,3 +34,5 @@
 | Liquid Glass UI · 社区开源弹簧玻璃 React 控件库 | 组件库 | [社区开源弹簧玻璃 React 控件库](liquid-glass.md) |
 | Libraries.dev · React 界面特效与状态反馈 | 组件库 | [Libraries.dev 界面特效取用指南](libraries-dev.md) |
 | Allo · 三轴亲和无衬线可变字体 | 字体 | [三轴亲和无衬线可变字体](allo.md) |
+| Kubai Icons · 动态 SVG 图标库 | 组件库 | [选图与接入](kubai-icons.md) |
+| Kubai Icons Skill · 动态图标绘制 | Agent Skill | [给产品补画图标](kubai-icons-skill.md) |

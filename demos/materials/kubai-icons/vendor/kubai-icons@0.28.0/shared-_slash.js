@@ -1,0 +1,2 @@
+import{C as e,L as t,d as n,p as r,u as i,z as a}from"./shared-clock.js";const o=r(-13.6,-1.4,27.2,2.8,1.4);var s={name:`off`,tags:[`off`,`disabled`,`disable`,`mute`,`slash`,`none`],svg:e=>`<g data-n="kbS" transform="translate(15.5 12.5) rotate(45)">
+    <g filter="${e.sh}"><g filter="${e.hi}"><path d="${o}" fill="${e.upS}"/></g></g><path d="${o}" ${i}/></g>`,target:e=>({o:+!!e}),draw(r,i){let o=e(r.o);n(i.kbS,{transform:`translate(15.5 12.5) rotate(${a(45+t(o,7,3))})`})}};export{s as t};

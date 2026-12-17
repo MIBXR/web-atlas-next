@@ -1,0 +1,5 @@
+import{B as e,N as t,d as n,f as r,p as i,u as a,z as o}from"./shared-clock.js";import{n as s,r as c}from"./shared-_security-time-health.js";const l=[17,12.5],u=[0,120,240].map(e=>c(...l,3.5,e)),d=u.map(([e,t])=>`M${l[0]} ${l[1]}L${o(e)} ${o(t)}`).join(``);var f=e({name:`vault`,category:`security`,tags:[`bank vault`,`vault door`,`strongroom`,`secure storage`,`reserve`],variants:[`check`,`lock`,`x`],svg:e=>{let n=i(4,5.4,4.4,3.4,1)+i(4,16.2,4.4,3.4,1),o=s(...l,10),c=t(...l,6.8);return`<g filter="${e.hi}"><path d="${n}" fill="${e.upS}"/></g><path d="${n}" ${a}/>
+      <g filter="${e.sh}"><g filter="${e.hi}"><path d="${o}" fill="${e.loS}"/></g></g><path d="${o}" ${a}/>
+      <g filter="${e.hi}"><path d="${c}" fill="${e.upS}"/></g><path d="${c}" ${a}/>
+      <g data-n="wh"><path d="${d}" fill="none" stroke-width="2.2" data-t="stroke:#2F6FE0"/>
+        <path d="${u.map(([e,n])=>t(e,n,1.3)).join(``)}${t(...l,1.8)}" ${r}/></g>`},target:e=>({a:e?120:0}),draw(e,t){n(t.wh,{transform:`rotate(${o(e.a)} ${l[0]} ${l[1]})`})}});export{f as t};

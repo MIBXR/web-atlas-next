@@ -1,0 +1,2 @@
+import{c as e,d as t,j as n,l as r,s as i,z as a}from"./shared-clock.js";var o=n({name:`search`,tone:`#475569`,tags:[`search`,`find`,`lookup`,`zoom`,`magnifier`],svg:t=>r(t,`<g data-n="kbM"><circle cx="-0.7" cy="-0.7" r="1.9" fill="none" stroke-width="1.6" ${e}/>
+    <path d="M0.8 0.8L2.4 2.4" fill="none" stroke-width="1.8" stroke-linecap="round" ${e}/></g>`),target:e=>({s:e?1.14:1,x:e?-.8:0}),draw(e,n){t(n.kbG,{transform:i(e.s)}),t(n.kbM,{transform:`translate(${a(e.x)} ${a(e.x)})`})}});export{o as t};
