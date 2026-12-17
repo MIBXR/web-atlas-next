@@ -1,0 +1,1 @@
+var svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" fill="currentColor" stroke-linecap="round" stroke-linejoin="round"><path fill-rule="evenodd" d="M100 4l96 96-96 96-96-96zm0 26l70 70-70 70-70-70z"/></svg>';var sumitachi_kaku_default=svg;export{sumitachi_kaku_default as default,svg};

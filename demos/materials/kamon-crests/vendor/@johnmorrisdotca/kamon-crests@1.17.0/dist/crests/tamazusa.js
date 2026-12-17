@@ -1,0 +1,1 @@
+var svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" fill="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M18 141l48-50 16 26-22 27-42-3zm51-53l27-31 29 53-41 4-15-26zm39-20l14-12 67 75-30 13-31-32-20-44zm-8-14h18l-11 10-7-10z"/></svg>';var tamazusa_default=svg;export{tamazusa_default as default,svg};

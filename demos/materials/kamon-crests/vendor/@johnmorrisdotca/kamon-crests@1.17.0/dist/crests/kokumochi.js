@@ -1,0 +1,1 @@
+var svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" fill="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M196 100a96 96 0 1 1-192 0 96 96 0 1 1 192 0z"/></svg>';var kokumochi_default=svg;export{kokumochi_default as default,svg};

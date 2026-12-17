@@ -1,0 +1,1 @@
+var svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" fill="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M18 149.2l82-98.4 82 98.4h-33l-49-58.8-49 58.8h-33z"/></svg>';var yamagata_default=svg;export{yamagata_default as default,svg};

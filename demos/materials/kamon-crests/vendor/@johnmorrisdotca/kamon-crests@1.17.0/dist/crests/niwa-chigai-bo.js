@@ -1,0 +1,1 @@
+var svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" fill="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M37.16 172.57l-22.78-29.15 55.57-43.42-55.57-43.42 22.78-29.15 62.84 49.09 62.84-49.09 22.78 29.15-55.57 43.42 55.57 43.42-22.78 29.15-62.84-49.09z"/></svg>';var niwa_chigai_bo_default=svg;export{niwa_chigai_bo_default as default,svg};

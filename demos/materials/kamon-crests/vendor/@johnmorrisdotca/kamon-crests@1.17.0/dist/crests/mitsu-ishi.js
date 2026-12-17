@@ -1,0 +1,1 @@
+var svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" fill="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M126.07 47.86v52.14h-52.14v-52.14z"/><path d="M73.93 100v52.14h-52.14v-52.14z"/><path d="M178.21 100v52.14h-52.14v-52.14z"/></svg>';var mitsu_ishi_default=svg;export{mitsu_ishi_default as default,svg};

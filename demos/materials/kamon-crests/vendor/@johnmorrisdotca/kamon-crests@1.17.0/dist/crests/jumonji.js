@@ -1,0 +1,1 @@
+var svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" fill="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M79.5 6.21h41v73.29h73.29v41h-73.29v73.29h-41v-73.29h-73.29v-41h73.29z"/></svg>';var jumonji_default=svg;export{jumonji_default as default,svg};

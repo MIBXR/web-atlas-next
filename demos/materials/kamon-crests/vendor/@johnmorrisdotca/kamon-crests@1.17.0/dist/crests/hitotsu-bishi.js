@@ -1,0 +1,1 @@
+var svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" fill="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M100 27.04l96 72.96-96 72.96-96-72.96 96-72.96z"/></svg>';var hitotsu_bishi_default=svg;export{hitotsu_bishi_default as default,svg};

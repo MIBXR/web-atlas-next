@@ -1,0 +1,1 @@
+var svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" fill="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M26.36 38.41h147.28v44.24h-147.28z"/><path d="M26.36 117.35h147.28v44.24h-147.28z"/></svg>';var futatsu_hikiryo_default=svg;export{futatsu_hikiryo_default as default,svg};
