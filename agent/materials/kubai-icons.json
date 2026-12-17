@@ -1,0 +1,899 @@
+{
+  "schemaVersion": 1,
+  "id": "kubai-icons",
+  "material": {
+    "id": "kubai-icons",
+    "order": 31,
+    "title": "Kubai Icons · 动态 SVG 图标库",
+    "type": "component-library",
+    "category": "组件与效果",
+    "summary": "文件夹翻开、信封拆封、日历翻页。5,430 个动态 SVG 图标按分层、双色和线性三种风格组织，可按功能查找、试色、调线宽和导出。",
+    "tags": [
+      "Kubai Icons",
+      "动态图标",
+      "SVG",
+      "JavaScript",
+      "Web Component",
+      "悬停动效",
+      "分层",
+      "双色",
+      "线性",
+      "图标集"
+    ],
+    "install": "npm install kubai-icons@0.28.0",
+    "upstream": {
+      "repository": "kubai087/kubai-icons",
+      "url": "https://github.com/kubai087/kubai-icons",
+      "version": "0.28.0",
+      "commit": "e44579b67353ef8d2983b6e9e39457b53d5f9977",
+      "verifiedAt": "2026-12-17"
+    },
+    "license": {
+      "name": "MIT",
+      "url": "https://github.com/kubai087/kubai-icons/blob/e44579b67353ef8d2983b6e9e39457b53d5f9977/licenses/LICENSE-ICONS",
+      "scope": "kubai-icons 的图标、角标和 JavaScript 运行库。",
+      "notes": "分发时保留版权和许可声明。配套 Skill 与官方网站分别适用独立条款。"
+    },
+    "sources": [
+      {
+        "title": "JavaScript 核心包",
+        "url": "https://github.com/kubai087/kubai-icons/blob/e44579b67353ef8d2983b6e9e39457b53d5f9977/packages/core/README.md",
+        "note": "按名称引入图标，设置颜色、尺寸、线宽和触发方式。",
+        "evidence": "source"
+      },
+      {
+        "title": "官方图标目录",
+        "url": "https://icons.kubai.design/icons/",
+        "note": "参考分类、场景选图、风格切换及单图取用方式。",
+        "evidence": "observed"
+      },
+      {
+        "title": "上游许可范围",
+        "url": "https://github.com/kubai087/kubai-icons/blob/e44579b67353ef8d2983b6e9e39457b53d5f9977/LICENSING.md",
+        "note": "区分图标包、技能和网站各自适用的许可。",
+        "evidence": "source"
+      }
+    ],
+    "relatedEntries": [
+      {
+        "kind": "material",
+        "id": "kubai-icons-skill",
+        "note": "需要补画同风格图标时，使用配套的绘制规则、示例和工具。"
+      }
+    ],
+    "preview": "previews/materials/kubai-icons.png",
+    "research": "docs/materials/kubai-icons.md",
+    "demo": "demos/materials/kubai-icons/index.html",
+    "demoNote": "按名称、关键词或分类查找，或从 10 个场景集合选图。打开单图对照放大与实际尺寸，调整样式后可复制 JavaScript、下载 SVG，或加入本机集合。",
+    "demos": [
+      {
+        "id": "layered",
+        "title": "分层",
+        "summary": "3,166 项。观察前后图层如何展开，比较原色与柔和两种外观。",
+        "entrypoint": "demos/materials/kubai-icons/index.html?demo=layered"
+      },
+      {
+        "id": "duotone",
+        "title": "双色",
+        "summary": "814 项。用同一主色区分主体与细节，查看小尺寸下的辨识度。",
+        "entrypoint": "demos/materials/kubai-icons/index.html?demo=duotone"
+      },
+      {
+        "id": "line",
+        "title": "线性",
+        "summary": "1,450 项。调节线宽，对照描边、双色、填充与浅填充。",
+        "entrypoint": "demos/materials/kubai-icons/index.html?demo=line"
+      }
+    ],
+    "useCases": [
+      "从同一场景挑选一组文件、播放或结账操作图标",
+      "比较图标在按钮、导航和菜单中的实际尺寸与动效"
+    ],
+    "constraints": [
+      "数量按各风格的图标名称分别计算，含角标与关闭态变体。",
+      "静态 SVG 保留外观，交互动效需要 JavaScript。我的集合保存在当前浏览器中。"
+    ],
+    "prompt": "从 Kubai Icons 0.28.0 中按操作语义选择图标，统一风格和尺寸。用 createIcon 接入实际控件，为按钮保留可访问名称，并核对悬停、键盘聚焦和触控反馈。",
+    "sourceFiles": [
+      "demos/materials/kubai-icons/index.html",
+      "demos/materials/kubai-icons/demo/demo.js",
+      "demos/materials/kubai-icons/demo/icons.js",
+      "demos/materials/kubai-icons/demo/sets.js",
+      "demos/materials/kubai-icons/vendor/kubai-icons@0.28.0/catalog.js",
+      "demos/materials/kubai-icons/vendor/kubai-icons@0.28.0/api.js",
+      "demos/materials/kubai-icons/source/bundle.mjs",
+      "demos/materials/kubai-icons/source/kubai-icons-0.28.0.tgz"
+    ]
+  },
+  "documents": [
+    {
+      "path": "docs/materials/kubai-icons.md",
+      "role": "research",
+      "content": "# Kubai Icons · 选图与接入\n\n## 从场景中选一组\n\n在「场景集合」打开「文件管理」，先看 folder、folder-plus 和 folder-lock。把指针移到图标上，观察文件夹的开合与角标的位置。点开一个图标，左侧播放放大动效，右侧显示实际尺寸。切换到双色或线性，就能在相同配色下比较轮廓。只有同名图标可用时才显示对应风格。\n\n「全部图标」按 26 个分类筛选，支持英文名称、上游标签、中文分类和部分中文关键词。搜索 `folder check` 可以缩小范围。每个场景由 Web Atlas 从三套图标的同名项中选出 15 个。\n\n「加入集合」保存该风格和名称下的当前设置。要替换已存配色，可先移出再加入。「我的集合」可导出一张透明背景的静态 SVG 图版。需要单个文件时，打开图标并选择「下载 SVG」。\n\n## 在按钮上触发动效\n\n安装 `kubai-icons@0.28.0` 后，在有模块打包的网页中按名称引入。以文件管理器的「新建文件夹」按钮为例。\n\n```js\nimport { createIcon } from 'kubai-icons';\nimport folderPlus from 'kubai-icons/icons/folder-plus';\n\nconst button = document.querySelector('#new-folder');\nbutton.dataset.kubaiTrigger = '';\nconst icon = createIcon(folderPlus, {\n  size: 24, color: '#4086f5', trigger: 'parent', badgeColor: 'semantic'\n});\nbutton.prepend(icon);\n```\n\n让按钮保留文字或可访问名称。移除组件时调用 `icon.kubai.destroy()` 解绑。线性图标从 `kubai-icons/line/icons/folder-plus` 引入，试用 `strokeWidth: 1.5` 与 `2` 对照相邻文字。双色入口为 `kubai-icons/duotone/icons/folder-plus`。\n\n## 取材位置\n\n场景与中文搜索词见 [sets.js](../../demos/materials/kubai-icons/demo/sets.js)，交互和导出见 [icons.js](../../demos/materials/kubai-icons/demo/icons.js)。缺少合适图标时可使用 [Kubai Icons Skill](kubai-icons-skill.md) 自行绘制。\n"
+    },
+    {
+      "path": "prompts/materials/kubai-icons.md",
+      "role": "prompt",
+      "content": "# Kubai Icons · 动态 SVG 图标库 · 复用 Prompt\n\n[结构化条目](../../entries/materials/kubai-icons.json)\n\n从 Kubai Icons 0.28.0 中按操作语义选择图标，统一风格和尺寸。用 createIcon 接入实际控件，为按钮保留可访问名称，并核对悬停、键盘聚焦和触控反馈。\n\n## 制作约束\n\n- 数量按各风格的图标名称分别计算，含角标与关闭态变体。\n- 静态 SVG 保留外观，交互动效需要 JavaScript。我的集合保存在当前浏览器中。\n"
+    },
+    {
+      "path": "demos/materials/kubai-icons/LICENSES.md",
+      "role": "license",
+      "content": "# Kubai Icons\n\n[kubai-icons 0.28.0 的 MIT 许可原文](vendor/kubai-icons@0.28.0/LICENSE)适用于图标、角标、运行库和从 npm 包构建的模块。版权所有 © 2026 Kubai087 and the Kubai Icons contributors。\n\n[上游许可说明](https://github.com/kubai087/kubai-icons/blob/e44579b67353ef8d2983b6e9e39457b53d5f9977/LICENSING.md)分别列出图标、技能与网站的范围。\n"
+    },
+    {
+      "path": "demos/materials/kubai-icons/source/README.md",
+      "role": "process",
+      "content": "# 构建图标模块\n\n`kubai-icons-0.28.0.tgz` 是 [npm 原始发布包](https://registry.npmjs.org/kubai-icons/-/kubai-icons-0.28.0.tgz)。在仓库根目录安装锁定依赖，确保可调用 tar，执行 `node demos/materials/kubai-icons/source/bundle.mjs`。\n\n脚本在临时目录解包，按三个风格的 icons.json 列出图标，使用仓库依赖中的 Rolldown 打包原始模块。每组最多 72 项，公共依赖独立输出。运行入口读取同一版本目录下的 catalog.js 和 api.js。\n"
+    },
+    {
+      "path": "demos/materials/kubai-icons/vendor/kubai-icons@0.28.0/LICENSE",
+      "role": "license",
+      "content": "MIT License\n\nCopyright (c) 2026 Kubai087 and the Kubai Icons contributors\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n"
+    }
+  ],
+  "files": [
+    {
+      "path": "demos/materials/kubai-icons/LICENSES.md",
+      "role": "license"
+    },
+    {
+      "path": "demos/materials/kubai-icons/demo/demo.css",
+      "role": "source"
+    },
+    {
+      "path": "demos/materials/kubai-icons/demo/demo.js",
+      "role": "source"
+    },
+    {
+      "path": "demos/materials/kubai-icons/demo/icons.js",
+      "role": "source"
+    },
+    {
+      "path": "demos/materials/kubai-icons/demo/sets.js",
+      "role": "source"
+    },
+    {
+      "path": "demos/materials/kubai-icons/index.html",
+      "role": "source"
+    },
+    {
+      "path": "demos/materials/kubai-icons/source/README.md",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/kubai-icons/source/bundle.mjs",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/kubai-icons/source/kubai-icons-0.28.0.tgz",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/kubai-icons/vendor/kubai-icons@0.28.0/LICENSE",
+      "role": "license"
+    },
+    {
+      "path": "demos/materials/kubai-icons/vendor/kubai-icons@0.28.0/api.js",
+      "role": "source"
+    },
+    {
+      "path": "demos/materials/kubai-icons/vendor/kubai-icons@0.28.0/catalog.js",
+      "role": "source"
+    },
+    {
+      "path": "demos/materials/kubai-icons/vendor/kubai-icons@0.28.0/duotone-0.js",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/kubai-icons/vendor/kubai-icons@0.28.0/duotone-1.js",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/kubai-icons/vendor/kubai-icons@0.28.0/duotone-10.js",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/kubai-icons/vendor/kubai-icons@0.28.0/duotone-11.js",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/kubai-icons/vendor/kubai-icons@0.28.0/duotone-2.js",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/kubai-icons/vendor/kubai-icons@0.28.0/duotone-3.js",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/kubai-icons/vendor/kubai-icons@0.28.0/duotone-4.js",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/kubai-icons/vendor/kubai-icons@0.28.0/duotone-5.js",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/kubai-icons/vendor/kubai-icons@0.28.0/duotone-6.js",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/kubai-icons/vendor/kubai-icons@0.28.0/duotone-7.js",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/kubai-icons/vendor/kubai-icons@0.28.0/duotone-8.js",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/kubai-icons/vendor/kubai-icons@0.28.0/duotone-9.js",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/kubai-icons/vendor/kubai-icons@0.28.0/layered-0.js",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/kubai-icons/vendor/kubai-icons@0.28.0/layered-1.js",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/kubai-icons/vendor/kubai-icons@0.28.0/layered-10.js",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/kubai-icons/vendor/kubai-icons@0.28.0/layered-11.js",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/kubai-icons/vendor/kubai-icons@0.28.0/layered-12.js",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/kubai-icons/vendor/kubai-icons@0.28.0/layered-13.js",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/kubai-icons/vendor/kubai-icons@0.28.0/layered-14.js",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/kubai-icons/vendor/kubai-icons@0.28.0/layered-15.js",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/kubai-icons/vendor/kubai-icons@0.28.0/layered-16.js",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/kubai-icons/vendor/kubai-icons@0.28.0/layered-17.js",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/kubai-icons/vendor/kubai-icons@0.28.0/layered-18.js",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/kubai-icons/vendor/kubai-icons@0.28.0/layered-19.js",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/kubai-icons/vendor/kubai-icons@0.28.0/layered-2.js",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/kubai-icons/vendor/kubai-icons@0.28.0/layered-20.js",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/kubai-icons/vendor/kubai-icons@0.28.0/layered-21.js",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/kubai-icons/vendor/kubai-icons@0.28.0/layered-22.js",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/kubai-icons/vendor/kubai-icons@0.28.0/layered-23.js",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/kubai-icons/vendor/kubai-icons@0.28.0/layered-24.js",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/kubai-icons/vendor/kubai-icons@0.28.0/layered-25.js",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/kubai-icons/vendor/kubai-icons@0.28.0/layered-26.js",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/kubai-icons/vendor/kubai-icons@0.28.0/layered-27.js",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/kubai-icons/vendor/kubai-icons@0.28.0/layered-28.js",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/kubai-icons/vendor/kubai-icons@0.28.0/layered-29.js",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/kubai-icons/vendor/kubai-icons@0.28.0/layered-3.js",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/kubai-icons/vendor/kubai-icons@0.28.0/layered-30.js",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/kubai-icons/vendor/kubai-icons@0.28.0/layered-31.js",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/kubai-icons/vendor/kubai-icons@0.28.0/layered-32.js",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/kubai-icons/vendor/kubai-icons@0.28.0/layered-33.js",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/kubai-icons/vendor/kubai-icons@0.28.0/layered-34.js",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/kubai-icons/vendor/kubai-icons@0.28.0/layered-35.js",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/kubai-icons/vendor/kubai-icons@0.28.0/layered-36.js",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/kubai-icons/vendor/kubai-icons@0.28.0/layered-37.js",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/kubai-icons/vendor/kubai-icons@0.28.0/layered-38.js",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/kubai-icons/vendor/kubai-icons@0.28.0/layered-39.js",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/kubai-icons/vendor/kubai-icons@0.28.0/layered-4.js",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/kubai-icons/vendor/kubai-icons@0.28.0/layered-40.js",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/kubai-icons/vendor/kubai-icons@0.28.0/layered-41.js",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/kubai-icons/vendor/kubai-icons@0.28.0/layered-42.js",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/kubai-icons/vendor/kubai-icons@0.28.0/layered-43.js",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/kubai-icons/vendor/kubai-icons@0.28.0/layered-5.js",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/kubai-icons/vendor/kubai-icons@0.28.0/layered-6.js",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/kubai-icons/vendor/kubai-icons@0.28.0/layered-7.js",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/kubai-icons/vendor/kubai-icons@0.28.0/layered-8.js",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/kubai-icons/vendor/kubai-icons@0.28.0/layered-9.js",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/kubai-icons/vendor/kubai-icons@0.28.0/line-0.js",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/kubai-icons/vendor/kubai-icons@0.28.0/line-1.js",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/kubai-icons/vendor/kubai-icons@0.28.0/line-10.js",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/kubai-icons/vendor/kubai-icons@0.28.0/line-11.js",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/kubai-icons/vendor/kubai-icons@0.28.0/line-12.js",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/kubai-icons/vendor/kubai-icons@0.28.0/line-13.js",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/kubai-icons/vendor/kubai-icons@0.28.0/line-14.js",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/kubai-icons/vendor/kubai-icons@0.28.0/line-15.js",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/kubai-icons/vendor/kubai-icons@0.28.0/line-16.js",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/kubai-icons/vendor/kubai-icons@0.28.0/line-17.js",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/kubai-icons/vendor/kubai-icons@0.28.0/line-18.js",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/kubai-icons/vendor/kubai-icons@0.28.0/line-19.js",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/kubai-icons/vendor/kubai-icons@0.28.0/line-2.js",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/kubai-icons/vendor/kubai-icons@0.28.0/line-20.js",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/kubai-icons/vendor/kubai-icons@0.28.0/line-3.js",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/kubai-icons/vendor/kubai-icons@0.28.0/line-4.js",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/kubai-icons/vendor/kubai-icons@0.28.0/line-5.js",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/kubai-icons/vendor/kubai-icons@0.28.0/line-6.js",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/kubai-icons/vendor/kubai-icons@0.28.0/line-7.js",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/kubai-icons/vendor/kubai-icons@0.28.0/line-8.js",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/kubai-icons/vendor/kubai-icons@0.28.0/line-9.js",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/kubai-icons/vendor/kubai-icons@0.28.0/shared-_arrows.js",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/kubai-icons/vendor/kubai-icons@0.28.0/shared-_b1-home.js",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/kubai-icons/vendor/kubai-icons@0.28.0/shared-_b2-kitchen.js",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/kubai-icons/vendor/kubai-icons@0.28.0/shared-_b5-parts.js",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/kubai-icons/vendor/kubai-icons@0.28.0/shared-_b6-vehicles.js",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/kubai-icons/vendor/kubai-icons@0.28.0/shared-_b7-devices.js",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/kubai-icons/vendor/kubai-icons@0.28.0/shared-_comm-people.js",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/kubai-icons/vendor/kubai-icons@0.28.0/shared-_commerce-charts.js",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/kubai-icons/vendor/kubai-icons@0.28.0/shared-_devices.js",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/kubai-icons/vendor/kubai-icons@0.28.0/shared-_files-text.js",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/kubai-icons/vendor/kubai-icons@0.28.0/shared-_hands.js",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/kubai-icons/vendor/kubai-icons@0.28.0/shared-_home-food.js",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/kubai-icons/vendor/kubai-icons@0.28.0/shared-_interface.js",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/kubai-icons/vendor/kubai-icons@0.28.0/shared-_media.js",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/kubai-icons/vendor/kubai-icons@0.28.0/shared-_place.js",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/kubai-icons/vendor/kubai-icons@0.28.0/shared-_science-edu-sports.js",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/kubai-icons/vendor/kubai-icons@0.28.0/shared-_security-time-health.js",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/kubai-icons/vendor/kubai-icons@0.28.0/shared-_slash.js",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/kubai-icons/vendor/kubai-icons@0.28.0/shared-_tools-dev.js",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/kubai-icons/vendor/kubai-icons@0.28.0/shared-_travel-transport.js",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/kubai-icons/vendor/kubai-icons@0.28.0/shared-_tray.js",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/kubai-icons/vendor/kubai-icons@0.28.0/shared-_w2-dev.js",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/kubai-icons/vendor/kubai-icons@0.28.0/shared-_w2-devices.js",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/kubai-icons/vendor/kubai-icons@0.28.0/shared-_w2-interface.js",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/kubai-icons/vendor/kubai-icons@0.28.0/shared-_w2-people.js",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/kubai-icons/vendor/kubai-icons@0.28.0/shared-_weather-nature.js",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/kubai-icons/vendor/kubai-icons@0.28.0/shared-alert.js",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/kubai-icons/vendor/kubai-icons@0.28.0/shared-bed.js",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/kubai-icons/vendor/kubai-icons@0.28.0/shared-bell.js",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/kubai-icons/vendor/kubai-icons@0.28.0/shared-bolt.js",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/kubai-icons/vendor/kubai-icons@0.28.0/shared-book-open.js",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/kubai-icons/vendor/kubai-icons@0.28.0/shared-book.js",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/kubai-icons/vendor/kubai-icons@0.28.0/shared-building.js",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/kubai-icons/vendor/kubai-icons@0.28.0/shared-calendar.js",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/kubai-icons/vendor/kubai-icons@0.28.0/shared-camera.js",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/kubai-icons/vendor/kubai-icons@0.28.0/shared-certificate.js",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/kubai-icons/vendor/kubai-icons@0.28.0/shared-chart-scatter.js",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/kubai-icons/vendor/kubai-icons@0.28.0/shared-clock.js",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/kubai-icons/vendor/kubai-icons@0.28.0/shared-clock2.js",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/kubai-icons/vendor/kubai-icons@0.28.0/shared-cloud.js",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/kubai-icons/vendor/kubai-icons@0.28.0/shared-cog.js",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/kubai-icons/vendor/kubai-icons@0.28.0/shared-cream-jar.js",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/kubai-icons/vendor/kubai-icons@0.28.0/shared-desktop.js",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/kubai-icons/vendor/kubai-icons@0.28.0/shared-down.js",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/kubai-icons/vendor/kubai-icons@0.28.0/shared-duotone.js",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/kubai-icons/vendor/kubai-icons@0.28.0/shared-file-audio.js",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/kubai-icons/vendor/kubai-icons@0.28.0/shared-file-image.js",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/kubai-icons/vendor/kubai-icons@0.28.0/shared-file.js",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/kubai-icons/vendor/kubai-icons@0.28.0/shared-folder.js",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/kubai-icons/vendor/kubai-icons@0.28.0/shared-folders.js",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/kubai-icons/vendor/kubai-icons@0.28.0/shared-gift.js",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/kubai-icons/vendor/kubai-icons@0.28.0/shared-hard-drive.js",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/kubai-icons/vendor/kubai-icons@0.28.0/shared-headphones.js",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/kubai-icons/vendor/kubai-icons@0.28.0/shared-heart.js",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/kubai-icons/vendor/kubai-icons@0.28.0/shared-hotel.js",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/kubai-icons/vendor/kubai-icons@0.28.0/shared-info.js",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/kubai-icons/vendor/kubai-icons@0.28.0/shared-invoice.js",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/kubai-icons/vendor/kubai-icons@0.28.0/shared-line.js",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/kubai-icons/vendor/kubai-icons@0.28.0/shared-lock.js",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/kubai-icons/vendor/kubai-icons@0.28.0/shared-mail.js",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/kubai-icons/vendor/kubai-icons@0.28.0/shared-map-pin.js",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/kubai-icons/vendor/kubai-icons@0.28.0/shared-message-circle.js",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/kubai-icons/vendor/kubai-icons@0.28.0/shared-messages.js",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/kubai-icons/vendor/kubai-icons@0.28.0/shared-minus.js",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/kubai-icons/vendor/kubai-icons@0.28.0/shared-moon.js",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/kubai-icons/vendor/kubai-icons@0.28.0/shared-motion.js",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/kubai-icons/vendor/kubai-icons@0.28.0/shared-museum.js",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/kubai-icons/vendor/kubai-icons@0.28.0/shared-music.js",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/kubai-icons/vendor/kubai-icons@0.28.0/shared-photo-frame.js",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/kubai-icons/vendor/kubai-icons@0.28.0/shared-plug.js",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/kubai-icons/vendor/kubai-icons@0.28.0/shared-right.js",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/kubai-icons/vendor/kubai-icons@0.28.0/shared-rocket.js",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/kubai-icons/vendor/kubai-icons@0.28.0/shared-router.js",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/kubai-icons/vendor/kubai-icons@0.28.0/shared-scooter.js",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/kubai-icons/vendor/kubai-icons@0.28.0/shared-search.js",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/kubai-icons/vendor/kubai-icons@0.28.0/shared-shield.js",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/kubai-icons/vendor/kubai-icons@0.28.0/shared-shopping-bag.js",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/kubai-icons/vendor/kubai-icons@0.28.0/shared-smart-bulb.js",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/kubai-icons/vendor/kubai-icons@0.28.0/shared-sparkle.js",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/kubai-icons/vendor/kubai-icons@0.28.0/shared-star.js",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/kubai-icons/vendor/kubai-icons@0.28.0/shared-subway.js",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/kubai-icons/vendor/kubai-icons@0.28.0/shared-sun.js",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/kubai-icons/vendor/kubai-icons@0.28.0/shared-sync.js",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/kubai-icons/vendor/kubai-icons@0.28.0/shared-taxi.js",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/kubai-icons/vendor/kubai-icons@0.28.0/shared-trash.js",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/kubai-icons/vendor/kubai-icons@0.28.0/shared-up.js",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/kubai-icons/vendor/kubai-icons@0.28.0/shared-user-group.js",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/kubai-icons/vendor/kubai-icons@0.28.0/shared-vault.js",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/kubai-icons/vendor/kubai-icons@0.28.0/shared-x.js",
+      "role": "vendor"
+    },
+    {
+      "path": "docs/materials/kubai-icons.md",
+      "role": "context"
+    },
+    {
+      "path": "entries/materials/kubai-icons.json",
+      "role": "context"
+    },
+    {
+      "path": "previews/materials/kubai-icons.png",
+      "role": "preview"
+    },
+    {
+      "path": "prompts/materials/kubai-icons.md",
+      "role": "context"
+    },
+    {
+      "path": "site/runtime/demo-scrollbars.css",
+      "role": "source"
+    },
+    {
+      "path": "site/runtime/embed-demo.js",
+      "role": "source"
+    },
+    {
+      "path": "site/runtime/embed-theme.js",
+      "role": "source"
+    },
+    {
+      "path": "site/runtime/material-shell-LICENSE.txt",
+      "role": "license"
+    },
+    {
+      "path": "site/runtime/material-shell.css",
+      "role": "source"
+    },
+    {
+      "path": "site/runtime/material-shell.js",
+      "role": "source"
+    }
+  ],
+  "sourceFiles": [
+    "demos/materials/kubai-icons/index.html",
+    "demos/materials/kubai-icons/demo/demo.js",
+    "demos/materials/kubai-icons/demo/icons.js",
+    "demos/materials/kubai-icons/demo/sets.js",
+    "demos/materials/kubai-icons/vendor/kubai-icons@0.28.0/catalog.js",
+    "demos/materials/kubai-icons/vendor/kubai-icons@0.28.0/api.js",
+    "demos/materials/kubai-icons/source/bundle.mjs",
+    "demos/materials/kubai-icons/source/kubai-icons-0.28.0.tgz"
+  ]
+}

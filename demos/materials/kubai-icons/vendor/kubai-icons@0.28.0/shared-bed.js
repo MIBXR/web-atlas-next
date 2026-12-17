@@ -1,0 +1,5 @@
+import{B as e,F as t,I as n,L as r,d as i,k as a,p as o,u as s,z as c}from"./shared-clock.js";var l=e({name:`bed`,category:`home`,tags:[`sleep`,`bedroom`,`hotel`,`rest`,`night`],variants:[`plus`,`check`,`clock`],svg:e=>{let n=t([[4,3.6],[9,3.6],[9,13.6],[27,13.6],[27,22.8],[24.4,22.8],[24.4,20.4],[6.6,20.4],[6.6,22.8],[4,22.8]],[2,2,.4,a,.8,.8,.6,.6,.8,.8]),r=o(10.4,9.4,6.4,4.6,2),i=t([[14.6,11.6],[27,11.6],[27,17.8],[14.6,17.8]],[1.8,1.8,.6,1.8]);return`<g filter="${e.sh}"><g filter="${e.hi}"><path d="${n}" fill="${e.loS}"/></g></g><path d="${n}" ${s}/>
+      <path d="${t([[9,13.6],[27,13.6],[27,16.4],[9,16.4]],[0,1.4,0,0])}" fill="#fff"/>
+      <g data-n="top">
+      <g filter="${e.hi}"><path data-n="pl" d="${r}" fill="${e.upS}"/></g><path data-n="plO" d="${r}" ${s}/>
+      <g filter="${e.hi}"><path d="${i}" fill="${e.upS}"/></g><path d="${i}" ${s}/></g>`},target:e=>({o:+!!e}),draw(e,t){i(t.top,{transform:`translate(0 ${c(r(e.o,2,2))})`});let a=.9*n(e.o),s=o(10.4,9.4-a*1.4,6.4+a*.6,4.6+a*1.4,2);i(t.pl,{d:s}),i(t.plO,{d:s})}});export{l as t};

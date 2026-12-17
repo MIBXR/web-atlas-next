@@ -1,0 +1,1 @@
+import{C as e,z as t}from"./shared-clock.js";const n=(e,n,r)=>`M${t(e-r)} ${t(n)}A${t(r)} ${t(r)} 0 1 1 ${t(e+r)} ${t(n)}A${t(r)} ${t(r)} 0 1 1 ${t(e-r)} ${t(n)}Z`,r=(t,n,r)=>e((t-n)/(r-n)),i=e=>e<.25?1-e/.25:(e-.25)/.75,a=n=>t(10*(1-e(n))),o=(e,t,n,r)=>[e+n*Math.sin(r*Math.PI/180),t-n*Math.cos(r*Math.PI/180)];export{r as a,i,n,o as r,a as t};

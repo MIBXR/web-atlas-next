@@ -1,0 +1,6 @@
+import{B as e,C as t,F as n,N as r,d as i,k as a,u as o,w as s,z as c}from"./shared-clock.js";var l=e({name:`invoice`,category:`commerce`,tags:[`bill`,`billing`,`statement`,`paid`,`document`],variants:[`plus`,`check`,`x`,`search`,`down`,`up`,`right`,`clock`,`alert`,`lock`],svg:e=>{let t=n([[6.3,1],[18.3,1],[24.7,7.4],[24.7,24],[6.3,24]],[a,.5,.5,a,a]),i=n([[18.3,1],[24.7,7.4],[18.3,7.4]],[.4,.4,1.2]);return`<g filter="${e.sh}"><g filter="${e.hi}"><path d="${t}" fill="${e.loS}"/></g></g><path d="${t}" ${o}/>
+      <path d="${s(9.4,4.8,[6.4,9.6])}" class="ln" stroke="#fff" data-w="stroke"/>
+      <path d="${s(9.4,20.4,[12.2])}" class="ln" stroke="#fff" data-w="stroke"/>
+      <g filter="${e.hi}"><path d="${i}" fill="${e.upS}"/></g><path d="${i}" ${o}/>
+      <g data-n="st" fill="none" stroke="#fff" data-w="stroke" stroke-linecap="round" stroke-linejoin="round">
+        <path d="${r(12.8,13.6,3.4)}" stroke-width="1.6"/><path d="M11.3 13.7L12.4 14.8L14.4 12.6" stroke-width="1.6"/></g>`},target:e=>({o:+!!e}),draw(e,n){let r=t(e.o),a=1.6-.6*r;i(n.st,{transform:`translate(12.8 13.6) scale(${c(a)}) rotate(${c(-18*(1-r))}) translate(-12.8 -13.6)`,opacity:c(t(r*1.6))})}});export{l as t};

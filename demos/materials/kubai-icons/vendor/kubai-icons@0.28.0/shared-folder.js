@@ -1,0 +1,6 @@
+import{B as e,F as t,d as n,k as r,p as i,u as a,v as o,z as s}from"./shared-clock.js";const c=[r,1.4,1.4,r,r,r];var l=e({name:`folder`,category:`files`,tags:[`directory`,`open`,`files`],variants:[`plus`,`minus`,`check`,`x`,`alert`,`info`,`up`,`down`,`right`,`clock`,`star`,`heart`,`lock`,`search`,`sync`,`cog`,`sparkle`,`bolt`],svg:e=>`
+    <g filter="${e.sh}"><path data-n="back" fill="${e.lo(21)}"/></g>
+    <path data-n="backO" ${a}/>
+    <g data-n="file"><path d="${i(0,0,17,9,1)}" fill="#fff"/><path d="M5.5 2.3H11.5" ${o} stroke-width="1"/></g>
+    <g filter="${e.hi}"><path data-n="front" fill="${e.up(18)}"/></g>
+    <path data-n="frontO" ${a}/>`,target:e=>({back:e?[[4,3],[11.2,3],[14.2,6],[27,6],[27.6,23],[4.6,23]]:[[4,2],[11.2,2],[14.2,5],[27,5],[27,23],[4,23]],fx:e?7.9:7,front:e?[[6.8,13],[29.3,13],[27.6,23],[5.4,23]]:[[4,5],[27,5],[27,23],[4,23]],fr:e?1.8:r}),draw(e,r){let i=t(e.back,c),a=t(e.front,e.fr);n(r.back,{d:i}),n(r.backO,{d:i}),n(r.file,{transform:`translate(${s(e.fx)} 9)`}),n(r.front,{d:a}),n(r.frontO,{d:a})}});export{l as t};

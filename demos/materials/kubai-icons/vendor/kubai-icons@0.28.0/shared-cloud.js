@@ -1,0 +1,3 @@
+import{B as e,D as t,G as n,d as r,u as i}from"./shared-clock.js";var a=e({name:`cloud`,category:`weather`,tags:[`cloudy`,`storage`,`online`,`sync`,`icloud`],variants:[`up`,`down`,`check`,`x`,`lock`,`sync`,`alert`,`search`,`cog`,`bolt`,`plus`,`minus`],off:!0,svg:e=>`
+    <g filter="${e.sh}"><g filter="${e.hi}"><path data-n="cl" fill="${e.loS}"/></g></g><path data-n="clO" ${i}/>
+    <g filter="${e.hi}"><path data-n="fr" fill="${e.upS}"/></g><path data-n="frO" ${i}/>`,target:e=>({L:[e?8.9:9,e?15.9:16,e?5.9:5.7],T:[16.3,e?10.4:10.8,e?7.8:7.5],Rc:[e?22.6:22.5,e?16.4:16.5,e?5.4:5.2],chord:e?18.6:18.8}),draw(e,i){let a=t(e.L,e.T,e.Rc),o=n(e.L,e.Rc,e.chord,2);r(i.cl,{d:a}),r(i.clO,{d:a}),r(i.fr,{d:o}),r(i.frO,{d:o})}});export{a as t};

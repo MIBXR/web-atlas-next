@@ -1,0 +1,1 @@
+const e=(e,t,n)=>({...e,svg:r=>`<g transform="translate(${t} ${n})">${e.svg(r)}</g>`});export{e as t};

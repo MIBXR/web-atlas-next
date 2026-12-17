@@ -1,0 +1,4 @@
+import{B as e,C as t,L as n,d as r,p as i,u as a,y as o,z as s}from"./shared-clock.js";import{s as c}from"./shared-_travel-transport.js";var l=e({name:`scooter`,category:`transport`,tags:[`kick scooter`,`e-scooter`,`ride`,`micromobility`],variants:[`check`,`clock`],svg:e=>{let t=i(6,16.2,15.4,3.6,1.8);return`<g data-n="s">
+      <path d="M23 20.4L19.8 3.4M16.8 3.4H22.6" fill="none" stroke-width="2.2" stroke-linecap="round" ${o}/>
+      <g filter="${e.sh}"><g filter="${e.hi}"><path d="${t}" fill="${e.loS}"/></g></g><path d="${t}" ${a}/>
+      ${c(e,7.6,20.6,2.8)}${c(e,23,20.6,2.8)}</g>`},target:e=>({o:+!!e}),draw(e,i){let a=t(e.o);r(i.s,{transform:`translate(${s(-.6+1.4*a+n(a,.9,1))} 0)`})}});export{l as t};

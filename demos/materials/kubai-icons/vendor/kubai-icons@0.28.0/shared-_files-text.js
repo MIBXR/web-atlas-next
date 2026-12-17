@@ -1,0 +1,4 @@
+import{F as e,P as t,k as n,p as r,u as i}from"./shared-clock.js";const a=6.3,o=24.7,s=1.5,c=23.5,l=e([[a,s],[18.7,s],[o,7.5],[o,c],[a,c]],[n,.5,.5,n,n]),u=e([[18.7,s],[o,7.5],[18.7,7.5]],[.4,.4,1.2]),d=(e,t)=>`<g filter="${e.sh}"><g filter="${e.hi}"><path d="${l}" fill="${e.loS}"/></g></g><path d="${l}" ${i}/>
+    ${t}
+    <g filter="${e.hi}"><path d="${u}" fill="${e.upS}"/></g><path d="${u}" ${i}/>`,f=[`plus`,`minus`,`check`,`x`,`alert`,`info`,`up`,`down`,`right`,`clock`,`star`,`heart`,`lock`,`search`,`sync`,`sparkle`],p=r(5.2,2.2,20.6,20.6,n),m=[7.6,12.5,17.4],h=2.4,g=(e,t)=>`<g filter="${e.sh}"><g filter="${e.hi}"><path d="${p}" fill="${e.loS}"/></g></g><path d="${p}" ${i}/>
+    ${t}`,_=(n,r,i)=>e(t(n,r-h/2,Math.max(h,i),h),h/2);export{m as a,f as i,_ as n,d as r,g as t};

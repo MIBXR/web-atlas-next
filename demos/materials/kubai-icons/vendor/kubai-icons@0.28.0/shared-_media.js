@@ -1,0 +1,2 @@
+import{F as e,N as t,u as n,z as r}from"./shared-clock.js";const i=e=>`<g filter="${e.sh}"><g filter="${e.hi}"><path d="${t(15.5,12.5,11.5)}" fill="${e.loS}"/></g></g>
+    <path d="${t(15.5,12.5,11.5)}" ${n}/>`,a=(t,n,r,i,a=.8)=>e([[t,r-i],[n,r],[t,r+i]],[a,a*.9,a]),o=(e,t=0)=>`translate(${r(e)} ${r(t)})`;export{i as n,a as r,o as t};

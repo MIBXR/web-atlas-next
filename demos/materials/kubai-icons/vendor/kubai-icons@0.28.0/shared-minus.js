@@ -1,0 +1,1 @@
+import{c as e,d as t,j as n,l as r,s as i,z as a}from"./shared-clock.js";var o=n({name:`minus`,tone:`#DC2626`,tags:[`remove`,`subtract`,`minus`,`delete`],svg:t=>r(t,`<path data-n="kbM" fill="none" stroke-width="2.2" stroke-linecap="round" ${e}/>`),target:e=>({s:e?1.14:1,w:e?1.8:2.6}),draw(e,n){t(n.kbG,{transform:i(e.s)}),t(n.kbM,{d:`M${a(-e.w)} 0H${a(e.w)}`})}});export{o as t};

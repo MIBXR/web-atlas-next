@@ -1,0 +1,4 @@
+import{B as e,C as t,F as n,M as r,P as i,d as a,k as o,p as s,u as c,z as l}from"./shared-clock.js";const u=[[10,3.6],[17,3.6],[10,8.4],[17,8.4],[10,13.2],[17,13.2]];var d=e({name:`building`,category:`home`,tags:[`apartment`,`block`,`city`,`residence`,`company`],variants:[`plus`,`check`,`x`,`lock`,`search`,`cog`],svg:e=>{let t=s(7.2,1,16.6,23,o),a=n(i(13.2,18.6,4.6,5.4),[r,r,0,0]),l=([e,t])=>s(e,t,4,3.4,.8);return`<g filter="${e.sh}"><g filter="${e.hi}"><path d="${t}" fill="${e.loS}"/></g></g><path d="${t}" ${c}/>
+      <g filter="${e.hi}"><path d="${u.map(l).join(``)}" fill="${e.upS}"/></g>
+      ${u.map((e,t)=>`<path data-n="w${t}" d="${l(e)}" fill="#fff"/>`).join(``)}
+      <path d="${a}" fill="#fff"/>`},target:e=>({o:+!!e}),draw(e,n){u.forEach((r,i)=>{let o=2-Math.floor(i/2);a(n[`w${i}`],{opacity:l(t((e.o-o*.3)/.4))})})}});export{d as t};

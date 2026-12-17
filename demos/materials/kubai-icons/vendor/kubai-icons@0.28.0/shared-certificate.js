@@ -1,0 +1,8 @@
+import{A as e,B as t,F as n,I as r,L as i,V as a,d as o,f as s,k as c,m as l,p as u,u as d,w as f,z as p}from"./shared-clock.js";const m=21.2,h=16.2,g=l(12,4.6,3.8,m,h);var _=t({name:`certificate`,category:`files`,tags:[`certificate`,`award`,`diploma`,`license`,`credential`,`verified`],variants:[`check`,`x`,`star`,`lock`,`search`,`sparkle`],badgeAt:[22.6,5.8],svg:t=>{let r=u(4,2.4,23,16.6,c),i=(e,t)=>n([[e-1.6,0],[e+1.6,0],[e+1.6+t*.6,7],[e+t*.6,5.6],[e-1.6+t*.6,7]],[.4,.4,.4,.3,.4]);return`<g filter="${t.sh}"><g filter="${t.hi}"><path d="${r}" fill="${t.loS}"/></g></g><path d="${r}" ${d}/>
+      <path d="${f(8,6.6,[15])}${f(8,10.6,[7.6])}" class="ln" ${e}/>
+      <g data-n="rib">
+        <g transform="translate(19.2 ${h}) rotate(14)"><path d="${i(0,-1)}" fill="${t.loS}"/><path d="${i(0,-1)}" ${d}/></g>
+        <g transform="translate(23.2 ${h}) rotate(-14)"><path d="${i(0,1)}" fill="${t.loS}"/><path d="${i(0,1)}" ${d}/></g>
+      </g>
+      <g filter="${t.sh}"><g filter="${t.hi}"><g data-n="ros"><path d="${g}" fill="${t.upS}"/></g></g></g><g data-n="rosO"><path d="${g}" ${d}/></g>
+      <path d="M19.599999999999998 ${h}l1.2 1.2l2.2 -2.4" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" ${s.replace(`fill`,`stroke`)}/>`},target:e=>({o:+!!e}),draw(e,t){let n=Math.max(0,Math.min(1,e.o)),s=1+.22*r(n),c=`rotate(${p(45*n)} ${m} ${h})`+(n>0?` `+a(s,m,h):``);o(t.ros,{transform:c}),o(t.rosO,{transform:c}),o(t.rib,{transform:`rotate(${p(i(n,20,3))} ${m} ${h})`})}});export{_ as t};

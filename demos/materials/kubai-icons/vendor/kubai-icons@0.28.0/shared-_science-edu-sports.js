@@ -1,0 +1,7 @@
+import{F as e,u as t,z as n}from"./shared-clock.js";function r(e,t,n=15.5,r=12.5,i=0){let a=[];for(let o=0;o<e;o++){let s=(i+o*360/e)*Math.PI/180;a.push([n+t*Math.sin(s),r-t*Math.cos(s)])}return a}const i=e=>`M`+e.map(e=>n(e[0])+` `+n(e[1])).join(`L`)+`Z`,a=(e,n,r)=>`
+  <g filter="${e.sh}"><g filter="${e.hi}"><g data-n="o"><path d="${n}" fill="${e.loS}"/></g></g></g>
+  <g data-n="oO"><path d="${n}" ${t}/></g>
+  <g filter="${e.hi}"><g data-n="i"><path d="${r}" fill="${e.upS}"/></g></g>
+  <g data-n="iO"><path d="${r}" ${t}/></g>`,o=(t,n,i,a,o,s)=>e(r(t,n,i,a,o),s),s=(e,t,r,i,a=``)=>`<g filter="${e.sh}">
+  <path${a?` data-n="${a}E"`:``} d="${t}" fill="none" stroke-width="${n(r+2)}" stroke-linecap="round" stroke-linejoin="round" data-t="stroke:#5393FF"/>
+  <g filter="${e.hi}"><path${a?` data-n="${a}"`:``} d="${t}" fill="none" stroke="${i}" stroke-width="${n(r)}" stroke-linecap="round" stroke-linejoin="round"/></g></g>`,c=(e,n,r,i,{sh:a=!0,hi:o=!0,extra:s=``}={})=>{let c=`<g data-n="${n}"><path d="${r}" fill="${i}"/></g>`;return o&&(c=`<g filter="${e.hi}">${c}</g>`),a&&(c=`<g filter="${e.sh}">${c}</g>`),`${c}<g data-n="${n}O"><path d="${r}" ${t}/>${s}</g>`},l=(e,t,n)=>t.forEach(t=>{e[t]&&e[t].setAttribute(`transform`,n),e[t+`O`]&&e[t+`O`].setAttribute(`transform`,n)});export{r as a,o as i,a as n,s as o,i as r,c as s,l as t};
