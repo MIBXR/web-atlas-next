@@ -10,18 +10,18 @@ const grayNames = 'gray mauve slate sage olive sand'.split(' ');
 const blackInk = new Set(['sky', 'mint', 'lime', 'yellow', 'amber']);
 
 const roles = [
-  ['页面底色', '用在大面积底层，给前景留出明度差。', 'article'],
-  ['浅层背景', '图表的衬底与页面形成轻微分层。', '#chart'],
-  ['控件底色', '切换周次按钮处于默认状态。', '#week'],
-  ['悬停底色', '指针进入周次按钮时，底色与页面的明度差变大。', '#week'],
-  ['按下底色', '按住周次按钮，观察它与普通柱条的关系。', '#week'],
-  ['分隔线', '目标栏上方的细线只用于划分内容。', 'footer'],
-  ['控件边框', '切换周次按钮用边框界定点击范围。', '#week'],
-  ['悬停边框', '指针移入周次按钮，边缘变得更清晰。', '#week'],
-  ['实心底色', '主按钮和选中的柱条共用强调色。', '#action'],
-  ['实心悬停', '主按钮悬停时切换到相邻的实色。', '#action'],
-  ['次要文字', '日期、星期和辅助说明使用低强调文字色。', '#note'],
-  ['主要文字', '标题和阅读时长使用高强调文字色。', '#duration'],
+  ['应用底色', '承担卡片与页面主背景，为全部前景留出干净的明度起点。', 'article'],
+  ['次级背景', '用于图表底槽与轻分层面板，与主背景形成柔和区分。', '#chart'],
+  ['控件默认底色', '周次切换按钮的静息态底色，柔和承托可点击区域。', '#week'],
+  ['控件悬停底色', '指针移入周次按钮时的反馈态，已在此处锁定预览。', '#week'],
+  ['控件按下底色', '周次按钮按下态底色，同时也用作普通柱条的静态填充。', '#week'],
+  ['柔和分隔线', '卡片外框与目标栏上方细线，仅作非交互结构划分。', 'footer'],
+  ['控件默认边框', '勾勒周次按钮的静息边界，明确交互控件的点击范围。', '#week'],
+  ['悬停与焦点边框', '指针悬停或获得焦点时加深边界对比，已在此处锁定预览。', '#week'],
+  ['实心强调底色', '全阶彩度最纯的锚点，用于主操作按钮与当前选中柱条。', '#action'],
+  ['实心悬停底色', '主操作按钮悬停态底色，明度微调并保持可读性，已锁定预览。', '#action'],
+  ['次要辅助文字', '承载星期标签、达标状态与辅助说明，确保柔和且可读。', '#note'],
+  ['高对比主文字', '用于周报标题与核心阅读时长数字，建立最高阅读权重。', '#duration'],
 ];
 
 const readings = [
@@ -189,12 +189,12 @@ function App() {
       await navigator.clipboard.writeText(currentValue);
       setFallback('');
       setCopied(true);
-      setStatus('已复制 ' + currentValue);
+      setStatus('已复制色值 ' + currentValue);
       copyTimerRef.current = setTimeout(() => setCopied(false), 1600);
     } catch {
       setCopied(false);
       setFallback(currentValue);
-      setStatus('剪贴板不可用，请手动复制下方色值');
+      setStatus('当前环境无法自动写入剪贴板，请从下方文本框手动复制');
     }
   }
 
@@ -207,12 +207,13 @@ function App() {
     link.download = 'radix-' + accent + '-' + gray + '.css';
     link.click();
     setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+    setStatus('已导出 ' + accent + ' / ' + gray + ' 深浅主题 CSS' + (isP3 ? '（含 Display P3 覆盖）' : ''));
   }
 
   return h('div', { className: 'studio' },
     h('header', { className: 'material-toolbar' },
       h(SegmentedControl, {
-        label: '色彩模式',
+        label: '色阶模式',
         options: modeOptions,
         value: mode,
         onValueChange: next => selectMode(next, true),
@@ -234,7 +235,7 @@ function App() {
     ),
 
     h('div', { className: 'columns' },
-      h('section', { className: 'canvas', 'aria-label': '阅读周报试色', style: stageStyle },
+      h('section', { className: 'canvas', 'aria-label': '阅读周报试色舞台', style: stageStyle },
         h('article', {
           className: 'report-card',
           'data-step': isOverlay ? undefined : String(step),
@@ -260,7 +261,7 @@ function App() {
               key: d,
               type: 'button',
               'aria-pressed': day === i,
-              'aria-label': '周' + d + '，' + minutes[i] + ' 分钟',
+              'aria-label': (week ? '上周' : '本周') + days[i] + '阅读 ' + minutes[i] + ' 分钟',
               onClick: () => setDay(i),
             },
               h('i', { style: { height: (minutes[i] / 70 * 77) + '%' } }),
@@ -275,11 +276,11 @@ function App() {
               'aria-expanded': editorOpen,
               'data-hit': hit('#action'),
               onClick: () => setEditorOpen(open => !open),
-            }, editorOpen ? '确定' : '设置目标'),
+            }, editorOpen ? '完成' : '设置目标'),
           ),
           editorOpen && h('div', { id: 'editor' },
             h(Slider, {
-              label: '每日目标',
+              label: '每日阅读目标',
               min: 10,
               max: 70,
               step: 5,
@@ -291,7 +292,7 @@ function App() {
         ),
       ),
 
-      h('section', { className: 'picker', 'aria-label': '色板选择' },
+      h('section', { className: 'picker', 'aria-label': '强调色与中性灰选择' },
         h('div', { className: 'picker-group' },
           h('div', { className: 'picker-head' },
             h('strong', null, '强调色'),
@@ -302,7 +303,7 @@ function App() {
               key: name,
               type: 'button',
               title: name,
-              'aria-label': name,
+              'aria-label': '强调色 ' + name,
               'aria-pressed': accent === name,
               onClick: () => {
                 setAccent(name);
@@ -321,7 +322,7 @@ function App() {
               key: name,
               type: 'button',
               title: name,
-              'aria-label': name,
+              'aria-label': '中性灰 ' + name,
               'aria-pressed': gray === name,
               onClick: () => {
                 setGray(name);
@@ -336,7 +337,7 @@ function App() {
     h('section', { className: 'scale-panel', 'aria-label': '12 阶色阶检查' },
       h('div', { className: 'material-toolbar scale-toolbar' },
         h(SegmentedControl, {
-          label: '查看色阶',
+          label: '检查色阶',
           options: isAlpha ? alphaScaleOptions : solidScaleOptions,
           value: effectiveScale,
           onValueChange: setScaleKind,
@@ -349,11 +350,11 @@ function App() {
         }),
       ),
 
-      h('div', { id: 'steps', role: 'group', 'aria-label': '1 至 12 阶色块' },
+      h('div', { id: 'steps', role: 'group', 'aria-label': '1 至 12 阶语义色块' },
         stepValues.map((value, i) => h('button', {
           key: i + 1,
           type: 'button',
-          title: selectedName + ' ' + (i + 1) + ' · ' + value,
+          title: selectedName + ' 第 ' + (i + 1) + ' 阶 · ' + value,
           'aria-pressed': step === i + 1,
           style: { '--chip': value },
           onClick: () => setStep(i + 1),
@@ -363,9 +364,11 @@ function App() {
       h('div', { className: 'detail' },
         h('div', { className: 'detail-info' },
           h('strong', { id: 'role' },
-            selectedName + '-' + (isAlpha || isOverlay ? 'a' : '') + step + ' · ' + (isOverlay ? '叠加层' : roleTitle)),
+            selectedName + '-' + (isAlpha || isOverlay ? 'a' : '') + step + ' · ' + (isOverlay ? (selectedName === 'black' ? '黑色遮罩阶' : '白色高光阶') : roleTitle)),
           h('p', { id: 'hint' },
-            isOverlay ? '黑白半透明色用于遮罩或高光，棋盘格展示透底程度。' : roleHint),
+            isOverlay
+              ? '黑白半透明色阶不受深浅主题翻转，专用于模态遮罩与表面高光，棋盘格直观呈现透底程度。'
+              : roleHint),
         ),
         h('div', { className: 'detail-copy' },
           h('code', { className: 'swatch-value' }, currentValue),
@@ -374,7 +377,7 @@ function App() {
             variant: 'secondary',
             size: 'sm',
             onClick: copyValue,
-          }, copied ? h(Check) : h(Copy), copied ? '已复制' : '复制'),
+          }, copied ? h(Check) : h(Copy), copied ? '已复制' : '复制色值'),
         ),
       ),
 

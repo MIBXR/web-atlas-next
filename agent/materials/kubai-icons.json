@@ -4,10 +4,10 @@
   "material": {
     "id": "kubai-icons",
     "order": 31,
-    "title": "Kubai Icons · 动态 SVG 图标库",
+    "title": "Kubai Icons · 三风格动态 SVG 图标库",
     "type": "icon-library",
     "category": "图标",
-    "summary": "文件夹翻开、信封拆封、日历翻页。5,430 个动态 SVG 图标按分层、双色和线性三种风格组织，可按功能查找、试色、调线宽和导出。",
+    "summary": "收录 5,430 个贴合物体语义的动态 SVG 图标，涵盖分层、双色与线性三种风格。单主色即可通过 CSS 自动推导完整渐变、描边与阴影，悬停时呈现文件夹翻开、信封拆封、日历翻页等自然形变，支持无框架 ES 模块与 Web Component 按需引入。",
     "tags": [
       "Kubai Icons",
       "动态图标",
@@ -31,26 +31,26 @@
     "license": {
       "name": "MIT",
       "url": "https://github.com/kubai087/kubai-icons/blob/e44579b67353ef8d2983b6e9e39457b53d5f9977/licenses/LICENSE-ICONS",
-      "scope": "kubai-icons 的图标、角标和 JavaScript 运行库。",
-      "notes": "分发时保留版权和许可声明。配套 Skill 与官方网站分别适用独立条款。"
+      "scope": "覆盖 kubai-icons 的全部图标数据、角标变体、JavaScript 核心运行库及由 npm 包构建的本地模块。",
+      "notes": "允许在个人与商业项目中自由使用、修改与分发，再分发时保留版权与 MIT 许可声明。配套 Agent Skill 与官方展示网站分别适用独立许可条款。"
     },
     "sources": [
       {
-        "title": "JavaScript 核心包",
+        "title": "kubai-icons 核心包文档",
         "url": "https://github.com/kubai087/kubai-icons/blob/e44579b67353ef8d2983b6e9e39457b53d5f9977/packages/core/README.md",
-        "note": "按名称引入图标，设置颜色、尺寸、线宽和触发方式。",
+        "note": "记录逐图标 ES 模块、Web Component 入口及尺寸、配色、线宽、角标色与触发机制参数。",
         "evidence": "source"
       },
       {
-        "title": "官方图标目录",
+        "title": "Kubai Icons 官方图标目录",
         "url": "https://icons.kubai.design/icons/",
-        "note": "参考分类、场景选图、风格切换及单图取用方式。",
+        "note": "作为本地交互目录在分类体系、场景成组选图、三风格对照及单图检视导出上的体验参照。",
         "evidence": "observed"
       },
       {
-        "title": "上游许可范围",
+        "title": "上游分项许可说明",
         "url": "https://github.com/kubai087/kubai-icons/blob/e44579b67353ef8d2983b6e9e39457b53d5f9977/LICENSING.md",
-        "note": "区分图标包、技能和网站各自适用的许可。",
+        "note": "明确区分开源图标运行包（MIT）、绘制技能（Kubai Icons License）与官网源码的授权边界。",
         "evidence": "source"
       }
     ],
@@ -58,42 +58,99 @@
       {
         "kind": "material",
         "id": "kubai-icons-skill",
-        "note": "需要补画同风格图标时，使用配套的绘制规则、示例和工具。"
+        "note": "当现成图标库缺少专属业务动作时，可调用配套 Skill 按同一套规范与自检流程补画同风格图标。"
       }
     ],
     "preview": "previews/materials/kubai-icons.png",
     "research": "docs/materials/kubai-icons.md",
     "demo": "demos/materials/kubai-icons/index.html",
-    "demoNote": "按名称、关键词或分类查找，或从 10 个场景集合选图。打开单图对照放大与实际尺寸，调整样式后可复制 JavaScript、下载 SVG，或加入本机集合。",
+    "demoNote": "支持在 26 个分类中按中英文关键词检索，或直接进入 10 组跨风格业务场景成组选图。点击任意图标可在放大舞台与实际尺寸间并排对照，随时切换同名风格、调整配色与线宽、复制接入代码、下载独立 SVG，或加入本机集合导出透明底拼版。",
     "demos": [
       {
         "id": "layered",
-        "title": "分层",
-        "summary": "3,166 项。观察前后图层如何展开，比较原色与柔和两种外观。",
-        "entrypoint": "demos/materials/kubai-icons/index.html?demo=layered"
+        "title": "分层风格",
+        "summary": "共 3,166 个图标。采用后片、白色内容与前片叠层构造，搭配外侧描边、柔光投影与单主色自动推导，悬停时按物体结构自然开合；支持原色与柔和两种外观，适合 20–96 px 的功能入口与重点展示位。",
+        "entrypoint": "demos/materials/kubai-icons/index.html?demo=layered",
+        "parameters": [
+          {
+            "name": "variant",
+            "value": "'color' | 'soft'",
+            "note": "在饱和度更鲜明的原色与更清透克制的柔和外观之间切换。"
+          },
+          {
+            "name": "badgeColor",
+            "value": "'semantic' | CSS 颜色",
+            "note": "默认采用黑白高对比角标；设为 'semantic' 可按加号、完成、警示等语义自动赋色。"
+          },
+          {
+            "name": "trigger",
+            "value": "'hover' | 'parent' | 'auto' | 'none'",
+            "note": "控制动效由图标自身、父级控件还是最近的交互元素触发，'none' 用于纯静态渲染。"
+          }
+        ]
       },
       {
         "id": "duotone",
-        "title": "双色",
-        "summary": "814 项。用同一主色区分主体与细节，查看小尺寸下的辨识度。",
-        "entrypoint": "demos/materials/kubai-icons/index.html?demo=duotone"
+        "title": "双色风格",
+        "summary": "共 814 个图标。基于 16 网格实心面性结构，以浅色主体衬托品牌主色点缀，两色紧贴而不杂乱，在 16–48 px 小尺寸导航、列表、标签页与按钮中依然具备鲜明的轮廓辨识度与悬停动效。",
+        "entrypoint": "demos/materials/kubai-icons/index.html?demo=duotone",
+        "parameters": [
+          {
+            "name": "color",
+            "value": "currentColor | CSS 颜色",
+            "note": "指定单一主色，浅色主体自动随主色比例推导，默认继承当前文字色。"
+          },
+          {
+            "name": "size",
+            "value": "常用 16–48 px",
+            "note": "适配常规界面小控件尺寸，在 16–24 px 区域内保持紧凑均衡的视觉重心。"
+          },
+          {
+            "name": "trigger",
+            "value": "'hover' | 'parent' | 'auto' | 'none'",
+            "note": "与分层风格一致，接入按钮或导航项时推荐 'parent' 或 'auto' 以扩大触发热区。"
+          }
+        ]
       },
       {
         "id": "line",
-        "title": "线性",
-        "summary": "1,450 项。调节线宽，对照描边、双色、填充与浅填充。",
-        "entrypoint": "demos/materials/kubai-icons/index.html?demo=line"
+        "title": "线性风格",
+        "summary": "共 1,450 个图标。构建于 24 网格的圆润线条体系，常规线宽下直线边缘落于整像素并按光学中心对齐；一份图标数据可切换描边、双色、填充与浅填充四种变体，且线宽可随文字字重连续微调。",
+        "entrypoint": "demos/materials/kubai-icons/index.html?demo=line",
+        "parameters": [
+          {
+            "name": "variant",
+            "value": "'outline' | 'line-duo' | 'fill' | 'solid-tint'",
+            "note": "无需更换图标资源即可在纯描边、双色线条、实心填充与浅底填充间切换状态。"
+          },
+          {
+            "name": "strokeWidth",
+            "value": "0.5–3（默认 2）",
+            "note": "连续调节描边粗细以匹配相邻正文或标题字重，24 px 默认线宽下在 1× 屏最锐利。"
+          },
+          {
+            "name": "trigger",
+            "value": "'hover' | 'parent' | 'auto' | 'none'",
+            "note": "工具栏与表单控件推荐配合 'parent' 或 'auto'，避免用户必须精确悬停到细线条上。"
+          }
+        ]
       }
     ],
     "useCases": [
-      "从同一场景挑选一组文件、播放或结账操作图标",
-      "比较图标在按钮、导航和菜单中的实际尺寸与动效"
+      "为文件管理、音乐播放、电商结账、数据看板或开发工具等产品模块一次性选定风格统一的动态图标组。",
+      "在选型阶段将同一语义图标切换为分层、双色与线性三种形态，按真实像素尺寸评估按钮、导航与菜单中的辨识度与动效克制度。",
+      "需要单主色随主题实时换肤、且不引入重量级动画框架的前端项目，通过按需 ES 模块或 <kubai-icon> 轻量化落地。"
+    ],
+    "avoid": [
+      "在同一块工具栏或导航组内混用分层、双色与线性多种风格，破坏界面视觉层级与笔画密度的一致性。",
+      "把导出的静态 SVG 当作动态组件使用，或在 16 px 及以下的极小空间强行使用细节繁复的分层图标。"
     ],
     "constraints": [
-      "数量按各风格的图标名称分别计算，含角标与关闭态变体。",
-      "静态 SVG 保留外观，交互动效需要 JavaScript。我的集合保存在当前浏览器中。"
+      "5,430 项总数按分层（3,166）、双色（814）、线性（1,450）各自独立计项，包含带角标及关闭斜线的语义变体。",
+      "下载的独立 SVG 与集合拼版仅保留当前配色和静态外观，悬停形变与键盘聚焦反馈需要 JavaScript 运行时驱动；且动态交互会自动遵循 prefers-reduced-motion。",
+      "本地试用的「我的集合」仅保存在当前浏览器的 localStorage 中；在 1× 标准屏上，建议线性图标以 24 px 显示、分层图标不低于 20 px，并避免在父容器施加亚像素级 transform。"
     ],
-    "prompt": "从 Kubai Icons 0.28.0 中按操作语义选择图标，统一风格和尺寸。用 createIcon 接入实际控件，为按钮保留可访问名称，并核对悬停、键盘聚焦和触控反馈。",
+    "prompt": "使用固定版本 kubai-icons@0.28.0 为当前界面挑选并接入功能图标。先根据使用位置（展示型卡片选分层、16–24 px 紧凑控件选双色、与文字并排的工具栏选线性）固定单一风格与尺寸，通过单图标 ES 模块（如 kubai-icons/icons/<name>、kubai-icons/duotone/icons/<name> 或 kubai-icons/line/icons/<name>）按需引入。使用 createIcon 或 <kubai-icon> 挂载时，将 trigger 设为 'parent'（配合宿主 data-kubai-trigger）或 'auto' 以扩展交互热区；确保按钮与链接保留可读文本或 aria-label，避免用纯装饰动效替代状态提示；组件卸载时调用 icon.kubai.destroy() 解绑监听，并核对鼠标悬停、键盘 focus-visible、触控轻点及减弱动态模式下的表现。",
     "sourceFiles": [
       "demos/materials/kubai-icons/index.html",
       "demos/materials/kubai-icons/demo/demo.js",
@@ -109,22 +166,22 @@
     {
       "path": "docs/materials/kubai-icons.md",
       "role": "research",
-      "content": "# Kubai Icons · 选图与接入\n\n## 从场景中选一组\n\n在「场景集合」打开「文件管理」，先看 folder、folder-plus 和 folder-lock。把指针移到图标上，观察文件夹的开合与角标的位置。点开一个图标，左侧播放放大动效，右侧显示实际尺寸。切换到双色或线性，就能在相同配色下比较轮廓。只有同名图标可用时才显示对应风格。\n\n「全部图标」按 26 个分类筛选，支持英文名称、上游标签、中文分类和部分中文关键词。搜索 `folder check` 可以缩小范围。每个场景由 Web Atlas 从三套图标的同名项中选出 15 个。\n\n「加入集合」保存该风格和名称下的当前设置。要替换已存配色，可先移出再加入。「我的集合」可导出一张透明背景的静态 SVG 图版。需要单个文件时，打开图标并选择「下载 SVG」。\n\n## 在按钮上触发动效\n\n安装 `kubai-icons@0.28.0` 后，在有模块打包的网页中按名称引入。以文件管理器的「新建文件夹」按钮为例。\n\n```js\nimport { createIcon } from 'kubai-icons';\nimport folderPlus from 'kubai-icons/icons/folder-plus';\n\nconst button = document.querySelector('#new-folder');\nbutton.dataset.kubaiTrigger = '';\nconst icon = createIcon(folderPlus, {\n  size: 24, color: '#4086f5', trigger: 'parent', badgeColor: 'semantic'\n});\nbutton.prepend(icon);\n```\n\n让按钮保留文字或可访问名称。移除组件时调用 `icon.kubai.destroy()` 解绑。线性图标从 `kubai-icons/line/icons/folder-plus` 引入，试用 `strokeWidth: 1.5` 与 `2` 对照相邻文字。双色入口为 `kubai-icons/duotone/icons/folder-plus`。\n\n## 取材位置\n\n场景与中文搜索词见 [sets.js](../../demos/materials/kubai-icons/demo/sets.js)，交互和导出见 [icons.js](../../demos/materials/kubai-icons/demo/icons.js)。缺少合适图标时可使用 [Kubai Icons Skill](kubai-icons-skill.md) 自行绘制。\n"
+      "content": "# Kubai Icons · 三风格动态 SVG 图标库\n\n[来源、版本、许可与使用边界](../../entries/materials/kubai-icons.json)\n\n[在线试用图标库](../../demos/materials/kubai-icons/index.html) · [结构化条目](../../entries/materials/kubai-icons.json) · [官方仓库](https://github.com/kubai087/kubai-icons) · [官方图标目录](https://icons.kubai.design/icons/)\n\nKubai Icons 是一套兼顾精致质感与轻量化运行的动态 SVG 图标库，当前收录 `kubai-icons@0.28.0`，共含 5,430 个图标（按三种风格独立计项，含角标与关闭斜线变体）。它的核心特质体现在两方面：一是**单主色派生配色**，所有渐变、描边、标记与阴影均由一个主色通过 CSS 推导而来，换肤无需重写资源；二是**贴合物体语义的悬停形变**，文件夹翻开、信封拆封、日历翻页、锁芯弹开，每个动作都源自物体本身在现实中的状态变化。\n\n## 三种视觉风格与选型对照\n\n库内所有图标组织为三套独立风格，分别对应不同的界面密度与视觉层级，接入同一模块时建议固定其中一种风格，保持笔画与体积感一致。\n\n| 风格 | 收录数量 | 构造特征与外观变体 | 推荐尺寸 | 典型适用场景 |\n| --- | --- | --- | --- | --- |\n| 分层（`layered`） | 3,166 | 源自书签文件夹的后片、白色内容与前片三层叠构，配外侧描边与柔光投影；支持 `color`（原色）与 `soft`（柔和）两种外观。 | 20–96 px | 功能入口卡片、产品特色展示、导航主视觉与需要细腻质感的网页区域。 |\n| 双色（`duotone`） | 814 | 16 网格实心面性结构，浅色主体与品牌主色点缀直接相接，辅色自动随主色推导。 | 16–48 px | 侧边导航、列表行首、标签页、紧凑型按钮等需要高辨识度的小尺寸控件。 |\n| 线性（`line`） | 1,450 | 24 网格圆润线条，按光学中心对齐；一份数据支持 `outline`（描边）、`line-duo`（双色）、`fill`（填充）与 `solid-tint`（浅填充）四种变体，线宽可连续调节（默认 2，推荐 0.5–3）。 | 16–32 px | 与文字并排的工具栏、下拉菜单、表单控件以及需要随字重匹配粗细的界面。 |\n\n动效层面，每个图标只维护静止与悬停两组关键帧，运行时基于当前屏幕状态实时插值（分层动效时长 460 ms，曲线 `cubic-bezier(0.22, 1, 0.36, 1)`）。即使指针快速移入移出，动画也会从当前位置平滑折返，不会出现跳帧或硬切；当系统开启 `prefers-reduced-motion: reduce` 时，运行时自动跳过过渡直接呈现终态。\n\n## 交互试用与选图工作流\n\n本库提供的离线试用页保留了完整的三风格目录，围绕设计师与开发者日常选图的三种路径组织界面：\n\n- **全量检索与分类筛选**：覆盖 26 个功能分类，支持英文图标名、上游语义标签、中文分类名以及常见中文词混合查询（例如同时输入 `folder check` 可快速定位带完成角标的文件夹）。\n- **场景成组选图**：内置「文件管理」「音乐播放」「电商结账」「开发工具」等 10 组高频业务场景。每组均从三套风格的同名交集中挑选 15 个常用动作，方便在同一套语义下横向评估不同风格的整体气场。\n- **单图检视与本机集合**：点击任意图标会打开检视面板，左侧 96 px 放大舞台支持点击重播动效，右侧同步展示真实像素尺寸，便于判断小字号下细节是否糊成一团。若该名称在多种风格中均存在，可直接在面板内跨风格切换；调整主色、外观、尺寸或线宽后，既能直接下载静态 SVG 或复制 `createIcon` 代码片段，也可以存入浏览器本地的「我的集合」，最终一键导出透明背景的静态 SVG 拼版。\n\n## 工程接入与交互细节\n\n安装 `kubai-icons@0.28.0` 后，推荐按单图标路径引入以获得最小的打包体积。由于单独悬停在 20 px 图标上热区较窄，接入按钮、导航链接或菜单项时，应将 `trigger` 设为 `'parent'`（在宿主元素声明 `data-kubai-trigger`）或 `'auto'`（自动向最近的可交互祖先元素绑定事件）：\n\n```js\nimport { createIcon } from 'kubai-icons';\nimport folderPlus from 'kubai-icons/icons/folder-plus';\n\nconst button = document.querySelector('#new-folder');\nbutton.dataset.kubaiTrigger = '';\n\nconst icon = createIcon(folderPlus, {\n  size: 24,\n  color: '#4086f5',\n  trigger: 'parent',\n  badgeColor: 'semantic',\n});\n\nbutton.prepend(icon);\n```\n\n接入不同风格时只需切换模块路径：分层为 `kubai-icons/icons/<name>`，双色为 `kubai-icons/duotone/icons/<name>`，线性为 `kubai-icons/line/icons/<name>`（线性图标可额外传入 `strokeWidth` 与 `variant`）。若项目没有前端构建步骤，也可通过 `kubai-icons/element` 注册 `<kubai-icon>` 自定义元素直接书写标签。\n\n实际落地时有几项细节值得注意：\n\n- **可访问性与清理**：图标默认属于装饰或辅助视觉，宿主按钮应始终保留可见文案或 `aria-label`；当动态创建的控件从页面移除时，调用 `icon.kubai.destroy()` 及时解绑事件与动画帧。\n- **1× 标准屏清晰度**：高分屏下各尺寸都很锐利；在 1× 屏幕上，线性图标优先使用 24 px 配合默认线宽 2，使直线边缘准确落在整像素上；分层图标建议保持 20 px 及以上，避免细小部件粘连；同时尽量使用 Flex、Grid 或外边距居中，避免父级出现亚像素级的 `translate` 或 `scale` 变换。\n- **静态与动态的边界**：导出为静态 SVG 或拼版后仅保留视觉外观，悬停、键盘 `:focus-visible` 与触控轻点反馈仍依赖 JavaScript 运行库。\n\n## 本地结构、离线构建与配套扩展\n\n本地演示层的目录与中文搜索词维护在 [sets.js](../../demos/materials/kubai-icons/demo/sets.js)，交互渲染与检视面板位于 [icons.js](../../demos/materials/kubai-icons/demo/icons.js) 与 [demo.js](../../demos/materials/kubai-icons/demo/demo.js)。离线分片产物由 [source/README.md](../../demos/materials/kubai-icons/source/README.md) 中的 `bundle.mjs` 从原始 npm 包构建生成，完整许可范围见 [LICENSES.md](../../demos/materials/kubai-icons/LICENSES.md)。\n\n当产品需要现有 5,430 个图标之外的专属动作时，可衔接使用配套的 [Kubai Icons Skill](kubai-icons-skill.md)，让编码 Agent 沿用同一套几何规则、渲染引擎与自动化自检工具补画风格完全一致的新图标。\n"
     },
     {
       "path": "prompts/materials/kubai-icons.md",
       "role": "prompt",
-      "content": "# Kubai Icons · 动态 SVG 图标库 · 复用 Prompt\n\n[结构化条目](../../entries/materials/kubai-icons.json)\n\n从 Kubai Icons 0.28.0 中按操作语义选择图标，统一风格和尺寸。用 createIcon 接入实际控件，为按钮保留可访问名称，并核对悬停、键盘聚焦和触控反馈。\n\n## 制作约束\n\n- 数量按各风格的图标名称分别计算，含角标与关闭态变体。\n- 静态 SVG 保留外观，交互动效需要 JavaScript。我的集合保存在当前浏览器中。\n"
+      "content": "# Kubai Icons · 三风格动态 SVG 图标库 · 复用 Prompt\n\n[结构化条目](../../entries/materials/kubai-icons.json)\n\n使用固定版本 kubai-icons@0.28.0 为当前界面挑选并接入功能图标。先根据使用位置（展示型卡片选分层、16–24 px 紧凑控件选双色、与文字并排的工具栏选线性）固定单一风格与尺寸，通过单图标 ES 模块（如 kubai-icons/icons/<name>、kubai-icons/duotone/icons/<name> 或 kubai-icons/line/icons/<name>）按需引入。使用 createIcon 或 <kubai-icon> 挂载时，将 trigger 设为 'parent'（配合宿主 data-kubai-trigger）或 'auto' 以扩展交互热区；确保按钮与链接保留可读文本或 aria-label，避免用纯装饰动效替代状态提示；组件卸载时调用 icon.kubai.destroy() 解绑监听，并核对鼠标悬停、键盘 focus-visible、触控轻点及减弱动态模式下的表现。\n\n## 制作约束\n\n- 5,430 项总数按分层（3,166）、双色（814）、线性（1,450）各自独立计项，包含带角标及关闭斜线的语义变体。\n- 下载的独立 SVG 与集合拼版仅保留当前配色和静态外观，悬停形变与键盘聚焦反馈需要 JavaScript 运行时驱动；且动态交互会自动遵循 prefers-reduced-motion。\n- 本地试用的「我的集合」仅保存在当前浏览器的 localStorage 中；在 1× 标准屏上，建议线性图标以 24 px 显示、分层图标不低于 20 px，并避免在父容器施加亚像素级 transform。\n"
     },
     {
       "path": "demos/materials/kubai-icons/LICENSES.md",
       "role": "license",
-      "content": "# Kubai Icons\n\n[kubai-icons 0.28.0 的 MIT 许可原文](vendor/kubai-icons@0.28.0/LICENSE)适用于图标、角标、运行库和从 npm 包构建的模块。版权所有 © 2026 Kubai087 and the Kubai Icons contributors。\n\n[上游许可说明](https://github.com/kubai087/kubai-icons/blob/e44579b67353ef8d2983b6e9e39457b53d5f9977/LICENSING.md)分别列出图标、技能与网站的范围。\n"
+      "content": "# Kubai Icons 许可与署名索引\n\n## 图标与运行库（MIT）\n\n- **适用范围**：`kubai-icons@0.28.0` 内的全部图标数据（分层、双色、线性）、角标变体、JavaScript 运行库，以及由上游 npm 包打包生成的本地运行模块。\n- **版权归属**：Copyright (c) 2026 Kubai087 and the Kubai Icons contributors。\n- **许可原文**：[vendor/kubai-icons@0.28.0/LICENSE](vendor/kubai-icons@0.28.0/LICENSE)\n\n## 上游分项许可说明\n\n上游仓库对不同组成部分采用独立授权，具体边界见 [LICENSING.md](https://github.com/kubai087/kubai-icons/blob/e44579b67353ef8d2983b6e9e39457b53d5f9977/LICENSING.md)：\n\n- **图标与运行包**：MIT 许可，允许在个人或商业项目中自由使用、修改与再分发，分发时保留版权与许可声明。\n- **配套 Agent Skill**：采用独立的 Kubai Icons License（source-available），另见 `kubai-icons-skill` 条目。\n- **官方展示网站源码**：保留所有权利（All rights reserved），未收录于本目录。\n"
     },
     {
       "path": "demos/materials/kubai-icons/source/README.md",
       "role": "process",
-      "content": "# 构建图标模块\n\n`kubai-icons-0.28.0.tgz` 是 [npm 原始发布包](https://registry.npmjs.org/kubai-icons/-/kubai-icons-0.28.0.tgz)。在仓库根目录安装锁定依赖，确保可调用 tar，执行 `node demos/materials/kubai-icons/source/bundle.mjs`。\n\n脚本在临时目录解包，按三个风格的 icons.json 列出图标，使用仓库依赖中的 Rolldown 打包原始模块。每组最多 72 项，公共依赖独立输出。运行入口读取同一版本目录下的 catalog.js 和 api.js。\n"
+      "content": "# 离线构建说明\n\n本目录保存 `kubai-icons@0.28.0` 的原始上游包与本地打包脚本，用于离线复现 `demos/materials/kubai-icons/vendor/kubai-icons@0.28.0/` 下的运行模块；在线运行不依赖本目录。\n\n## 输入文件\n\n- `kubai-icons-0.28.0.tgz`：取自 npm 仓库的 [kubai-icons@0.28.0 原始发布包](https://registry.npmjs.org/kubai-icons/-/kubai-icons-0.28.0.tgz)。\n- `bundle.mjs`：基于仓库锁定依赖 `rolldown` 的本地切分打包脚本。\n\n## 重建步骤\n\n1. 在仓库根目录完成锁定依赖安装，并确认命令行可调用 `tar`。\n2. 在仓库根目录执行：\n\n```sh\nnode demos/materials/kubai-icons/source/bundle.mjs\n```\n\n## 构建产物与机制\n\n脚本会在系统临时目录解包 `kubai-icons-0.28.0.tgz`，按 `layered`、`duotone`、`line` 三套风格的 `icons.json` 读取全部图标元数据（并将 24 个常用代表图标置前排序），随后通过 Rolldown 进行代码切分与压缩：\n\n- 每 72 个图标合并为一个独立按需加载分片（`<style>-<n>.js`），公共动效与渲染代码抽离至 `shared-*.js`。\n- 导出运行时入口 `api.js`、全量索引 `catalog.js`，并将包内原始 `LICENSE` 同步复制至 `vendor/kubai-icons@0.28.0/`。\n- 构建完成后自动清理临时解包目录。\n"
     },
     {
       "path": "demos/materials/kubai-icons/vendor/kubai-icons@0.28.0/LICENSE",

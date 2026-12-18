@@ -4,10 +4,10 @@
   "material": {
     "id": "kamon-crests",
     "order": 41,
-    "title": "Kamon Crests · 日本家纹",
+    "title": "Kamon Crests · 日本家纹尺规矢量库",
     "type": "icon-library",
     "category": "图标",
-    "summary": "从辅助圆里取出一段弧，转过三分之一圈，画出三巴纹。浏览 1,112 枚日本家纹，逐步读图、核对原书，也能组合自己的纹样并下载 SVG。",
+    "summary": "以圆规与直尺重构的 1,112 枚日本传统家纹矢量库，溯源明治 25 年（1892）公有领域刊本《伊呂波分新撰紋帳》。除洁净 SVG 成纹外，更开放逐笔尺规作图步骤、底稿与成纹分屏对照以及保持几何构造的参数化组合引擎。",
     "tags": [
       "Kamon Crests",
       "日本家纹",
@@ -30,74 +30,126 @@
     "license": {
       "name": "MIT",
       "url": "https://github.com/johnmorrisdotca/kamon-crests/blob/f25a1001513cf359ffc1f6540ce4df77ba4dc595/LICENSE",
-      "scope": "John Morris 绘制的家纹、作图库和组合工具。",
-      "notes": "分发时保留版权与许可声明。纹样出处和家族资料见上游 NOTICE。"
+      "scope": "@johnmorrisdotca/kamon-crests@1.17.0 包含的全部家纹矢量图形、尺规作图步骤数据、JavaScript 运行模块及纹样组合器源码。",
+      "notes": "再分发须保留上游 MIT 版权与许可声明；逐枚家纹的测绘依据、1892 年古籍定位及历史家族资料详见上游 NOTICE.md，原包不收录任何古籍扫描图像。"
     },
     "sources": [
       {
-        "title": "John Morris · 家纹图录",
+        "title": "John Morris · Kamon Crests 家纹图录",
         "url": "https://johnmorrisdotca.github.io/kamon-crests/",
-        "note": "按外框和母题浏览家纹，查看作图顺序和同题变体。",
+        "note": "线上总览全库 1,112 枚家纹，按类别、外框与母题家族查阅尺规作图步骤和同题变体。",
         "evidence": "observed"
       },
       {
-        "title": "组合纹样",
+        "title": "John Morris · Kamon Crests 纹样组合器",
         "url": "https://johnmorrisdotca.github.io/kamon-crests/build/",
-        "note": "选择母题、数量与排列，由同一组图形生成新纹样。",
+        "note": "挑选无框单母题单元，经外框、排列、数量与镜像等相似变换即时推导新纹样的几何底稿。",
         "evidence": "source"
       },
       {
-        "title": "每枚家纹的作图依据",
+        "title": "上游逐枚作图依据说明（provenance.md）",
         "url": "https://github.com/johnmorrisdotca/kamon-crests/blob/f25a1001513cf359ffc1f6540ce4df77ba4dc595/docs/provenance.md",
-        "note": "区分尺规绘制、原书参照与衍生变体，逐枚查阅作者的说明。",
+        "note": "逐枚记录纯尺规「纹割」绘法、古籍版画矢量化与衍生变体的测绘标准及比例来源。",
         "evidence": "source"
       },
       {
-        "title": "日本国立国会图书馆 · 伊呂波分新撰紋帳",
+        "title": "日本国立国会图书馆 · 《伊呂波分新撰紋帳》（1892）",
         "url": "https://dl.ndl.go.jp/pid/780550/1/11",
-        "note": "1892 年刊。第 11 帧右页第 2 行、右起第 2 列可对照「丸に左三つ巴」。",
+        "note": "明治 25 年（1892）井上胜五郎编、东京薰志堂刊行的公有领域纹账；第 11 帧右页第 2 行、右起第 2 列对应「丸に左三つ巴」（原书题作「丸に三ッともゑ」）。",
         "evidence": "source"
       }
     ],
     "preview": "previews/materials/kamon-crests.png",
     "research": "docs/materials/kamon-crests.md",
     "demo": "demos/materials/kamon-crests/index.html",
-    "demoNote": "从「丸に左三つ巴」开始，拖动进度看圆弧怎样接成巴纹。切到结构对照，沿着同一处尾尖比较底稿与留白。",
+    "demoNote": "默认以「丸に左三つ巴」的 22 步圆规直尺作图开篇，可逐帧观察圆心、辅助圆、取弧与旋转阵列；亦可切至底稿与成纹分屏对照、按 1892 年古籍定位检索 1,112 枚家纹，或借 158 种基础母题实验新的对称组合并导出 SVG。",
     "demos": [
       {
         "id": "construction",
         "title": "逐步作图",
-        "summary": "按中文步骤画出辅助线、描边和填色，暂停或回退查看取弧位置。",
-        "entrypoint": "demos/materials/kamon-crests/index.html?demo=construction"
+        "summary": "按尺规「纹割」工序逐步演绎圆心标定、辅助圆、取弧描边、轮廓加粗、填实墨色与旋转阵列，支持滑杆回溯、单步步进与倍速播放。",
+        "entrypoint": "demos/materials/kamon-crests/index.html?demo=construction",
+        "parameters": [
+          {
+            "name": "step",
+            "value": "1–N 步（默认三巴纹共 22 步）",
+            "note": "读取上游每枚家纹的 steps 步骤序列，在 200×200 坐标系中逐笔还原尺规构造。"
+          },
+          {
+            "name": "speed",
+            "value": "0.5× / 1× / 2×",
+            "note": "控制动画演进倍速；系统开启减少动态偏好时自动改为离散步进。"
+          }
+        ]
       },
       {
         "id": "compare",
         "title": "结构对照",
-        "summary": "拖动分界线，让同一枚家纹的辅助圆、轮廓和墨色逐段对齐。",
-        "entrypoint": "demos/materials/kamon-crests/index.html?demo=compare"
+        "summary": "在同一坐标系中将辅助圆底稿、纯线轮廓与墨色成纹叠层分屏，拖动分界线或切换预设比例即可细看切弧衔接与负形留白。",
+        "entrypoint": "demos/materials/kamon-crests/index.html?demo=compare",
+        "parameters": [
+          {
+            "name": "split",
+            "value": "0%–100%（含纯底稿 / 对半 / 纯成纹预设）",
+            "note": "实时调整底稿遮罩覆盖比例，便于沿关键弧段和尾尖对照轮廓边界。"
+          },
+          {
+            "name": "guides",
+            "value": "显示 / 隐藏辅助圆与圆心标点",
+            "note": "叠加或隐去上游 guides 辅助几何与圆心点，专注比较轮廓线与实心填墨。"
+          }
+        ]
       },
       {
         "id": "catalogue",
-        "title": "家纹目录",
-        "summary": "按名称或编号搜索，结合类别、外框和出处筛选纹样。",
-        "entrypoint": "demos/materials/kamon-crests/index.html?demo=catalogue"
+        "title": "家纹图录",
+        "summary": "覆盖全库 1,112 枚家纹，支持按图录编号、日文原名、中文母题与历史家族检索，并结合 7 大类别、8 种外框及原书/衍生出处交叉筛选。",
+        "entrypoint": "demos/materials/kamon-crests/index.html?demo=catalogue",
+        "parameters": [
+          {
+            "name": "chapter / frame / origin",
+            "value": "7 大类别 × 8 种外框 × 原书收录 / 衍生变体",
+            "note": "原书收录（984 枚）在详情中附带 1892 年古籍帧页与行列定位，衍生变体（128 枚）明确标示无独立原书图版。"
+          }
+        ]
       },
       {
         "id": "compose",
-        "title": "组合纹样",
-        "summary": "改变母题、外框、排列和重复次数，预览新图的构造并下载 SVG。",
-        "entrypoint": "demos/materials/kamon-crests/index.html?demo=compose"
+        "title": "组合实验",
+        "summary": "从 158 种无框单母题单元出发，自由组合外框、排列规则、重复数量与手性镜像，实时生成保有完整尺规步骤的新纹样并导出 SVG。",
+        "entrypoint": "demos/materials/kamon-crests/index.html?demo=compose",
+        "parameters": [
+          {
+            "name": "motif / frame",
+            "value": "158 种基础母题 × 无框 / 细轮 / 中太轮",
+            "note": "仅选取单母题无框成品作为基准单元，所有变换均保圆保直，自动继承尺规构造逻辑。"
+          },
+          {
+            "name": "arrangement / count / mirror",
+            "value": "居中 / 旋转对称 / 正向环列 / 横向排布 / 左右对置（1–8 枚）",
+            "note": "重复数量随排列约束自动匹配，非轴对称手性母题另提供左右镜像翻转选项。"
+          }
+        ]
       }
     ],
     "useCases": [
-      "为文化专题、章节标记和徽章挑选同一母题的纹样",
-      "研究图形旋转、镜像和留白，试作新的标志轮廓"
+      "文化专题、历史出版物与东亚视觉语境中的徽记、章节标识与系列纹样体系",
+      "标志设计与几何图形教学：研习圆规直尺网格、切弧过渡、旋转对称与正负形留白",
+      "交互动效与品牌演绎：调用上游步骤数据构建由几何辅助线渐变为成纹的视觉开场",
+      "参数化徽章探索：以传统母题和外框净距为基底，快速试排新的对称图形草案"
+    ],
+    "avoid": [
+      "将「组合实验」生成的自定义图案或 128 枚衍生变体当作历史上真实存在的家族定纹引用",
+      "忽略细轮与密纹的负形留白，直接将复杂家纹缩放至 16px 以下的小尺寸 UI 图标使用",
+      "未经原书核对便将某一套现代矢量尺规步骤视作唯一历史画法，或主张历史纹样本身的独占版权"
     ],
     "constraints": [
-      "984 枚家纹有原书定位，128 枚为衍生变体。组合工具生成的图案不代表历史上的家族用纹。",
-      "「藤の丸」与「帆掛け船」仅有静态图形。下载的 SVG 保留成纹，作图过程需要上游步骤数据。"
+      "全库 1,112 枚家纹中，984 枚具备 1892 年《伊呂波分新撰紋帳》原书帧页与格位定位，128 枚为衍生变体；组合实验生成的图案属参数化新设计，不代表历史家族用纹。",
+      "1,110 枚家纹提供完整尺规作图步骤；「藤の丸」（№ 29）与「帆掛け船」（№ 60）目前仅收录静态成纹。",
+      "通过页面导出的 SVG 仅包含静态成纹路径；若需在业务项目中呈现逐步作图动画或提取辅助圆底稿，须引入上游 load 与 animate 模块读取步骤数据。",
+      "遵循系统减少动态设置（prefers-reduced-motion: reduce），开启时逐步播放自动切换为离散步进，页面隐藏时暂停播放。"
     ],
-    "prompt": "选择一枚 Kamon Crests 家纹，保留日文原名和原书出处。用同一坐标系对照辅助圆、轮廓与成纹，按真实作图步骤标注圆心、取弧、填色和旋转。制作新标志时单独注明重组的部件，检查缩小后留白是否仍可辨认。",
+    "prompt": "使用 @johnmorrisdotca/kamon-crests@1.17.0 引入日本家纹矢量资源时，先明确选用历史家纹还是参数化组合新图：引用历史家纹须从原条目取值，保留准确的日文原名、假名读音与 1892 年《伊呂波分新撰紋帳》帧页格位，衍生变体与组合器新图须明确标注构造部件与非历史出处。需要展示尺规作图或底稿对照时，使用 load/animate 模块在同一 200×200 坐标系中对齐辅助圆、轮廓线与成纹，并遵循 prefers-reduced-motion 降级为步进切换。交付前在目标最小渲染尺寸下核查外框净距、细线与负形留白的可辨认度，分发产物时保留 MIT 版权声明与上游来源说明。",
     "sourceFiles": [
       "demos/materials/kamon-crests/index.html",
       "demos/materials/kamon-crests/demo/kamon.js",
@@ -119,17 +171,17 @@
     {
       "path": "docs/materials/kamon-crests.md",
       "role": "research",
-      "content": "# Kamon Crests · 看懂一枚家纹的画法\n\n[逐步作图](../../demos/materials/kamon-crests/index.html?demo=construction) · [结构对照](../../demos/materials/kamon-crests/index.html?demo=compare) · [家纹目录](../../demos/materials/kamon-crests/index.html?demo=catalogue) · [组合纹样](../../demos/materials/kamon-crests/index.html?demo=compose)\n\n## 从「丸に左三つ巴」的尾尖看起\n\n把作图进度放在第 17 步。沿着第一枚巴纹的圆头往尾尖看，细长的尾部由几段辅助圆弧围成。向前拖到第 20 步，第一枚巴纹已经填实。再前进一步，另外两枚各转过三分之一圈和三分之二圈，三道弯曲的留白把它们分开。\n\n在「结构对照」中把分界线拖过尾尖，先看带圆心的辅助线，再隐藏辅助线，比较描边与填色的边界。换到下方的双巴纹，观察数量变化后尾部还剩多少空间。\n\n## 找到原书中的一格\n\n在「家纹目录」输入 `89` 找到这枚三巴纹。图录编号与书页编号分开使用。打开家纹下方的[原书第 11 帧](https://dl.ndl.go.jp/pid/780550/1/11)，看右页第 2 行、从右数第 2 格，原书题作「丸に三ッともゑ」。\n\nJohn Morris 的[绘制说明](https://github.com/johnmorrisdotca/kamon-crests/blob/f25a1001513cf359ffc1f6540ce4df77ba4dc595/docs/provenance.md)逐枚记录了取形、测量和对照方法。演示中的步骤来自作者的矢量构造。查阅明治时期的刊本时，以原书图版为准。衍生纹样可能只借用原书中的一片叶子或一层外框，详情只为有独立图版的家纹提供定位。\n\n## 用梅花试排一枚新纹样\n\n在「组合纹样」里保留三朵梅花，切换「正向环列」和「旋转对称」。盯住同一片花瓣，比较每朵花是保持朝向还是跟随圆心转动。再换成无框或细圆框，观察外围的空白。下载 SVG 前，在目标尺寸检查花心和外框之间的缝隙。\n\n组合图是当前参数生成的新设计。引用历史家纹时，从目录打开原条目并保留日文原名与出处。\n\n## 在网页里取用\n\n安装 `@johnmorrisdotca/kamon-crests@1.17.0` 后，按家纹标识加载作图数据。以下代码在 `<button type=\"button\" id=\"crest\" aria-label=\"查看完整三巴纹\"></button>` 中显示底稿，按下按钮后呈现完整家纹。\n\n```js\nimport { crest, crestSteps } from '@johnmorrisdotca/kamon-crests/load';\nimport { stepSvg } from '@johnmorrisdotca/kamon-crests/animate';\n\nconst id = 'maru-ni-hidari-mitsu-tomoe';\nconst drawing = await crestSteps(id);\nconst stage = document.querySelector('#crest');\nstage.innerHTML = stepSvg(drawing, 16); // 第 17 步\nstage.onclick = async () => {\n  stage.innerHTML = await crest(id, { title: '丸に左三つ巴' });\n};\n```\n\n[原包与许可](../../demos/materials/kamon-crests/LICENSES.md) · [来源与样例入口](../../entries/materials/kamon-crests.json)\n"
+      "content": "# Kamon Crests · 尺规之间的日本家纹矢量图鉴\n\n[逐步作图](../../demos/materials/kamon-crests/index.html?demo=construction) · [结构对照](../../demos/materials/kamon-crests/index.html?demo=compare) · [家纹图录](../../demos/materials/kamon-crests/index.html?demo=catalogue) · [组合实验](../../demos/materials/kamon-crests/index.html?demo=compose)\n\n日本传统家纹的魅力不仅在于黑白剪影的高辨识度，更在于其背后高度凝练的「纹割（割付）」制图法：历代纹绘师仅凭圆规与直尺，以同心圆、等分角与切弧关系，便能将草木、飞禽、器物与天象提炼进方寸圆环之中。\n\nJohn Morris 开源的 `@johnmorrisdotca/kamon-crests@1.17.0` 以明治 25 年（1892）东京薰志堂刊本[《伊呂波分新撰紋帳》](https://dl.ndl.go.jp/pid/780550)（井上胜五郎编，日本国立国会图书馆公有领域藏本）为母本，重构了 1,112 枚高精度矢量家纹。与常见的静态图标集不同，该库不仅交付洁净的 SVG 成纹，还将隐藏在轮廓背后的圆心坐标、半径档位、辅助圆线、取弧顺序与古籍格位索引一并结构化开放，使每一枚家纹既是可直接取用的矢量资产，也是可读、可算、可动画演绎的几何范本。\n\n## 家纹几何逻辑与资源构成\n\n| 维度 | 覆盖范围与数据结构 | 说明 |\n| --- | --- | --- |\n| 图录规模 | 1,112 枚家纹 · 167 个母题家族 | 归入植物、动物、天象与自然、器物、建筑、几何纹样、文字 7 大类别，涵盖无框、糸轮、细轮、中太轮、太轮、龟甲、庵、木瓜 8 种外框。 |\n| 古籍溯源 | 984 枚原书定位 · 128 枚衍生变体 | 原书收录条目精确标注《伊呂波分新撰紋帳》帧号、左右页及行列格位；衍生变体明确标示无独立原书图版，避免出处混淆。 |\n| 尺规步骤 | 1,110 枚完整步骤 · 2 枚静态成纹 | 步骤数据按统一 `200×200` 坐标系记录辅助几何与上墨顺序；「藤の丸」（№ 29）与「帆掛け船」（№ 60）暂仅提供静态成纹。 |\n| 组合单元 | 158 种无框单母题 · 5 种排列方式 | 经平移、等比缩放、旋转与镜像等相似变换推导新纹样，圆弧仍保持为圆弧，生成结果自动具备可回放的尺规步骤。 |\n\n以默认展示的「丸に左三つ巴」（图录 № 89，对应[原书第 11 帧](https://dl.ndl.go.jp/pid/780550/1/11)右页第 2 行、右起第 2 格，原题「丸に三ッともゑ」）为例，其 22 步构图完整体现了传统纹割的严谨节奏：先定外环与内框同心圆，再标出三组偏心圆与三条径向轴线；随后从交叠圆弧中切取所需弧段，让饱满的巴头经肩弧顺接至内圆边，尾尖沿内侧辅助圆自然收窄；待轮廓加粗、外环与首枚巴纹填实墨色后，将其余两枚沿圆心按三分之一周依次旋布，三道宽窄呼应、收锋锐利的负形留白便顺理成章地浮现出来。\n\n## 四大交互视角\n\n### 逐步作图\n\n面向几何研习与动效构思，完整回放从定圆心、画辅助圆、拉基准线、取弧描边、加重轮廓、填实墨色、对称布列到收起底稿的全部工序。通过进度滑杆、单步切换与倍速控制，可以停驻在任意节点审视每一段曲线究竟取自哪一只辅助圆，理解正负形如何由圆规跨距自然推导，而非徒手描摹。\n\n### 结构对照\n\n将同一枚家纹的几何底稿（辅助圆与圆心标点）、纯线轮廓与墨色成纹锁定在同一坐标系下分屏叠加。无级拖移分界线或在纯底稿、对半对照、纯成纹之间快速切换，即可直观检验圆弧切点、线条转折与外框净距；隐去辅助线后，亦可专注评估正形墨面与负形通道的比例平衡。\n\n### 家纹图录与古籍溯源\n\n面向选型与文献核对，支持以图录编号、日文原名、假名、中文母题或历史用纹家族检索全部 1,112 枚家纹，并按类别、外框与出处交叉筛选。点击任意纹样即可进入对应的尺规作图或结构对照视图；凡原书有独立图版的条目，详情区均提供直达日本国立国会图书馆数字馆藏对应帧页的外链，方便与 1892 年原版刻本逐格对照。\n\n### 组合实验\n\n面向现代标志设计与对称图形探索，内置 158 种无框单母题作为基准单元，可自由切换外框样式（无框、细轮、中太轮）、排列方式（居中独置、旋转对称、正向环列、横向排布、左右对置）与单元数量；对于巴纹等非轴对称手性母题，另提供左右镜像翻转。对比同一组母题在「正向环列」与「旋转对称」下的视觉重心差异，可迅速把握传统构图的张力来源；页面同时列出包含相同部件的历史古纹供对照参考，并支持即时导出成纹 SVG。交付前建议按目标最小显示尺寸核查花芯、内隙与外框净距，避免缩微后留白糊连。\n\n## 工程接入与引用署名边界\n\n安装 `@johnmorrisdotca/kamon-crests@1.17.0` 后，可按家纹标识按需加载成纹 SVG 或尺规步骤数据。以下示例在按钮容器 `<button type=\"button\" id=\"crest\" aria-label=\"展开丸に左三つ巴成纹\"></button>` 中先渲染第 17 步（索引 `16`）的取弧底稿，点击后切换为完整成纹：\n\n```js\nimport { crest, crestSteps } from '@johnmorrisdotca/kamon-crests/load';\nimport { stepSvg } from '@johnmorrisdotca/kamon-crests/animate';\n\nconst id = 'maru-ni-hidari-mitsu-tomoe';\nconst drawing = await crestSteps(id);\nconst stage = document.querySelector('#crest');\n\nstage.innerHTML = stepSvg(drawing, 16); // 第 17 步：首枚巴纹取弧轮廓\nstage.onclick = async () => {\n  stage.innerHTML = await crest(id, { title: '丸に左三つ巴' });\n};\n```\n\n使用时需留意以下考据与许可边界：\n\n- **作图方法与原书考证**：上游[绘制依据说明](https://github.com/johnmorrisdotca/kamon-crests/blob/f25a1001513cf359ffc1f6540ce4df77ba4dc595/docs/provenance.md)逐枚记录了纯尺规构造、古籍版画矢量化与衍生变体的测绘方式。演示中的步骤数据体现作者的矢量构图体系，若需严谨考证明治刊本字形与刻版细节，应以原书图版为准。\n- **历史家纹与参数化新图之分**：引用传统历史家纹时，应从「家纹图录」原条目取值，保留准确的日文原名、读音与原书格位；「组合实验」生成的新图以及无独立原书格位的衍生变体均属现代重组设计，不应标称为历史家族定纹。\n- **开源许可与署名**：历史家纹形制本身属公共文化遗产，而本包的矢量路径、作图步骤数据、JavaScript 模块与组合器代码由 John Morris 以 MIT 许可开源。再分发时须保留版权与许可声明；本库与上游原包均未内置任何古籍扫描图片。\n\n[原包与许可](../../demos/materials/kamon-crests/LICENSES.md) · [来源与样例入口](../../entries/materials/kamon-crests.json)\n"
     },
     {
       "path": "prompts/materials/kamon-crests.md",
       "role": "prompt",
-      "content": "# Kamon Crests · 日本家纹 · 复用 Prompt\n\n[结构化条目](../../entries/materials/kamon-crests.json)\n\n选择一枚 Kamon Crests 家纹，保留日文原名和原书出处。用同一坐标系对照辅助圆、轮廓与成纹，按真实作图步骤标注圆心、取弧、填色和旋转。制作新标志时单独注明重组的部件，检查缩小后留白是否仍可辨认。\n\n## 制作约束\n\n- 984 枚家纹有原书定位，128 枚为衍生变体。组合工具生成的图案不代表历史上的家族用纹。\n- 「藤の丸」与「帆掛け船」仅有静态图形。下载的 SVG 保留成纹，作图过程需要上游步骤数据。\n"
+      "content": "# Kamon Crests · 日本家纹尺规矢量库 · 复用 Prompt\n\n[结构化条目](../../entries/materials/kamon-crests.json)\n\n使用 @johnmorrisdotca/kamon-crests@1.17.0 引入日本家纹矢量资源时，先明确选用历史家纹还是参数化组合新图：引用历史家纹须从原条目取值，保留准确的日文原名、假名读音与 1892 年《伊呂波分新撰紋帳》帧页格位，衍生变体与组合器新图须明确标注构造部件与非历史出处。需要展示尺规作图或底稿对照时，使用 load/animate 模块在同一 200×200 坐标系中对齐辅助圆、轮廓线与成纹，并遵循 prefers-reduced-motion 降级为步进切换。交付前在目标最小渲染尺寸下核查外框净距、细线与负形留白的可辨认度，分发产物时保留 MIT 版权声明与上游来源说明。\n\n## 制作约束\n\n- 全库 1,112 枚家纹中，984 枚具备 1892 年《伊呂波分新撰紋帳》原书帧页与格位定位，128 枚为衍生变体；组合实验生成的图案属参数化新设计，不代表历史家族用纹。\n- 1,110 枚家纹提供完整尺规作图步骤；「藤の丸」（№ 29）与「帆掛け船」（№ 60）目前仅收录静态成纹。\n- 通过页面导出的 SVG 仅包含静态成纹路径；若需在业务项目中呈现逐步作图动画或提取辅助圆底稿，须引入上游 load 与 animate 模块读取步骤数据。\n- 遵循系统减少动态设置（prefers-reduced-motion: reduce），开启时逐步播放自动切换为离散步进，页面隐藏时暂停播放。\n"
     },
     {
       "path": "demos/materials/kamon-crests/LICENSES.md",
       "role": "license",
-      "content": "# Kamon Crests · 日本家纹\n\n[MIT 许可原文](vendor/@johnmorrisdotca/kamon-crests@1.17.0/LICENSE) · Copyright (c) 2026 John Morris\n\n- [npm 1.17.0 原包](https://registry.npmjs.org/@johnmorrisdotca/kamon-crests/-/kamon-crests-1.17.0.tgz)内的 SVG、作图数据和 JavaScript 模块采用 MIT 许可。再分发时保留版权和许可声明。\n- 组合工具的 [compose.js](https://github.com/johnmorrisdotca/kamon-crests/blob/f25a1001513cf359ffc1f6540ce4df77ba4dc595/demo/compose.js)、[path-writer.js](https://github.com/johnmorrisdotca/kamon-crests/blob/f25a1001513cf359ffc1f6540ce4df77ba4dc595/demo/path-writer.js) 与 [原书位置索引](https://github.com/johnmorrisdotca/kamon-crests/blob/f25a1001513cf359ffc1f6540ce4df77ba4dc595/docs/coverage/book-1892-states.json) 来自同一版本的源码，适用[仓库许可](https://github.com/johnmorrisdotca/kamon-crests/blob/f25a1001513cf359ffc1f6540ce4df77ba4dc595/LICENSE)。\n- [上游来源声明](vendor/@johnmorrisdotca/kamon-crests@1.17.0/NOTICE.md)列出家纹绘制依据和历史资料。书页链接指向日本国立国会图书馆的[《伊呂波分新撰紋帳》](https://dl.ndl.go.jp/pid/780550)，未收录扫描图。\n"
+      "content": "# Kamon Crests · 许可与来源索引\n\n[MIT 许可原文](vendor/@johnmorrisdotca/kamon-crests@1.17.0/LICENSE) · Copyright (c) 2026 John Morris\n\n- [npm 1.17.0 发行包](https://registry.npmjs.org/@johnmorrisdotca/kamon-crests/-/kamon-crests-1.17.0.tgz)中包含的全部 SVG 家纹路径、尺规作图步骤数据与 JavaScript 运行模块均采用 MIT 许可；二次分发时须保留原始版权声明与许可文本。\n- 本地演示调用的组合器模块 [compose.js](https://github.com/johnmorrisdotca/kamon-crests/blob/f25a1001513cf359ffc1f6540ce4df77ba4dc595/demo/compose.js)、路径工具 [path-writer.js](https://github.com/johnmorrisdotca/kamon-crests/blob/f25a1001513cf359ffc1f6540ce4df77ba4dc595/demo/path-writer.js) 与 [1892 年原书格位索引](https://github.com/johnmorrisdotca/kamon-crests/blob/f25a1001513cf359ffc1f6540ce4df77ba4dc595/docs/coverage/book-1892-states.json) 取自上游同一锁定提交，同样适用[仓库 MIT 许可](https://github.com/johnmorrisdotca/kamon-crests/blob/f25a1001513cf359ffc1f6540ce4df77ba4dc595/LICENSE)。\n- 逐枚家纹的测绘依据、衍生变体说明与历史资料来源详见[上游来源声明（NOTICE.md）](vendor/@johnmorrisdotca/kamon-crests@1.17.0/NOTICE.md)。古籍页码外链指向日本国立国会图书馆公有领域藏本[《伊呂波分新撰紋帳》（明治 25 年 / 1892）](https://dl.ndl.go.jp/pid/780550)，本包与演示目录均未收录任何原书扫描图像。\n"
     },
     {
       "path": "demos/materials/kamon-crests/vendor/@johnmorrisdotca/kamon-crests@1.17.0/LICENSE",

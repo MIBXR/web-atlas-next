@@ -4,72 +4,72 @@ const scenarios = {
   pull: {
     tab: '拉取请求',
     tabIcon: 'git-pull-request',
-    title: '添加键盘导航',
+    title: '支持目录键盘导航',
     id: '#128',
     steps: [
       [
         'git-pull-request-draft',
         '草稿',
-        '补全方向键操作 · 虚线箭头表示尚未提交审查',
+        '补全方向键移动逻辑 · 虚线分支表示尚未提交审查',
         'muted',
-        '<strong>mibxr</strong> 将此拉取请求标记为草稿，目标 <code class="branch-ref">main</code> ← <code class="branch-ref">feat/keyboard-nav</code>'
+        '<strong>mibxr</strong> 将此拉取请求标为草稿，拟合入 <code class="branch-ref">main</code> ← <code class="branch-ref">feat/keyboard-nav</code>'
       ],
       [
         'git-pull-request',
         '待审查',
-        '请求团队审查 · 双分支汇入开放态',
+        '已就绪并请求评审 · 双分支实线表示开放待审',
         'green',
-        '<strong>mibxr</strong> 想要合并 3 个提交到 <code class="branch-ref">main</code> ← <code class="branch-ref">feat/keyboard-nav</code>'
+        '<strong>mibxr</strong> 请求将 3 个提交合并至 <code class="branch-ref">main</code> ← <code class="branch-ref">feat/keyboard-nav</code>'
       ],
       [
         'git-merge',
         '已合并',
-        '并入 main 分支 · 主干已闭合汇入节点',
+        '评审通过并入主干 · 支线流畅汇入主干节点',
         'purple',
-        '<strong>mibxr</strong> 已将 3 个提交合并到 <code class="branch-ref">main</code> ← <code class="branch-ref">feat/keyboard-nav</code>'
+        '<strong>mibxr</strong> 已将 3 个提交合并进 <code class="branch-ref">main</code> ← <code class="branch-ref">feat/keyboard-nav</code>'
       ],
       [
         'git-pull-request-closed',
         '已关闭',
-        '未合并，保留分支 · 分支线以关闭符终止',
+        '放弃本次变更，未合入主干 · 分支顶端以叉号收束',
         'red',
-        '<strong>mibxr</strong> 未合并便关闭了此拉取请求，原目标 <code class="branch-ref">main</code> ← <code class="branch-ref">feat/keyboard-nav</code>'
+        '<strong>mibxr</strong> 未合并即关闭了此拉取请求，原目标 <code class="branch-ref">main</code> ← <code class="branch-ref">feat/keyboard-nav</code>'
       ]
     ]
   },
   issue: {
     tab: '议题',
     tabIcon: 'issue-opened',
-    title: '搜索框丢失焦点',
+    title: '筛选切换后搜索框丢失焦点',
     id: '#96',
     steps: [
       [
         'issue-draft',
         '草稿',
-        '记录复现步骤 · 虚线圆环表示草稿议题',
+        '整理最小复现路径 · 虚线圆环代表尚未正式发布的草稿',
         'muted',
-        '<strong>mibxr</strong> 正在起草议题草稿 · 归属 <code class="branch-ref">atlas/reader</code> <span class="issue-tag">a11y</span>'
+        '<strong>mibxr</strong> 正在起草议题草稿 · 模块 <code class="branch-ref">atlas/reader</code> <span class="issue-tag">a11y</span>'
       ],
       [
         'issue-opened',
         '已打开',
-        '等待问题排查 · 实线圆环与中心圆点',
+        '已确认现象，等待排查 · 实线圆环配中心圆点',
         'green',
-        '<strong>mibxr</strong> 打开了此议题 · 关联标签 <span class="issue-tag">a11y</span> <span class="issue-tag">search</span>'
+        '<strong>mibxr</strong> 创建并打开了此议题 · 标签 <span class="issue-tag">a11y</span> <span class="issue-tag">search</span>'
       ],
       [
         'issue-closed',
         '已完成',
-        '修复已验证 · 圆环内带确认对勾',
+        '修复方案经回归验证 · 圆环内嵌确认对勾',
         'purple',
-        '<strong>mibxr</strong> 已完成并关闭此议题 · 修复验证通过 <span class="issue-tag">a11y</span>'
+        '<strong>mibxr</strong> 将此议题标记为已完成 · 回归检查通过 <span class="issue-tag">a11y</span>'
       ],
       [
         'issue-reopened',
         '重新打开',
-        '再次出现问题 · 圆环带回退箭头',
+        '窄屏下再次复现 · 虽同为绿色，但以回退箭头标明重启',
         'green',
-        '<strong>mibxr</strong> 重新打开了此议题 · 需进一步复现排查 <span class="issue-tag">search</span>'
+        '<strong>mibxr</strong> 重新打开了此议题 · 需补充窄屏焦点追踪 <span class="issue-tag">search</span>'
       ]
     ]
   },
@@ -82,30 +82,30 @@ const scenarios = {
       [
         'git-branch',
         '新建分支',
-        '从 main 分出 · 节点引出独立开发分支',
+        '从主干切出开发线 · 主干节点分叉出独立分支',
         'blue',
-        '已从 <code class="branch-ref">main</code> 检出新分支 <code class="branch-ref">feature/shortcut</code> · 工作区干净'
+        '已基于 <code class="branch-ref">main</code> 创建并检出 <code class="branch-ref">feature/shortcut</code> · 工作区无未提交改动'
       ],
       [
         'git-commit',
         '提交更改',
-        '绑定快捷键 · 时间线上新增单次提交节点',
+        '完成快捷键映射 · 时间线上落入新的提交节点',
         'blue',
-        '<strong>mibxr</strong> 在 <code class="branch-ref">feature/shortcut</code> 推送了 3 个提交 · 领先 <code class="branch-ref">main</code>'
+        '<strong>mibxr</strong> 向 <code class="branch-ref">feature/shortcut</code> 推送了 3 个提交 · 领先 <code class="branch-ref">main</code>'
       ],
       [
         'git-compare',
         '比较差异',
-        '检查文件变动 · 双向分支对比视图',
+        '检视文件增删变动 · 双向箭头表达双分支对照',
         'blue',
-        '正在对比 <code class="branch-ref">main</code> … <code class="branch-ref">feature/shortcut</code> · 变更 4 个文件'
+        '正在对比 <code class="branch-ref">main</code> … <code class="branch-ref">feature/shortcut</code> · 涉及 4 个文件变更'
       ],
       [
         'git-merge',
         '合并分支',
-        '保留提交历史 · 分支重新汇入主干',
+        '保留完整提交历史 · 开发分支收口汇入主干',
         'purple',
-        '已将 <code class="branch-ref">feature/shortcut</code> 合并回 <code class="branch-ref">main</code> · 保留完整提交记录'
+        '已将 <code class="branch-ref">feature/shortcut</code> 合并回 <code class="branch-ref">main</code> · 主干历史连续完整'
       ]
     ]
   }
@@ -157,7 +157,7 @@ function svg(name, h = nativeHeight(name)) {
 
 function setCopyState(copied) {
   $('#copy').innerHTML = copied
-    ? `${svg('check', '16')}<span>已复制 SVG</span>`
+    ? `${svg('check', '16')}<span>已复制源码</span>`
     : `${svg('copy', '16')}<span>复制 SVG</span>`;
 }
 
@@ -178,11 +178,11 @@ function inspect(name, preferred) {
   $('#dimensions').textContent = `${width} × ${height} px`;
   $('#native').innerHTML = source;
   $('.art').innerHTML = source;
-  $('#variant-summary').textContent = `当前 ${height} px · 共 ${options.length} 种原生高度`;
+  $('#variant-summary').textContent = `当前 ${height} px · 可选 ${options.length} 档原生高度`;
 
   $('#variants').innerHTML = options.map(h => {
     const dim = data[name].heights[h];
-    return `<button type="button" data-height="${h}" aria-pressed="${h === height}" title="原生 ${dim.width} × ${h} px">${h} px</button>`;
+    return `<button type="button" data-height="${h}" aria-pressed="${h === height}" title="切换至原生 ${dim.width} × ${h} px 路径">${h} px</button>`;
   }).join('');
 
   $('#download').href = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(source);
@@ -210,7 +210,7 @@ function step(index) {
     const active = index === i;
     btn.setAttribute('aria-pressed', active ? 'true' : 'false');
     const tag = btn.querySelector('.timeline-step-tag');
-    if (tag) tag.textContent = active ? '当前状态' : `步骤 ${i + 1}/${steps.length}`;
+    if (tag) tag.textContent = active ? '当前检视' : `阶段 ${i + 1}/${steps.length}`;
   });
   inspect(name);
 }
@@ -234,7 +234,7 @@ function show(id) {
         <span class="timeline-top">
           <span class="timeline-title">${label}</span>
           <code class="icon-slug">${name}</code>
-          <span class="timeline-step-tag">步骤 ${i + 1}/${steps.length}</span>
+          <span class="timeline-step-tag">阶段 ${i + 1}/${steps.length}</span>
         </span>
         <span class="timeline-note">${note}</span>
       </span>
@@ -284,8 +284,8 @@ function draw() {
   const total = Math.ceil(matches.length / perPage);
   const filtered = Boolean(query.value.trim() || selectedSize);
   $('#count').textContent = filtered
-    ? `${matches.length} / ${names.length} 个图标`
-    : `${matches.length} 个图标`;
+    ? `匹配 ${matches.length} / ${names.length} 项`
+    : `共 ${matches.length} 项`;
 
   const slice = matches.slice(page * perPage, (page + 1) * perPage);
   if (slice.length > 0) {
@@ -293,7 +293,7 @@ function draw() {
       const heights = sortedHeights(name);
       const previewHeight = nativeHeight(name, selectedSize || '24');
       return `
-        <button type="button" class="icon-card" data-name="${name}" aria-pressed="${current === name}" title="${name}（原生高度：${heights.join(' / ')} px）">
+        <button type="button" class="icon-card" data-name="${name}" aria-pressed="${current === name}" title="${name}（支持原生高度：${heights.join(' / ')} px）">
           <span class="icon-card-glyph">${svg(name, previewHeight)}</span>
           <span class="icon-card-text">
             <span class="icon-card-name">${name}</span>
@@ -306,7 +306,7 @@ function draw() {
     $('#icons').innerHTML = `
       <div class="blankslate">
         ${svg('search', '24')}
-        <p>没有匹配的图标，请更换关键词或调整原生高度筛选。</p>
+        <p>当前条件下没有匹配的图标，请更换检索词或放宽原生高度筛选。</p>
         <button type="button" class="btn btn-default" id="reset-filters">重置筛选</button>
       </div>
     `;
@@ -347,7 +347,7 @@ async function init() {
   $('#repo').innerHTML = `${svg('repo', '16')}<span class="repo-owner">atlas</span><span class="repo-slash">/</span><span class="repo-name">reader</span><span class="repo-visibility">Public</span>`;
   $('#repo-meta').innerHTML = `
     <span class="meta-pill">${svg('tag', '16')}<span>Octicons v19.43.0</span></span>
-    <span class="meta-pill">${svg('code', '16')}<span>图标总数</span><span class="counter">${names.length}</span></span>
+    <span class="meta-pill">${svg('code', '16')}<span>收录图标</span><span class="counter">${names.length}</span></span>
   `;
 
   $('#glass').innerHTML = svg('search', '16');
@@ -367,7 +367,7 @@ async function init() {
 
   $('#size-filter').innerHTML = sizeOptions.map(val => {
     const label = val ? val : '全部';
-    const aria = val ? `筛选原生高度 ${val} px` : '显示全部原生高度';
+    const aria = val ? `仅显示含 ${val} px 原生高度的图标` : '显示全部原生高度';
     return `<button type="button" data-size="${val}" aria-pressed="${val === ''}" aria-label="${aria}" title="${aria}">${label}</button>`;
   }).join('');
 

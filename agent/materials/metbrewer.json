@@ -7,7 +7,7 @@
     "title": "MetBrewer · 大都会馆藏配色",
     "type": "color-palette",
     "category": "配色",
-    "summary": "从歌川广重的湖面到梵高的柏树，对照 38 幅公版馆藏图，在展览页上试用 58 套艺术配色。换底色、调强调色，复制单色或整套 CSS 变量。",
+    "summary": "收录 Blake Robert Mills 从纽约大都会艺术博物馆馆藏名作提炼的 58 套、共 432 个色值（每套 4–14 色），其中 38 套可对照公版原图、24 套标为色觉友好；可在展览页试色舞台实时调配底色、强调色并核验 WCAG 正文对比度。",
     "tags": [
       "MetBrewer",
       "大都会艺术博物馆",
@@ -28,32 +28,32 @@
     "license": {
       "name": "CC0 1.0",
       "url": "https://github.com/BlakeRMills/MetBrewer/blob/58839e5ac7c7d604c8704581f7b201a29986b814/LICENSE.md",
-      "scope": "Blake Robert Mills 的 MetBrewer 色板和源码。",
-      "notes": "大都会艺术博物馆开放获取计划另以 CC0 发布所选公版藏品图及馆藏基本数据。"
+      "scope": "Blake Robert Mills 发布的 MetBrewer 58 套色板数据、包说明与源码（CC0 1.0）。",
+      "notes": "随附的 38 幅馆藏藏品原图与基础著录源自纽约大都会艺术博物馆开放获取计划（Open Access），馆方另以 CC0 1.0 开放；未开放公版图像的 20 套色板在本站仅作几何色块构图示意，不附原作图片。"
     },
     "sources": [
       {
-        "title": "MetBrewer 色板数据",
+        "title": "MetBrewer 色板数据（Python 版 palettes.py）",
         "url": "https://github.com/BlakeRMills/MetBrewer/blob/58839e5ac7c7d604c8704581f7b201a29986b814/Python/met_brewer/palettes.py",
-        "note": "Python 版的 58 套原始色序与色觉友好标记。",
+        "note": "提供 58 套、共 432 个原始 HEX 色序以及经 {colorblindcheck} 检验的 24 套色觉友好标记。",
         "evidence": "source"
       },
       {
-        "title": "色板与原作对照",
+        "title": "色板与馆藏原作对照目录（README.md）",
         "url": "https://github.com/BlakeRMills/MetBrewer/blob/58839e5ac7c7d604c8704581f7b201a29986b814/README.md",
-        "note": "配色名称、作品信息与大都会馆藏编号。",
+        "note": "记录各色板对应的作品名称、创作者、年代与大都会官网藏品编号链接。",
         "evidence": "source"
       },
       {
-        "title": "大都会艺术博物馆开放藏品接口",
+        "title": "大都会艺术博物馆开放藏品接口（Collection API）",
         "url": "https://metmuseum.github.io/",
-        "note": "按藏品编号读取作品名称、年代、艺术家、署名和公版图像。",
+        "note": "按馆藏编号获取 38 件公版藏品的官方英文题名、年代、创作者、入藏来源与公版缩略图地址。",
         "evidence": "source"
       },
       {
-        "title": "大都会艺术博物馆开放获取计划",
+        "title": "大都会艺术博物馆开放获取计划（Open Access）",
         "url": "https://www.metmuseum.org/about-the-met/policies-and-documents/open-access",
-        "note": "馆藏基本数据与公版图像的开放范围。",
+        "note": "界定大都会公版作品图像与基础馆藏著录以 CC0 公开使用的授权范围。",
         "evidence": "source"
       }
     ],
@@ -61,30 +61,36 @@
       {
         "kind": "case",
         "id": "met-museum",
-        "note": "观察原馆如何在展览标题、馆藏图和行动入口之间分配版面。"
+        "note": "参照大都会官网真实版面，观察馆方如何在展览主标题、藏品大图与行动按钮之间控制留白与色彩克制。"
       }
     ],
     "preview": "previews/materials/metbrewer.png",
     "research": "docs/materials/metbrewer.md",
     "demo": "demos/materials/metbrewer/index.html",
-    "demoNote": "选一套色板，点展品查看完整作品和馆藏信息。在展览页下方调整底色与强调色，点色块复制 HEX，或复制含文字色和全部原色的 CSS 变量。",
+    "demoNote": "在右侧目录按画作、艺术家、色板名或 HEX 检索，并可叠加筛选色觉友好与公版原图；在展览舞台下自由指定底色与强调色、翻转明暗并查看实时 WCAG 正文对比度，单击色块复制 HEX 或导出含页面角色与全部原色的 CSS 变量。",
     "demos": [
       {
         "id": "collection",
-        "title": "馆藏展览页试色",
-        "summary": "按画作、作者、色值或色板名检索，筛选有原图及色觉友好配色。比较明暗底色与文字对比度。",
+        "title": "馆藏展览页试色台",
+        "summary": "以歌川广重《矢桥归帆》开篇，对照 38 幅公版原图与 20 套几何色块构图；支持明暗底色翻转、独立角色选色、展品详情弹窗与 CSS 变量一键导出。",
         "entrypoint": "demos/materials/metbrewer/index.html"
       }
     ],
     "useCases": [
-      "为展览、文化专题与作品集挑选背景和强调色",
-      "从一幅原作出发，比较不同明度下标题与按钮的可读性"
+      "为文化展览、专题报道、艺术作品集与编辑式落地页挑选富有颜料与画作气质的主题配色",
+      "在数据可视化中选用单色渐进（如 Hokusai2、VanGogh3）或冷暖发散（如 Hiroshige、OKeeffe1）色板，并优先参考 24 套色觉友好方案",
+      "结合原画对照与实时对比度计算，推敲同一组画作色彩在浅底画册风与深底展厅风中的视觉重心"
+    ],
+    "avoid": [
+      "直接充当大型应用设计系统的完整 10–12 阶语义色与中性灰阶体系",
+      "未经对比度核验便将色板中相邻明度的颜料色直接用于小字正文、表单提示或关键无障碍交互控件"
     ],
     "constraints": [
-      "色觉友好标记取自上游，具体用途仍需核对前景与背景。",
-      "38 套可查看公版原图，另 20 套用配色构成示意。网页的角色分配为本库演示。"
+      "24 套色觉友好标记源自上游 {colorblindcheck} 对整套色板可区分度的评估，面向数据图表分组；映射到界面正文与按钮时仍须单独核对前景与背景对比度。",
+      "38 套色板附大都会 CC0 公版原图，其余 20 套因未开放公版图或缺少藏品编号（Robert、Stevens 无作品记录，Nattier 仅存文字记录）以几何色块示意。",
+      "展览舞台中的底色/强调色自动初选与低于 4.5:1 时的黑白文字兜底均为本站演示逻辑，独立选配底色与强调色时需自行核验按钮边界辨识度。"
     ],
-    "prompt": "选择一套 MetBrewer 色板，将明度较高的颜色用于展览页底色，从同组挑选与底色对比鲜明的文字色，另取一个色相用于行动按钮。分别检查正文和按钮的对比度，保存原色和页面角色两组 CSS 变量。",
+    "prompt": "从 MetBrewer 选定一套馆藏色板（如 Hiroshige、Hokusai2 或 VanGogh3），先确定页面的明暗基调与主视觉面积，分别指定底色（--paper）、正文色（--ink）与强调色（--accent）及其前景色（--on-accent）。确保正文与底色达到 WCAG AA（≥ 4.5:1），并核验按钮与背景的边界辨识度；同时保留原始色板序列（--color-1 起）用于图表、标签或局部视觉点缀。",
     "sourceFiles": [
       "demos/materials/metbrewer/index.html",
       "demos/materials/metbrewer/demo/demo.css",
@@ -100,17 +106,17 @@
     {
       "path": "docs/materials/metbrewer.md",
       "role": "research",
-      "content": "# MetBrewer · 大都会馆藏配色\n\nBlake Robert Mills 从大都会艺术博物馆的绘画、版画和工艺品中提炼配色。这里按 [Python 版色表](https://github.com/BlakeRMills/MetBrewer/blob/58839e5ac7c7d604c8704581f7b201a29986b814/Python/met_brewer/palettes.py) 中的原色顺序展示 58 套、共 432 个色值。每套含 4 至 14 色。版本号 0.3.0 取自 [项目包说明](https://github.com/BlakeRMills/MetBrewer/blob/58839e5ac7c7d604c8704581f7b201a29986b814/DESCRIPTION)。\n\n## 从《矢桥归帆》开始\n\n[打开试色页](../../demos/materials/metbrewer/index.html)，观察歌川广重画中浅黄色的天空与深蓝色的远山。试色页将两色分别放在标题背后和文字上，让朱红色落在按钮和页眉圆点上。点「切换明暗」，比较同一幅画在蓝底和暖黄底上的视觉重心。点画面或「展品详情」可以查看未经裁切的作品和原馆记录。\n\n在目录搜索 `Hokusai2`，观察同属蓝色的六个明暗层次。再选 `VanGogh3`，调整底色，让浅绿过渡到深绿。这两套与 `Hiroshige` 都在上游标注的 24 套色觉友好配色中。该标记面向整套色彩的辨识，使用时仍需核对具体的文字和底色。\n\n## 取用颜色\n\n- 目录支持中文题名、上游色板名、原作资料和 HEX 检索。手机点「目录」打开，方向按钮沿筛选结果切换。\n- 点色块复制单个 HEX。「复制 CSS」同时提供原色序列 `--color-1` 起的各色、底色 `--paper`、正文 `--ink`、强调色 `--accent` 和按钮文字 `--on-accent`。\n- 演示按相对亮度计算对比度，优先选同组对比最高的文字色。若比值低于 4.5，改用黑或白。底色和强调色独立选择，可让两者接近，观察行动入口的辨识度。\n\n## 作品与数据\n\n[上游目录](https://github.com/BlakeRMills/MetBrewer/blob/58839e5ac7c7d604c8704581f7b201a29986b814/README.md)提供作品对应关系。38 套附有博物馆开放获取的公版图，另 20 套显示本站绘制的同心色块。Robert、Stevens 未附作品记录，Nattier 仅有文字记录。馆藏资料和年代优先采用原馆数据，中文题名为便于检索的简译。\n\n[目录生成脚本](../../demos/materials/metbrewer/source/catalog.py)读取本地色表和馆藏记录，输出[演示数据](../../demos/materials/metbrewer/demo/palettes.js)。[展览页脚本](../../demos/materials/metbrewer/demo/demo.js)中的 `defaults` 设定初始角色，`ink` 选择文字色。\n"
+      "content": "# MetBrewer · 大都会馆藏配色\n\n[打开试色页](../../demos/materials/metbrewer/index.html) · [结构化条目](../../entries/materials/metbrewer.json) · [许可与署名](../../demos/materials/metbrewer/LICENSES.md) · [官方仓库](https://github.com/BlakeRMills/MetBrewer)\n\nMetBrewer 是由数据可视化研究者 Blake Robert Mills 整理发布的开源配色包（原生面向 R 与 Python，CC0 1.0），灵感全部取自纽约大都会艺术博物馆（The Metropolitan Museum of Art）的馆藏艺术品。与算法生成的等步长 UI 色阶不同，这套色板直接凝聚了江户浮世绘、法国印象派、古典油画、伊斯兰细密画与古代工艺织物的颜料张力和明度节奏。本站将上游 58 套色板与大都会开放获取的 38 幅公版原图接入展览试色台，让设计师与开发者能一边对照原画构图，一边验证色板落到真实网页版面时的明暗权重与可读性。\n\n## 背景与色彩体系特征\n\n本站数据按上游 [Python 版色表](https://github.com/BlakeRMills/MetBrewer/blob/58839e5ac7c7d604c8704581f7b201a29986b814/Python/met_brewer/palettes.py) 的原始色序完整收录 **58 套、共 432 个色值**，单套长度介于 **4 至 14 色** 之间；版本号 `0.3.0` 与元数据依据取自上游 [DESCRIPTION](https://github.com/BlakeRMills/MetBrewer/blob/58839e5ac7c7d604c8704581f7b201a29986b814/DESCRIPTION)。按色彩结构划分，这批馆藏色板大致呈现三种工程可直接借用的形态：\n\n| 结构类型 | 代表色板 | 视觉与工程特征 |\n| --- | --- | --- |\n| 单色明度递进 | `Hokusai2`（6 色）、`VanGogh3`（8 色）、`OKeeffe2`（7 色） | 围绕单一色相（靛青、橄榄绿、赭红）展开柔和明暗阶梯，适合单变量热力图、面积图与极简品牌页 |\n| 冷暖双极发散 | `Hiroshige`（10 色）、`OKeeffe1`（11 色）、`Troy`（8 色） | 从暖调朱红/赭石经浅亮过渡色衔接到冷调湖蓝/深靛，适合正负对比图表与强氛围感编辑页 |\n| 多色戏剧组合 | `Signac`（14 色）、`Renoir`（12 色）、`Klimt`（6 色） | 保留点彩派与装饰艺术的多色高饱和跳跃，适合插画、多分类标签与需要高辨识度的视觉模块 |\n\n上游借助 Jakub Nowosad 编写的 `{colorblindcheck}` 工具包检验了全部色板，其中 **24 套**（包含 `Hiroshige`、`Hokusai2`、`VanGogh3` 等）标为色觉友好（colorblind-friendly）。需要明确的是，这项检验衡量的是整套色板在数据可视化分组中的色相/明度区分度，并不自动保证任意两色叠放都满足正文阅读对比度。\n\n作品对应关系以[上游目录](https://github.com/BlakeRMills/MetBrewer/blob/58839e5ac7c7d604c8704581f7b201a29986b814/README.md)为准：其中 **38 套**具备大都会开放获取的公版藏品原图，其余 **20 套**因原作为受版权保护的现当代馆藏或缺乏可关联藏品号（`Robert`、`Stevens` 未附作品记录，`Nattier` 仅有文字记录），在试色舞台中以该色板生成的同心几何色块构图示意。所有英文题名、创作者、年代与入藏来源优先采用大都会馆藏接口数据，中文题名为本站辅助检索所作简译。\n\n## 试色舞台与交互观察\n\n试色页外围采用站点标准 **Arc UI 默认壳体**（支持深浅色切换），宽屏采用「左侧展览试色舞台 + 右侧馆藏目录侧栏」双栏结构，窄屏自动转为上下布局并在顶栏显示「目录」快速跳转按钮。核心舞台模拟博物馆特展宣传板与底部连续色带，便于在具体版式语境里评估色板气质：\n\n- **从《矢桥归帆》切入观察**：默认载入歌川广重 `Hiroshige`（10 色）。舞台自动选取最亮的浅暖黄作底色、深海蓝作标题与正文、朱红落在页眉圆点与「展品详情」按钮上，呼应原画中晚霞、湖面与归帆的冷暖呼应。点击控制条中的「切换明暗」，可一键将底色在当前色板的最浅色与最深色之间翻转，立刻比较同一幅画在浅色画册风与深色展厅风下的视觉重心。\n- **角色独立配对与对比度反馈**：色带下方的两个 Arc Select 允许独立指定「底色」与「强调色」，并实时显示当前正文与底色的 WCAG 对比度数值（如 `7.82:1`）。你可以刻意把强调色选成与底色相近的明度，直观感受行动按钮失去层次的临界点；也可搜索 `Hokusai2` 或 `VanGogh3`，在单色阶内逐级滑动底色，检验深浅过渡的细腻程度。\n- **原图对照与多维检索**：点击右侧展品画面或「展品详情」，可在 Arc Dialog 中浏览未经裁切的完整藏品原图、全套可点击复制的色带、完整馆藏著录以及直达大都会官网藏品页的外链。目录侧栏的 Arc SearchField 支持按中文题名、色板英文名、原馆资料、艺术家、馆藏编号或 HEX 检索，配合「色觉友好」与「有原图」两个 Arc Checkbox 组合过滤，顶栏翻页按钮则始终沿当前筛选结果循环切换。\n\n## 工程取用、可读性核对与多源许可\n\n单击底部连续色带或弹窗内的色块，可直接复制对应单个 HEX，色块左上角序号会短暂切换为勾选状态；工具栏「复制 CSS」会同时导出当前调试好的四项界面角色变量与该套色板的完整原色序列：\n\n```css\n:root {\n  --paper: #ffe6b7;\n  --ink: #1e466e;\n  --accent: #e76254;\n  --on-accent: #1e466e;\n  --color-1: #e76254;\n  /* ... 其余原色按上游顺序依次列出 */\n}\n```\n\n演示内部基于 WCAG 2.1 相对亮度公式实时计算对比度：在[展览页脚本](../../demos/materials/metbrewer/demo/demo.js)中，`defaultRoleIndices` 负责初始化最亮底色与首个异色强调，`bestInk` 会优先从当前色板中挑出与背景对比度最高的颜色作为正文色（`--ink`）与按钮文字色（`--on-accent`）；当整套原色中没有任何颜色能与当前背景达到 WCAG AA 正文标准 `4.5:1` 时，自动回退为纯黑 `#000000` 或纯白 `#ffffff` 兜底。实际工程落地时，除正文外，还应单独核对按钮与底色之间的非文本对比度（≥ 3:1）及键盘焦点环可见性。\n\n本地数据由[目录生成脚本](../../demos/materials/metbrewer/source/catalog.py)读取上游色表与大都会馆藏记录，生成运行态[演示数据](../../demos/materials/metbrewer/demo/palettes.js)。多源许可方面，MetBrewer 色板、文档与源码以及大都会开放获取计划提供的 38 幅公版藏品原图与基础著录均采用 **CC0 1.0**，可自由用于学习、研究与商业项目，完整许可原文与图片编号说明见[许可与署名](../../demos/materials/metbrewer/LICENSES.md)。\n"
     },
     {
       "path": "prompts/materials/metbrewer.md",
       "role": "prompt",
-      "content": "# MetBrewer · 大都会馆藏配色 · 复用 Prompt\n\n[结构化条目](../../entries/materials/metbrewer.json)\n\n选择一套 MetBrewer 色板，将明度较高的颜色用于展览页底色，从同组挑选与底色对比鲜明的文字色，另取一个色相用于行动按钮。分别检查正文和按钮的对比度，保存原色和页面角色两组 CSS 变量。\n\n## 制作约束\n\n- 色觉友好标记取自上游，具体用途仍需核对前景与背景。\n- 38 套可查看公版原图，另 20 套用配色构成示意。网页的角色分配为本库演示。\n"
+      "content": "# MetBrewer · 大都会馆藏配色 · 复用 Prompt\n\n[结构化条目](../../entries/materials/metbrewer.json)\n\n从 MetBrewer 选定一套馆藏色板（如 Hiroshige、Hokusai2 或 VanGogh3），先确定页面的明暗基调与主视觉面积，分别指定底色（--paper）、正文色（--ink）与强调色（--accent）及其前景色（--on-accent）。确保正文与底色达到 WCAG AA（≥ 4.5:1），并核验按钮与背景的边界辨识度；同时保留原始色板序列（--color-1 起）用于图表、标签或局部视觉点缀。\n\n## 制作约束\n\n- 24 套色觉友好标记源自上游 {colorblindcheck} 对整套色板可区分度的评估，面向数据图表分组；映射到界面正文与按钮时仍须单独核对前景与背景对比度。\n- 38 套色板附大都会 CC0 公版原图，其余 20 套因未开放公版图或缺少藏品编号（Robert、Stevens 无作品记录，Nattier 仅存文字记录）以几何色块示意。\n- 展览舞台中的底色/强调色自动初选与低于 4.5:1 时的黑白文字兜底均为本站演示逻辑，独立选配底色与强调色时需自行核验按钮边界辨识度。\n"
     },
     {
       "path": "demos/materials/metbrewer/LICENSES.md",
       "role": "license",
-      "content": "# MetBrewer\n\nBlake Robert Mills 的 [MetBrewer](https://github.com/BlakeRMills/MetBrewer/tree/58839e5ac7c7d604c8704581f7b201a29986b814) 色表、包说明、上游文档及对应源码采用 [CC0 1.0](licenses/LICENSE.md)。\n\n`assets/` 中的 38 幅 JPEG 来自 The Metropolitan Museum of Art。按[开放获取计划](https://www.metmuseum.org/about-the-met/policies-and-documents/open-access)，公版作品图片和馆藏基本数据以 CC0 开放。每幅图的文件名是馆藏编号，对应 `source/upstream/<编号>.json` 的 `primaryImageSmall`，均标记 `isPublicDomain` 为真。各作品的题名、藏品来源和馆方条目可在「展品详情」中查看。\n"
+      "content": "# MetBrewer · 大都会馆藏配色 — 许可与署名\n\n本素材整合了 MetBrewer 开源色板数据与纽约大都会艺术博物馆的公版藏品图像，两者均采用 CC0 1.0 公开协议：\n\n## 1. MetBrewer 色板与上游资料（CC0 1.0）\n\n- 来源：Blake Robert Mills 的 [MetBrewer（v0.3.0 固定提交）](https://github.com/BlakeRMills/MetBrewer/tree/58839e5ac7c7d604c8704581f7b201a29986b814)，包含 58 套色板数据、色觉友好标记、包说明与上游文档。\n- 许可：采用 [CC0 1.0 Universal](licenses/LICENSE.md) 献入公有领域。\n\n## 2. 大都会艺术博物馆公版藏品图（CC0 1.0）\n\n- 来源：`assets/` 目录内的 38 幅 JPEG 原图取自纽约大都会艺术博物馆（The Metropolitan Museum of Art）[开放获取计划（Open Access）](https://www.metmuseum.org/about-the-met/policies-and-documents/open-access)。\n- 许可：馆方对标为公有领域（`isPublicDomain: true`）的作品图像与基础馆藏著录统一以 **CC0 1.0** 开放使用。\n- 对应关系：每幅图像均以馆藏编号命名（如 `assets/36534.jpg`），源自对应馆藏接口记录（`source/upstream/<编号>.json`）中的 `primaryImageSmall` 原件；各作品的英文原题、艺术家、年代、入藏来源及官网条目链接均可在试色页「展品详情」弹窗中查阅。\n\n## 3. 本站本地内容\n\n其余 20 套无公开公版图的色板在舞台中仅以几何色块构图示意；中文作品简译题名、展览页试色交互与 WCAG 对比度实时计算代码由 Web Atlas 编写。\n"
     },
     {
       "path": "demos/materials/metbrewer/licenses/LICENSE.md",
@@ -120,7 +126,7 @@
     {
       "path": "demos/materials/metbrewer/source/README.md",
       "role": "process",
-      "content": "# 馆藏配色数据\n\n[固定提交](https://github.com/BlakeRMills/MetBrewer/tree/58839e5ac7c7d604c8704581f7b201a29986b814) 的 `Python/met_brewer/palettes.py`、`README.md`、`DESCRIPTION` 原样存放在 `upstream/`。按 README 中的馆藏编号请求 `https://collectionapi.metmuseum.org/public/collection/v1/objects/<编号>`。收录的 38 份记录位于 `upstream/<编号>.json`，各自的 `primaryImageSmall` 原件位于 `../assets/<编号>.jpg`。\n\n在本目录使用 Python 3.10 或以上版本执行 `python catalog.py`，通过标准库读取色表字面值和馆藏资料，写出 `../demo/palettes.js`。原色按 `colors` 数组呈现，中文题名由 `titles` 提供。\n"
+      "content": "# MetBrewer 数据溯源与本地重建说明\n\n本目录保存用于重建运行态色板数据的全部上游快照与本地转换脚本（不随线上 `dist/` 分发）。\n\n## 上游快照与输入文件\n\n- `upstream/palettes.py`、`upstream/README.md`、`upstream/DESCRIPTION`：按原样取自 [MetBrewer v0.3.0 固定提交](https://github.com/BlakeRMills/MetBrewer/tree/58839e5ac7c7d604c8704581f7b201a29986b814)（其中色表位于上游 `Python/met_brewer/palettes.py`）。\n- `upstream/<编号>.json`（共 38 份）：按上游 `README.md` 中的大都会馆藏编号，请求公开接口 `https://collectionapi.metmuseum.org/public/collection/v1/objects/<编号>` 保存的馆藏著录，且均已核验 `isPublicDomain` 为真。\n- `../assets/<编号>.jpg`（共 38 幅）：上述 38 份记录中 `primaryImageSmall` 对应的原始 JPEG 图像。\n\n## 重建运行数据\n\n在本目录（`demos/materials/metbrewer/source/`）下使用 Python 3.10 或更高版本执行：\n\n```sh\npython catalog.py\n```\n\n`catalog.py` 仅依赖 Python 标准库，解析 `upstream/palettes.py` 中的 `MET_PALETTES` 字面量、匹配 `upstream/README.md` 与 `upstream/<编号>.json` 馆藏资料，并结合脚本内 `titles` 中文简译字典，重新输出运行态数据文件 `../demo/palettes.js`（保留各色板 `colors` 数组的原始色序）。\n"
     },
     {
       "path": "demos/materials/metbrewer/source/upstream/README.md",

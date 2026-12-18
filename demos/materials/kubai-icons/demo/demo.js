@@ -76,24 +76,24 @@ function App() {
   const go = next => { setScene(''); setMode(next); setLimit(48); setError(''); };
   return h('div', { className: 'library' },
     h('header', { className: 'material-toolbar' },
-      h(SegmentedControl, { label: '浏览方式', options: options({ all: '全部图标', sets: '场景集合', mine: '我的集合 ' + mine.length }), value: mode, onValueChange: go }),
+      h(SegmentedControl, { label: '浏览视图', options: options({ all: '全部图标', sets: '场景集合', mine: '我的集合 ' + mine.length }), value: mode, onValueChange: go }),
       mode !== 'mine' && h(SegmentedControl, { label: '图标风格', options: options(styles), value: style, onValueChange: next => changeStyle(next) })),
     mode === 'all' && h('div', { className: 'filters' },
-      h(SearchField, { label: '搜索图标', placeholder: '搜索 folder、日历', value: query, onValueChange: q => { setQuery(q); setLimit(48); } }),
+      h(SearchField, { label: '搜索图标', placeholder: '搜索图标名或关键词，如 folder、日历', value: query, onValueChange: q => { setQuery(q); setLimit(48); } }),
       h(Select, { label: '图标分类', options: options({ all: '全部分类', ...categories }), value: category, onValueChange: value => { setCategory(value); setLimit(48); } })),
     h('div', { className: 'material-toolbar caption' },
       h('strong', {}, browsing ? '场景集合' : scene || (mode === 'mine' ? '我的集合' : categories[category] || '全部图标'),
-        h('span', {}, browsing ? Object.keys(sets).length + ' 组' : results.length.toLocaleString('en-US') + ' 个')),
-      scene ? h(Button, { size: 'sm', variant: 'secondary', onClick: () => setScene('') }, '返回集合')
-        : mode === 'mine' && mine.length ? h(Button, { size: 'sm', variant: 'secondary', onClick: () => sheet(mine).catch(() => setError('导出失败，请重试')) }, '下载 SVG 合集')
-        : h('span', {}, browsing ? '按使用场景选图' : '选中图标调色与导出')),
+        h('span', {}, browsing ? Object.keys(sets).length + ' 组场景' : results.length.toLocaleString('en-US') + ' 个')),
+      scene ? h(Button, { size: 'sm', variant: 'secondary', onClick: () => setScene('') }, '返回场景列表')
+        : mode === 'mine' && mine.length ? h(Button, { size: 'sm', variant: 'secondary', onClick: () => sheet(mine).catch(() => setError('拼版导出失败，请稍后重试。')) }, '导出 SVG 拼版')
+        : h('span', {}, browsing ? '按常见业务场景成组选图' : '点击图标可调色、切换风格与导出')),
     error && h('p', { role: 'alert' }, error),
     browsing ? h('div', { className: 'sets' }, Object.entries(sets).map(([title, list]) =>
       h(GlyphButton, { className: 'set', key: title, onClick: () => setScene(title) },
         h('span', { className: 'sample' }, list.split(' ').slice(0, 3).map((name, i) => {
           const icon = byName[style].get(name);
           return h(Glyph, { key: name, icon, config: { ...defaults(icon), size: i === 1 ? 48 : 36 } });
-        })), h('b', {}, title), h('span', {}, list.split(' ').length + ' 个'))))
+        })), h('b', {}, title), h('span', {}, list.split(' ').length + ' 个图标'))))
       : h('div', { className: 'grid' }, results.slice(0, limit).map(icon =>
         h(GlyphButton, { key: key(icon), className: 'tile', title: icon.name,
           onClick: e => { opener.current = e.currentTarget; select(icon); } },
@@ -101,9 +101,9 @@ function App() {
           h('span', { className: 'name' }, icon.name),
           mode === 'mine' && h('small', {}, styles[icon.style])))),
     !results.length && !browsing && h('div', { className: 'empty' },
-      h('p', {}, mode === 'mine' ? '打开图标，点「加入集合」保存当前配色和尺寸。' : '没有匹配的图标'),
-      h(Button, { size: 'sm', variant: 'secondary', onClick: () => { setCategory('all'); setQuery(''); go('all'); } }, '查看全部图标')),
-    !browsing && limit < results.length && h(Button, { size: 'sm', variant: 'secondary', className: 'more', onClick: () => setLimit(limit + 48) }, '加载更多'),
+      h('p', {}, mode === 'mine' ? '集合里还没有图标。点开任意图标并选择「加入集合」，即可保存当前的配色与尺寸。' : '未找到符合当前筛选条件的图标。'),
+      h(Button, { size: 'sm', variant: 'secondary', onClick: () => { setCategory('all'); setQuery(''); go('all'); } }, mode === 'mine' ? '浏览全部图标' : '重置筛选条件')),
+    !browsing && limit < results.length && h(Button, { size: 'sm', variant: 'secondary', className: 'more', onClick: () => setLimit(limit + 48) }, '加载更多（剩余 ' + (results.length - limit).toLocaleString('en-US') + ' 个）'),
     active && h(Inspector, { icon: active, initial: saved[key(active)] ?? defaults(active), saved: !!saved[key(active)], toggle, opener,
       close: () => select(null), changeStyle: next => { select(byName[next].get(active.name)); changeStyle(next, true); } }));
 }

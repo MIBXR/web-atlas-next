@@ -153,7 +153,7 @@
 <td width="33%" valign="top"><a href="https://web-atlas-library.mibxranime.chatgpt.site/#/cases/suzhou-museum"><img src="../previews/cases/suzhou-museum.jpg" alt="苏州博物馆 · 四屏门户与图像目的地 实际代码预览" width="100%"></a><br><strong>苏州博物馆 · 四屏门户与图像目的地</strong><br><sub>Four full-page chapters, live exhibition visuals and nine image destinations</sub><br><br><a href="../prompts/cases/suzhou-museum.md">Prompt</a> · <a href="cases/suzhou-museum.md">研究</a> · <a href="../demos/cases/suzhou-museum/index.html">代码</a> · <a href="../previews/cases/suzhou-museum-mobile.jpg">手机预览</a></td>
 </tr>
 <tr>
-<td width="33%" valign="top"><a href="https://web-atlas-library.mibxranime.chatgpt.site/#/cases/orchestrated"><img src="../previews/cases/orchestrated.jpg" alt="Orchestrated · 会发光、会发声的作品集 实际代码预览" width="100%"></a><br><strong>Orchestrated · 会发光、会发声的作品集</strong><br><sub>Joris van Raaij 的动态设计与交互作品</sub><br><br><a href="../prompts/cases/orchestrated.md">Prompt</a> · <a href="cases/orchestrated.md">研究</a> · <a href="../demos/cases/orchestrated/index.html">代码</a> · <a href="../previews/cases/orchestrated-mobile.jpg">手机预览</a></td>
+<td width="33%" valign="top"><a href="https://web-atlas-library.mibxranime.chatgpt.site/#/cases/orchestrated"><img src="../previews/cases/orchestrated.jpg" alt="Orchestrated · 会发光、可触碰、能演奏的动态设计作品集 实际代码预览" width="100%"></a><br><strong>Orchestrated · 会发光、可触碰、能演奏的动态设计作品集</strong><br><sub>荷兰动态设计师 Joris van Raaij 的实时声光与交互作品集</sub><br><br><a href="../prompts/cases/orchestrated.md">Prompt</a> · <a href="cases/orchestrated.md">研究</a> · <a href="../demos/cases/orchestrated/index.html">代码</a> · <a href="../previews/cases/orchestrated-mobile.jpg">手机预览</a></td>
 <td></td>
 <td></td>
 </tr>

@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light dark">
-  <title>Material Symbols · 可变图标</title>
+  <title>Material Symbols · 四轴可变图标工作台</title>
   <link rel="icon" href="data:,">
   <script src="../../../site/runtime/embed-theme.js"></script>
   <script src="../../../site/runtime/embed-demo.js" data-standalone-history="push"></script>
@@ -18,14 +18,14 @@
   <main>
     <div id="loading" role="status" hidden></div>
     <div id="workbench" hidden>
-      <section class="studio" aria-label="图标试用">
-        <div class="modes" aria-label="字形风格" role="group">
+      <section class="studio" aria-label="可变参数工作台">
+        <div class="modes" aria-label="图标风格" role="group">
           <button type="button" data-mode="outlined"><span class="symbol" style="font-family:Outlined"></span><span>轮廓</span></button>
           <button type="button" data-mode="rounded"><span class="symbol" style="font-family:Rounded"></span><span>圆角</span></button>
           <button type="button" data-mode="sharp"><span class="symbol" style="font-family:Sharp"></span><span>锐角</span></button>
         </div>
         <p id="shape-note"></p>
-        <button id="sample" type="button" title="点击切换填充" aria-label="切换填充">
+        <button id="sample" type="button" title="点击切换镂空与填充" aria-label="切换镂空与填充状态">
           <span class="flower"><span class="symbol" aria-hidden="true"></span></span>
           <span id="hint"></span>
         </button>
@@ -37,15 +37,15 @@
                 <span>码位 <code id="point"></code></span>
                 <span class="glyph chevron" aria-hidden="true">&#xe5cf;</span>
               </summary>
-              <p>码位是字符在 Unicode 中的编号。可以用它查找图标，换了字体可能显示其他图形。</p>
+              <p>该编号位于 Unicode 私用区（PUA），仅在配套 Material Symbols 字体下渲染为对应图形；可直接输入码位检索图标，HTML 片段中以十六进制实体引用。</p>
             </details>
           </div>
           <button id="reset" type="button" class="plain">
             <span class="glyph" aria-hidden="true">&#xf053;</span>
-            <span>重置</span>
+            <span>重置参数</span>
           </button>
         </div>
-        <div class="sizes" aria-label="实际像素尺寸">
+        <div class="sizes" aria-label="真实像素尺寸预览">
           <span><span class="symbol" style="font-size:20px"></span>20</span>
           <span><span class="symbol" style="font-size:24px"></span>24</span>
           <span><span class="symbol" style="font-size:32px"></span>32</span>
@@ -94,9 +94,9 @@
           </label>
         </div>
         <div class="optics">
-          <button type="button" data-opsz="20"><span class="symbol"></span>小图用 20</button>
-          <button type="button" data-opsz="48"><span class="symbol"></span>大图用 48</button>
-          <p id="optics-note">两图均以 48 px 显示。光学尺寸越小，笔画通常越粗，缩小后更清楚。</p>
+          <button type="button" data-opsz="20"><span class="symbol"></span>小尺寸 20</button>
+          <button type="button" data-opsz="48"><span class="symbol"></span>大尺寸 48</button>
+          <p id="optics-note">两图以相同字号并排对照：opsz 越小笔画越扎实、缝隙越舒展，小字号下不易发虚黏连；点按即可应用。</p>
         </div>
         <div class="actions">
           <button id="copy" type="button" class="primary">
@@ -105,23 +105,23 @@
           </button>
           <a id="font" download>
             <span class="glyph" aria-hidden="true">&#xf090;</span>
-            <span>下载字体</span>
+            <span>下载 WOFF2</span>
           </a>
         </div>
         <p id="status" role="status"></p>
-        <p id="license" hidden>分发字体时请附上 <a href="fonts/LICENSE" download="LICENSE">Apache 2.0 许可</a>。</p>
-        <textarea aria-label="图标代码" readonly hidden></textarea>
+        <p id="license" hidden>再分发该字体文件时，请随附 <a href="fonts/LICENSE" download="LICENSE">Apache 2.0 许可原文</a>。</p>
+        <textarea aria-label="图标嵌入代码" readonly hidden></textarea>
       </section>
-      <section class="catalog" aria-label="图标目录">
+      <section class="catalog" aria-label="全量图标目录">
         <div class="search">
           <span aria-hidden="true" class="glyph search-icon">&#xef7a;</span>
-          <input type="search" placeholder="搜索名称、码位或常用中文词" aria-label="搜索图标">
+          <input type="search" placeholder="搜索英文名、Unicode 码位（如 U+E0C9）或常用中文词" aria-label="搜索图标">
           <button id="clear-search" type="button" class="clear-btn" aria-label="清空搜索" hidden>
             <span class="glyph" aria-hidden="true">&#xe5cd;</span>
           </button>
           <span id="count" aria-live="polite"></span>
         </div>
-        <nav aria-label="场景选图"></nav>
+        <nav aria-label="场景筛选"></nav>
         <div id="grid"></div>
         <div class="pages">
           <button id="previous" type="button" aria-label="上一页">

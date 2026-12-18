@@ -16,11 +16,11 @@ import { bookSource } from './provenance.js';
 
 const bridge = window.AtlasEmbedDemo;
 const home = 'maru-ni-hidari-mitsu-tomoe';
-const views = { construction: '逐步作图', compare: '结构对照', catalogue: '家纹目录', compose: '组合纹样' };
+const views = { construction: '逐步作图', compare: '结构对照', catalogue: '家纹图录', compose: '组合实验' };
 const chapters = { plants: '植物', animals: '动物', nature: '天象与自然', objects: '器物', buildings: '建筑', patterns: '几何纹样', characters: '文字' };
 const families = new Map(MOTIF_FAMILIES.map(f => [f.id, f]));
 const units = unitsOf(MANIFEST);
-const layouts = { single: '居中', radial: '旋转对称', ring: '正向环列', rows: '横向排列', facing: '左右相对' };
+const layouts = { single: '居中独置', radial: '旋转对称', ring: '正向环列', rows: '横向排布', facing: '左右对置' };
 const pageSize = 36;
 
 const options = values => Object.entries(values).map(([value, label]) => ({ value, label }));
@@ -83,7 +83,7 @@ function Tile({ record, active, choose, number, motif }) {
   return h('button', { ref, type: 'button', className: 'tile', 'data-id': record.id,
     'aria-current': active ? 'true' : undefined, onClick: () => choose(motif ?? record) },
     number && h('small', {}, '№ ' + record.no),
-    svg === null ? '预览加载失败' : h('span', { className: 'glyph', dangerouslySetInnerHTML: { __html: svg } }),
+    svg === null ? '纹样加载失败' : h('span', { className: 'glyph', dangerouslySetInnerHTML: { __html: svg } }),
     h('span', { lang: motif ? 'zh-CN' : 'ja' }, motif ? term(motif) : record.name.ja));
 }
 
@@ -101,17 +101,22 @@ function Catalogue({ filters, update, choose, current, back }) {
     change({ page: n });
     window.scrollTo(0, 0);
   }
+  const statusText = !results.length
+    ? '未找到符合条件的家纹，可放宽筛选或清空关键词'
+    : results.length === index.length
+      ? '收录全部 ' + results.length.toLocaleString('en-US') + ' 枚家纹'
+      : '匹配 ' + results.length.toLocaleString('en-US') + ' 枚家纹';
   return h('div', { className: 'library' },
     h('div', { className: 'filters' },
-      h(SearchField, { label: '搜索家纹', placeholder: '搜索樱花、巴纹、家族或编号', value: keyword, onValueChange: keyword => change({ keyword }) }),
+      h(SearchField, { label: '检索家纹', placeholder: '按编号、日文名、母题（如樱、巴）或家族检索', value: keyword, onValueChange: keyword => change({ keyword }) }),
       h(Select, { label: '类别', value: chapter, options: options({ all: '全部类别', ...chapters }), onValueChange: chapter => change({ chapter }) }),
       h(Select, { label: '外框', value: frame, options: [{ value: 'all', label: '全部外框' }, ...frames(catalogueFrames)], onValueChange: frame => change({ frame }) }),
-      h(Select, { label: '来源', value: origin, options: options({ all: '全部来源', book: '原书收录', variant: '衍生变体' }), onValueChange: origin => change({ origin }) })),
+      h(Select, { label: '出处', value: origin, options: options({ all: '全部出处', book: '原书收录', variant: '衍生变体' }), onValueChange: origin => change({ origin }) })),
     h('div', { className: 'material-toolbar' },
-      h('strong', { role: 'status' }, results.length ? '找到 ' + results.length.toLocaleString('en-US') + ' 枚家纹' : '没有匹配的家纹'),
+      h('strong', { role: 'status' }, statusText),
       h('div', { className: 'material-actions' },
-        h(Button, { size: 'sm', variant: 'ghost', onClick: () => update(all) }, '清空筛选'),
-        h(Button, { size: 'sm', variant: 'secondary', onClick: back }, '返回当前家纹'))),
+        h(Button, { size: 'sm', variant: 'ghost', onClick: () => update(all) }, '重置筛选'),
+        h(Button, { size: 'sm', variant: 'secondary', onClick: back }, '返回当前纹样'))),
     h('div', { className: 'grid' }, results.slice((page - 1) * pageSize, page * pageSize).map(({ record }) =>
       h(Tile, { key: record.id, record, active: record === current, number: true, choose }))),
     pages > 1 && h('div', { className: 'material-actions pages' },
@@ -137,10 +142,10 @@ function Variants({ records, current, choose, composing, browse }) {
   }, [expanded, current]);
   return h('section', { className: 'related' },
     h('div', { className: 'material-toolbar' },
-      h('h2', {}, composing ? '相同部件的家纹' : '同题变体', h('small', {}, ' · ' + records.length)),
+      h('h2', {}, composing ? '同部件古纹对照' : '同母题变体', h('small', {}, ' · ' + records.length)),
       h('div', { className: 'material-actions' },
         overflow && h(Button, { size: 'sm', variant: 'ghost', 'aria-expanded': expanded, onClick: () => expand(!expanded) }, expanded ? '收起' : '展开'),
-        h(Button, { size: 'sm', variant: 'secondary', onClick: browse }, '全部家纹', h(ChevronRight)))),
+        h(Button, { size: 'sm', variant: 'secondary', onClick: browse }, '全部图录', h(ChevronRight)))),
     h('div', { className: expanded ? 'grid' : 'grid strip', ref: strip }, records.map(record =>
       h(Tile, { key: record.id, record, choose, active: record === current }))));
 }
@@ -149,9 +154,9 @@ function Details({ current }) {
   const source = bookSource(current.id);
   return h('div', { className: 'facts' },
     h('p', { lang: 'ja' }, current.name.reading + ' · ' + current.name.romaji),
-    current.families.length > 0 && h('p', {}, '用纹者　', h('span', { lang: 'ja' }, current.families.map(f => f.ja).join('、'))),
+    current.families.length > 0 && h('p', {}, '历史用纹　', h('span', { lang: 'ja' }, current.families.map(f => f.ja).join('、'))),
     source ? h('a', { href: source.url, target: '_blank', rel: 'noopener' }, source.label, h(ArrowUpRight))
-      : h('p', {}, '衍生变体，原书中没有独立图版。'));
+      : h('p', {}, '此纹为基于原书部件推导的衍生变体，1892 年原书中未列独立图版。'));
 }
 
 function Builder({ spec, change, source }) {
@@ -162,21 +167,21 @@ function Builder({ spec, change, source }) {
     [term(id), ...Object.values(unit.name), id].some(text => text.toLowerCase().includes(query.trim().toLowerCase())));
   const counts = ARRANGEMENT_COUNTS[arrangement];
   return h('div', { className: 'builder' },
-    h('div', { className: 'motif' }, '母题',
+    h('div', { className: 'motif' }, '母题单元',
       h(Dialog, { open, onOpenChange: value => { setOpen(value); if (value) search(''); } },
         h(DialogTrigger, { asChild: true },
-          h(Button, { variant: 'secondary', 'aria-label': '选择母题，当前为' + term(motif) },
+          h(Button, { variant: 'secondary', 'aria-label': '切换母题单元，当前为' + term(motif) },
             h('span', { className: 'mini', dangerouslySetInnerHTML: { __html: staticSvg(source) } }), term(motif), h(ChevronRight))),
-        h(DialogContent, { title: '选择母题', description: '选择一个图形，按当前外框与排列方式组合。', className: 'picker' },
-          h(SearchField, { label: '搜索母题', placeholder: '搜索母题或日文原名', value: query, onValueChange: search }),
+        h(DialogContent, { title: '挑选基础母题', description: '从 158 种无框单母题中择一作为基准单元，按当前外框与排列规则生成新纹样。', className: 'picker' },
+          h(SearchField, { label: '检索母题', placeholder: '输入中文母题、日文原名或英文标识', value: query, onValueChange: search }),
           choices.length ? h('div', { className: 'grid units', key: query }, choices.map(([id, record]) =>
             h(Tile, { key: id, motif: id, record, active: id === motif, choose: motif => { setOpen(false); change({ motif }); } })))
-            : h('p', { role: 'status' }, '没有匹配的母题，请调整关键词。')))),
-    h(Select, { label: '外框', options: frames(FRAME_IDS), value: frame, onValueChange: frame => change({ frame }) }),
-    h(Select, { label: '排列', options: options(layouts), value: arrangement, onValueChange: arrangement => change({ arrangement }) }),
-    h(Select, { label: '重复次数', disabled: counts.length === 1, options: counts.map(n => ({ value: String(n), label: n + ' 次' })),
+            : h('p', { role: 'status' }, '未找到匹配的母题单元，请更换关键词重试。')))),
+    h(Select, { label: '外框样式', options: frames(FRAME_IDS), value: frame, onValueChange: frame => change({ frame }) }),
+    h(Select, { label: '排列方式', options: options(layouts), value: arrangement, onValueChange: arrangement => change({ arrangement }) }),
+    h(Select, { label: '单元数量', disabled: counts.length === 1, options: counts.map(n => ({ value: String(n), label: n + ' 枚' })),
       value: String(count), onValueChange: n => change({ count: +n }) }),
-    isChiral(units.get(motif)) && h(Checkbox, { label: '镜像翻转', checked: mirror, onCheckedChange: mirror => change({ mirror }) }));
+    isChiral(units.get(motif)) && h(Checkbox, { label: '左右镜像翻转', checked: mirror, onCheckedChange: mirror => change({ mirror }) }));
 }
 
 async function save(current, model, settings) {
@@ -204,14 +209,14 @@ function Studio({ view, navigate, choose }) {
     });
     return () => { active = false; };
   }, [record]);
-  if (loaded?.record !== record) return h('p', { role: 'status' }, '正在加载纹样…');
-  if (loaded.error) return h('div', { role: 'alert' }, '未能加载家纹。', h(Button, { onClick: () => location.reload() }, '重试'));
+  if (loaded?.record !== record) return h('p', { role: 'status' }, '正在载入尺规数据…');
+  if (loaded.error) return h('div', { role: 'alert' }, '未能载入该家纹的矢量数据。', h(Button, { onClick: () => location.reload() }, '重新加载'));
 
   const { source } = loaded;
   const model = composing ? compose({ unit: source, ...settings }, { fullBuilt, stepsOf }) : source;
   const title = composing ? term(settings.motif) + ' · ' + layouts[settings.arrangement] : current.name.ja;
   const parts = record.motifs.map(m => m.count === 1 ? term(m.motif) : term(m.motif) + ' × ' + m.count + '（' + term(m.arrangement) + '）');
-  const summary = composing ? '母题原图　' + record.name.ja : ['№ ' + record.no, term(record.frame), ...parts].join(' · ');
+  const summary = composing ? '基准母题取自　' + record.name.ja + '（№ ' + record.no + '）' : ['图录 № ' + record.no, term(record.frame), ...parts].join(' · ');
   const siblings = composing ? sameParts(MANIFEST, { unit: record, ...settings }) : variantsOf(record.id);
   function change(fields) {
     const next = { ...settings, ...fields };
@@ -221,12 +226,12 @@ function Studio({ view, navigate, choose }) {
     navigate({ settings: next });
   }
   const details = composing
-    ? h('p', { className: 'facts' }, '这是用原作部件组合的新图。', siblings.length ? '点开下方家纹，对照相同部件的不同画法。' : '')
+    ? h('p', { className: 'facts' }, '当前图案由基准母题经相似变换生成，属参数化新设计，不代表历史家族定纹。', siblings.length ? '可点选下方古纹，对照相同部件的传统构图。' : '')
     : h(Details, { current });
   return h('section', { className: 'studio' },
     h('div', { className: 'material-toolbar heading' },
       h('div', {}, h('h1', { lang: composing ? 'zh-CN' : 'ja' }, title), h('small', {}, summary)),
-      h(Button, { size: 'sm', variant: 'secondary', onClick: () => save(current, model, composing && settings) }, h(Download), '下载 SVG')),
+      h(Button, { size: 'sm', variant: 'secondary', onClick: () => save(current, model, composing && settings) }, h(Download), '导出 SVG')),
     demo === 'compare'
       ? h(Comparison, { model, title, details })
       : h(Construction, { model, title, details, tutorial: !composing && record.id === home,
@@ -274,7 +279,7 @@ function App() {
     demo: demo === 'compare' || (demo === 'catalogue' && returnTo === 'compare') ? 'compare' : 'construction' });
   return h('div', { className: 'workspace' },
     h('nav', { className: 'material-toolbar' },
-      h(SegmentedControl, { label: '家纹演示', options: options(views), value: demo,
+      h(SegmentedControl, { label: '家纹视角切换', options: options(views), value: demo,
         onValueChange: demo => navigate({ demo }) })),
     demo === 'catalogue'
       ? h(Catalogue, { filters, update, current, choose, back: () => navigate({ demo: returnTo }) })

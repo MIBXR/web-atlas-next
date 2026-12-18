@@ -1,10 +1,10 @@
 {
   "id": "kubai-icons-skill",
   "order": 32,
-  "title": "Kubai Icons Skill · 动态图标绘制",
+  "title": "Kubai Icons Skill · 统一风格动态图标绘制工作流",
   "type": "agent-skill",
   "category": "Agent Skill",
-  "summary": "给出产品功能和使用场景，让 Agent 绘制同一套分层、双色或线性图标。发布包内含绘制规则、示例画廊、动效引擎、自检和导出工具。",
+  "summary": "面向编码 Agent 的动态图标绘制与验收技能，完整内置分层动态、双色面性与线性三套设计规范、渲染动效引擎、两千余个源码范例，以及基于无头 Chrome 的分帧、色板与量化自检导出工具。",
   "tags": [
     "Agent Skill",
     "Kubai Icons",
@@ -25,20 +25,20 @@
   "license": {
     "name": "Kubai Icons License",
     "url": "https://github.com/kubai087/kubai-icons/blob/bab1be5b14027188c426037bdcbf050d07dd44b9/LICENSE",
-    "scope": "官方 Skill 发布包，包括规则、引擎、范例、画廊和脚本。",
-    "notes": "允许免费分享保留全部声明的完整原版。自制图标的权利归创作者，随项目分发引擎与范例须遵守第 3 条。"
+    "scope": "覆盖官方 v3.2.2 Skill 发布包内的全部规范文档、动效引擎、示例图标、本地画廊与自检导出脚本。",
+    "notes": "采用 source-available 许可：允许个人与商业项目免费运行生成图标，创作者自绘图标的完整权利归创作者所有；可免费分享未作修改的原版完整包；随项目分发引擎与范例须保留文件头版权声明，且不得包含 PROMPT.md、SKILL.md、GUIDE.md 或重新包装为图标生成技能。"
   },
   "sources": [
     {
-      "title": "Kubai Icons v3.2.2 发布包",
+      "title": "Kubai Icons v3.2.2 官方技能发布包",
       "url": "https://github.com/kubai087/kubai-icons/releases/tag/v3.2.2",
-      "note": "本条目取自 kubai-icons-v3.2.2.zip，含双色 2.3.1 和线性 2.2.1。",
+      "note": "本条目快照取自官方发布压缩包 kubai-icons-v3.2.2.zip，内置分层 3.2.2、双色 2.3.1 与线性 2.2.1 三套完整子体系。",
       "evidence": "source"
     },
     {
-      "title": "技能原文",
+      "title": "技能主入口文档（SKILL.md）",
       "url": "https://github.com/kubai087/kubai-icons/blob/bab1be5b14027188c426037bdcbf050d07dd44b9/SKILL.md",
-      "note": "三种风格的使用场景及各自入口。",
+      "note": "定义三种风格的选型判据、目录分工、九步绘制流程以及双色与线性子技能的衔接入口。",
       "evidence": "source"
     }
   ],
@@ -46,7 +46,7 @@
     {
       "kind": "material",
       "id": "kubai-icons",
-      "note": "先在配套图标库查找现成图标，试用尺寸和动效。"
+      "note": "补画前建议先在配套动态图标库中检索现有 5,430 个图标及其角标变体，确认确无现成方案再启动绘制。"
     }
   ],
   "preview": "previews/materials/kubai-icons-skill.png",
@@ -60,7 +60,7 @@
       "path": "previews/materials/kubai-icons-skill/frames.png",
       "width": 2320,
       "height": 2088,
-      "caption": "从静止到悬停，按 0%、15%、30%、50%、75%、100% 对照六个图标。",
+      "caption": "自检脚本生成的六阶段分帧对照表：以 0%、15%、30%、50%、75%、100% 展开六个分层图标从静止到悬停的完整形变过程。",
       "kind": "style",
       "sourceUrl": "https://github.com/kubai087/kubai-icons/blob/bab1be5b14027188c426037bdcbf050d07dd44b9/scripts/check.mjs",
       "license": "Kubai Icons License · Kubai087"
@@ -69,27 +69,34 @@
       "path": "previews/materials/kubai-icons-skill/palettes.png",
       "width": 1840,
       "height": 2040,
-      "caption": "对照同一批图标在七种色板中的填充、描边与阴影。",
+      "caption": "自检脚本生成的七色板对照表：检验同一批图标在彩色、蓝灰、青瓷、薄荷、薰衣草、杏色与黑色下的明暗派生、描边与阴影表现。",
       "kind": "style",
       "sourceUrl": "https://github.com/kubai087/kubai-icons/blob/bab1be5b14027188c426037bdcbf050d07dd44b9/scripts/check.mjs",
       "license": "Kubai Icons License · Kubai087"
     }
   ],
   "workflow": [
-    "列出目标界面、操作名称、实际显示尺寸和需要反馈的状态。",
-    "选定一种风格，阅读发布包内对应的原文及范例。",
-    "在项目副本中绘制，调用该风格的自检工具，按实际尺寸对照相邻图标。",
-    "在目标控件上检查动作与焦点反馈，按交付需要导出静态文件或接入动画。"
+    "先检索配套图标库确认缺口，再整理目标界面语境、核心操作清单、实际渲染尺寸以及交付形态（动态 SVG + JS 或静态 SVG）。",
+    "按界面密度在分层动态、双色面性与线性中选定唯一风格，通读对应入口规范文档并查阅结构最接近的源码范例。",
+    "将对应风格的引擎、画廊与自检脚本复制到独立项目副本中（保留文件头版权，不复制规范文档），按规则编写新图标的几何与悬停动效定义。",
+    "在无头 Chrome 中运行对应风格的自检脚本，逐项清空 findings.md 量化告警，并结合分帧、小尺寸与色板截图与相邻范例并排目视复核。",
+    "校验通过后按需求导出独立静态 SVG 或在目标控件中集成运行引擎，最后在实际页面中核对悬停、焦点反馈与周边视觉平衡。"
   ],
   "useCases": [
-    "补齐现有图标库缺少的产品动作",
-    "为同一组导航或工具栏绘制统一的图标"
+    "为垂直业务或专属产品动作补齐现有开源图标库中缺失的功能图标，保持与 Kubai Icons 体系一致的线条、层次与动效语感。",
+    "让编码 Agent 直接读取产品代码中的路由与菜单项，成套产出风格统一、经过多尺寸自检的导航或工具栏图标。",
+    "将规范化的几何约束与无头截图测量闭环作为工作流范本，减少 AI 自由生成 SVG 时常见的比例失衡、细缝与抖动问题。"
+  ],
+  "avoid": [
+    "直接要求 Agent 改写内置引擎或跳过无头 Chrome 截图自检凭代码盲写复杂图标。",
+    "将 PROMPT.md、SKILL.md 或 GUIDE.md 复制进业务代码仓库，或把压缩包内的内置范例图标单独重新打包作为独立图标库分发。"
   ],
   "constraints": [
-    "保留完整原版与版权声明。检查工具在使用技能的工作目录中单独运行。",
-    "官方发布包的 README 引用了上游仓库中的配图和其他软件包，查看这些资源请进入上游仓库。"
+    "自检与导出脚本需要 Node.js 18+ 及本机 Chrome（可通过环境变量 CHROME 指定路径），线性风格的自检与预览脚本还需在工作副本中安装 esbuild。",
+    "分享技能时须保留完整原版与 LICENSE；随业务代码分发引擎与范例须遵守 Kubai Icons License 第 3 条。",
+    "快照内上游 README 含指向原仓库配图及其他前端框架子包的相对链接，查阅这些外部资源请直接前往上游 GitHub 仓库。"
   ],
-  "prompt": "为我的项目补齐缺失的功能图标。先读取 kubai-icons 的 SKILL.md，核对目标尺寸与相邻控件，按选定风格的原文执行，交付可用文件和实际尺寸下的对照画面。",
+  "prompt": "请使用 kubai-icons 技能为我的项目补齐缺失的功能图标。先读取技能根目录的 SKILL.md，确认需求对应的风格（分层、双色或线性）与交付形态（动态 SVG + JS 或静态 SVG），再通读该风格的硬性规范与结构相近的源码范例。在独立工作目录副本中复用既有引擎绘制图标（不改写引擎，不将规范文档复制到产品目录），运行对应风格的自检脚本修复全部量化问题并检查小尺寸、分帧与多色板对照图，最终交付可用代码或导出好的静态 SVG 文件，并说明所采用的配色、尺寸与线宽参数。",
   "sourceFiles": [
     "demos/materials/kubai-icons-skill/SKILL.md",
     "demos/materials/kubai-icons-skill/PROMPT.md",

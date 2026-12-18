@@ -62,7 +62,7 @@ function update() {
     button.setAttribute('aria-pressed', button.dataset.opsz === $('#opsz').value);
   }
   $('#sample').setAttribute('aria-pressed', $('#FILL').valueAsNumber >= .5);
-  $('#hint').textContent = $('#FILL').valueAsNumber >= .5 ? '点按镂空' : '点按填充';
+  $('#hint').textContent = $('#FILL').valueAsNumber >= .5 ? '点按切换为镂空' : '点按切换为实心';
   clearStatus();
 }
 
@@ -72,8 +72,8 @@ function select(name) {
   const point = points.get(name);
   $('#point').textContent = 'U+' + point.toUpperCase();
   $('#shape-note').textContent = name === 'chat'
-    ? '看外框的角和横线的两端。三种风格都可以填充。'
-    : '风格决定转角与线头，填充可单独调节。';
+    ? '留意对话气泡的外框折角与内部横线端头；三种风格均支持独立切换实心填充。'
+    : '风格决定外框转角与笔画端头形态，填充状态由下方 FILL 轴独立控制。';
   document.querySelectorAll('.studio .symbol').forEach(symbol => {
     symbol.textContent = String.fromCodePoint(parseInt(point, 16));
     symbol.setAttribute('aria-hidden', 'true');
@@ -107,10 +107,10 @@ function drawPage() {
   }));
   if (!results.length) {
     const message = document.createElement('p');
-    message.textContent = '没有匹配的图标，试试英文名称或十六进制码位。';
+    message.textContent = '未找到匹配的图标，请尝试英文名称、十六进制码位或切换至「全部」目录。';
     grid.append(message);
   }
-  $('#count').textContent = results.length + ' 个';
+  $('#count').textContent = '共 ' + results.length + ' 项';
   $('.pages').hidden = results.length <= limit;
   $('#previous').disabled = page === 0;
   $('#next').disabled = start + limit >= results.length;
@@ -142,14 +142,14 @@ async function changeMode(id) {
   pending = id;
   if (mode) {
     $('#loading').hidden = false;
-    $('#loading').textContent = '正在加载图标…';
+    $('#loading').textContent = '正在加载 ' + face + ' 可变字体…';
   }
   try {
     const fonts = await document.fonts.load('400 24px ' + face);
-    if (!fonts.length) throw new Error('字体缺失');
+    if (!fonts.length) throw new Error('未能加载目标字体文件');
   } catch (error) {
     if (!mode) throw error;
-    if (id === pending) failure('字体加载失败', () => changeMode(id));
+    if (id === pending) failure(face + ' 字体加载失败，请重试', () => changeMode(id));
     return;
   }
   if (id !== pending) return;
@@ -167,7 +167,7 @@ async function changeMode(id) {
 function failure(text, retry) {
   const button = document.createElement('button');
   button.type = 'button';
-  button.textContent = '重新载入';
+  button.textContent = '重新加载';
   button.onclick = retry;
   $('#loading').replaceChildren(text, button);
 }
@@ -184,12 +184,12 @@ $('#copy').onclick = async () => {
   ].join('\n');
   try {
     await navigator.clipboard.writeText(code);
-    $('#status').textContent = '已复制。把 ' + face + '.woff2 放在 HTML 同一目录。';
+    $('#status').textContent = '代码已复制；请将 ' + face + '.woff2 与页面同目录放置，或按需修改 url() 路径。';
   } catch {
     $('textarea').hidden = false;
     $('textarea').value = code;
     $('textarea').select();
-    $('#status').textContent = '请手动复制下方代码。';
+    $('#status').textContent = '当前环境不支持自动写入剪贴板，请直接复制下方代码片段。';
   }
 };
 
@@ -233,7 +233,7 @@ function fromUrl() {
 }
 async function init() {
   const response = await window.AtlasMaterialLoading.track(fetch('fonts/codepoints.txt'));
-  if (!response.ok) throw new Error('目录缺失');
+  if (!response.ok) throw new Error('图标码位表加载失败');
   const text = await response.text();
   for (const line of text.trim().split(/\r?\n/)) {
     const [name, point] = line.split(' ');

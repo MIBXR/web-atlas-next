@@ -6,21 +6,21 @@ import {
 
 const $ = selector => document.querySelector(selector);
 const variants = new Map([
-  ['expressive', ['表现', SchemeExpressive]],
-  ['tonal-spot', ['柔和', SchemeTonalSpot]],
-  ['vibrant', ['鲜明', SchemeVibrant]],
-  ['monochrome', ['单色', SchemeMonochrome]],
+  ['expressive', ['表现', SchemeExpressive, 'SchemeExpressive：主色相大幅偏离源色（+240°），呈现富有表现力的撞色层次']],
+  ['tonal-spot', ['柔和', SchemeTonalSpot, 'SchemeTonalSpot：Android Material You 默认方案，忠于源色相且彩度克制']],
+  ['vibrant', ['鲜明', SchemeVibrant, 'SchemeVibrant：将主色彩度推至 sRGB 色域上限，强化主操作张力']],
+  ['monochrome', ['单色', SchemeMonochrome, 'SchemeMonochrome：全系彩度归零，仅以 HCT 明度阶梯区分界面层级']],
 ]);
 const seeds = ['#FF7444', '#DB1453', '#9748FB', '#245CFF', '#008279', '#6B9221', '#FBBC04'];
-const groups = [['primary','主色'], ['secondary','辅助色'], ['tertiary','第三色'], ['error','错误色']];
-const swatches = groups.flatMap(([key,label]) => {
+const groups = [['primary', '主色'], ['secondary', '辅助色'], ['tertiary', '第三色'], ['error', '错误色']];
+const swatches = groups.flatMap(([key, label]) => {
   const on = 'on' + key[0].toUpperCase() + key.slice(1);
-  return [[key,label,on], [on,label + '上文字',key],
-    [key+'Container',label+'容器',on+'Container'], [on+'Container',label+'容器上文字',key+'Container']];
+  return [[key, label, on], [on, label + '上文字', key],
+    [key + 'Container', label + '容器', on + 'Container'], [on + 'Container', label + '容器上文字', key + 'Container']];
 });
-const names = [...swatches.map(s => s[0]), 'surface','onSurface','onSurfaceVariant','surfaceDim',
-  'surfaceBright','surfaceContainerLowest','surfaceContainerLow','surfaceContainer',
-  'surfaceContainerHigh','surfaceContainerHighest','outline','outlineVariant','inverseSurface','inverseOnSurface'];
+const names = [...swatches.map(s => s[0]), 'surface', 'onSurface', 'onSurfaceVariant', 'surfaceDim',
+  'surfaceBright', 'surfaceContainerLowest', 'surfaceContainerLow', 'surfaceContainer',
+  'surfaceContainerHigh', 'surfaceContainerHighest', 'outline', 'outlineVariant', 'inverseSurface', 'inverseOnSurface'];
 const variable = name => '--' + name.replace(/[A-Z]/g, c => '-' + c.toLowerCase());
 const hex = color => hexFromArgb(color).toUpperCase();
 let seed = seeds[5], style, themes;
@@ -77,12 +77,12 @@ function syncContrast() {
   const output = $('#contrast-value');
   output.textContent = formatted;
   output.dataset.active = contrast !== 0 ? 'true' : 'false';
-  $('#contrast').setAttribute('aria-valuetext', contrast === 0 ? '标准 0.0' : formatted);
+  $('#contrast').setAttribute('aria-valuetext', contrast === 0 ? '标准 0.0' : '对比度 ' + formatted);
   $('#reset').disabled = contrast === 0;
 }
 
 function update() {
-  themes = {light: makeTheme(false), dark: makeTheme(true)};
+  themes = { light: makeTheme(false), dark: makeTheme(true) };
   syncContrast();
   $('.pick').style.background = seed;
   $('#color').value = seed;
@@ -113,15 +113,16 @@ for (const s of seeds) {
   button.value = s;
   button.style.setProperty('--seed', s);
   button.style.setProperty('--seed-check', Hct.fromInt(argbFromHex(s)).tone > 68 ? '#1D1B20' : '#FFFFFF');
-  button.setAttribute('aria-label', '选取 ' + s);
+  button.setAttribute('aria-label', '选取预设源色 ' + s);
   button.innerHTML = checkSvg;
   button.onclick = () => setSeed(s);
   $('#seeds').append(button);
 }
-for (const [id, [label]] of variants) {
+for (const [id, [label, , desc]] of variants) {
   const button = document.createElement('button');
   button.type = 'button';
   button.value = id;
+  button.title = desc;
   button.innerHTML = checkSvg.replace('<svg ', '<svg class="scheme-check" width="16" height="16" ') + '<span>' + label + '</span>';
   button.onclick = () => {
     changeStyle(id);
@@ -134,14 +135,14 @@ for (const [key, label] of swatches) {
   const button = document.createElement('button');
   button.type = 'button';
   button.id = key;
-  button.title = '复制 ' + variable(key);
+  button.title = '点击复制 ' + label + '（' + variable(key) + '）';
   button.innerHTML =
     '<span class="role-top"><span class="role-name">' + label + '</span>' + copySvg + '</span>' +
     '<span class="role-bottom"><code></code><span class="role-hint" aria-hidden="true">复制</span></span>';
   button.onclick = () => {
     const value = button.querySelector('code').textContent;
     const hint = button.querySelector('.role-hint');
-    copy(value, '已复制 ' + value);
+    copy(value, '已复制' + label + ' ' + value);
     clearTimeout(copiedTimers.get(button));
     hint.textContent = '已复制';
     button.classList.add('is-copied');
@@ -159,7 +160,7 @@ $('#hex').onchange = e => {
   if (/^[0-9a-f]{6}$/i.test(value)) setSeed('#' + value);
   else {
     e.target.value = seed;
-    notify('请输入六位十六进制色值');
+    notify('请输入有效的 6 位十六进制色值，例如 #6B9221');
   }
 };
 $('#hex').onkeydown = e => { if (e.key === 'Enter') e.target.blur(); };
@@ -189,15 +190,16 @@ $('#file').onchange = async e => {
     ctx.drawImage(image, 0, 0, canvas.width, canvas.height);
     const pixels = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
     if (!pixels.some((v, i) => i % 4 === 3 && v === 255)) {
-      notify('图片中没有不透明的像素，请换一张图');
+      notify('所选图片不含完全不透明像素，无法取色，请换一张图');
       return;
     }
     setSeed(hex(sourceColorFromImageBytes(pixels)));
     $('img').src = canvas.toDataURL();
     $('#image code').textContent = seed;
     $('#image').hidden = false;
+    notify('已从本地图片提取源色 ' + seed);
   } catch {
-    notify('无法提取颜色，请选择其他图片');
+    notify('无法解码该图片或提取源色，请尝试其他图片');
   } finally {
     URL.revokeObjectURL(url);
     $('#upload').disabled = false;
@@ -208,10 +210,11 @@ $('#export').onclick = () => {
     names.map(key => '  ' + variable(key) + ': ' + colors[key] + ';').join('\n') + '\n}\n';
   const css = block(':root', themes.light) + '\n' + block('[data-theme="dark"]', themes.dark);
   const link = document.createElement('a');
-  link.href = URL.createObjectURL(new Blob([css], {type:'text/css'}));
+  link.href = URL.createObjectURL(new Blob([css], { type: 'text/css' }));
   link.download = 'material-' + style + '-' + seed.slice(1) + '.css';
   link.click();
   setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+  notify('已导出深浅双主题 CSS（含 30 项语义角色变量）');
 };
 
 const specimens = [
@@ -225,13 +228,14 @@ function draw() {
   const [name, latin, count, petal] = specimens[page];
   $('#name').textContent = name;
   $('#latin').textContent = latin;
-  $('#number').textContent = '0' + (page+1) + ' / 03';
+  $('#number').textContent = '0' + (page + 1) + ' / 03';
   $('#save').setAttribute('aria-pressed', saved.has(page));
-  const petals = Array.from({length:count}, (_, i) =>
-    '<path d="' + petal + '" transform="rotate(' + i*360/count + ')"/>').join('');
-  const pollen = Array.from({length:12}, (_, i) =>
-    '<circle cy="-25" r="3" transform="rotate(' + i*30 + ')"/>').join('');
-  const blossom = (x,y,scale,color,center,angle) =>
+  $('#save').setAttribute('aria-label', (saved.has(page) ? '取消收藏' : '收藏') + name);
+  const petals = Array.from({ length: count }, (_, i) =>
+    '<path d="' + petal + '" transform="rotate(' + i * 360 / count + ')"/>').join('');
+  const pollen = Array.from({ length: 12 }, (_, i) =>
+    '<circle cy="-25" r="3" transform="rotate(' + i * 30 + ')"/>').join('');
+  const blossom = (x, y, scale, color, center, angle) =>
     '<g transform="translate(' + x + ' ' + y + ') scale(' + scale + ') rotate(' + angle + ')" fill="var(--' + color + ')">' +
     petals + '<circle r="38" fill="var(--' + center + ')"/>' + pollen + '<circle r="13"/></g>';
   $('#flower').innerHTML = `
@@ -243,11 +247,11 @@ function draw() {
     ${blossom(305, 146, 1.03, 'primary', 'primary-container', 8)}
   `;
 }
-$('#next').onclick = () => { page = (page+1) % specimens.length; draw(); };
+$('#next').onclick = () => { page = (page + 1) % specimens.length; draw(); };
 $('#save').onclick = () => {
   if (saved.has(page)) saved.delete(page); else saved.add(page);
   draw();
-  notify(saved.has(page) ? '本页已收藏 ' + $('#name').textContent : '已取消收藏');
+  notify(saved.has(page) ? '已收藏「' + $('#name').textContent + '」' : '已取消收藏「' + $('#name').textContent + '」');
 };
 
 const fromUrl = () => new URLSearchParams(location.search).get('demo') || 'expressive';

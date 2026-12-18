@@ -7,11 +7,13 @@ for (const [cell, { crestIds = [] }] of Object.entries(book.cells)) {
 }
 
 export function bookSource(id) {
-  // 衍生纹样的索引指向所借用的部件，不能作为整枚家纹的出处。
+  // 衍生变体的索引仅指向借用的局部部件，不代表整枚家纹在原书中有独立图版。
   if (manifest(id)?.origin !== 'book') return null;
-  const [frame, page, row, column] = positions.get(id).split('-');
+  const cell = positions.get(id);
+  if (!cell) return null;
+  const [frame, page, row, column] = cell.split('-');
   return {
     url: `https://dl.ndl.go.jp/pid/780550/1/${frame}`,
-    label: `《伊呂波分新撰紋帳》第 ${frame} 帧 · ${page === 'R' ? '右' : '左'}页第 ${row} 行，右起第 ${column} 列`,
+    label: `《伊呂波分新撰紋帳》（1892）第 ${frame} 帧 · ${page === 'R' ? '右' : '左'}页第 ${row} 行、右起第 ${column} 格`,
   };
 }

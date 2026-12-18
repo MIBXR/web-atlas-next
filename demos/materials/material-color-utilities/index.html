@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="color-scheme" content="light dark">
-  <title>Material Color Utilities · 动态配色</title>
+  <title>Material Color Utilities · HCT 动态配色</title>
   <link rel="icon" href="data:,">
   <script src="../../../site/runtime/embed-theme.js"></script>
   <script src="../../../site/runtime/embed-demo.js" data-standalone-history="push"></script>
@@ -24,18 +24,18 @@
 </head>
 <body>
 <main>
-  <section class="specimen" aria-label="花卉图鉴配色预览">
+  <section class="specimen" aria-label="花卉图鉴动态配色舞台">
     <header><b>花卉图鉴</b><span id="number"></span></header>
     <svg id="flower" aria-hidden="true" viewBox="0 0 600 325" preserveAspectRatio="xMidYMid slice"></svg>
     <div class="caption">
       <div><h1 id="name"></h1><i id="latin" lang="la"></i></div>
       <div class="actions">
-        <button id="save" type="button" aria-label="收藏本页花卉" aria-pressed="false"><svg width="23" height="23" viewBox="0 0 24 24"><path d="M5 4Q5 2 7 2H17Q19 2 19 4V22L12 17L5 22Z" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"/></svg></button>
+        <button id="save" type="button" aria-label="收藏当前花卉" aria-pressed="false"><svg width="23" height="23" viewBox="0 0 24 24"><path d="M5 4Q5 2 7 2H17Q19 2 19 4V22L12 17L5 22Z" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"/></svg></button>
         <button id="next" type="button">下一朵 <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></button>
       </div>
     </div>
   </section>
-  <section class="settings" aria-label="主题生成器">
+  <section class="settings" aria-label="HCT 主题控制台">
     <header>
       <b>源色</b>
       <button id="theme" type="button" aria-label="切换深浅主题">
@@ -46,16 +46,16 @@
     </header>
     <div class="row">
       <label class="pick"><input type="color" id="color" aria-label="选取源色"></label>
-      <input type="text" id="hex" aria-label="十六进制色值" spellcheck="false" maxlength="7">
+      <input type="text" id="hex" aria-label="输入六位十六进制源色" spellcheck="false" maxlength="7">
       <input type="file" id="file" accept="image/png,image/jpeg,image/webp" hidden>
       <button id="upload" type="button"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5" fill="currentColor" stroke="none"/><path d="m21 15-4.5-4.5a1.5 1.5 0 0 0-2.1 0L7 18"/></svg><span>图片取色</span></button>
     </div>
     <div id="seeds"></div>
-    <div id="hct" aria-label="源色 HCT 分量"></div>
-    <div id="image" hidden><img alt="原图缩略图"><span>提取的源色</span><code></code></div>
-    <div class="line"><b>配色方案</b></div>
-    <nav aria-label="配色方案"></nav>
-    <div class="line"><label for="contrast">对比度</label><output id="contrast-value" for="contrast">0.0</output></div>
+    <div id="hct" aria-label="源色 HCT 感知分量"></div>
+    <div id="image" hidden><img alt="已选图片缩略图"><span>图片提取源色</span><code></code></div>
+    <div class="line"><b>动态方案</b></div>
+    <nav aria-label="动态配色方案"></nav>
+    <div class="line"><label for="contrast">对比度微调</label><output id="contrast-value" for="contrast">0.0</output></div>
     <div class="slider" id="contrast-slider" style="--t:0.5" data-dir="zero">
       <input type="range" id="contrast" min="-1" max="1" value="0" step=".1">
       <div class="slider-track" aria-hidden="true">
@@ -68,9 +68,9 @@
       </div>
       <span class="slider-thumb" aria-hidden="true"></span>
     </div>
-    <footer class="contrast-foot"><span>低</span><button id="reset" type="button">恢复标准</button><span>高</span></footer>
+    <footer class="contrast-foot"><span>低对比</span><button id="reset" type="button">恢复标准</button><span>高对比</span></footer>
   </section>
-  <section class="palette" aria-label="颜色角色">
+  <section class="palette" aria-label="核心颜色角色">
     <header><b>颜色角色</b><button id="export" type="button">导出深浅色 CSS <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg></button></header>
     <div id="roles"></div>
   </section>

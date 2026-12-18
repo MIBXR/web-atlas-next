@@ -264,14 +264,14 @@ function App({ groups, allIds, colorsByHex }) {
 
   const copyGroupCss = () => {
     const css = inks.map((color, i) => '  --wada-' + (i + 1) + ': ' + color.hex + ';').join('\n');
-    copyText(':root {\n' + css + '\n}', '已复制本组色值');
+    copyText(':root {\n' + css + '\n}', '已复制 № ' + number(current) + ' 的 CSS 变量');
   };
 
   const filterByColor = color => {
     setSize('0');
     setQuery(color.hex);
     setPickedColor(color);
-    notifyText(color.zh + ' · ' + color.combinations.length + ' 组');
+    notifyText('已筛选含「' + color.zh + '」的 ' + color.combinations.length + ' 组搭配');
   };
 
   const handleQueryChange = value => {
@@ -336,8 +336,8 @@ function App({ groups, allIds, colorsByHex }) {
               ),
             ),
             h(DialogContent, {
-              title: '和田三造 ·《配色总鉴》',
-              description: '日本国立国会图书馆藏本对开色票影印',
+              title: '和田三造 ·《配色总鉴》原书影印',
+              description: '日本国立国会图书馆公有领域藏本对开色票（1933–1934）',
               className: 'scan-dialog',
             },
               h('div', { className: 'scan-body' },
@@ -346,11 +346,11 @@ function App({ groups, allIds, colorsByHex }) {
                     key: sheetFile + '-' + scanRetry,
                     className: 'scan-img',
                     src: 'assets/' + sheetFile + '.jpg',
-                    alt: '和田三造《配色总鉴》原书对开色票',
+                    alt: '和田三造《配色总鉴》原书对开色票影印',
                     onError: () => setScanError(true),
                   }),
                   scanError && h('div', { className: 'scan-fallback', role: 'status' },
-                    h('span', null, '原书影印载入失败'),
+                    h('span', null, '原书影印暂时无法载入，请检查网络后重试。'),
                     h(Button, {
                       variant: 'secondary',
                       size: 'sm',
@@ -358,10 +358,10 @@ function App({ groups, allIds, colorsByHex }) {
                         setScanError(false);
                         setScanRetry(n => n + 1);
                       },
-                    }, '重试'),
+                    }, '重新载入'),
                   ),
                 ),
-                h('div', { className: 'scan-pages', role: 'group', 'aria-label': '切换原书扫描页' },
+                h('div', { className: 'scan-pages', role: 'group', 'aria-label': '切换收录的原书对开影印' },
                   sheets.map(sheet => {
                     const isSelected = sheet[1] === sheetFirst;
                     return h(Button, {
@@ -375,10 +375,10 @@ function App({ groups, allIds, colorsByHex }) {
                 ),
                 h('div', { className: 'scan-meta' },
                   h('p', { className: 'scan-location' },
-                    '数字辞典第 ' + number(sheetTarget) + ' 组，对应原书' + sheetPositions[sheetTarget - sheetFirst] + '第 ' + sheetOrdinal + ' 号。',
+                    '数字版第 ' + number(sheetTarget) + ' 组，对应本页' + sheetPositions[sheetTarget - sheetFirst] + '格第 ' + sheetOrdinal + ' 号色票。',
                   ),
                   h('p', null,
-                    '日本国立国会图书馆藏 · ',
+                    '日本国立国会图书馆公有领域藏本 · ',
                     h('a', {
                       className: 'scan-archive-link',
                       href: 'https://dl.ndl.go.jp/pid/' + sheetPid + '/1/' + sheetPage,
@@ -389,7 +389,7 @@ function App({ groups, allIds, colorsByHex }) {
                       h(ArrowUpRight),
                     ),
                   ),
-                  h('p', null, '对开页下方按数字辞典编号分组。右页试色所用的十九世纪日本染色型纸另取自大都会艺术博物馆。'),
+                  h('p', null, '原书对开按右上、右下、左上、左下排布四组；上方页码按数字版组合编号对应。右页试色所用的 19 世纪日本染色型纸另取自大都会艺术博物馆。'),
                 ),
               ),
             ),
@@ -460,13 +460,13 @@ function App({ groups, allIds, colorsByHex }) {
             ),
             h('div', { className: 'foot' },
               h('span', null, '色名 · 色值'),
-              h('span', { className: 'foot-hint' }, '单击色块复制 HEX'),
+              h('span', { className: 'foot-hint' }, '点击色块或色名复制 HEX'),
             ),
           ),
 
           h('div', { className: 'page proof' },
             h('div', { className: 'folio' },
-              h('span', null, '型纸试色'),
+              h('span', null, '型纸试染'),
               patternState.status === 'ready' && h('a', {
                 id: 'museum',
                 href: 'https://www.metmuseum.org/art/collection/search/' + stencil.id,
@@ -483,23 +483,23 @@ function App({ groups, allIds, colorsByHex }) {
                 width: 840,
                 height: 960,
                 role: 'img',
-                'aria-label': stencil.name + '纹样配色试染',
+                'aria-label': stencil.name + '型纸纹样实时试染',
                 hidden: patternState.status !== 'ready',
               }),
               patternState.status !== 'ready' && h('div', { className: 'progress' },
                 h('span', { role: 'status' },
                   patternState.status === 'error'
-                    ? stencil.name + '型纸载入失败'
-                    : '正在载入' + stencil.name + '型纸…',
+                    ? '「' + stencil.name + '」型纸载入失败'
+                    : '正在载入「' + stencil.name + '」型纸…',
                 ),
                 patternState.status === 'error' && h('button', {
                   type: 'button',
                   className: 'plate-retry',
                   onClick: () => loadPattern(stencil),
-                }, '重试'),
+                }, '重新载入'),
               ),
             ),
-            h('div', { id: 'motifs', className: 'foot', 'aria-label': '选择型纸' },
+            h('div', { id: 'motifs', className: 'foot', 'aria-label': '切换试染型纸' },
               patterns.map(p => h('button', {
                 key: p.id,
                 type: 'button',
@@ -546,8 +546,8 @@ function App({ groups, allIds, colorsByHex }) {
           h('div', { className: 'catalog-search' },
             h(SearchField, {
               id: 'query',
-              label: '检索编号、中英文色名或 HEX',
-              placeholder: '编号、色名或 HEX',
+              label: '检索组合编号、中英文色名或 HEX',
+              placeholder: '检索编号、中英文色名或 HEX',
               value: query,
               onValueChange: handleQueryChange,
             }),
@@ -557,8 +557,8 @@ function App({ groups, allIds, colorsByHex }) {
               h('span', { className: 'color-chip-dot', style: { background: activeColor.hex } }),
               '同色：' + activeColor.zh,
             ),
-            h('span', { className: 'catalog-count' }, results.length + ' 组'),
-            hasFilters && h(Button, { variant: 'ghost', size: 'sm', onClick: clearFilters }, '清除筛选'),
+            h('span', { className: 'catalog-count' }, '共 ' + results.length + ' 组'),
+            hasFilters && h(Button, { variant: 'ghost', size: 'sm', onClick: clearFilters }, '重置筛选'),
           ),
         ),
         results.length > 0
@@ -585,8 +585,8 @@ function App({ groups, allIds, colorsByHex }) {
               }),
             )
           : h('div', { className: 'empty-state', role: 'status' },
-              h('span', null, '没有匹配的组合。'),
-              h(Button, { variant: 'secondary', size: 'sm', onClick: clearFilters }, '清除筛选'),
+              h('span', null, '未找到符合条件的配色组合，可换个编号或色名试试。'),
+              h(Button, { variant: 'secondary', size: 'sm', onClick: clearFilters }, '重置筛选'),
             ),
       ),
     ),

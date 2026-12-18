@@ -60,7 +60,7 @@ function useCopyFeedback() {
       timerRef.current = setTimeout(() => setFeedback(null), 2200);
       return true;
     } catch {
-      setFeedback({ type: 'fallback', message: '请手动复制', value, tag });
+      setFeedback({ type: 'fallback', message: '剪贴板不可用，请手动复制下方内容', value, tag });
       return false;
     }
   }, []);
@@ -195,17 +195,17 @@ function App() {
     const css = Object.entries(vars)
       .map(([key, hex]) => '  --' + key + ': ' + hex + ';')
       .join('\n');
-    copyText(':root {\n' + css + '\n}', '已复制 ' + current.name + ' 配色与页面变量', 'css');
+    copyText(':root {\n' + css + '\n}', '已复制 ' + current.name + ' 角色与原色 CSS 变量', 'css');
   }, [roleVars, colors, current.name, copyText]);
 
   const paletteNumber = pad2(palettes.indexOf(current) + 1);
   const artistText = cleanText(current.artist);
   const dateLine = current.image
     ? [artistText, current.date].filter(Boolean).join(' · ')
-    : '色板构成示意';
+    : '几何色块构图示意';
 
   const copiedCss = feedback?.type === 'status' && feedback.tag === 'css';
-  const detailDescription = 'MetBrewer · ' + current.name + (current.friendly ? ' · 上游标记为色觉友好' : '');
+  const detailDescription = 'MetBrewer · ' + current.name + (current.friendly ? ' · 色觉友好' : '');
   const metUrl = current.id ? 'https://www.metmuseum.org/art/collection/search/' + current.id : '';
 
   return h('div', { className: 'workspace' },
@@ -286,7 +286,7 @@ function App() {
             h('button', {
               type: 'button',
               id: 'art',
-              'aria-label': current.image ? '查看完整作品 ' + current.title : '查看配色资料',
+              'aria-label': current.image ? '查看完整馆藏原图：' + current.title : '查看配色与馆藏说明',
               onClick: () => setDetailOpen(true),
             },
               current.image
@@ -321,7 +321,7 @@ function App() {
 
         h('div', { className: 'stage-bar' },
           h('div', { className: 'stage-hint' },
-            h('span', {}, colors.length + ' 色 · 点击色块复制 HEX'),
+            h('span', {}, colors.length + ' 色 · 单击色块复制 HEX'),
             current.friendly && h('span', { className: 'stage-badge' }, '色觉友好'),
           ),
           h('div', { className: 'role-bar', id: 'roles' },
@@ -367,8 +367,8 @@ function App() {
       h('aside', { className: 'catalog', id: 'catalog', ref: catalogRef, 'aria-label': '馆藏色板目录' },
         h('div', { className: 'catalog-search' },
           h(SearchField, {
-            label: '搜索画作、色板或艺术家',
-            placeholder: '搜索画作、色板或艺术家',
+            label: '检索画作、艺术家、色板名或 HEX',
+            placeholder: '检索画作、艺术家、色板或 HEX',
             value: query,
             onValueChange: setQuery,
           }),
@@ -384,7 +384,7 @@ function App() {
             checked: imagesOnly,
             onCheckedChange: value => setImagesOnly(value === true),
           }),
-          h('span', { className: 'catalog-count', role: 'status' }, visible.length + ' 组'),
+          h('span', { className: 'catalog-count', role: 'status' }, '共 ' + visible.length + ' 套'),
         ),
         h('div', { className: 'catalog-list', id: 'list', ref: listRef },
           visible.length
@@ -402,12 +402,12 @@ function App() {
                 ),
               ))
             : h('div', { className: 'catalog-empty' },
-                h('p', {}, '没有匹配的色板，试试其他词。'),
+                h('p', {}, '未找到匹配的馆藏色板，可换个关键词或放宽筛选条件。'),
                 h(Button, {
                   size: 'sm',
                   variant: 'ghost',
                   onClick: () => { setQuery(''); setFriendlyOnly(false); setImagesOnly(false); },
-                }, '清空筛选'),
+                }, '重置筛选'),
               ),
         ),
       ),
@@ -439,16 +439,16 @@ function App() {
             ),
             current.label && h('p', {}, current.label),
             current.credit && h('p', {}, current.credit),
-            !current.image && h('p', {}, '本套配色无公开原图，舞台展示为色板构成的几何色块示意。'),
+            !current.image && h('p', {}, '本套色板未收录大都会公开公版原图，舞台展示为由色板组成的同心几何色块示意。'),
           ),
           h('div', { className: 'detail-footer' },
-            h('span', { className: 'detail-note' }, colors.length + ' 色 · 点击色带可复制 HEX'),
+            h('span', { className: 'detail-note' }, colors.length + ' 色 · 单击上方色带复制 HEX'),
             metUrl && h('a', {
               className: 'detail-source',
               href: metUrl,
               target: '_blank',
               rel: 'noopener noreferrer',
-            }, '大都会艺术博物馆藏品页', h(ArrowUpRight)),
+            }, '访问大都会馆藏页', h(ArrowUpRight)),
           ),
         ),
       ),
@@ -461,7 +461,7 @@ function App() {
         readOnly: true,
         rows: feedback.value.includes('\n') ? 5 : 1,
         value: feedback.value,
-        'aria-label': '请手动复制',
+        'aria-label': '手动复制内容',
         onKeyDown: onFallbackKeyDown,
         onBlur: clear,
       }),

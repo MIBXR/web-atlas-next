@@ -1,36 +1,90 @@
-# Radix Colors · 从阅读周报看色阶分工
+# Radix Colors · 12 阶语义界面色板
 
-[界面试色](../../demos/materials/radix-colors/index.html) · [官方色阶指南](https://www.radix-ui.com/colors/docs/palette-composition/understanding-the-scale) · [上游与许可](../../demos/materials/radix-colors/LICENSES.md)
+[来源、版本、许可与使用边界](../../entries/materials/radix-colors.json)
 
-在阅读周报里点选一根柱条，切换周次，再调整每日阅读目标。观察同一种强调色怎样区分可点击的日期、当前选中项和辅助说明。两周时长是演示数据。
+[打开界面试色](../../demos/materials/radix-colors/index.html) · [半透明叠加试色](../../demos/materials/radix-colors/index.html?demo=alpha) · [官方色阶指南](https://www.radix-ui.com/colors/docs/palette-composition/understanding-the-scale) · [许可索引](../../demos/materials/radix-colors/LICENSES.md)
 
-## 配一组界面色
+现代界面色彩系统大致分两条路线：一类像 [Material Color Utilities](material-color-utilities.md) 那样，由算法从任意源色或图片在运行时推导整套角色色；另一类则以 Radix Colors 为代表，**通过人工逐阶精调建立固定的 12 阶语义槽位**。`@radix-ui/colors@3.0.0` 不追求数学上的等差明度渐变，而是为 1 到 12 号色阶分别约定明确的界面职责——只要按编号落位，就能在不重算对比度的前提下横向替换色相，或一键在浅色与深色主题间保持一致的视觉秩序。
 
-先选一种强调色，再为外层衬底与目标说明选择中性灰。在「中性灰阶」中还能将整张周报暂时切换到灰色，检查去掉彩色后的层次。回到「强调色阶」继续搭配。
+## 色彩架构与设计逻辑
 
-| 色阶 | 周报中的位置 | 可以试的操作 |
-| --- | --- | --- |
-| 1、2 | 卡片和图表背景 | 换深浅模式，看两个面是否仍分得开 |
-| 3、4、5 | 周次按钮 | 依次点选色阶固定默认、悬停、按下状态 |
-| 6、7、8 | 分隔线和按钮描边 | 比较静态分隔与交互边界 |
-| 9、10 | 设置目标按钮 | 检查悬停时按钮文字与底色的对比 |
-| 11、12 | 辅助文字和阅读时长 | 比较小字与主要数据的视觉权重 |
+### 12 阶语义槽位分工
 
-虚线标出当前观察位置。点击色阶后，可在右下复制对应色值。浅亮的 sky、mint、lime、yellow、amber 在主按钮上搭配深色文字。迁移时应结合真实字号、状态与背景核对可读性。
+Radix Colors 将 12 个色阶划分为五个功能区间，跨色相、跨深浅模式维持相同的层级契约。在阅读周报舞台中，每个区间都直接映射到真实控件：
 
-## 透明与色域
+| 色阶区间 | 语义职责 | 阅读周报中的对应位置 | 试色观察重点 |
+| --- | --- | --- | --- |
+| 1 – 2 | 应用背景与次级表面 | 周报卡片底面（`1`）与柱状图底槽（`2`） | 切换深浅模式，确认相邻两层表面仍保持柔和而清晰的分界 |
+| 3 – 5 | 控件交互底色 | 周次切换按钮的默认（`3`）、悬停（`4`）与按下（`5`）底色，及未选中柱条（`5`） | 依次点选 3、4、5 阶，直接锁定按钮三态，核对渐进反馈是否自然 |
+| 6 – 8 | 分隔线、边框与焦点边界 | 卡片外框与页脚分隔线（`6`）、按钮默认边框（`7`）与悬停边框（`8`） | 区分“仅做区域划分”的弱边界与“提示可点击”的交互边界 |
+| 9 – 10 | 实心强调底色与悬停态 | 主操作「设置目标」按钮与当前选中日期柱条（`9`）、主按钮悬停态（`10`） | 第 9 阶是全阶彩度最纯的锚点，重点检查按钮前景与实心底色的对比度 |
+| 11 – 12 | 低强调与高对比文字 | 日期、达标说明与坐标标签（`11`），主标题与阅读时长数字（`12`） | 对照大号关键指标与小字辅助信息的阅读权重及清晰度 |
 
-[半透明试色](../../demos/materials/radix-colors/index.html?demo=alpha)采用 Radix 的独立透明色阶。选择同一强调色，分别放在暖灰 sand 和冷灰 slate 上观察混色。下拉菜单还能查看黑色遮罩与白色高光，这两套色阶只在棋盘格上展示。色值中的透明度与最终屏幕像素有区别。
+需要特别留意亮色系的前景搭配：`sky`、`mint`、`lime`、`yellow`、`amber` 这五套色阶的第 9–10 阶自身亮度很高，作为实心按钮底色时若配纯白文字会明显失焦，因此官方建议（本演示同步遵循）在这五套强调色的实心底上改用深色前景文字（如 `#111`），其余 20 套彩色则配纯白文字。
 
-「导出 CSS」以 `:root` 和 `[data-theme="dark"]` 输出当前挑选的强调色与中性灰的深浅两套变量。半透明模式额外导出透明阶、黑色遮罩和白色高光。选中 Display P3 后，导出文件保留 sRGB 基础值并在 `@supports` 内覆盖 P3 色值。实际可见范围取决于显示设备。
+### 强调色与冷暖中性灰的搭配
 
-## 接入与修改
+纯中性灰与带色相的强调色并置时，常会显得发冷或发硬。Radix Colors 在纯灰 `gray` 之外，额外提供了五套带微妙色相倾向的中性灰——`mauve`（偏紫红）、`slate`（偏蓝靛）、`sage`（偏蓝绿）、`olive`（偏草绿）与 `sand`（偏暖黄橙），便于和不同色相的强调色形成自然呼应。
 
-使用导出的 indigo 变量，或从 `@radix-ui/colors@3.0.0` 直接引入对应的色表。下例适用于演示导出的 CSS。
+在下方色阶检查栏切到「中性灰阶」时，整张周报舞台会暂时退去彩色、改由所选灰阶渲染。这是设计评审时非常实用的检验手法：去掉色相干扰后，如果卡片分层、按钮边界与数据主次依然一目了然，说明这套明度结构本身是稳固的。
+
+### 实色与半透明叠加逻辑
+
+Radix 的半透明色阶（`*A` / `*P3A`）并非把实色简单乘上统一透明度，而是逐阶反向求解出的精准透明值：在浅色纯白底或深色 `#111111` 底上叠加时，视觉结果与对应实色几乎一致；一旦叠加在带色相倾向的衬底或渐变背景上，就会透出底层色调，避免实色卡片贴在有色背景上显得生硬发灰。
+
+切换到[半透明试色](../../demos/materials/radix-colors/index.html?demo=alpha)后，可以保持同一套强调色不变，把外层衬底分别换成暖灰 `sand` 与冷灰 `slate`，直观对比混色后的氛围变化。半透明模式下还开放两套不受深浅主题翻转的纯叠层色阶：`blackA`（5%–95% 黑色遮罩）与 `whiteA`（5%–95% 白色高光），专门用于模态遮罩、暗角压底与玻璃态高光，在棋盘格中可直观判断透底程度。需要记住的是，半透明色的最终对比度高度依赖下层表面，落入实际业务页面后仍须复核文字可读性。
+
+## 交互试色与核心观察
+
+本演示遵循 Web Atlas 的“外围壳体与核心舞台分离”规范：顶栏、分段切换、按钮与目标滑块全部采用站点统一的 **Arc UI 壳体**（`material-shell`），避免混入风格割裂的裸原生表单控件；左侧阅读周报舞台则完全由当前选中的 Radix CSS 变量驱动，保证试色结果纯粹真实。
+
+- **模式与主题热切**：顶栏的 Arc 分段控制切换「实色 / 半透明」，右侧操作区切换浅深主题并导出 CSS；周报内的两周阅读时长为本地演示数据，可点击「查看上周 / 返回本周」及七天柱条切换当前高亮日期。
+- **目标滑块联动**：点击周报底部的「设置目标」，展开内嵌的 **Arc Slider**（`10–70 分钟`，步长 `5`），拖动时达标天数与单日达标状态即时刷新，同时滑块轨道与填充色也继承当前强调色阶。
+- **12 阶虚线定位与微交互冻结**：点击底部任意色块（1–12），上方周报会用虚线框精确标出该色阶所负责的界面元素；选中第 `4`、`5`、`8`、`10` 阶时，舞台还会主动把对应按钮锁定在悬停或按下态，无需按住鼠标就能端详细节。
+- **双色域与一键取色**：色阶栏右侧的分段控制可在 `sRGB` 与 `Display P3` 间即时切换；在广色域显示器上观察绿、青、粉、橙等色系的 8–10 阶，能看到更饱满通透的色度表现。右下角随时展示当前色值并支持一键复制，剪贴板受限时自动展开只读文本框供手动选取。
+
+## 工程接入、色域与许可
+
+点击顶栏「导出 CSS」会生成包含 `:root`（浅色）与 `[data-theme="dark"]`（深色）双主题变量的样式文件：
+
+- **实色模式**：输出所选强调色与中性灰的 1–12 阶变量（如 `--indigo-1` 至 `--indigo-12`、`--slate-1` 至 `--slate-12`）。
+- **半透明模式**：在实色变量基础上，同步附带两套色系的透明阶（`--indigo-a1`..`12`、`--slate-a1`..`12`），以及 `black-a1`..`12`、`white-a1`..`12` 叠层变量。
+- **Display P3 渐进增强**：勾选 `Display P3` 后，导出文件先写入完整的 sRGB 基础色值作为兜底，再于 `@supports (color: color(display-p3 1 1 1))` 区块内覆盖对应 P3 色值，不支持广色域的设备会自动安全回退。
+
+将导出的 CSS 引入项目（或直接通过 `@radix-ui/colors@3.0.0` 导入对应色表）后，即可按语义槽位编写样式：
 
 ```css
-.primary { background: var(--indigo-9); color: white; }
-.primary:hover { background: var(--indigo-10); }
+.card {
+  background: var(--indigo-1);
+  border: 1px solid var(--indigo-6);
+  color: var(--indigo-12);
+}
+
+.secondary-btn {
+  background: var(--indigo-3);
+  border: 1px solid var(--indigo-7);
+  color: var(--indigo-11);
+}
+.secondary-btn:hover {
+  background: var(--indigo-4);
+  border-color: var(--indigo-8);
+}
+.secondary-btn:active {
+  background: var(--indigo-5);
+}
+
+.primary-btn {
+  background: var(--indigo-9);
+  color: #fff; /* sky / mint / lime / yellow / amber 改用深色文字 */
+}
+.primary-btn:hover {
+  background: var(--indigo-10);
+}
 ```
 
-[本地色表](../../demos/materials/radix-colors/vendor/radix-colors@3.0.0/index.mjs)提供 25 套彩色、6 套中性灰，以及黑白透明阶。[演示逻辑](../../demos/materials/radix-colors/demo/studio.js)的 `scale` 选择深浅、色域与透明变体，`roles` 对应观察位置，`rules` 生成变量。修改周报布局与交互态时查看[样式](../../demos/materials/radix-colors/demo/studio.css)。
+### 本地文件与许可
+
+- [本地色表模块](../../demos/materials/radix-colors/vendor/radix-colors@3.0.0/index.mjs)：取自 `@radix-ui/colors@3.0.0` 官方 npm 包，收录 25 套彩色、6 套中性灰（每套均含浅/深 × 实色/半透明 × sRGB/Display P3 共 8 个变体）以及 `blackA`/`blackP3A`、`whiteA`/`whiteP3A`。
+- [演示逻辑](../../demos/materials/radix-colors/demo/studio.js)：`scaleValues` 负责组合深浅、色域与透明变体键名，`roles` 维护 12 阶说明与舞台定位选择器，`buildRules` 生成双主题与 `@supports` 导出代码。
+- [演示样式](../../demos/materials/radix-colors/demo/studio.css)：定义阅读周报舞台、色阶槽位映射与高亮虚线样式。
+- [许可索引](../../demos/materials/radix-colors/LICENSES.md)：Radix Colors 按 MIT 许可分发（Copyright © 2021 Radix），运行目录保留许可原文。

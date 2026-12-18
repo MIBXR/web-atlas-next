@@ -1,12 +1,12 @@
 {
   "id": "octicons",
   "order": 35,
-  "title": "GitHub Octicons · 代码协作图标",
+  "title": "GitHub Octicons · 代码协作与多光学尺寸图标体系",
   "type": "icon-library",
   "category": "图标",
-  "summary": "从草稿到合并，点选拉取请求、议题与分支的不同状态，观察徽标变化。按名称、关键词和原生尺寸检索 409 个图标名称，复制或下载 SVG。",
+  "summary": "GitHub Primer 设计系统的官方开源 SVG 图标库，按 12/16/24/48/96 px 独立绘制光学尺寸路径，并以高辨识度图形拓扑区分代码协作中的状态跃迁；工作台提供 Primer 风格的流程时间线、网点放大检视卡与全量 409 个图标检索导出。",
   "tags": ["GitHub", "Octicons", "Primer", "SVG", "图标", "Git", "代码审查", "分支", "提交", "拉取请求", "议题"],
-  "install": "npm install @primer/octicons@19.43.0",
+  "install": "npm install @primer/octicons@19.43.0；亦可在本地工作台直接筛选原生高度后复制内联 SVG 或下载单文件。",
   "upstream": {
     "url": "https://primer.style/octicons/",
     "repository": "primer/octicons",
@@ -17,54 +17,91 @@
   "license": {
     "name": "MIT",
     "url": "https://github.com/primer/octicons/blob/35b70b19ae02abf88ae6d91af1e523ac44b9d9eb/LICENSE",
-    "scope": "GitHub Octicons 发布包中的图标数据和代码。",
-    "notes": "分发时保留版权和许可声明。涉及 GitHub 名称和品牌标识时另遵守官方品牌规范。"
+    "scope": "GitHub 官方发布的 @primer/octicons 19.43.0 图标矢量数据、元数据与配套代码。",
+    "notes": "分发图标与衍生页面时须保留 © 2026 GitHub Inc. 版权声明与 MIT 许可全文。涉及 GitHub 名称、章鱼猫及品牌标志时另须遵守 GitHub 官方品牌规范。"
   },
   "sources": [
     {
-      "title": "Primer Octicons 发布包",
+      "title": "@primer/octicons 19.43.0 官方发布包",
       "url": "https://www.npmjs.com/package/@primer/octicons/v/19.43.0",
-      "note": "图标名称、原生宽高和各尺寸对应的独立路径。",
+      "note": "提供 409 个图标名称、原生宽高比例与 786 条分高度独立矢量路径的构建数据（data.json）。",
       "evidence": "source"
     },
     {
-      "title": "Octicons 检索词",
+      "title": "Octicons 上游检索关键词表（keywords.json）",
       "url": "https://github.com/primer/octicons/blob/35b70b19ae02abf88ae6d91af1e523ac44b9d9eb/keywords.json",
-      "note": "图标可通过名称之外的英文关键词查找。",
+      "note": "上游维护的英文同义词与场景标签，支持在图标 slug 之外按语义词汇检索。",
       "evidence": "source"
     },
     {
-      "title": "GitHub 品牌标识规范",
+      "title": "GitHub 官方品牌标识规范",
       "url": "https://brand.github.com/foundations/logo",
-      "note": "GitHub 标识、组合字标和商标使用边界。",
+      "note": "界定 GitHub 标识、标志组合与商标资产的合规使用边界，独立于 MIT 软件图标许可。",
       "evidence": "source"
     }
   ],
   "demo": "demos/materials/octicons/index.html",
-  "demoNote": "点选流程状态，观察标题旁的徽标。目录中的图标可单独试用，名称旁按原生尺寸显示，网格内放大查看轮廓。",
+  "demoNote": "顶部可切换拉取请求、议题与分支三条协作时间线，点按状态节点同步联动右侧检视卡；下方目录支持中英文检索与 12–96 px 分段原生高度筛选，并可切换路径后复制或下载 SVG。",
   "demos": [
     {
       "id": "pull",
-      "title": "拉取请求",
-      "summary": "比较已合并与直接关闭两种结果，观察分支线和节点的差异。",
-      "entrypoint": "demos/materials/octicons/index.html?demo=pull"
+      "title": "拉取请求生命周期",
+      "summary": "在草稿、待审查、已合并与直接关闭之间切换，直观对比分支汇聚节点与叉号终止线的图形语义差异。",
+      "entrypoint": "demos/materials/octicons/index.html?demo=pull",
+      "parameters": [
+        {
+          "name": "状态图标集",
+          "value": "git-pull-request-draft / git-pull-request / git-merge / git-pull-request-closed",
+          "note": "同为流程终止态，已合并与直接关闭在图形拓扑和语义色上双轨区分，避免仅靠颜色传达结果。"
+        }
+      ]
     },
     {
       "id": "issue",
-      "title": "议题",
-      "summary": "在草稿、打开、完成和重新打开之间切换，观察圆环中的状态符号。",
-      "entrypoint": "demos/materials/octicons/index.html?demo=issue"
+      "title": "议题流转状态",
+      "summary": "并排对照草稿、已打开、已完成与重新打开四个阶段，观察虚线圆环、圆点、对勾与回退箭头的视觉编码逻辑。",
+      "entrypoint": "demos/materials/octicons/index.html?demo=issue",
+      "parameters": [
+        {
+          "name": "状态图标集",
+          "value": "issue-draft / issue-opened / issue-closed / issue-reopened",
+          "note": "已打开与重新打开共用绿色语义强调，但通过圆环上的回退箭头明确区分首次建单与复现重启。"
+        }
+      ]
     },
     {
       "id": "branch",
-      "title": "分支",
-      "summary": "沿着一项快捷键功能的开发流程查看分支、提交、比较和合并图标。",
-      "entrypoint": "demos/materials/octicons/index.html?demo=branch"
+      "title": "分支开发流",
+      "summary": "顺着一次功能开发的真实节奏，依次检视新建分支、提交更改、比较差异与合入主干四个节点的专用图标。",
+      "entrypoint": "demos/materials/octicons/index.html?demo=branch",
+      "parameters": [
+        {
+          "name": "流程图标集",
+          "value": "git-branch / git-commit / git-compare / git-merge",
+          "note": "均同时提供 16 px 与 24 px 两套原生光学路径，可在检视卡中切换对比笔画疏密。"
+        }
+      ]
     }
   ],
-  "useCases": ["为代码托管和变更审查页面选择状态图标", "在紧凑工具栏里比较同一图标的原生轮廓"],
-  "constraints": ["各名称可选的原生高度不同。", "中文检索仅覆盖常用词。", "纯图标按钮应提供可访问名称。"],
-  "prompt": "在代码协作界面中使用 Octicons。根据操作与状态选择对应的原生尺寸路径，以文字说明图标含义。区分已合并和未合并关闭，保留图形差异，颜色只作辅助。",
+  "useCases": [
+    "构建代码托管平台、CI/CD 流水线、变更审查工具与版本控制面板的状态与操作图标",
+    "在 16 px 高密度工具栏与 24 px 标题卡片中分别选用对应原生光学尺寸路径，保持笔画锐利清晰",
+    "在需要严区分「已合并」与「未合并关闭」等细粒度工作流状态时，以独立图形拓扑配对文字徽标",
+    "作为开发者工具、命令行文档与技术仪表盘的轻量化内联 SVG 图标集"
+  ],
+  "avoid": [
+    "把 16 px 路径简单放大到 24 px 以上（或反之强行缩小），忽略原生光学尺寸带来的笔画粗细失衡",
+    "省去状态文字仅以孤立图标加颜色区分类似状态（如已合并与已关闭），削弱色觉障碍用户与新用户的辨识度",
+    "将 MIT 协议对图标路径的授权误当作 GitHub 品牌商标（如 Mark/Logo）的自由商用许可",
+    "误以为全部 409 个图标都具备完整的 12/16/24/48/96 px 五档尺寸而硬编码缺失高度"
+  ],
+  "constraints": [
+    "本快照基于 @primer/octicons 19.43.0，共含 409 个图标名称与 786 条原生高度路径（12 px 9 个、16 px 408 个、24 px 367 个、48 px 与 96 px 各 1 个，均为 copilot），不同图标支持的高度组合不同。",
+    "目录支持英文 slug、上游 keywords.json 关键词以及内置常用中文词检索；未收录的生僻中文词建议改用英文关键词查找。",
+    "导出的内联 SVG 默认携带原生宽高、viewBox、fill=\"currentColor\" 与 aria-hidden=\"true\"；放进纯图标交互按钮时，必须在按钮元素上补充清晰的可访问名称（aria-label）。",
+    "部分非正方形图标在指定高度下保有独立宽度比例，排版对齐时应按实际 viewBox 盒模型留白或外包固定尺寸容器。"
+  ],
+  "prompt": "在代码协作、版本控制或开发者工具界面中接入 GitHub Octicons（@primer/octicons 19.43.0）时，按渲染目标尺寸严格选用对应的原生光学高度路径（紧凑行内与徽标用 16 px，标题、导航或空态画布用 24 px，微指示符优先检查 12 px），不要只拿单一路径粗暴缩放。在 PR、议题、流水线等状态展示中保留官方图形拓扑差异（例如区分 git-merge 与 git-pull-request-closed、issue-opened 与 issue-reopened），始终将图标与明确的状态文字配对，颜色仅作为辅助语义强调。内联 SVG 使用 fill=\"currentColor\" 继承文本色并默认附加 aria-hidden=\"true\"，纯图标按钮须在按钮上提供可访问名称。分发产物保留 © 2026 GitHub Inc. 与 MIT 许可声明，涉及 GitHub 品牌标志时另行遵守官方品牌规范。",
   "preview": "previews/materials/octicons.png",
   "research": "docs/materials/octicons.md",
   "sourceFiles": [
