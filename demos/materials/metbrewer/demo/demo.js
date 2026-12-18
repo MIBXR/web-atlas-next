@@ -1,4 +1,5 @@
 import palettes from './palettes.js';
+import { materialFeedback } from '../../../../site/runtime/material-feedback.js';
 
 const byId = id => document.getElementById(id);
 const panel = byId('print'), list = byId('list'), catalog = byId('catalog');
@@ -10,7 +11,7 @@ const tones = colors => colors.map(color => '<i style="background:' + color + '"
 const mobile = matchMedia('(max-width: 820px)');
 let current = palettes.find(row => row.name === 'Hiroshige');
 let visible = palettes;
-let timer;
+const { copy } = materialFeedback(byId('message'));
 
 function light(color) {
   const rgb = color.slice(1).match(/../g).map(channel => parseInt(channel, 16) / 255)
@@ -109,26 +110,16 @@ function step(direction) {
   select(visible[next]);
 }
 
-async function copy(value, success) {
-  const message = byId('message');
-  try {
-    await navigator.clipboard.writeText(value);
-    message.textContent = success;
-    clearTimeout(timer);
-    timer = setTimeout(() => { message.textContent = ''; }, 1800);
-  } catch {
-    window.prompt('请手动复制', value);
-  }
-}
-
 function open() {
   const { title, image, label, id, artist, date, credit, name, friendly } = current;
   const detail = byId('detail');
   detail.innerHTML = (image ? '<img src="' + image + '" alt="' + title + '">' : '')
     + '<div class="band">' + tones(current.colors) + '</div>'
     + '<h2>' + title + '</h2><p>' + [artist, date, label, credit].filter(Boolean).join('<br>') + '</p>'
-    + '<p>MetBrewer · ' + name + (friendly ? ' · 上游标记为色觉友好' : '') + '</p>'
-    + (id ? '<a href="https://www.metmuseum.org/art/collection/search/' + id + '" target="_blank" rel="noopener">大都会艺术博物馆藏品页 ↗</a>' : '');
+    + '<p>MetBrewer · ' + name + (friendly ? ' · 上游标记为色觉友好' : '') + '</p>';
+  const source = byId('source');
+  source.hidden = !id;
+  if (id) source.href = 'https://www.metmuseum.org/art/collection/search/' + id;
   details.showModal();
   details.scrollTop = 0;
 }

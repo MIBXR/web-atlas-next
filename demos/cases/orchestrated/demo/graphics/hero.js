@@ -160,13 +160,7 @@ export class Hero {
       height: bitmap(rocks + 'height_2k.webp'),
       noise: bitmap('assets/webgl/blueNoise.webp'),
     }
-    if (!coarse) {
-      this.video = trailer()
-      resources.trailer = new Promise((done) => {
-        this.video.addEventListener('loadeddata', done, { once: true })
-        this.video.addEventListener('error', done, { once: true })
-      })
-    }
+    if (!coarse) this.video = trailer()
     let retrieved = 0
     const keys = Object.keys(resources)
     const images = {}

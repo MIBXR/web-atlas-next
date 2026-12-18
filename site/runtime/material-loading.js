@@ -1,5 +1,6 @@
 (() => {
   const root = document.documentElement;
+  const readySelector = document.currentScript.dataset.ready;
   const isHosted = Boolean(window.frameElement?.hasAttribute('data-atlas-host') || window.frameElement?.hasAttribute('data-atlas-shell-host'));
   const runtime = import(new URL('embed-loading.js', document.currentScript.src));
   const events = new AbortController();
@@ -19,9 +20,9 @@
 
   function publish() {
     const progress = completed / total;
-    const detail = completed + ' / ' + total + ' 项关键素材';
+    const detail = total > 1 && phase !== 'failed' ? completed + ' / ' + total + ' 项关键素材' : '';
     if (isHosted) {
-      publisher?.({ mode: 'host', phase, label, progress, completed, total, detail, retryable });
+      publisher?.({ mode: 'host', phase, label, progress: total > 1 ? progress : null, completed, total, detail, retryable });
       return;
     }
     panel.querySelector('.case-load-label').textContent = label;
@@ -33,7 +34,8 @@
     track.firstElementChild.style.width = total === 1 ? '' : 100 * progress + '%';
     const count = panel.querySelector('.case-load-count');
     count.textContent = detail;
-    track.hidden = count.hidden = phase === 'failed';
+    track.hidden = phase === 'failed';
+    count.hidden = !detail;
     panel.querySelector('.case-load-actions').hidden = !retryable || phase === 'pending' || phase === 'loading';
     if (panel.isConnected) root.dataset.atlasLoadUi = phase;
   }
@@ -151,4 +153,15 @@
   }
 
   window.AtlasMaterialLoading = { track, run, image, fail };
+  if (readySelector) {
+    const mounted = new MutationObserver(check);
+    function check() {
+      if (!document.querySelector(readySelector)) return;
+      mounted.disconnect();
+      run();
+    }
+    events.signal.addEventListener('abort', () => mounted.disconnect(), { once: true });
+    mounted.observe(root, { childList: true, subtree: true });
+    check();
+  }
 })();

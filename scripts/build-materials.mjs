@@ -136,6 +136,7 @@ export function embedRuntimeFiles(source) {
   if (usesPosterShell) files.push('site/runtime/poster-shell.js', 'site/runtime/poster-shell.css');
   if (usesPosterShell || source.includes('site/runtime/embed-theme.js')) files.push('site/runtime/embed-theme.js');
   if (source.includes('site/runtime/embed-demo.js')) files.push('site/runtime/embed-demo.js');
+  if (source.includes('site/runtime/material-feedback.js')) files.push('site/runtime/material-feedback.js');
   if (source.includes('site/runtime/material-shell.css')) {
     files.push('site/runtime/material-shell.css', 'site/runtime/material-shell.js', 'site/runtime/material-shell-LICENSE.txt');
   }

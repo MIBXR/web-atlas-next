@@ -1,22 +1,10 @@
+import { materialFeedback } from '../../../../site/runtime/material-feedback.js';
+
 const $ = id => document.getElementById(id);
 const groups = new Map();
 const number = n => String(n).padStart(3,'0');
-let current = 155, size = 0, results, inks, noticeTimer;
-
-function announce(text) {
-  clearTimeout(noticeTimer);
-  $('notice').textContent = text;
-  noticeTimer = setTimeout(() => $('notice').textContent = '', 1800);
-}
-
-async function copy(text, message) {
-  try {
-    await navigator.clipboard.writeText(text);
-    announce(message);
-  } catch {
-    prompt('复制以下内容', text);
-  }
-}
+let current = 155, size = 0, results, inks;
+const { copy, notify } = materialFeedback($('notice'));
 
 const art = document.querySelector('.book');
 const canvas = document.querySelector('canvas');
@@ -48,7 +36,7 @@ const names = `
 灰蓝紫 柔暗紫 蓝紫 灰褐紫 深铅紫 斑鸠菊紫 深石板紫 灰棕 紫胭脂 紫色
 红紫 伞鸟紫 暗茜紫 白色 中性灰 矿物灰 暖灰 石板灰 黑色`.trim().split(/\s+/);
 
-let stencil, mask, pixels;
+let stencil, pendingImage, mask, pixels;
 function draw() {
   if (!mask || !inks) return;
   const {width:w,height:h} = canvas;
@@ -72,13 +60,22 @@ function draw() {
 async function loadPattern(p) {
   stencil = p;
   mask = null;
+  canvas.hidden = true;
+  $('museum').hidden = true;
+  $('progress').textContent = '正在载入' + p.name + '型纸…';
   $('retry').hidden = true;
   for (const btn of $('motifs').children) btn.setAttribute('aria-pressed',btn.textContent === p.name);
-  const img = new Image();
-  img.src = 'assets/'+p.id+'.jpg';
-  try { await img.decode(); }
-  catch { if (p === stencil) $('retry').hidden = false; return; }
-  if (p !== stencil) return;
+  const request = window.AtlasMaterialLoading.image('assets/'+p.id+'.jpg');
+  pendingImage = request;
+  let img;
+  try { img = await request; }
+  catch {
+    if (request !== pendingImage) return;
+    $('progress').textContent = p.name + '型纸载入失败';
+    $('retry').hidden = false;
+    return;
+  }
+  if (request !== pendingImage) return;
   const [x,y,w,h] = p.crop;
   const sw = Math.min(w*img.width,h*img.height*canvas.width/canvas.height);
   ctx.drawImage(img,x*img.width+(w*img.width-sw)/2,y*img.height,sw,h*img.height,0,0,canvas.width,canvas.height);
@@ -90,8 +87,10 @@ async function loadPattern(p) {
   }
   canvas.setAttribute('aria-label',p.name+'纹样配色试染');
   $('museum').href = 'https://www.metmuseum.org/art/collection/search/'+p.id;
-  $('museum').textContent = '馆藏原件 ↗';
   draw();
+  canvas.hidden = false;
+  $('museum').hidden = false;
+  $('progress').textContent = '';
 }
 $('retry').onclick = () => loadPattern(stencil);
 for (const p of patterns) {
@@ -104,7 +103,7 @@ function showSheet([file, first, volume]) {
   const [pid, page] = file.split('-');
   $('scan').src = 'assets/'+file+'.jpg';
   $('archive').href = 'https://dl.ndl.go.jp/pid/'+pid+'/1/'+page;
-  $('archive').textContent = '第 '+volume+' 辑 · 第 '+page+' 幅 ↗';
+  $('archive').querySelector('span').textContent = '第 '+volume+' 辑 · 第 '+page+' 幅';
   const positions = ['右上','右下','左上','左下'];
   const target = positions[current-first] ? current : first;
   const ordinal = target - (volume === 2 ? 0 : volume === 3 ? 120 : 240);
@@ -148,7 +147,7 @@ function paint() {
       $('query').value = color.hex;
       size = 0;
       filter();
-      announce(color.zh+' · '+results.length+' 组');
+      notify(color.zh+' · '+results.length+' 组');
     };
     row.append(name, related);
     return row;
@@ -248,6 +247,4 @@ async function init() {
   new ResizeObserver(reveal).observe($('grid'));
 }
 
-init().catch(() => {
-  $('notice').innerHTML = '<button onclick="location.reload()">色板加载失败，点击重试</button>';
-});
+window.AtlasMaterialLoading.run(init());

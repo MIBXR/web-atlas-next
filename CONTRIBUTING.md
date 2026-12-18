@@ -358,6 +358,8 @@ Prompt 写明结构、尺度、素材、关键状态及交接、音乐和主题�
 
 ### Arc UI 演示控件
 
+自制演示的翻页、关闭、下载与外链操作使用 SVG。纯图标按钮提供可访问名称，装饰图标设为 `aria-hidden="true"`。重试用原生按钮或 Arc Button，保证键盘和触屏都能操作。复制失败时在原位提供可选取的内容。保留原作文字、搜索词和字形样张中的符号。
+
 默认演示从 `site/app/material-controls.ts`、`site/app/material-layout.css` 和 `site/app/atlas-green.css` 引用站点组件、布局与强调色。控件从 `site/registry/` 复用。运行 `node scripts/build-material-shell.mjs` 生成 `site/runtime/material-shell.js`、`material-shell.css` 和 `material-shell-LICENSE.txt`，再运行 `npm run build`。演示入口设置 `data-accent="atlas-green"`，按需引入控件、样式、`embed-theme.js`、`embed-demo.js` 及 `demo-scrollbars.css`。
 
 ### 封面选择
@@ -451,7 +453,7 @@ GitHub 模式按工作区文件清单与大小生成 `dist/data/asset-sources.js
 
 仓库内的 `data/asset-sources.js` 用于本地素材回退，可执行 `node scripts/build-asset-sources.mjs --commit <sha>` 生成，`<sha>` 为 40 位十六进制完整提交。发布构建独立生成部署目录中的映射。
 
-两种构建都会把产物中指向本地文件的 `%40` 引用写成 `@`，使按字面查找和解码路径的静态服务器都能找到文件。
+两种构建都会把指向本地实体文件的 `%40` 引用写成 `@`。浏览器按完整 URL 匹配 import map，托管服务可能把依赖目录中的 `@` 重定向为 `%40`。本地模块路径键只需写一次，构建会补齐两种拼写，并保留显式映射。包名与外部 URL 不参与这一步。验收时在静态服务上核对重定向后的子模块请求和首屏交互。
 
 托管方提供发布 checkout 后，执行：
 

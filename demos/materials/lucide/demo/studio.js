@@ -188,16 +188,7 @@ function App({ catalog }) {
     !results.length && h('p', { className:'empty' }, '没有匹配项，试试切换场景、分类或搜索词。'));
 }
 
-const root = createRoot(document.querySelector('main'));
-async function init() {
-  let catalog;
-  try {
-    catalog = await (await fetch('demo/catalog.json')).json();
-    if (!window.lucide) throw new Error('图标库未载入');
-  } catch {
-    root.render(h('div', { className:'material-actions' }, '载入失败。', h(Button, { size:'sm', onClick:() => location.reload() }, '重新载入')));
-    return;
-  }
-  root.render(h(App, { catalog }));
-}
-init();
+const catalog = fetch('demo/catalog.json').then(response => response.json());
+window.AtlasMaterialLoading.track(catalog).then(data => {
+  createRoot(document.querySelector('main')).render(h(App, { catalog: data }));
+}).catch(() => window.AtlasMaterialLoading.fail('图标目录未能载入'));
