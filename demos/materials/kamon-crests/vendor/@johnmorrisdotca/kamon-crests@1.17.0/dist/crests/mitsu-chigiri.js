@@ -1,0 +1,1 @@
+var svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" fill="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M100 39l39 37-14 13 8 8 16-12 39 37-42 39-38-36 17-17-8-6-17 16-17-16-8 6 17 17-38 36-42-39 39-37 16 12 8-8-14-13 39-37z"/></svg>';var mitsu_chigiri_default=svg;export{mitsu_chigiri_default as default,svg};

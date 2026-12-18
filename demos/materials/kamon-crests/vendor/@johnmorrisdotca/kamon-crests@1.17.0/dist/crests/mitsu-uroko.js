@@ -1,0 +1,1 @@
+var svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" fill="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M100 8l39.84 69h-79.68z"/><path d="M179.67 146h-79.67l39.84-69z"/><path d="M20.33 146l39.83-69 39.84 69z"/></svg>';var mitsu_uroko_default=svg;export{mitsu_uroko_default as default,svg};

@@ -1,0 +1,1 @@
+var svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" fill="currentColor" stroke-linecap="round" stroke-linejoin="round"><path fill-rule="evenodd" d="M196 100a96 96 0 1 1-192 0 96 96 0 1 1 192 0zm-2.4 0a93.6 93.6 0 1 1-187.2 0 93.6 93.6 0 1 1 187.2 0z"/></svg>';var itowa_default=svg;export{itowa_default as default,svg};

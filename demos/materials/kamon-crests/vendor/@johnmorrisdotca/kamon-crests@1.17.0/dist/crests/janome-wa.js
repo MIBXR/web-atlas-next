@@ -1,0 +1,1 @@
+var svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" fill="currentColor" stroke-linecap="round" stroke-linejoin="round"><path fill-rule="evenodd" d="M196 100a96 96 0 1 1-192 0 96 96 0 1 1 192 0zm-52.8 0a43.2 43.2 0 1 1-86.4 0 43.2 43.2 0 1 1 86.4 0z"/></svg>';var janome_wa_default=svg;export{janome_wa_default as default,svg};

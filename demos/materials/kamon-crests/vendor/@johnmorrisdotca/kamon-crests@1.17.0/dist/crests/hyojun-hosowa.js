@@ -1,0 +1,1 @@
+var svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" fill="currentColor" stroke-linecap="round" stroke-linejoin="round"><path fill-rule="evenodd" d="M196 100a96 96 0 1 1-192 0 96 96 0 1 1 192 0zm-6.4 0a89.6 89.6 0 1 1-179.2 0 89.6 89.6 0 1 1 179.2 0z"/></svg>';var hyojun_hosowa_default=svg;export{hyojun_hosowa_default as default,svg};
