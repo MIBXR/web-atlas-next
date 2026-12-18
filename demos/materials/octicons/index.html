@@ -15,32 +15,89 @@
   <script type="module" src="demo/app.js"></script>
 </head>
 <body>
-  <main>
-    <header><span id="repo"></span><nav aria-label="协作场景"></nav></header>
+  <header class="gh-header">
+    <div class="gh-container">
+      <div class="repo-bar">
+        <div class="repo-crumb" id="repo"></div>
+        <div class="repo-meta" id="repo-meta" aria-label="图标库信息"></div>
+      </div>
+      <nav class="underline-nav" aria-label="协作场景"></nav>
+    </div>
+  </header>
+
+  <main class="gh-container page-body">
     <div class="workspace">
-      <section aria-label="协作流程">
-        <div class="subject"><strong id="title"></strong><span id="badge"></span></div>
-        <div id="timeline"></div>
-      </section>
-      <section class="inspect" aria-label="图标取用">
-        <div class="art"></div>
-        <div class="options">
-          <div class="sample"><span id="native"></span><strong id="name"></strong></div>
-          <div id="variants" aria-label="原生高度" role="group"></div>
-          <div class="actions"><button id="copy">复制 SVG</button><a id="download" aria-label="下载 SVG" title="下载 SVG"></a></div>
+      <section class="collab-panel" aria-label="协作流程">
+        <div class="discussion-header">
+          <h1 class="discussion-title" id="title"></h1>
+          <div class="discussion-meta">
+            <span class="state-label" id="badge"></span>
+            <p class="meta-copy" id="meta"></p>
+          </div>
         </div>
+        <div class="timeline" id="timeline" role="group" aria-label="状态时间线"></div>
       </section>
+
+      <aside class="inspect-box" aria-label="图标取用">
+        <div class="inspect-header">
+          <strong class="inspect-name" id="name"></strong>
+          <span class="inspect-dim" id="dimensions"></span>
+        </div>
+        <div class="inspect-body">
+          <div class="preview-stage">
+            <div class="art-frame">
+              <div class="art" aria-hidden="true"></div>
+            </div>
+            <div class="actual-card">
+              <span class="actual-label">1:1 实际尺寸</span>
+              <div class="actual-canvas"><span id="native"></span></div>
+              <span class="actual-meta" id="variant-summary"></span>
+            </div>
+          </div>
+
+          <div class="control-block">
+            <span class="control-label">原生高度路径</span>
+            <div class="segmented-control" id="variants" role="group" aria-label="原生高度"></div>
+          </div>
+
+          <div class="actions">
+            <button type="button" class="btn btn-primary" id="copy"></button>
+            <a class="btn btn-default" id="download"></a>
+          </div>
+
+          <div class="copy-fallback" id="copy-fallback" hidden>
+            <div class="copy-fallback-bar">
+              <span>剪贴板不可用，请直接复制下方 SVG 源码：</span>
+              <button type="button" class="btn-subtle" id="close-fallback" aria-label="关闭源码框">关闭</button>
+            </div>
+            <textarea id="svg-source" rows="3" readonly aria-label="当前图标 SVG 源码"></textarea>
+          </div>
+        </div>
+      </aside>
     </div>
-    <div class="toolbar">
-      <label><span id="glass"></span><input type="search" placeholder="名称、英文标签或常用中文词" aria-label="搜索图标"></label>
-      <select aria-label="原生高度筛选">
-        <option value="">全部尺寸</option>
-        <option>12</option><option>16</option><option>24</option><option>48</option><option>96</option>
-      </select>
-      <span id="count" role="status"></span>
-    </div>
-    <div id="icons"></div>
-    <footer><button id="prev">上一页</button><span id="page"></span><button id="next">下一页</button></footer>
+
+    <section class="catalog-section" aria-label="全部图标目录">
+      <div class="catalog-toolbar">
+        <div class="search-field">
+          <span class="search-icon" id="glass" aria-hidden="true"></span>
+          <input type="search" id="search-input" placeholder="搜索名称、英文标签或常用中文词（如 分支、合并、审查）" aria-label="搜索图标" autocomplete="off" spellcheck="false">
+          <button type="button" class="search-clear" id="clear-search" aria-label="清除搜索" hidden></button>
+        </div>
+        <div class="segmented-control size-filter" id="size-filter" role="group" aria-label="原生高度筛选"></div>
+        <span class="result-count" id="count" role="status" aria-live="polite"></span>
+      </div>
+
+      <div class="icon-grid" id="icons"></div>
+
+      <footer class="pagination-bar">
+        <nav class="pagination" aria-label="图标分页">
+          <button type="button" class="page-btn page-nav" id="prev"></button>
+          <div class="page-numbers" id="page-numbers"></div>
+          <span class="page-status" id="page"></span>
+          <button type="button" class="page-btn page-nav" id="next"></button>
+        </nav>
+      </footer>
+    </section>
   </main>
 </body>
 </html>

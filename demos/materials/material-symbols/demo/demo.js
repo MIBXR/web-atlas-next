@@ -3,6 +3,7 @@ const modes = { outlined: 'Outlined', rounded: 'Rounded', sharp: 'Sharp' };
 const controls = [...document.querySelectorAll('input[type=range]')];
 const optics = document.querySelectorAll('[data-opsz]');
 const search = $('input[type=search]');
+const clearSearch = $('#clear-search');
 const sets = {
   界面: 'chat:聊天会话对话框消息 favorite:爱心喜欢收藏 home:主页首页房子 search:搜索查找 settings:设置 notifications:通知铃铛 bookmark:书签收藏 person:个人用户 schedule:时间时钟 share:分享 download:下载 folder:文件夹 add_circle:加新增 edit:编辑 delete:删除 mail:邮件信件 verified:认证 lock:锁定 visibility:查看眼睛 shopping_cart:购物车 menu:菜单 tune:调节过滤 apps:应用 thumb_up:点赞',
   创作: 'interests:兴趣图形 palette:调色板 colors:色彩颜色 music_note:音乐音符 camera_alt:相机拍照 brush:画笔 movie:电影 auto_awesome:星光魔法 draw:绘画 extension:拼图 play_circle:播放 headphones:耳机 video_library:视频 piano:钢琴 image:图片 theater_comedy:戏剧 architecture:建筑几何 shapes:形状图形 deployed_code:立方体代码 rocket_launch:火箭启动',
@@ -38,8 +39,23 @@ function axes(opsz) {
   return controls.map(input => "'" + input.id + "' " + (input.id === 'opsz' ? opsz : input.value)).join(', ');
 }
 
+function syncSlider(input) {
+  const min = Number(input.min);
+  const max = Number(input.max);
+  const val = input.valueAsNumber;
+  const pct = max > min ? Math.min(1, Math.max(0, (val - min) / (max - min))) : 0;
+  const slider = input.closest('.slider');
+  if (slider) {
+    slider.style.setProperty('--pct', String(pct));
+    if (pct >= 0.94) slider.dataset.end = 'true';
+    else delete slider.dataset.end;
+  }
+  const output = input.closest('.axis')?.querySelector('output');
+  if (output) output.value = input.value;
+}
+
 function update() {
-  for (const input of controls) input.nextElementSibling.value = input.value;
+  for (const input of controls) syncSlider(input);
   $('#workbench').style.setProperty('--axes', axes($('#opsz').value));
   for (const button of optics) {
     button.style.setProperty('--axes', axes(button.dataset.opsz));
@@ -72,6 +88,7 @@ function drawPage() {
   const grid = $('#grid');
   grid.replaceChildren(...results.slice(start, start + limit).map(name => {
     const button = document.createElement('button');
+    button.type = 'button';
     button.title = name + ' · U+' + points.get(name).toUpperCase();
     button.value = name;
     button.setAttribute('aria-pressed', points.get(name) === points.get(selected));
@@ -101,6 +118,7 @@ function drawPage() {
 }
 
 function filter() {
+  if (clearSearch) clearSearch.hidden = !search.value.length;
   const query = search.value.toLowerCase().trim().replace(/[ -]+/g,'_');
   const names = sets[category] || catalog;
   const terms = query.split('_');
@@ -148,6 +166,7 @@ async function changeMode(id) {
 
 function failure(text, retry) {
   const button = document.createElement('button');
+  button.type = 'button';
   button.textContent = '重新载入';
   button.onclick = retry;
   $('#loading').replaceChildren(text, button);
@@ -193,6 +212,13 @@ for (const button of document.querySelectorAll('[data-mode]')) {
   button.onclick = () => changeMode(button.dataset.mode);
 }
 search.oninput = filter;
+if (clearSearch) {
+  clearSearch.onclick = () => {
+    search.value = '';
+    filter();
+    search.focus();
+  };
+}
 for (const [id, step] of [['previous',-1], ['next',1]]) {
   $('#' + id).onclick = () => {
     page += step;
@@ -217,8 +243,15 @@ async function init() {
   catalog = [...new Set([...picks, ...points.keys()])];
   for (const key of ['全部', ...Object.keys(sets)]) {
     const button = document.createElement('button');
-    button.textContent = key;
+    button.type = 'button';
     button.setAttribute('aria-pressed', key === category);
+    const check = document.createElement('span');
+    check.className = 'chip-check glyph';
+    check.setAttribute('aria-hidden', 'true');
+    check.textContent = '\ue668';
+    const label = document.createElement('span');
+    label.textContent = key;
+    button.append(check, label);
     button.onclick = () => {
       category = key;
       $('nav [aria-pressed=true]').setAttribute('aria-pressed', 'false');

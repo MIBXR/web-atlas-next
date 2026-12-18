@@ -26,6 +26,22 @@ const hex = color => hexFromArgb(color).toUpperCase();
 let seed = seeds[5], style, themes;
 const { copy, notify } = materialFeedback($('#status'));
 
+const checkSvg = '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4L19 7"/></svg>';
+const copySvg = '<svg class="role-copy" aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>';
+
+const hctSpecs = [['色相', 'H', '°'], ['彩度', 'C', ''], ['明度', 'T', '']];
+const hctValueNodes = hctSpecs.map(([label, abbr, unit]) => {
+  const card = document.createElement('div');
+  card.className = 'hct-card';
+  card.innerHTML =
+    '<span class="hct-label"><span>' + label + '</span><abbr aria-hidden="true">' + abbr + '</abbr></span>' +
+    '<strong class="hct-value"><span class="hct-num"></span>' +
+    (unit ? '<span class="hct-unit">' + unit + '</span>' : '') +
+    '</strong>';
+  $('#hct').append(card);
+  return card.querySelector('.hct-num');
+});
+
 function makeTheme(dark) {
   const Scheme = variants.get(style)[1];
   const scheme = new Scheme(Hct.fromInt(argbFromHex(seed)), dark, Number($('#contrast').value));
@@ -35,8 +51,12 @@ function makeTheme(dark) {
 function paint() {
   const dark = window.AtlasEmbedTheme.theme === 'dark';
   const palette = dark ? themes.dark : themes.light;
+  document.documentElement.style.colorScheme = dark ? 'dark' : 'light';
   for (const name of names) document.documentElement.style.setProperty(variable(name), palette[name]);
-  $('#theme').textContent = dark ? '切至浅色' : '切至深色';
+  const themeBtn = $('#theme');
+  themeBtn.dataset.dark = dark ? 'true' : 'false';
+  themeBtn.setAttribute('aria-label', dark ? '切换至浅色主题' : '切换至深色主题');
+  themeBtn.querySelector('.theme-label').textContent = dark ? '切至浅色' : '切至深色';
   for (const [key,, on] of swatches) {
     const button = $('#' + key);
     button.style.setProperty('--swatch', palette[key]);
@@ -45,15 +65,31 @@ function paint() {
   }
 }
 
+function syncContrast() {
+  const raw = Number($('#contrast').value);
+  const contrast = Math.abs(raw) < 0.001 ? 0 : raw;
+  const t = (contrast + 1) / 2;
+  const slider = $('#contrast-slider');
+  slider.style.setProperty('--t', t.toFixed(4));
+  slider.dataset.dir = contrast > 0 ? 'pos' : contrast < 0 ? 'neg' : 'zero';
+  slider.dataset.edge = t <= 0.08 ? 'start' : t >= 0.92 ? 'end' : '';
+  const formatted = contrast > 0 ? '+' + contrast.toFixed(1) : contrast.toFixed(1);
+  const output = $('#contrast-value');
+  output.textContent = formatted;
+  output.dataset.active = contrast !== 0 ? 'true' : 'false';
+  $('#contrast').setAttribute('aria-valuetext', contrast === 0 ? '标准 0.0' : formatted);
+  $('#reset').disabled = contrast === 0;
+}
+
 function update() {
   themes = {light: makeTheme(false), dark: makeTheme(true)};
-  $('output').textContent = Number($('#contrast').value).toFixed(1);
+  syncContrast();
   $('.pick').style.background = seed;
   $('#color').value = seed;
   $('#hex').value = seed;
   const hct = Hct.fromInt(argbFromHex(seed));
-  $('#hct').innerHTML = [['色相', hct.hue], ['彩度', hct.chroma], ['明度', hct.tone]]
-    .map(([label, value]) => '<span>' + label + '<strong>' + value.toFixed(1) + '</strong></span>').join('');
+  const values = [hct.hue, hct.chroma, hct.tone];
+  for (let i = 0; i < values.length; i++) hctValueNodes[i].textContent = values[i].toFixed(1);
   for (const button of $('#seeds').children) button.setAttribute('aria-pressed', button.value === seed);
   for (const button of $('nav').children) button.setAttribute('aria-pressed', button.value === style);
   paint();
@@ -73,30 +109,46 @@ function setSeed(value) {
 
 for (const s of seeds) {
   const button = document.createElement('button');
+  button.type = 'button';
   button.value = s;
   button.style.setProperty('--seed', s);
+  button.style.setProperty('--seed-check', Hct.fromInt(argbFromHex(s)).tone > 68 ? '#1D1B20' : '#FFFFFF');
   button.setAttribute('aria-label', '选取 ' + s);
+  button.innerHTML = checkSvg;
   button.onclick = () => setSeed(s);
   $('#seeds').append(button);
 }
 for (const [id, [label]] of variants) {
   const button = document.createElement('button');
-  button.textContent = label;
+  button.type = 'button';
   button.value = id;
+  button.innerHTML = checkSvg.replace('<svg ', '<svg class="scheme-check" width="16" height="16" ') + '<span>' + label + '</span>';
   button.onclick = () => {
     changeStyle(id);
     bridge.changed();
   };
   $('nav').append(button);
 }
+const copiedTimers = new WeakMap();
 for (const [key, label] of swatches) {
   const button = document.createElement('button');
+  button.type = 'button';
   button.id = key;
   button.title = '复制 ' + variable(key);
-  button.innerHTML = label + '<code></code>';
+  button.innerHTML =
+    '<span class="role-top"><span class="role-name">' + label + '</span>' + copySvg + '</span>' +
+    '<span class="role-bottom"><code></code><span class="role-hint" aria-hidden="true">复制</span></span>';
   button.onclick = () => {
     const value = button.querySelector('code').textContent;
+    const hint = button.querySelector('.role-hint');
     copy(value, '已复制 ' + value);
+    clearTimeout(copiedTimers.get(button));
+    hint.textContent = '已复制';
+    button.classList.add('is-copied');
+    copiedTimers.set(button, setTimeout(() => {
+      hint.textContent = '复制';
+      button.classList.remove('is-copied');
+    }, 1100));
   };
   $('#roles').append(button);
 }

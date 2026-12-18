@@ -30,30 +30,48 @@
     <div class="caption">
       <div><h1 id="name"></h1><i id="latin" lang="la"></i></div>
       <div class="actions">
-        <button id="save" aria-label="收藏本页花卉" aria-pressed="false"><svg width="23" height="23" viewBox="0 0 24 24"><path d="M5 4Q5 2 7 2H17Q19 2 19 4V22L12 17L5 22Z" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"/></svg></button>
-        <button id="next">下一朵 <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></button>
+        <button id="save" type="button" aria-label="收藏本页花卉" aria-pressed="false"><svg width="23" height="23" viewBox="0 0 24 24"><path d="M5 4Q5 2 7 2H17Q19 2 19 4V22L12 17L5 22Z" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"/></svg></button>
+        <button id="next" type="button">下一朵 <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></button>
       </div>
     </div>
   </section>
   <section class="settings" aria-label="主题生成器">
-    <header><b>源色</b><button id="theme"></button></header>
+    <header>
+      <b>源色</b>
+      <button id="theme" type="button" aria-label="切换深浅主题">
+        <svg class="icon-sun" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+        <svg class="icon-moon" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79Z"/></svg>
+        <span class="theme-label"></span>
+      </button>
+    </header>
     <div class="row">
       <label class="pick"><input type="color" id="color" aria-label="选取源色"></label>
       <input type="text" id="hex" aria-label="十六进制色值" spellcheck="false" maxlength="7">
       <input type="file" id="file" accept="image/png,image/jpeg,image/webp" hidden>
-      <button id="upload">图片取色</button>
+      <button id="upload" type="button"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5" fill="currentColor" stroke="none"/><path d="m21 15-4.5-4.5a1.5 1.5 0 0 0-2.1 0L7 18"/></svg><span>图片取色</span></button>
     </div>
     <div id="seeds"></div>
     <div id="hct" aria-label="源色 HCT 分量"></div>
     <div id="image" hidden><img alt="原图缩略图"><span>提取的源色</span><code></code></div>
     <div class="line"><b>配色方案</b></div>
     <nav aria-label="配色方案"></nav>
-    <div class="line"><label for="contrast">对比度</label><output for="contrast"></output></div>
-    <input type="range" id="contrast" min="-1" max="1" value="0" step=".1">
-    <footer><span>低</span><button id="reset">恢复标准</button><span>高</span></footer>
+    <div class="line"><label for="contrast">对比度</label><output id="contrast-value" for="contrast">0.0</output></div>
+    <div class="slider" id="contrast-slider" style="--t:0.5" data-dir="zero">
+      <input type="range" id="contrast" min="-1" max="1" value="0" step=".1">
+      <div class="slider-track" aria-hidden="true">
+        <span class="slider-seg slider-seg-left"></span>
+        <span class="slider-seg slider-seg-right"></span>
+        <span class="slider-fill"></span>
+        <span class="slider-stop slider-stop-start"></span>
+        <span class="slider-stop slider-stop-center"></span>
+        <span class="slider-stop slider-stop-end"></span>
+      </div>
+      <span class="slider-thumb" aria-hidden="true"></span>
+    </div>
+    <footer class="contrast-foot"><span>低</span><button id="reset" type="button">恢复标准</button><span>高</span></footer>
   </section>
   <section class="palette" aria-label="颜色角色">
-    <header><b>颜色角色</b><button id="export">导出深浅色 CSS <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg></button></header>
+    <header><b>颜色角色</b><button id="export" type="button">导出深浅色 CSS <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg></button></header>
     <div id="roles"></div>
   </section>
 </main>
