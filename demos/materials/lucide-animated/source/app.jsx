@@ -13,9 +13,9 @@ const dictionary = {
   '通知 铃铛 提醒 响铃': 'bell', '心 喜欢 收藏': 'heart bookmark', '发送 飞机': 'send airplane', '搜索 查找': 'search',
   '声音 音量 音频': 'audio volume mic', '箭头 方向': 'arrow chevron', '文件夹 目录': 'folder', '文件 文档': 'file folder',
   '消息 对话 聊天': 'message mail', '时钟 时间': 'clock timer', '天气 云': 'cloud sun wind snow', '同步 刷新': 'sync refresh',
-  '下载': 'download', '上传': 'upload', '电池': 'battery', '电话': 'phone', '代码 开发 分支': 'git terminal code', '用户 账户': 'user',
-  '日历 日期': 'calendar', '成功 完成 勾': 'check', '位置 地图': 'map', '庆祝 礼花': 'party', '火箭': 'rocket', '闪光 星星': 'sparkles',
-  '设置': 'cog settings', '锁': 'lock', '播放': 'play', '笑脸': 'smile', '颜色 调色板': 'palette', '图表': 'chart', '手势': 'hand'
+  '下载': 'download', '上传': 'upload', '电池': 'battery', '电话': 'phone', '代码 开发 分支 合并': 'git terminal code', '用户 账户': 'user',
+  '日历 日期': 'calendar', '成功 完成 勾 校验': 'check', '位置 地图': 'map', '庆祝 礼花': 'party', '火箭': 'rocket', '闪光 星星': 'sparkles',
+  '设置': 'cog settings', '锁 安全': 'lock shield', '播放': 'play', '笑脸': 'smile', '颜色 调色板': 'palette', '图表': 'chart', '手势': 'hand'
 };
 const byName = new Map(catalog.map(item => [item.name, item]));
 for (const group of sets) {
@@ -104,41 +104,41 @@ function App() {
   return <>
     <header>
       <SegmentedControl options={sets} label="使用场景" value={group.value} onValueChange={select} />
-      <div className="search"><SearchField label="搜索图标" value={query} placeholder="搜索名称或用途，如 bell、通知"
+      <div className="search"><SearchField label="搜索图标" value={query} placeholder="搜索名称、关键词或中文，如 bell、通知"
         onValueChange={value => { setQuery(value); setPage(0); }} /></div>
     </header>
-    <section className="inspector">
+    <section className="inspector" aria-label="静动态图标对照">
       <div className="stage" style={{ '--size': size + 'px' }}>
         <div className="sample">
           {item.still ? <item.still className="still" size={size} aria-hidden="true"/> : <Glyph item={item} size={size}/>}
-          <span>{item.still ? 'Lucide · 静态' : '动画组件 · 初始帧'}</span>
+          <span>{item.still ? 'Lucide · 静态参照' : '动效组件 · 初始帧'}</span>
         </div>
-        <button className="sample motion" onClick={replay} aria-label="播放放大图标">
+        <button className="sample motion" onClick={replay} aria-label="重播当前图标动效">
           <Glyph key={item.name + run} item={item} size={size} play={run > 0 || !reduced}/>
-          <span>Animated · 动效</span>
+          <span>Animated · 动效预览</span>
         </button>
       </div>
       <div className="controls">
         <h1>{item.name}</h1>
-        <Slider label="图标尺寸" min={16} max={108} step={2} value={size} onValueChange={setSize} format={n => n + ' px'}/>
+        <Slider label="预览尺寸" min={16} max={108} step={2} value={size} onValueChange={setSize} format={n => n + ' px'}/>
         <div className="material-actions">
-          <Button size="sm" onClick={replay}><Play/>重播</Button>
+          <Button size="sm" onClick={replay}><Play/>重播动效</Button>
           <a className="download" href={item.file} download={item.name+'.tsx'}><Download/>下载 TSX</a>
         </div>
       </div>
     </section>
     <nav>
-      <div><strong aria-live="polite">{results.length} 个图标</strong><span>悬停试播，点选对照</span></div>
+      <div><strong aria-live="polite">共 {results.length} 个图标</strong><span>悬停或聚焦试播，点选进入对照</span></div>
       {results.length > limit && <div className="material-actions">
-        <Button variant="secondary" size="sm" disabled={!page} onClick={() => setPage(page-1)}>上页</Button>
+        <Button variant="secondary" size="sm" disabled={!page} onClick={() => setPage(page-1)}>上一页</Button>
         <span>{page+1} / {Math.ceil(results.length / limit)}</span>
-        <Button variant="secondary" size="sm" disabled={begin + limit >= results.length} onClick={() => setPage(page+1)}>下页</Button>
+        <Button variant="secondary" size="sm" disabled={begin + limit >= results.length} onClick={() => setPage(page+1)}>下一页</Button>
       </div>}
     </nav>
     <div className="grid">{results.slice(begin,begin + limit).map(entry =>
       <Tile key={entry.name} item={entry} selected={item === entry} choose={choose} reduced={reduced} />
     )}</div>
-    {!results.length && <p className="empty">当前场景未找到匹配项。试试英文名称，或切换到全部。</p>}
+    {!results.length && <p className="empty">当前场景未找到匹配图标，可尝试英文名称，或切换至「全部」检索。</p>}
   </>;
 }
 createRoot(document.querySelector('main')).render(<App/>);

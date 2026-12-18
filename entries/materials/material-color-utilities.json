@@ -1,10 +1,10 @@
 {
   "id": "material-color-utilities",
   "order": 38,
-  "title": "Material Color Utilities · 动态配色",
+  "title": "Material Color Utilities · HCT 动态配色引擎",
   "type": "color-palette",
   "category": "配色",
-  "summary": "输入品牌色或从图片取色，在花卉图鉴里试用四套 Material 动态配色。切换深浅主题、调整对比度，复制角色色或导出两套 CSS 变量。",
+  "summary": "基于 Google HCT 感知色彩空间的动态配色引擎：从任意品牌源色或本地图片实时推导全套带无障碍对比度保障的 Material 3 语义角色色。在花卉图鉴舞台中对比四套算法方案、用 M3 Expressive 双向滑块微调对比度，并导出 30 项深浅双主题 CSS 变量。",
   "tags": [
     "Google",
     "Material Design 3",
@@ -12,10 +12,10 @@
     "动态配色",
     "图片取色",
     "HCT",
-    "主题",
+    "无障碍对比度",
     "CSS 变量"
   ],
-  "install": "npm install @material/material-color-utilities@0.4.0",
+  "install": "npm install @material/material-color-utilities@0.4.0；本地 Demo 通过浏览器原生 ESM 与 import map 加载固定版本模块，支持本地取色与导出 CSS。",
   "upstream": {
     "url": "https://github.com/material-foundation/material-color-utilities",
     "repository": "material-foundation/material-color-utilities",
@@ -26,26 +26,26 @@
   "license": {
     "name": "Apache-2.0",
     "url": "https://github.com/material-foundation/material-color-utilities/blob/eeaf82b8e11bf20f6d8da7c76336575b69e79e01/LICENSE",
-    "scope": "Google LLC 发布的 Material Color Utilities 运行库和源码。",
-    "notes": "分发时保留版权声明和 Apache 2.0 许可。"
+    "scope": "Google LLC 发布的 @material/material-color-utilities 0.4.0 运行库模块与源码。",
+    "notes": "再分发或衍生使用时须保留版权声明与 Apache License 2.0 许可原文；花卉图鉴舞台、SVG 花形与导出交互由 Web Atlas 制作。"
   },
   "sources": [
     {
-      "title": "Google Material Color Utilities",
+      "title": "Google Material Color Utilities · DynamicScheme 源码",
       "url": "https://github.com/material-foundation/material-color-utilities/blob/eeaf82b8e11bf20f6d8da7c76336575b69e79e01/typescript/dynamiccolor/dynamic_scheme.ts",
-      "note": "颜色角色的取值、深浅主题和对比度参数。",
+      "note": "定义 Expressive、TonalSpot、Vibrant、Monochrome 等方案的色相旋转、彩度配置、深浅主题及对比度曲线映射。",
       "evidence": "source"
     },
     {
-      "title": "图片源色提取",
+      "title": "Google Material Color Utilities · 图像源色提取源码",
       "url": "https://github.com/material-foundation/material-color-utilities/blob/eeaf82b8e11bf20f6d8da7c76336575b69e79e01/typescript/utils/image_utils.ts",
-      "note": "从图像筛选不透明像素，量化后对候选颜色排序。",
+      "note": "筛选完全不透明像素，依次调用 QuantizerCelebi 量化与 Score 评分排序，输出最适合作为界面主题的源色。",
       "evidence": "source"
     },
     {
-      "title": "TypeScript 发布包",
+      "title": "@material/material-color-utilities 0.4.0 官方 npm 包",
       "url": "https://www.npmjs.com/package/@material/material-color-utilities/v/0.4.0",
-      "note": "0.4.0 版本的 JavaScript 模块与原始许可。",
+      "note": "固定 0.4.0 版本的 ESM 运行模块、HCT 求解器、ContrastCurve 实现与 Apache-2.0 许可原文。",
       "evidence": "source"
     }
   ],
@@ -53,58 +53,100 @@
     {
       "kind": "case",
       "id": "google-material",
-      "note": "观察 Material Design 如何在实际页面中安排主色、容器和表面。"
+      "note": "对照 Material Design 3 官网案例，查看主色、有色容器与多层表面在真实产品页面中的排布节奏。"
     },
     {
       "kind": "material",
       "id": "material-web",
-      "note": "把生成的颜色角色用于 Material 按钮、输入框和对话框。"
+      "note": "将本引擎导出的成对颜色角色直接映射到 Material Web 官方按钮、输入框与对话框组件。"
     },
     {
       "kind": "material",
       "id": "material-symbols",
-      "note": "在有色容器上调整可变图标的笔画与填充。"
+      "note": "在动态生成的有色容器与高对比表面上，联动调整 Material Symbols 可变图标的字重与填充状态。"
     }
   ],
   "preview": "previews/materials/material-color-utilities.png",
   "research": "docs/materials/material-color-utilities.md",
   "demo": "demos/materials/material-color-utilities/index.html",
-  "demoNote": "选取源色，切换方案或深浅主题，观察花朵、收藏与主按钮的色彩分工。点击色块复制色值，导出可同时取得深浅两组 CSS 变量。",
+  "demoNote": "输入任意 HEX 或从本地图片经 Celebi + Score 提取源色，实时读取 HCT 分量。切换四套动态配色方案与深浅主题，用 M3 Expressive 居中双向滑块微调对比度（-1.0 至 +1.0），点击色块复制单色或一键导出 30 项深浅主题 CSS 变量。",
   "demos": [
     {
       "id": "expressive",
-      "title": "表现",
-      "summary": "比较源色和主色之间的色相变化。",
-      "entrypoint": "demos/materials/material-color-utilities/index.html?demo=expressive"
+      "title": "表现（Expressive）",
+      "summary": "主动偏离源色相（主色 +240°）并搭配分段旋转的辅助色与第三色，呈现富有表现力的撞色层次。",
+      "entrypoint": "demos/materials/material-color-utilities/index.html?demo=expressive",
+      "parameters": [
+        {
+          "name": "SchemeExpressive",
+          "value": "主色相 +240° / 彩度 40（2021 规范）",
+          "note": "默认草绿 #6B9221 会派生出玫红主色与清新的绿系辅色，适合创意与编辑型界面。"
+        },
+        {
+          "name": "contrastLevel",
+          "value": "-1.0 至 +1.0（居中默认 0.0）",
+          "note": "通过 M3 Expressive 居中双向滑块驱动 ContrastCurve，联动重算全部成对前景与背景明度。"
+        }
+      ]
     },
     {
       "id": "tonal-spot",
-      "title": "柔和",
-      "summary": "降低彩度，观察主按钮从背景中浮现的程度。",
-      "entrypoint": "demos/materials/material-color-utilities/index.html?demo=tonal-spot"
+      "title": "柔和（TonalSpot）",
+      "summary": "Android 12/13 Material You 默认算法：忠于源色相但克制彩度，让主操作在温和中性表面上稳健浮现。",
+      "entrypoint": "demos/materials/material-color-utilities/index.html?demo=tonal-spot",
+      "parameters": [
+        {
+          "name": "SchemeTonalSpot",
+          "value": "主色同源彩度 36 / 第三色 +60° 彩度 24",
+          "note": "适合需要长期舒适阅读、同时保留清晰品牌色倾向的日常应用。"
+        }
+      ]
     },
     {
       "id": "vibrant",
-      "title": "鲜明",
-      "summary": "以高彩度主色突出主操作。",
-      "entrypoint": "demos/materials/material-color-utilities/index.html?demo=vibrant"
+      "title": "鲜明（Vibrant）",
+      "summary": "将主色彩度推至当前明度下的 sRGB 色域上限，并略微提高中性表面着色，凸显主按钮与核心图形。",
+      "entrypoint": "demos/materials/material-color-utilities/index.html?demo=vibrant",
+      "parameters": [
+        {
+          "name": "SchemeVibrant",
+          "value": "主色目标彩度 200（受色域裁切）/ 辅色分段旋转",
+          "note": "在确保成对文字对比度达标的前提下最大化视觉张力。"
+        }
+      ]
     },
     {
       "id": "monochrome",
-      "title": "单色",
-      "summary": "用明度差区分花瓣、容器与文字。",
-      "entrypoint": "demos/materials/material-color-utilities/index.html?demo=monochrome"
+      "title": "单色（Monochrome）",
+      "summary": "全系彩度归零，仅以 HCT 明度差区分主花瓣、有色容器、收藏书签与各级文字。",
+      "entrypoint": "demos/materials/material-color-utilities/index.html?demo=monochrome",
+      "parameters": [
+        {
+          "name": "SchemeMonochrome",
+          "value": "全系彩度 0 / 仅靠 Tone 阶梯分层",
+          "note": "适合极简黑白界面，或用于验证去掉色彩情绪后各控件层级是否仍清晰可辨。"
+        }
+      ]
     }
   ],
   "useCases": [
-    "从品牌色建立明暗两套主题。",
-    "从封面图片生成与内容呼应的界面颜色。"
+    "从单一品牌 HEX 源色自动推导成套浅色、深色及高对比度无障碍主题",
+    "围绕专辑封面、文章头图或用户壁纸，在浏览器本地实时生成与内容呼应的动态界面色",
+    "用 HCT 明度差机制替代手工盲调，确保跨色相替换主题后文字与控件对比度稳定达标",
+    "快速为 Material 3 / Material Web 组件产出成对语义角色与 5 级表面容器 CSS 变量"
+  ],
+  "avoid": [
+    "要求像 Radix Colors 那样逐阶人工锁定精确品牌原色、且不允许算法对主色明度或色相进行偏移的场景",
+    "把算法输入参数 contrastLevel（-1.0 至 +1.0）直接当作实测 WCAG 对比率数字使用",
+    "接入图片取色时未考虑纯灰或低彩度图像会触发回退色（Google 蓝 #4285F4）的边界情况"
   ],
   "constraints": [
-    "对比度参数控制方案生成，实际文字仍需结合背景检查可读性。",
-    "图片仅在浏览器中处理，低彩度图像可能使用库的回退色。"
+    "固定 @material/material-color-utilities@0.4.0，Demo 默认使用库的 2021 规范版本构造动态方案。",
+    "contrastLevel（-1.0 至 +1.0）用于插值驱动上游 ContrastCurve 计算各角色明度，实际页面仍须结合字号、描边与复合背景复核可读性。",
+    "浏览器本地图片取色会将图像等比缩放至最长边不超过 160px 并忽略非完全不透明像素；若全图彩度过低或占比不足，Score 算法会回退到默认蓝色 #4285F4。图片仅在本地内存处理，不会上传。",
+    "上游 npm 包的 ESM 输出中有两处内部引用省略了 .js 扩展名，在无打包器的浏览器环境中须通过 import map 补齐路径映射。"
   ],
-  "prompt": "使用 Material Color Utilities 的 HCT 与动态配色构造器，根据源色、深浅模式及对比度计算颜色角色。让按钮、容器与文字分别使用成对角色，导出两套 CSS 变量。",
+  "prompt": "使用 @material/material-color-utilities@0.4.0 基于 HCT 感知色彩空间构建动态主题系统：先通过 Hct.fromInt(argbFromHex(seed)) 解析源色（或用浏览器 Canvas 缩放到最长边 ≤160px 后调用 sourceColorFromImageBytes 经 Celebi 量化与 Score 排序提取源色），再按需求选用 SchemeExpressive、SchemeTonalSpot、SchemeVibrant 或 SchemeMonochrome，传入 isDark 与 contrastLevel（-1.0 至 +1.0）生成浅/深两套动态角色色。界面中严格成对使用 primary/on-primary、*-container/on-*-container 与 surface/on-surface 变量以继承 HCT 对比度保障，并以 :root 与 [data-theme=\"dark\"] 导出完整的 30 项语义 CSS 变量。",
   "sourceFiles": [
     "demos/materials/material-color-utilities/index.html",
     "demos/materials/material-color-utilities/demo/app.js",

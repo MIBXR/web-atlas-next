@@ -1,129 +1,20 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-accent="atlas-green">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="color-scheme" content="light dark">
   <title>Recursive · 五轴可变字体样张</title>
-  <script src="../../../site/runtime/embed-theme.js"></script>
-  <script src="../../../site/runtime/embed-demo.js" data-param="preset"></script>
+  <link rel="icon" href="data:,">
+  <script src="../../../site/runtime/embed-theme.js" data-color-scheme></script>
+  <script src="../../../site/runtime/embed-demo.js" data-param="preset" data-standalone-history="push"></script>
+  <link rel="stylesheet" href="../../../site/runtime/case-loading.css">
+  <script src="../../../site/runtime/material-loading.js" data-ready="#specimen"></script>
   <link rel="stylesheet" href="../../../site/runtime/demo-scrollbars.css">
+  <link rel="stylesheet" href="../../../site/runtime/material-shell.css">
   <link rel="stylesheet" href="demo/demo.css">
   <script type="module" src="demo/demo.js"></script>
 </head>
 <body>
-  <main class="rf-studio">
-    <header class="rf-header">
-      <div class="rf-brand">
-        <span class="rf-wordmark" lang="en">Recursive</span>
-      </div>
-      <div class="rf-presets" role="tablist" aria-label="试排用途">
-        <button id="tab-interface" class="rf-preset-btn" type="button" role="tab" aria-selected="true" aria-controls="specimen-panel" data-preset="interface">界面标题</button>
-        <button id="tab-code" class="rf-preset-btn" type="button" role="tab" aria-selected="false" aria-controls="specimen-panel" tabindex="-1" data-preset="code">等宽代码</button>
-        <button id="tab-poster" class="rf-preset-btn" type="button" role="tab" aria-selected="false" aria-controls="specimen-panel" tabindex="-1" data-preset="poster">个性海报</button>
-      </div>
-    </header>
-
-    <div class="rf-grid">
-      <section id="specimen-panel" class="rf-stage-col" role="tabpanel" aria-labelledby="tab-interface">
-        <div id="stage" class="rf-stage" data-preset="interface">
-          <div id="specimen" class="rf-specimen" lang="en" contenteditable="plaintext-only" role="textbox" aria-label="试排文字" aria-multiline="true" spellcheck="false"></div>
-          <div class="rf-anatomy" aria-label="字形变化对照">
-            <span id="glyph-strip" lang="en">Aa Gg Ff Rr Qq 0123456789 =&gt; {}</span>
-          </div>
-        </div>
-        <p id="font-status" role="status"></p>
-      </section>
-
-      <aside class="rf-mixer" aria-label="五轴参数调节">
-        <div class="rf-axes">
-          <div class="rf-axis">
-            <div class="rf-axis-head">
-              <label for="axis-MONO"><code class="rf-axis-tag">MONO</code> 字宽</label>
-              <output id="value-MONO" for="axis-MONO">0</output>
-            </div>
-            <input id="axis-MONO" type="range" min="0" max="1" step="0.01" value="0">
-            <div class="rf-axis-ends"><span>0 比例 Sans</span><span>1 等宽 Mono</span></div>
-          </div>
-
-          <div class="rf-axis">
-            <div class="rf-axis-head">
-              <label for="axis-CASL"><code class="rf-axis-tag">CASL</code> 个性</label>
-              <output id="value-CASL" for="axis-CASL">0</output>
-            </div>
-            <input id="axis-CASL" type="range" min="0" max="1" step="0.01" value="0">
-            <div class="rf-axis-ends"><span>0 线性几何</span><span>1 手写随性</span></div>
-          </div>
-
-          <div class="rf-axis">
-            <div class="rf-axis-head">
-              <label for="axis-wght"><code class="rf-axis-tag">wght</code> 字重</label>
-              <output id="value-wght" for="axis-wght">650</output>
-            </div>
-            <input id="axis-wght" type="range" min="300" max="1000" step="10" value="650">
-            <div class="rf-axis-ends"><span>300 Light</span><span>1000 ExtraBlack</span></div>
-          </div>
-
-          <div class="rf-axis">
-            <div class="rf-axis-head">
-              <label for="axis-slnt"><code class="rf-axis-tag">slnt</code> 倾斜</label>
-              <output id="value-slnt" for="axis-slnt">0°</output>
-            </div>
-            <input id="axis-slnt" type="range" min="-15" max="0" step="0.5" value="0">
-            <div class="rf-axis-ends"><span>−15° 斜体</span><span>0° 正体</span></div>
-          </div>
-
-          <div class="rf-axis">
-            <div class="rf-axis-head">
-              <span><code class="rf-axis-tag">CRSV</code> 草写字形</span>
-              <output id="value-CRSV">0.5</output>
-            </div>
-            <div class="rf-crsv-group" role="group" aria-label="草写字形 CRSV">
-              <button type="button" class="rf-crsv-btn" data-crsv="0" aria-pressed="false">0 正体</button>
-              <button type="button" class="rf-crsv-btn" data-crsv="0.5" aria-pressed="true">0.5 自动</button>
-              <button type="button" class="rf-crsv-btn" data-crsv="1" aria-pressed="false">1 草写</button>
-            </div>
-          </div>
-
-          <div class="rf-axis">
-            <div class="rf-axis-head">
-              <label for="font-size">试排字号</label>
-              <output id="size-value" for="font-size">76px</output>
-            </div>
-            <input id="font-size" type="range" min="16" max="88" step="1" value="76">
-          </div>
-        </div>
-
-        <div class="rf-mixer-actions">
-          <button id="reset" class="rf-btn" type="button">重置</button>
-        </div>
-      </aside>
-    </div>
-
-    <details class="rf-code-card">
-      <summary>
-        <span>当前 CSS</span>
-      </summary>
-      <div class="rf-code-bar">
-        <label class="rf-fallback-toggle">
-          <input id="fallback" type="checkbox">
-          <span>模拟字体不可用</span>
-        </label>
-        <button id="copy-css" class="rf-btn rf-btn-accent" type="button">复制当前 CSS</button>
-        <span id="copy-status" class="rf-status" role="status" aria-live="polite"></span>
-      </div>
-      <pre><code id="example-code"></code></pre>
-      <p class="rf-code-note">将完整可变字体与 OFL 1.1 许可一并复制到项目，无需框架或运行时库。</p>
-    </details>
-
-    <footer class="rf-footer">
-      <span>ArrowType · Recursive Variable Font · SIL OFL 1.1</span>
-      <div class="rf-footer-links">
-        <a href="https://www.recursive.design/" target="_blank" rel="noreferrer">官方字体样张 ↗</a>
-        <a href="https://github.com/arrowtype/recursive/tree/5f4be025122d72d4710267e959128e8986ebe435" target="_blank" rel="noreferrer">固定版本源码 ↗</a>
-        <a href="fonts/LICENSE-OFL.txt">字体许可</a>
-      </div>
-    </footer>
-  </main>
+  <main class="material-layout">正在载入字体样张…</main>
 </body>
 </html>

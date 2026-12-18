@@ -6,7 +6,7 @@
 | --- | --- |
 | 适用仓库 | `MIBXR/web-atlas-next` |
 | 核心形态 | 纯静态网页设计参考工作台（React 19 + TypeScript + Vite 8 + 零后端） |
-| 内容规模 | [案例、巧思与素材数量](../README.md) |
+| 内容规模 | 详见 [README 内容统计](../README.md) |
 | 关联指南 | [使用指南](guide.md) · [贡献指南](../CONTRIBUTING.md) |
 
 ---
@@ -50,7 +50,7 @@ Web Atlas 采用自底向上的**四层纯静态架构**，每一层的职责与
 
 - **案例（Case）**：真实网站在标注采集日期的完整或局部交互复现，包含构成拆解、主题/声音行为、适用边界、复用 Prompt 与关联的 `patternIds`。
 - **巧思（Pattern）**：从案例中抽离出的单一视觉、动效、声音或信息组织机制，通过 `sources[].caseId` 反向关联来源案例，并附带定位焦点（`focus`）用于在详情舞台中自动高亮或滚动到观察位置。
-- **素材（Material）** 按取用内容分类，涵盖界面组件、动效与图形、图标、配色、字体与排版、图像与海报、Agent Skill。站点通过 `category` 组织浏览与筛选，`type` 描述资料包中的资源形式。可运行素材通过 `demos[]` 提供样例，由外层舞台与内嵌页共同协作浏览。
+- **素材（Material）**：可直接取用的可复用资源，按取材用途分为界面组件、动效与图形、图标、配色、字体与排版、图像与海报及 Agent Skill 七类；站点以 `category` 组织浏览与筛选，以 `type` 标识资料包内的资源形式，可运行素材则通过 `demos[]` 提供可切换样例，由外层舞台与内嵌页协同浏览。
 
 ### 3.2 构建、双模式静态导出与媒体缓存链路
 
@@ -97,9 +97,8 @@ Web Atlas 最具工程特色的部分是工作台宿主与内嵌 `<iframe>` 之�
 
 - **定位**：统一管理加载遮罩、慢加载提醒（12s）、卡死超时（90s）与重试控制，避免空白或未就绪画面过早暴露。
 - **双路径兼容**：普通页面零接入即可由宿主通过 `iframe.load`、响应状态与 150ms 防闪屏延迟自动接管；重资源页面（如 WebGL 场景、多视频案例）通过 `case-loading.js` / `material-loading.js` 或 `publishLoadState()` 主动上报 `snapshot` / `presented` / `error`（附带 `attempt` 与单调 `seq`），在首帧真正绘制完成后再撤去遮罩。
-
-- **素材启动**。在入口先引入 `case-loading.css` 和 `material-loading.js`。可在加载脚本上用 `data-ready` 指定渲染完成才插入的元素，或把首屏初始化任务交给 `AtlasMaterialLoading.run(promise)`。框架负责捕获启动异常、报告进度和提供重试。单个色板、图标或换样后才用到的资源单独恢复，保留其余可用内容。
-- **自带入场动画的案例**。在 `case-loading.js` 上用 `data-native` 指定作品的加载层，`data-entry` 指定相对页面的入口模块。模块导出 `start({ advance, slow })`，关键任务取得进展时调用 `advance()`，无进展触发慢加载时 `slow` 兑现，可结束对次要资源的等待。首帧交接完成后返回 `ready` 或 `degraded`，入口加载或执行失败由框架提供重试。
+- **素材启动接入**：可运行素材在入口引入 `case-loading.css` 与 `material-loading.js`，通过脚本的 `data-ready` 声明首屏渲染完成后才插入的目标元素，或将首屏初始化交给 `AtlasMaterialLoading.run(promise)`，由框架统一捕获启动异常、上报进度并提供重试；单个色板、图标或切样后按需拉取的资源则各自局部恢复，不影响其余可用内容。
+- **自带入场动画的案例**：通过 `case-loading.js` 的 `data-native` 指定作品自身的加载层、`data-entry` 指定相对页面的入口模块；该模块导出 `start({ advance, slow })`，在关键任务推进时调用 `advance()`，若因无进展触发慢加载则由 `slow` Promise 通知结束对次要资源的等待，首帧交接后返回 `ready` 或 `degraded`，入口加载或执行失败时同样由框架接管重试。
 
 ### 5.2 深浅色主题同步协议
 
@@ -108,7 +107,7 @@ Web Atlas 最具工程特色的部分是工作台宿主与内嵌 `<iframe>` 之�
 
 ### 5.3 样例下拉框双向热切协议
 
-- **定位** 用于包含多个内部样例的素材详情页，让外层下拉框、上下翻页、父地址栏 `?demo=`、右侧参数表、重播与新标签页与 Demo 内部导航保持实时双向同步。多页海报素材保留独立子页。
+- **定位**：用于包含多个内部样例的素材详情页（多页海报类素材仍保留独立子页），让外层下拉框、上下翻页、父地址栏 `?demo=`、右侧参数表、重播与新标签页操作同 Demo 内部导航保持实时双向同步。
 - **关键机制**（[`site/runtime/embed-demo.js`](../site/runtime/embed-demo.js) + [`site/app/material-demo.ts`](../site/app/material-demo.ts)）：
   - **文档身份锁**：每份 HTML 文档启动时生成唯一 `documentId`（UUID），跨页跳转（如 `0010-vigil` 切换到 `demo/space/index.html`）自动换新锁并重握手。
   - **同文档零重载热切与两段确认**：外层切样例时先发 `demo-select`（400ms 存活超时）；若 Demo 需异步加载模块，立即回 `demo-ack (accepted)` 将超时延至 8000ms，渲染完成后再回 `done`；快速连续点击由 `AbortController` 自动取消旧请求（Latest-Wins）；超时或 `rejected` 时无缝退回冷加载 `iframe.src`。

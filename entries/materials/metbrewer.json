@@ -4,7 +4,7 @@
   "title": "MetBrewer · 大都会馆藏配色",
   "type": "color-palette",
   "category": "配色",
-  "summary": "从歌川广重的湖面到梵高的柏树，对照 38 幅公版馆藏图，在展览页上试用 58 套艺术配色。换底色、调强调色，复制单色或整套 CSS 变量。",
+  "summary": "收录 Blake Robert Mills 从纽约大都会艺术博物馆馆藏名作提炼的 58 套、共 432 个色值（每套 4–14 色），其中 38 套可对照公版原图、24 套标为色觉友好；可在展览页试色舞台实时调配底色、强调色并核验 WCAG 正文对比度。",
   "tags": [
     "MetBrewer",
     "大都会艺术博物馆",
@@ -25,32 +25,32 @@
   "license": {
     "name": "CC0 1.0",
     "url": "https://github.com/BlakeRMills/MetBrewer/blob/58839e5ac7c7d604c8704581f7b201a29986b814/LICENSE.md",
-    "scope": "Blake Robert Mills 的 MetBrewer 色板和源码。",
-    "notes": "大都会艺术博物馆开放获取计划另以 CC0 发布所选公版藏品图及馆藏基本数据。"
+    "scope": "Blake Robert Mills 发布的 MetBrewer 58 套色板数据、包说明与源码（CC0 1.0）。",
+    "notes": "随附的 38 幅馆藏藏品原图与基础著录源自纽约大都会艺术博物馆开放获取计划（Open Access），馆方另以 CC0 1.0 开放；未开放公版图像的 20 套色板在本站仅作几何色块构图示意，不附原作图片。"
   },
   "sources": [
     {
-      "title": "MetBrewer 色板数据",
+      "title": "MetBrewer 色板数据（Python 版 palettes.py）",
       "url": "https://github.com/BlakeRMills/MetBrewer/blob/58839e5ac7c7d604c8704581f7b201a29986b814/Python/met_brewer/palettes.py",
-      "note": "Python 版的 58 套原始色序与色觉友好标记。",
+      "note": "提供 58 套、共 432 个原始 HEX 色序以及经 {colorblindcheck} 检验的 24 套色觉友好标记。",
       "evidence": "source"
     },
     {
-      "title": "色板与原作对照",
+      "title": "色板与馆藏原作对照目录（README.md）",
       "url": "https://github.com/BlakeRMills/MetBrewer/blob/58839e5ac7c7d604c8704581f7b201a29986b814/README.md",
-      "note": "配色名称、作品信息与大都会馆藏编号。",
+      "note": "记录各色板对应的作品名称、创作者、年代与大都会官网藏品编号链接。",
       "evidence": "source"
     },
     {
-      "title": "大都会艺术博物馆开放藏品接口",
+      "title": "大都会艺术博物馆开放藏品接口（Collection API）",
       "url": "https://metmuseum.github.io/",
-      "note": "按藏品编号读取作品名称、年代、艺术家、署名和公版图像。",
+      "note": "按馆藏编号获取 38 件公版藏品的官方英文题名、年代、创作者、入藏来源与公版缩略图地址。",
       "evidence": "source"
     },
     {
-      "title": "大都会艺术博物馆开放获取计划",
+      "title": "大都会艺术博物馆开放获取计划（Open Access）",
       "url": "https://www.metmuseum.org/about-the-met/policies-and-documents/open-access",
-      "note": "馆藏基本数据与公版图像的开放范围。",
+      "note": "界定大都会公版作品图像与基础馆藏著录以 CC0 公开使用的授权范围。",
       "evidence": "source"
     }
   ],
@@ -58,30 +58,36 @@
     {
       "kind": "case",
       "id": "met-museum",
-      "note": "观察原馆如何在展览标题、馆藏图和行动入口之间分配版面。"
+      "note": "参照大都会官网真实版面，观察馆方如何在展览主标题、藏品大图与行动按钮之间控制留白与色彩克制。"
     }
   ],
   "preview": "previews/materials/metbrewer.png",
   "research": "docs/materials/metbrewer.md",
   "demo": "demos/materials/metbrewer/index.html",
-  "demoNote": "选一套色板，点展品查看完整作品和馆藏信息。在展览页下方调整底色与强调色，点色块复制 HEX，或复制含文字色和全部原色的 CSS 变量。",
+  "demoNote": "在右侧目录按画作、艺术家、色板名或 HEX 检索，并可叠加筛选色觉友好与公版原图；在展览舞台下自由指定底色与强调色、翻转明暗并查看实时 WCAG 正文对比度，单击色块复制 HEX 或导出含页面角色与全部原色的 CSS 变量。",
   "demos": [
     {
       "id": "collection",
-      "title": "馆藏展览页试色",
-      "summary": "按画作、作者、色值或色板名检索，筛选有原图及色觉友好配色。比较明暗底色与文字对比度。",
+      "title": "馆藏展览页试色台",
+      "summary": "以歌川广重《矢桥归帆》开篇，对照 38 幅公版原图与 20 套几何色块构图；支持明暗底色翻转、独立角色选色、展品详情弹窗与 CSS 变量一键导出。",
       "entrypoint": "demos/materials/metbrewer/index.html"
     }
   ],
   "useCases": [
-    "为展览、文化专题与作品集挑选背景和强调色",
-    "从一幅原作出发，比较不同明度下标题与按钮的可读性"
+    "为文化展览、专题报道、艺术作品集与编辑式落地页挑选富有颜料与画作气质的主题配色",
+    "在数据可视化中选用单色渐进（如 Hokusai2、VanGogh3）或冷暖发散（如 Hiroshige、OKeeffe1）色板，并优先参考 24 套色觉友好方案",
+    "结合原画对照与实时对比度计算，推敲同一组画作色彩在浅底画册风与深底展厅风中的视觉重心"
+  ],
+  "avoid": [
+    "直接充当大型应用设计系统的完整 10–12 阶语义色与中性灰阶体系",
+    "未经对比度核验便将色板中相邻明度的颜料色直接用于小字正文、表单提示或关键无障碍交互控件"
   ],
   "constraints": [
-    "色觉友好标记取自上游，具体用途仍需核对前景与背景。",
-    "38 套可查看公版原图，另 20 套用配色构成示意。网页的角色分配为本库演示。"
+    "24 套色觉友好标记源自上游 {colorblindcheck} 对整套色板可区分度的评估，面向数据图表分组；映射到界面正文与按钮时仍须单独核对前景与背景对比度。",
+    "38 套色板附大都会 CC0 公版原图，其余 20 套因未开放公版图或缺少藏品编号（Robert、Stevens 无作品记录，Nattier 仅存文字记录）以几何色块示意。",
+    "展览舞台中的底色/强调色自动初选与低于 4.5:1 时的黑白文字兜底均为本站演示逻辑，独立选配底色与强调色时需自行核验按钮边界辨识度。"
   ],
-  "prompt": "选择一套 MetBrewer 色板，将明度较高的颜色用于展览页底色，从同组挑选与底色对比鲜明的文字色，另取一个色相用于行动按钮。分别检查正文和按钮的对比度，保存原色和页面角色两组 CSS 变量。",
+  "prompt": "从 MetBrewer 选定一套馆藏色板（如 Hiroshige、Hokusai2 或 VanGogh3），先确定页面的明暗基调与主视觉面积，分别指定底色（--paper）、正文色（--ink）与强调色（--accent）及其前景色（--on-accent）。确保正文与底色达到 WCAG AA（≥ 4.5:1），并核验按钮与背景的边界辨识度；同时保留原始色板序列（--color-1 起）用于图表、标签或局部视觉点缀。",
   "sourceFiles": [
     "demos/materials/metbrewer/index.html",
     "demos/materials/metbrewer/demo/demo.css",

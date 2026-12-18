@@ -1,36 +1,67 @@
-const samples = [...document.querySelectorAll('.sample')];
-const links = [...document.querySelectorAll('nav a[href*="demo="]')];
-let active = samples[0]?.id || 'card';
-let demoConn = null;
+import {
+  h, Fragment, createRoot, useState, useEffect, useRef,
+  SegmentedControl, Button, RotateCcw,
+} from '../../../../site/runtime/material-shell.js';
 
-function selectDemo(id) {
-  const target = samples.find(sample => sample.id === id) || samples[0];
-  if (!target) return false;
-  active = target.id;
-  samples.forEach(sample => { sample.hidden = sample !== target; });
-  links.forEach(link => {
-    const linkDemo = new URL(link.href, location.href).searchParams.get('demo');
-    link.setAttribute('aria-current', linkDemo === active ? 'page' : 'false');
-  });
-  demoConn?.report(active);
-  return true;
+const demos = [
+  { value: 'preview', label: '预览' },
+  { value: 'compare', label: '对照' },
+];
+const validIds = new Set(demos.map(item => item.value));
+
+function readInitialDemo() {
+  const param = new URLSearchParams(location.search).get('demo');
+  return validIds.has(param) ? param : demos[0].value;
 }
 
-links.forEach(link => link.addEventListener('click', event => {
-  if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-  const id = new URL(link.href, location.href).searchParams.get('demo');
-  if (!samples.some(sample => sample.id === id)) return;
-  event.preventDefault();
-  selectDemo(id);
-}));
+function App() {
+  const [active, setActive] = useState(readInitialDemo);
+  const current = useRef(active);
+  const bridge = useRef(null);
 
-selectDemo(new URLSearchParams(location.search).get('demo') || active);
-demoConn = window.AtlasEmbedDemo?.connect({
-  read: () => ({ id: active, href: `index.html?demo=${encodeURIComponent(active)}` }),
-  select(target) {
-    const req = target.query?.demo ?? target.id;
-    if (!samples.some(sample => sample.id === req)) return false;
-    return selectDemo(req);
-  },
-}) ?? null;
-window.AtlasMaterialLoading.run();
+  function selectDemo(id) {
+    if (!validIds.has(id)) return false;
+    current.current = id;
+    setActive(id);
+    bridge.current?.changed();
+    return true;
+  }
+
+  useEffect(() => {
+    const embed = window.AtlasEmbedDemo;
+    bridge.current = embed?.connect({
+      read: () => ({ id: current.current, href: embed.buildUrl(current.current) }),
+      select: target => selectDemo(target.query?.demo ?? target.id),
+    }) ?? null;
+
+    const onPopState = () => selectDemo(readInitialDemo());
+    if (!embed?.hosted) window.addEventListener('popstate', onPopState);
+    window.AtlasMaterialLoading?.run();
+
+    return () => {
+      window.removeEventListener('popstate', onPopState);
+      bridge.current?.dispose();
+    };
+  }, []);
+
+  return h(Fragment, null,
+    h('header', { className: 'material-toolbar' },
+      h(SegmentedControl, {
+        label: '样例切换',
+        options: demos,
+        value: active,
+        onValueChange: selectDemo,
+      }),
+      h('div', { className: 'material-actions' },
+        h(Button, {
+          size: 'sm',
+          variant: 'ghost',
+          disabled: active === demos[0].value,
+          onClick: () => selectDemo(demos[0].value),
+        }, h(RotateCcw, { 'aria-hidden': true }), '重置'))),
+    h('section', { className: 'stage', 'data-demo': active },
+      h('h1', null, active === 'preview' ? '预览舞台' : '对照舞台'),
+      h('p', { className: 'stage-note' }, active)));
+}
+
+createRoot(document.querySelector('main')).render(h(App));

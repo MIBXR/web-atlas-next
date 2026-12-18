@@ -34,14 +34,14 @@
 | Liquid Glass UI · 社区开源弹簧玻璃 React 控件库 | 界面组件 | [社区开源弹簧玻璃 React 控件库](liquid-glass.md) |
 | Libraries.dev · React 界面特效与状态反馈 | 动效与图形 | [Libraries.dev 界面特效取用指南](libraries-dev.md) |
 | Allo · 三轴亲和无衬线可变字体 | 字体与排版 | [三轴亲和无衬线可变字体](allo.md) |
-| Kubai Icons · 动态 SVG 图标库 | 图标 | [选图与接入](kubai-icons.md) |
-| Kubai Icons Skill · 动态图标绘制 | Agent Skill | [给产品补画图标](kubai-icons-skill.md) |
-| Material Symbols · 四轴可变图标 | 图标 | [同一个符号的轻重与状态](material-symbols.md) |
-| Lucide · 线性图标 | 图标 | [让描边适应控件尺寸](lucide.md) |
-| GitHub Octicons · 代码协作图标 | 图标 | [Octicons · 代码协作中的状态图标](octicons.md) |
-| Lucide Animated · 图标微动效 | 图标 | [在按钮上试动效](lucide-animated.md) |
-| Radix Colors · 12 阶界面试色 | 配色 | [从阅读周报看色阶分工](radix-colors.md) |
-| Material Color Utilities · 动态配色 | 配色 | [从源色到界面角色](material-color-utilities.md) |
+| Kubai Icons · 三风格动态 SVG 图标库 | 图标 | [三风格动态 SVG 图标库](kubai-icons.md) |
+| Kubai Icons Skill · 统一风格动态图标绘制工作流 | Agent Skill | [统一风格动态图标绘制工作流](kubai-icons-skill.md) |
+| Google Material Symbols · 四轴可变图标体系 | 图标 | [四轴可变图标体系](material-symbols.md) |
+| Lucide · 开源线性图标库 | 图标 | [统一线宽的开源线性图标体系](lucide.md) |
+| GitHub Octicons · 代码协作与多光学尺寸图标体系 | 图标 | [代码协作与多光学尺寸图标体系](octicons.md) |
+| Lucide Animated · 线性图标微动效 | 图标 | [为线性图标编排克制的微动效](lucide-animated.md) |
+| Radix Colors · 12 阶语义界面色板 | 配色 | [12 阶语义界面色板](radix-colors.md) |
+| Material Color Utilities · HCT 动态配色引擎 | 配色 | [HCT 动态配色引擎](material-color-utilities.md) |
 | 和田三造 · 配色辞典 | 配色 | [配色辞典](dictionary-of-colour-combinations.md) |
 | MetBrewer · 大都会馆藏配色 | 配色 | [大都会馆藏配色](metbrewer.md) |
-| Kamon Crests · 日本家纹 | 图标 | [看懂一枚家纹的画法](kamon-crests.md) |
+| Kamon Crests · 日本家纹尺规矢量库 | 图标 | [尺规之间的日本家纹矢量图鉴](kamon-crests.md) |

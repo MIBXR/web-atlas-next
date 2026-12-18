@@ -39,7 +39,7 @@
 
 荷兰 [Rijksmuseum](https://www.rijksmuseum.nl/en) 把《夜巡》观展摄影铺满首屏，巨大白色字标覆盖上方，橙色直角票务入口保持醒目。它与 21_21 同为文化机构，却把机构名和现场体验放大，而不是先展示海报档案。见 [拆解](cases/rijksmuseum-art.md)。
 
-同在荷兰，动态设计师 Joris van Raaij 的 [Orchestrated](cases/orchestrated.md) 让白色标志成为岩谷的光源和影片入口。移动指针时，观众先从明暗、遮挡和声音感受他的工作，再翻开项目阅读制作方法。对照 [Rijksmuseum](cases/rijksmuseum-art.md) 时可以只看一个问题。白色标志覆盖画面之后，参观者下一步要找购票入口，还是直接操作标志本身？这决定了应当把对比度留给独立按钮，还是让光线、指针和播放提示一起指向主体。
+同在荷兰，动态设计师 Joris van Raaij 的作品集 [Orchestrated](https://orchestrated.nl/) 同样在暗色主景前悬置白色主标，但它并非静置的品牌抬头，而是实时岩谷的光源与影片入口；访客先借指针触发的明暗遮挡与交互声景感知其动态创作，再向下展开布面作品与项目详情。与 Rijksmuseum 相比，两者面对的是不同的首要任务：前者把对比度让渡给醒目的橙色购票入口以促成到馆行动，后者则让光线、指针与播放提示共同收束于标志本身，使主视觉直接承担交互入口。见 [拆解](cases/orchestrated.md)。
 
 法国巴黎爱乐的 [Video Games & Music 活动页](https://philharmoniedeparis.fr/fr/activite/exposition/28822-video-games-music) 以蓝色主题横幅、机构字标和无衬线文字建立层级；日期与预约置于右侧，详情折叠、展览摄影和影音链接支持深入了解。它更侧重“一项活动如何被理解和预约”，与 Fuji Rock 的全场导览任务不同。见 [拆解](cases/philharmonie-music.md)。
 

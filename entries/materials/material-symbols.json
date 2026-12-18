@@ -1,12 +1,12 @@
 {
   "id": "material-symbols",
   "order": 33,
-  "title": "Material Symbols · 四轴可变图标",
+  "title": "Google Material Symbols · 四轴可变图标体系",
   "type": "icon-library",
   "category": "图标",
-  "summary": "并排比较同一图标的轮廓、圆角和锐角版本。点按切换填充，调整字重与笔画，再用相同字号看光学尺寸如何改变线条和留白。",
+  "summary": "Google Material 3 官方可变字体图标体系，涵盖轮廓、圆角、锐角三套风格与 FILL、wght、GRAD、opsz 四条连续调节轴；工作台支持同图三风格并排比对、像素级尺寸检视与代码一键导出。",
   "tags": ["Material Symbols", "Google", "Material Design", "图标", "可变字体", "WOFF2", "光学尺寸", "填充"],
-  "install": "下载所选样式的 WOFF2，与复制的 HTML 放在同一目录。随字体附上 Apache 2.0 许可。",
+  "install": "从试用工作台下载所需风格的 WOFF2 可变字体，与导出的 HTML/CSS 置于同一资源目录并按需调整 @font-face 路径；分发时随包保留 Apache 2.0 许可原文。",
   "upstream": {
     "url": "https://fonts.google.com/icons",
     "repository": "google/material-design-icons",
@@ -16,52 +16,97 @@
   "license": {
     "name": "Apache-2.0",
     "url": "https://github.com/google/material-design-icons/blob/10ecc14790612ca8fd164e3f4ffe9c16fc50d5b7/LICENSE",
-    "scope": "Google 发布的三套 Material Symbols 可变字体与名称码位表。",
-    "notes": "分发时保留原始版权和许可声明。场景选集、中文搜索词与交互试用页面由 Web Atlas 制作。"
+    "scope": "Google 官方发布的三套 Material Symbols 可变字体（Outlined、Rounded、Sharp）及公用名称码位表。",
+    "notes": "再分发字体或衍生子集时须保留原始版权声明与 Apache 2.0 许可全文。场景分类、中文检索映射与本地交互工作台为 Web Atlas 编写。"
   },
   "sources": [
     {
-      "title": "Material Symbols 可变字体与码位表",
+      "title": "Material Symbols 可变字体与码位表（固定提交）",
       "url": "https://github.com/google/material-design-icons/tree/10ecc14790612ca8fd164e3f4ffe9c16fc50d5b7/variablefont",
-      "note": "三种风格的完整 WOFF2 和公用的名称、码位对应关系。",
+      "note": "Outlined、Rounded、Sharp 三套完整 WOFF2 字体文件及三者共用的 4,304 条英文名称与 Unicode 私用区码位表。",
       "evidence": "source"
     },
     {
-      "title": "Google Fonts 图标指南",
+      "title": "Google Fonts Material Symbols 设计与开发指南",
       "url": "https://developers.google.com/fonts/docs/material_symbols",
-      "note": "填充、字重、笔画微调和光学尺寸的用途与取值范围。",
+      "note": "官方对 FILL、wght、GRAD、opsz 四条可变轴的设计意图、取值范围、字体加载与无障碍实践的规范说明。",
       "evidence": "source"
     }
   ],
   "relatedEntries": [
-    {"kind":"case","id":"google-material","note":"在 Material Design 官网案例中观察图标、导航形状与选中状态之间的关系。"},
-    {"kind":"material","id":"material-web","note":"在 Material Web 的按钮和控件中使用同一套图标语言。"}
+    {
+      "kind": "case",
+      "id": "google-material",
+      "note": "结合 Material Design 官网案例，观察图标风格、容器圆角与导航激活态如何协同表达视觉层级。"
+    },
+    {
+      "kind": "material",
+      "id": "material-web",
+      "note": "搭配 Material Web 官方组件使用时，可保持与 Material 3 控件一致的线条张力与状态反馈语言。"
+    }
   ],
   "demo": "demos/materials/material-symbols/index.html",
-  "demoNote": "按名称、码位或常用中文词选图。展开图标名下的码位查看说明，点击光学尺寸下方的小图或大图示例应用对应设置。",
+  "demoNote": "左侧目录支持英文名、Unicode 码位与常用中文词检索；右侧工作台可切换三套风格，拖动四轴滑块观察 20–48 px 实际渲染及 opsz 同字号对照，并一键复制代码或下载字体。",
   "demos": [
     {
       "id": "outlined",
-      "title": "轮廓",
-      "summary": "轮廓版对话框的外角略圆，横线两端平直。点按大图试试填充，轮廓版也能变成实心。",
-      "entrypoint": "demos/materials/material-symbols/index.html?demo=outlined"
+      "title": "轮廓风格（Outlined）",
+      "summary": "外框转角柔和微圆、内部线条端头平直，兼顾克制感与清晰辨识度，适合通用信息界面；点击预览大图即可体会轮廓风格下的实心填充态。",
+      "entrypoint": "demos/materials/material-symbols/index.html?demo=outlined",
+      "parameters": [
+        {
+          "name": "FILL / wght / GRAD / opsz",
+          "value": "默认 0 / 400 / 0 / 24",
+          "note": "以标准 24 px、常规字重 400 为基准起调；点击主预览图可在 FILL 0 与 1 之间切换镂空与填充态。"
+        }
+      ]
     },
     {
       "id": "rounded",
-      "title": "圆角",
-      "summary": "看对话框里的三条横线，圆角版把线头也磨圆了。调大字重，比较线头与外框的弧度。",
-      "entrypoint": "demos/materials/material-symbols/index.html?demo=rounded"
+      "title": "圆角风格（Rounded）",
+      "summary": "外框与内部笔画末端均作圆润收口，视觉重心更柔和亲和；调高字重后可直观观察线端圆弧与转角曲率的联动变化。",
+      "entrypoint": "demos/materials/material-symbols/index.html?demo=rounded",
+      "parameters": [
+        {
+          "name": "wght（字重）",
+          "value": "100–700",
+          "note": "配合圆角字形微调线条粗细，使图标在轻盈卡片或粗体标题旁保持视觉分量均衡。"
+        }
+      ]
     },
     {
       "id": "sharp",
-      "title": "锐角",
-      "summary": "看对话框方正的外角。点按光学尺寸下方的两个示例，比较同一字号下笔画的粗细和间隔。",
-      "entrypoint": "demos/materials/material-symbols/index.html?demo=sharp"
+      "title": "锐角风格（Sharp）",
+      "summary": "外框转折利落方正、线端干脆平直，适合硬朗工具软件与高密度数据面板；点按光学尺寸对照按钮可快速比较小图与大图的笔画密度差异。",
+      "entrypoint": "demos/materials/material-symbols/index.html?demo=sharp",
+      "parameters": [
+        {
+          "name": "opsz（光学尺寸）",
+          "value": "20–48（预设 20 / 48 对照）",
+          "note": "小尺寸加大笔画占比与负空间开口，大尺寸收细线条以保留结构锐度。"
+        }
+      ]
     }
   ],
-  "useCases": ["用填充区分导航与收藏的选中状态", "让工具栏图标与相邻文字的笔画轻重协调"],
-  "constraints": ["4,304 个英文名称对应 4,004 个码位，目录按码位合并别名。中文检索覆盖场景选集。", "部分图标没有明显的填充变化。代码使用该版本的字体码位，需要配套字体。"],
-  "prompt": "从 Material Symbols 选定一种风格，按操作语义选取图标。先按实际尺寸设置 opsz，再用 wght 和 GRAD 匹配相邻文字。用 FILL 表示选择状态，按钮保留可访问名称，切换按钮同步 aria-pressed。核对深浅背景、20 与 24 像素下的辨识度，随本地 WOFF2 保留 Apache 2.0 许可。",
+  "useCases": [
+    "在底部导航、收藏按钮和筛选芯片中，通过 FILL 轴平滑区分未选中与激活状态",
+    "借助 wght 与 GRAD 轴，让工具栏图标与不同字重的中西文排版及深浅背景保持视觉平衡",
+    "针对 20 px 紧凑工具条与 48 px 引导大图标分别配置 opsz，避免单一线条缩放失真",
+    "在单一设计系统中为不同产品气质统一选用 Outlined、Rounded 或 Sharp 风格家族"
+  ],
+  "avoid": [
+    "在未做字体子集化或裁剪的情况下，同时向生产环境首屏加载全部三套完整 WOFF2（单文件 3.4–5.2 MB）",
+    "在同一页面或同一组件层级内混用 Outlined、Rounded 与 Sharp 风格导致视觉语言割裂",
+    "仅靠图标字体自身传达关键操作含义，忽略纯图标按钮的 aria-label 或状态属性",
+    "假设所有图标都具备明显的 FILL 填充差异，或跨版本硬编码私用区码位而不锁定配套字体"
+  ],
+  "constraints": [
+    "本快照收录 4,304 条英文名称，映射到 4,004 个 Unicode 私用区（PUA）码位；目录列表按码位去重合并别名，中文检索覆盖内置场景选集。",
+    "完整可变字体单文件体积约 3.38–5.15 MB（Sharp 3.38 MB / Outlined 3.82 MB / Rounded 5.15 MB），线上生产环境应按实际使用图标做字体子集化或改用静态 SVG。",
+    "部分纯线条或开放路径图标在 FILL 0 与 1 之间没有明显实心变化，设计选中态反馈时需逐个核验。",
+    "导出的 HTML 片段依赖该版本的私用区码位，部署时须配套对应的本地 WOFF2 字体文件，并在 CSS 中禁用浏览器自动光学缩放干扰或保持 font-variation-settings 与实际字号一致。"
+  ],
+  "prompt": "在界面中接入 Google Material Symbols 可变图标时，先根据产品视觉气质锁定单一风格（Outlined、Rounded 或 Sharp），不要在同一套界面中混用。为每个渲染尺寸匹配对应的 opsz 光学尺寸（如 20 px 紧凑控件配 opsz 20，24 px 标准控件配 opsz 24，大尺寸展示配 opsz 48），再以 wght 校准与相邻文字的笔画轻重，并在深色背景或强调态下使用 GRAD（如 -25 抵消暗底光晕）做无布局抖动的精细补偿。使用 FILL 在 0 与 1 之间表达导航、收藏等选中状态，并核验目标图标确实存在填充差异；图标元素保留 aria-hidden=\"true\"，纯图标交互按钮必须提供可读的 aria-label 并在切换态同步更新 aria-pressed。生产部署时对本地 WOFF2 执行子集化裁剪并随包保留 Apache 2.0 许可声明。",
   "preview": "previews/materials/material-symbols.png",
   "research": "docs/materials/material-symbols.md",
   "sourceFiles": [

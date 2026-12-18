@@ -1,10 +1,10 @@
 {
   "id": "lucide",
   "order": 34,
-  "title": "Lucide · 线性图标",
+  "title": "Lucide · 开源线性图标库",
   "type": "icon-library",
   "category": "图标",
-  "summary": "在 2,029 个线性图标中按用途选图，放进工具栏、按钮和列表查看实际大小。切换绝对线宽，比较图标缩放时的笔画粗细，复制或下载 SVG。",
+  "summary": "承接并拓展 Feather 的开源线性图标体系，以统一的 24×24 网格与 2px 圆润描边收录 2,029 个正式图形。工作台支持将图标放进工具栏、按钮与列表行比对真实视觉重量，实时切换绝对线宽并导出 SVG。",
   "tags": [
     "Lucide",
     "SVG",
@@ -26,26 +26,26 @@
   "license": {
     "name": "ISC、MIT",
     "url": "https://github.com/lucide-icons/lucide/blob/b826f0c527e1498f5e46f41ca0277ccab144bf31/LICENSE",
-    "scope": "Lucide 图形与代码使用 ISC 许可，许可文件列出的 Feather 衍生图标使用 MIT。",
-    "notes": "分发时保留两份版权与许可声明。"
+    "scope": "Lucide 社区新增与维护的图标及运行代码适用 ISC 许可；许可文件列明的 115 个 Feather 衍生图标沿用 MIT 许可。",
+    "notes": "二次分发图标或集成运行库时，须同时保留上游的 ISC 与 MIT 版权及许可声明。"
   },
   "sources": [
     {
-      "title": "Lucide 图标目录",
+      "title": "Lucide 官方图标目录",
       "url": "https://lucide.dev/icons/",
-      "note": "参考检索、尺寸、描边及取用操作。",
+      "note": "核对交互检索、尺寸与线宽调校以及 SVG 取用流程的参考站点。",
       "evidence": "observed"
     },
     {
-      "title": "图标名称、分类和标签",
+      "title": "Lucide 图标元数据与分类源码",
       "url": "https://github.com/lucide-icons/lucide/tree/b826f0c527e1498f5e46f41ca0277ccab144bf31/icons",
-      "note": "按图标文件名组织目录，别名进入检索词。",
+      "note": "提供 2,029 个正式图标文件名、43 个上游分类、英文标签及历史别名，作为本地检索目录的数据源。",
       "evidence": "source"
     },
     {
-      "title": "Lucide JavaScript 运行库",
+      "title": "lucide@1.70.0 运行库发布包",
       "url": "https://www.npmjs.com/package/lucide/v/1.70.0",
-      "note": "从同版本运行包读取 SVG 图形并生成独立文件。",
+      "note": "锁定同版本 UMD 运行包，用于在浏览器端实时渲染 24×24 路径并生成可导出的独立 SVG。",
       "evidence": "source"
     }
   ],
@@ -53,48 +53,73 @@
     {
       "kind": "material",
       "id": "lucide-animated",
-      "note": "Lucide 由开源社区维护。pqoqubbw 独立维护的 Lucide Animated 为熟悉的线性图形编排动画，可对照铃铛和收藏等操作的静止与触发状态。"
+      "note": "Lucide 提供克制统一的静态基础图标；由 pqoqubbw 独立维护的 Lucide Animated 在同一线性语言上编排了悬停与聚焦微动效，适合对照铃铛、发送、收藏等高频操作点的动静衔接。"
     }
   ],
   "preview": "previews/materials/lucide.png",
   "research": "docs/materials/lucide.md",
   "demo": "demos/materials/lucide/index.html",
-  "demoNote": "点选图标，在放大预览与实际控件间对照。调整尺寸和线宽，选择站点绿、跟随文字或固定色，再复制或下载 SVG。",
+  "demoNote": "在目录中点选任一图标，即可在放大检视画布与工具栏、按钮、列表行三种真实控件间同步比对；支持调节尺寸、描边线宽、开关绝对线宽与配色，并一键复制或下载 SVG。",
   "demos": [
     {
       "id": "all",
       "title": "全部图标",
-      "summary": "按分类、名称、英文标签或常用中文词搜索 2,029 个图形。",
-      "entrypoint": "demos/materials/lucide/index.html?demo=all"
+      "summary": "覆盖 43 个上游分类与 2,029 个正式线性图标，支持按英文名称、历史别名、标签或常用中文词跨类别检索。",
+      "entrypoint": "demos/materials/lucide/index.html?demo=all",
+      "parameters": [
+        {
+          "name": "size",
+          "value": "12–40 px（默认 24 px）",
+          "note": "工作台实时调节渲染尺寸，同步作用于右侧工具栏、按钮和列表行三种语境。"
+        },
+        {
+          "name": "strokeWidth",
+          "value": "0.5–3（步长 0.25，默认 2）",
+          "note": "Lucide 在 24×24 画布下的基准描边宽度；与正文并排时常根据字重微调至 1.5–2。"
+        },
+        {
+          "name": "absoluteStrokeWidth",
+          "value": "关 / 开（默认关）",
+          "note": "开启后按「目标线宽 × 24 / 图标尺寸」换算画布描边，使不同尺寸的图标保持一致的物理线宽。"
+        }
+      ]
     },
     {
       "id": "edit",
       "title": "编辑工具",
-      "summary": "从钢笔、裁剪和撤销开始，观察细线在紧凑工具栏里的留白。",
+      "summary": "聚焦钢笔、撤销、裁剪与色板等创作与排版符号，检验细线图标在紧凑工具栏里的留白与识别边界。",
       "entrypoint": "demos/materials/lucide/index.html?demo=edit"
     },
     {
       "id": "travel",
       "title": "旅行导航",
-      "summary": "将背包、地图和交通符号放入行程列表，调整轮廓与文字的视觉重量。",
+      "summary": "将背包、地图、定位与交通符号放进行程列表，比对线性轮廓与中文标题并排时的视觉重量。",
       "entrypoint": "demos/materials/lucide/index.html?demo=travel"
     },
     {
       "id": "audio",
       "title": "音乐播放",
-      "summary": "在同一按钮试用耳机、播放和快进图标，比较小尺寸下的线条间隙。",
+      "summary": "在操作按钮与歌单列表里试排耳机、声波与播控符号，检查小尺寸下的线条间隙是否清晰不黏连。",
       "entrypoint": "demos/materials/lucide/index.html?demo=audio"
     }
   ],
   "useCases": [
-    "为网站工具栏、按钮和菜单选择一组线性图标",
-    "在相邻的不同尺寸控件中维持相同的描边宽度"
+    "为生产力工具、管理后台、文档站与通用 Web 应用建立统一的线性图标语言",
+    "在同一界面混用 16px 工具栏小图标与 32px 以上展示图标时，借绝对线宽维持一致的笔画粗细",
+    "需要清晰宽松的开源许可（ISC / MIT）且偏好按需 Tree-shaking 引入 SVG 组件的工程项目",
+    "通过 currentColor 让图标自然跟随浅深色主题与按钮文字状态变化"
+  ],
+  "avoid": [
+    "需要高饱和实心面块、双色插画或强烈品牌拟物装饰的营销主视觉场景",
+    "期望依赖单份可变字体通过字重、填充等多条设计轴连续插值的排版体系",
+    "在 12px 以下极小字号塞入多路径复杂图标，导致线条间距过窄而糊成色块"
   ],
   "constraints": [
-    "目录以正式图形计数，别名不重复展示。中文检索覆盖分类和常用词。",
-    "绝对线宽按当前导出尺寸计算，改变 SVG 的显示尺寸后需要重新换算。"
+    "目录按 2,029 个正式文件名去重计数，历史别名仅作为检索词并入（如搜索 home 可命中 house）；中文检索覆盖全部 43 个分类名与常用业务词。",
+    "导出静态 SVG 时，绝对线宽按当前选定尺寸一次性换算写入 stroke-width；若在页面中通过 CSS 再次缩放该 SVG，屏幕物理线宽仍会等比变化，需按目标尺寸重新导出或在组件层启用 absoluteStrokeWidth。",
+    "图标默认视为装饰元素并附带 aria-hidden=\"true\"；用于纯图标按钮时，须在外层按钮提供明确的可访问名称（aria-label）。"
   ],
-  "prompt": "选取 Lucide 1.70.0 的线性图形，放进实际按钮和工具栏，按文字大小调节图标尺寸，用 absoluteStrokeWidth 控制线宽。给纯图标按钮提供可访问名称。",
+  "prompt": "在界面中选用 Lucide 1.70.0 线性图标体系时，优先按语义检索正式图标名称并保持同一组操作的几何隐喻一致。将图标置入真实工具栏、按钮或列表行中按正文视觉重量设定 size（常见 16–20px）与 strokeWidth（1.5–2）；当相邻控件存在明显跨尺寸混排时启用 absoluteStrokeWidth 以统一屏幕物理线宽。内联 SVG 默认使用 currentColor 继承文字颜色，并保留 aria-hidden=\"true\"，为纯图标按钮补充准确的 aria-label；分发时保留上游 ISC 与 Feather 衍生图标的 MIT 许可声明。",
   "sourceFiles": [
     "demos/materials/lucide/index.html",
     "demos/materials/lucide/demo/studio.js",

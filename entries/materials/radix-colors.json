@@ -1,12 +1,12 @@
 {
   "id": "radix-colors",
   "order": 37,
-  "title": "Radix Colors · 12 阶界面试色",
+  "title": "Radix Colors · 12 阶语义界面色板",
   "type": "color-palette",
   "category": "配色",
-  "summary": "给阅读周报搭配强调色与中性灰。点选 12 个色阶，定位按钮的默认、悬停和按下状态，比较实色与半透明叠加，导出深浅主题 CSS。",
-  "tags": ["Radix Colors", "色板", "语义色", "透明色", "主题", "CSS", "Display P3"],
-  "install": "npm install @radix-ui/colors@3.0.0",
+  "summary": "人工精调的 12 阶语义界面色彩系统：为每个编号锁定背景、交互态、边框、实心底色与文字职责。在阅读周报舞台中搭配强调色与中性灰，对照实色与半透明叠加，切换 sRGB 与 Display P3 广色域并导出深浅双主题 CSS。",
+  "tags": ["Radix Colors", "12 阶色板", "语义色", "半透明叠加", "深浅主题", "CSS 变量", "Display P3"],
+  "install": "npm install @radix-ui/colors@3.0.0；本地 Demo 直接加载固定版本 ES 模块，可在浏览器内实时试色并导出深浅主题 CSS。",
   "upstream": {
     "repository": "radix-ui/colors",
     "url": "https://www.radix-ui.com/colors",
@@ -17,53 +17,97 @@
   "license": {
     "name": "MIT",
     "url": "https://github.com/radix-ui/colors/blob/c4d0e50006c71ec51c4d6ff349062ab261b57e67/LICENSE",
-    "scope": "Radix Colors 原版配色模块。",
-    "notes": "再分发时保留版权与许可声明。"
+    "scope": "Radix Colors 3.0.0 原版配色数据模块与许可声明。",
+    "notes": "再分发或衍生使用时须保留版权声明与 MIT 许可原文；阅读周报舞台、示例数据与交互壳体由 Web Atlas 制作。"
   },
   "sources": [
     {
-      "title": "Radix Colors 3.0.0",
+      "title": "@radix-ui/colors 3.0.0 官方发布包",
       "url": "https://www.npmjs.com/package/@radix-ui/colors/v/3.0.0",
-      "note": "官方发布包提供 sRGB 和 Display P3 的深浅、透明与实色色阶。",
+      "note": "提供 25 套彩色、6 套中性灰与黑白透明叠层的深浅、实色/半透明及 sRGB/Display P3 色阶数据。",
       "evidence": "source"
     },
     {
-      "title": "12 个色阶的用途",
+      "title": "Radix Colors · 12 阶语义分工指南",
       "url": "https://www.radix-ui.com/colors/docs/palette-composition/understanding-the-scale",
-      "note": "色阶与界面层级、控件状态及文字的对应关系。",
+      "note": "定义 1–2 背景、3–5 组件交互态、6–8 边框与焦点、9–10 实心底色、11–12 文字对比度的跨色相契约。",
       "evidence": "observed"
     },
     {
-      "title": "搭配强调色与灰阶",
+      "title": "Radix Colors · 强调色与中性灰搭配规范",
       "url": "https://www.radix-ui.com/colors/docs/palette-composition/composing-a-palette",
-      "note": "中性灰、强调色与前景色的搭配依据。",
+      "note": "说明 6 套冷暖中性灰与强调色的协调关系，以及亮色系第 9 阶搭配深色前景文字的对比度规则。",
       "evidence": "observed"
     }
   ],
   "preview": "previews/materials/radix-colors.png",
   "research": "docs/materials/radix-colors.md",
   "relatedEntries": [
-    {"kind":"material","id":"material-color-utilities","note":"试试用一张图片或一枚源色生成整套界面角色色。"}
+    {
+      "kind": "material",
+      "id": "material-color-utilities",
+      "note": "若需从任意品牌色或封面图片由算法实时推导整套无障碍角色色，而非选用固定 12 阶人工色板，可对照 Material Color Utilities。"
+    }
   ],
   "demo": "demos/materials/radix-colors/index.html",
-  "demoNote": "点色阶，用虚线定位对应控件。切换周次、日期和阅读目标，观察不同状态，再导出两套主题变量。",
+  "demoNote": "外围采用站点 Arc UI 壳体，内嵌由 Radix 变量驱动的阅读周报舞台。点选 1 至 12 阶以虚线定位界面槽位并预览悬停/按下态，切换实色、半透明与 Display P3 后可导出深浅双主题 CSS。",
   "demos": [
     {
       "id": "solid",
-      "title": "实色",
-      "summary": "搭配强调色和中性灰，点选 3 至 5 阶对照周次按钮的三种背景。",
-      "entrypoint": "demos/materials/radix-colors/index.html?demo=solid"
+      "title": "实色语义阶",
+      "summary": "搭配 25 套强调色与 6 套中性灰，点选 1 至 12 阶直观核对卡片分层、周次按钮三态、边框和主操作对比度。",
+      "entrypoint": "demos/materials/radix-colors/index.html?demo=solid",
+      "parameters": [
+        {
+          "name": "强调色 × 中性灰",
+          "value": "25 套彩色 × 6 套冷暖灰",
+          "note": "可随时切换至「中性灰阶」审视去色后的明度层级，再切回「强调色阶」微调色彩倾向。"
+        },
+        {
+          "name": "色彩空间",
+          "value": "sRGB / Display P3",
+          "note": "选中 Display P3 后，导出 CSS 自动保留 sRGB 基础值并在 @supports 区块内覆盖广色域定义。"
+        }
+      ]
     },
     {
       "id": "alpha",
-      "title": "半透明",
-      "summary": "更换灰色衬底观察叠色，检查棋盘格上的黑白透明色阶。",
-      "entrypoint": "demos/materials/radix-colors/index.html?demo=alpha"
+      "title": "半透明叠加阶",
+      "summary": "用独立计算的 Alpha 色阶叠加在不同倾向的灰色衬底上观察自然混色，并在棋盘格中检视黑白透明遮罩与高光。",
+      "entrypoint": "demos/materials/radix-colors/index.html?demo=alpha",
+      "parameters": [
+        {
+          "name": "透明色阶",
+          "value": "强调色 A / 中性灰 A / blackA / whiteA",
+          "note": "彩色与灰阶 Alpha 在纯白或 #111111 上对齐实色视觉；blackA 与 whiteA 跨深浅主题保持恒定不透明度。"
+        },
+        {
+          "name": "衬底切换",
+          "value": "gray / mauve / slate / sage / olive / sand",
+          "note": "更换冷暖灰衬底可观察同一组透明强调色随下层底色产生的自然色调融合。"
+        }
+      ]
     }
   ],
-  "useCases": ["设计按钮和表单的层次与状态", "为同一页面搭配深浅主题"],
-  "constraints": ["透明色随下层背景变化，需在实际页面复核文字可读性。", "Display P3 的显示效果与屏幕色域有关。"],
-  "prompt": "在 Radix Colors 中为界面选择一套强调色和一套中性灰。用 1 至 2 阶分层、3 至 5 阶表示组件状态、6 至 8 阶描边，9 至 10 阶承载主操作，11 至 12 阶区分辅助文字和标题。分别检查浅色、深色与透明叠加下的文字和控件。",
+  "useCases": [
+    "为 SaaS、数据面板与设计系统建立清晰、可预测的 12 阶语义颜色槽位",
+    "统一按钮、输入框、标签与图表的默认、悬停、按下及边框/焦点层级",
+    "用最小维护成本同步交付浅色与深色两套对比度一致的界面主题",
+    "在彩色或带纹理表面上通过 Alpha 色阶实现自然融合的悬浮层与遮罩",
+    "在支持广色域的现代屏幕上以 Display P3 渐进增强高饱和强调色"
+  ],
+  "avoid": [
+    "需要根据用户自定义品牌色或图片在运行时动态生成全套主题色（应选用 Material Color Utilities 等算法方案）",
+    "将 12 个色阶当作等差渐变色带随意混用，打破各编号对应的背景、交互态与文字职责",
+    "在复杂底图或有色容器上直接套用半透明色阶却不复核实际叠加后的文字对比度"
+  ],
+  "constraints": [
+    "固定 @radix-ui/colors@3.0.0，运行模块直接从本地 vendor 目录加载，无外部 CDN 依赖。",
+    "sky、mint、lime、yellow、amber 五套高亮强调色在第 9–10 阶明度偏高，主按钮前景须改用深色文字（如 #111）而非纯白。",
+    "半透明色阶的最终显色与可读性取决于下层背景，迁移到有色或图像背景时须在真实页面复核对比度。",
+    "Display P3 广色域色值仅在支持 P3 的浏览器与显示器上呈现更饱满色彩，其余设备自动回退至 sRGB。"
+  ],
+  "prompt": "使用 @radix-ui/colors@3.0.0 为界面构建一套由 1 套强调色与 1 套冷暖相配的中性灰组成的 12 阶语义色彩体系。严格按槽位分配：1–2 阶用于页面与次级表面背景，3–5 阶承载控件的默认、悬停与按下态，6–8 阶依次用于非交互分隔线、控件边框与悬停/焦点边界，9–10 阶用于实心主操作与悬停态（若强调色为 sky、mint、lime、yellow 或 amber，主按钮前景改配深色文字），11–12 阶分别承载次要说明与高对比正文。同步输出 :root 与 [data-theme=\"dark\"] 两套变量；需要叠加在有色背景上时启用对应 Alpha 阶，并在支持广色域时通过 @supports (color: color(display-p3 1 1 1)) 渐进覆盖 Display P3 色值。",
   "sourceFiles": [
     "demos/materials/radix-colors/index.html",
     "demos/materials/radix-colors/demo/studio.js",
