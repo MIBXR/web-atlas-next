@@ -122,12 +122,15 @@ let pending;
 async function changeMode(id) {
   const face = modes[id];
   pending = id;
-  $('#loading').hidden = false;
-  $('#loading').textContent = '正在加载图标…';
+  if (mode) {
+    $('#loading').hidden = false;
+    $('#loading').textContent = '正在加载图标…';
+  }
   try {
     const fonts = await document.fonts.load('400 24px ' + face);
     if (!fonts.length) throw new Error('字体缺失');
-  } catch {
+  } catch (error) {
+    if (!mode) throw error;
     if (id === pending) failure('字体加载失败', () => changeMode(id));
     return;
   }
@@ -203,15 +206,9 @@ function fromUrl() {
   return Object.hasOwn(modes,id) ? id : 'outlined';
 }
 async function init() {
-  let text;
-  try {
-    const response = await fetch('fonts/codepoints.txt');
-    if (!response.ok) throw new Error('目录缺失');
-    text = await response.text();
-  } catch {
-    failure('目录加载失败', init);
-    return;
-  }
+  const response = await window.AtlasMaterialLoading.track(fetch('fonts/codepoints.txt'));
+  if (!response.ok) throw new Error('目录缺失');
+  const text = await response.text();
   for (const line of text.trim().split(/\r?\n/)) {
     const [name, point] = line.split(' ');
     points.set(name, point);
@@ -240,4 +237,4 @@ async function init() {
   });
   addEventListener('popstate', () => changeMode(fromUrl()));
 }
-init();
+window.AtlasMaterialLoading.run(init());

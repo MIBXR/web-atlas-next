@@ -1,3 +1,4 @@
+import { materialFeedback } from '../../../../site/runtime/material-feedback.js';
 import {
   Hct, argbFromHex, hexFromArgb, sourceColorFromImageBytes,
   SchemeTonalSpot, SchemeExpressive, SchemeVibrant, SchemeMonochrome,
@@ -22,13 +23,8 @@ const names = [...swatches.map(s => s[0]), 'surface','onSurface','onSurfaceVaria
   'surfaceContainerHigh','surfaceContainerHighest','outline','outlineVariant','inverseSurface','inverseOnSurface'];
 const variable = name => '--' + name.replace(/[A-Z]/g, c => '-' + c.toLowerCase());
 const hex = color => hexFromArgb(color).toUpperCase();
-let seed = seeds[5], style, themes, timer;
-
-function notify(message) {
-  clearTimeout(timer);
-  $('#status').textContent = message;
-  timer = setTimeout(() => $('#status').textContent = '', 2400);
-}
+let seed = seeds[5], style, themes;
+const { copy, notify } = materialFeedback($('#status'));
 
 function makeTheme(dark) {
   const Scheme = variants.get(style)[1];
@@ -98,14 +94,9 @@ for (const [key, label] of swatches) {
   button.id = key;
   button.title = '复制 ' + variable(key);
   button.innerHTML = label + '<code></code>';
-  button.onclick = async () => {
+  button.onclick = () => {
     const value = button.querySelector('code').textContent;
-    try {
-      await navigator.clipboard.writeText(value);
-      notify('已复制 ' + value);
-    } catch {
-      window.prompt('复制 ' + label, value);
-    }
+    copy(value, '已复制 ' + value);
   };
   $('#roles').append(button);
 }
@@ -215,3 +206,4 @@ const bridge = window.AtlasEmbedDemo.connect({
   select: target => changeStyle(target.query?.demo ?? target.id),
 });
 addEventListener('popstate', () => changeStyle(fromUrl()));
+window.AtlasMaterialLoading.run();

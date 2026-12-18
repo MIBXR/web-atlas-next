@@ -98,6 +98,9 @@ Web Atlas 最具工程特色的部分是工作台宿主与内嵌 `<iframe>` 之�
 - **定位**：统一管理加载遮罩、慢加载提醒（12s）、卡死超时（90s）与重试控制，避免空白或未就绪画面过早暴露。
 - **双路径兼容**：普通页面零接入即可由宿主通过 `iframe.load`、响应状态与 150ms 防闪屏延迟自动接管；重资源页面（如 WebGL 场景、多视频案例）通过 `case-loading.js` / `material-loading.js` 或 `publishLoadState()` 主动上报 `snapshot` / `presented` / `error`（附带 `attempt` 与单调 `seq`），在首帧真正绘制完成后再撤去遮罩。
 
+- **素材启动**。在入口先引入 `case-loading.css` 和 `material-loading.js`。可在加载脚本上用 `data-ready` 指定渲染完成才插入的元素，或把首屏初始化任务交给 `AtlasMaterialLoading.run(promise)`。框架负责捕获启动异常、报告进度和提供重试。单个色板、图标或换样后才用到的资源单独恢复，保留其余可用内容。
+- **自带入场动画的案例**。在 `case-loading.js` 上用 `data-native` 指定作品的加载层，`data-entry` 指定相对页面的入口模块。模块导出 `start({ advance, slow })`，关键任务取得进展时调用 `advance()`，无进展触发慢加载时 `slow` 兑现，可结束对次要资源的等待。首帧交接完成后返回 `ready` 或 `degraded`，入口加载或执行失败由框架提供重试。
+
 ### 5.2 深浅色主题同步协议
 
 - **首帧零闪白**：宿主在加载 iframe 前即写入 `data-atlas-theme="dark|light"`。接入 [`site/runtime/embed-theme.js`](../site/runtime/embed-theme.js) 的 Demo 在 `<head>` 中同步读取该属性并立刻设置 `data-theme` 或 `.dark` 类，不等异步消息。

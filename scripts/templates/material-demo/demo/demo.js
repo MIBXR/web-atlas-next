@@ -33,3 +33,4 @@ demoConn = window.AtlasEmbedDemo?.connect({
     return selectDemo(req);
   },
 }) ?? null;
+window.AtlasMaterialLoading.run();

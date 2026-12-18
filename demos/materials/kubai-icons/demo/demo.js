@@ -1,6 +1,6 @@
 import { h, createRoot, useState, useRef, useEffect, Button, Select, SegmentedControl, SearchField } from '../../../../site/runtime/material-shell.js';
 import { toSvg } from '../vendor/kubai-icons@0.28.0/api.js';
-import { styles, options, byName, defaults, Glyph, Inspector, download, load } from './icons.js';
+import { styles, options, byName, defaults, Glyph, GlyphButton, Inspector, download, load } from './icons.js';
 import { sets, categories, keywords } from './sets.js';
 
 const key = icon => icon.style + '/' + icon.name;
@@ -89,13 +89,13 @@ function App() {
         : h('span', {}, browsing ? '按使用场景选图' : '选中图标调色与导出')),
     error && h('p', { role: 'alert' }, error),
     browsing ? h('div', { className: 'sets' }, Object.entries(sets).map(([title, list]) =>
-      h('button', { className: 'set', key: title, 'data-kubai-trigger': '', onClick: () => setScene(title) },
+      h(GlyphButton, { className: 'set', key: title, onClick: () => setScene(title) },
         h('span', { className: 'sample' }, list.split(' ').slice(0, 3).map((name, i) => {
           const icon = byName[style].get(name);
           return h(Glyph, { key: name, icon, config: { ...defaults(icon), size: i === 1 ? 48 : 36 } });
         })), h('b', {}, title), h('span', {}, list.split(' ').length + ' 个'))))
       : h('div', { className: 'grid' }, results.slice(0, limit).map(icon =>
-        h('button', { key: key(icon), className: 'tile', 'data-kubai-trigger': '', title: icon.name,
+        h(GlyphButton, { key: key(icon), className: 'tile', title: icon.name,
           onClick: e => { opener.current = e.currentTarget; select(icon); } },
           h(Glyph, { icon, config: saved[key(icon)] ?? defaults(icon) }),
           h('span', { className: 'name' }, icon.name),

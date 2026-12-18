@@ -21,7 +21,21 @@ export async function load(icon) {
   return (await import(`../vendor/kubai-icons@0.28.0/${icon.chunk}.js${suffix}`))[icon.key];
 }
 
-export function Glyph({ icon, config, preview = false }) {
+function retryChunk(chunk) {
+  attempts.set(chunk, (attempts.get(chunk) ?? 0) + 1);
+  retries.dispatchEvent(new Event(chunk));
+}
+
+export function GlyphButton({ onClick, children, ...props }) {
+  function activate(event) {
+    const failed = event.currentTarget.querySelectorAll('[data-retry-chunk]');
+    if (!failed.length) return onClick(event);
+    new Set(Array.from(failed, node => node.dataset.retryChunk)).forEach(retryChunk);
+  }
+  return h('button', { ...props, 'data-kubai-trigger': '', onClick: activate }, children);
+}
+
+export function Glyph({ icon, config, preview = false, standalone = false }) {
   const holder = useRef();
   const [failed, setFailed] = useState(false);
   const [attempt, setAttempt] = useState(0);
@@ -50,11 +64,9 @@ export function Glyph({ icon, config, preview = false }) {
       svg?.remove();
     };
   }, [icon, config.size, config.color, config.variant, config.strokeWidth, preview, attempt]);
-  return h('span', { className: 'glyph', ref: holder, onClick: failed ? e => {
-    e.stopPropagation();
-    attempts.set(icon.chunk, (attempts.get(icon.chunk) ?? 0) + 1);
-    retries.dispatchEvent(new Event(icon.chunk));
-  } : undefined }, failed ? '重新加载' : null);
+  const retry = standalone ? h(Button, { size: 'sm', variant: 'secondary', onClick: () => retryChunk(icon.chunk) }, '重试') : '重新加载';
+  return h('span', { className: 'glyph', ref: holder, 'data-retry-chunk': failed ? icon.chunk : undefined },
+    failed ? retry : null);
 }
 
 export function download(name, svg) {
@@ -100,9 +112,9 @@ document.body.append(createIcon(icon, ${JSON.stringify(config, null, 2)}));`;
       onCloseAutoFocus: e => { e.preventDefault(); opener.current?.focus({ preventScroll: true }); } },
       h('div', { className: 'inspect-body' },
         h('div', { className: 'stage' },
-          h('button', { 'data-kubai-trigger': '', className: 'big', onClick: () => setReplay(replay + 1), 'aria-label': '重播动效' },
-            h(Glyph, { icon, config, preview: true, key: replay }), h(Play, { size: 14 })),
-          h('div', { className: 'actual' }, h(Glyph, { icon, config }), config.size + ' px')),
+          h(GlyphButton, { className: 'big', onClick: () => setReplay(replay + 1), title: '重播动效' },
+            h(Glyph, { icon, config, preview: true, key: replay }), h(Play, { size: 14, 'aria-hidden': true })),
+          h('div', { className: 'actual' }, h(Glyph, { icon, config, standalone: true }), config.size + ' px')),
         h(SegmentedControl, { label: '切换同名图标', options: options(styles).filter(o => byName[o.value].has(name)), value: style, onValueChange: switchStyle }),
         variants[style] && h(SegmentedControl, { label: '外观', options: options(variants[style]),
           value: config.variant ?? Object.keys(variants[style])[0], onValueChange: variant => patch({ variant }) }),

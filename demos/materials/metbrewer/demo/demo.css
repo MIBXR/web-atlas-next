@@ -13,7 +13,8 @@ h1, h2, p { margin: 0 }
 h1 { font: normal clamp(25px,3vw,42px)/1.2 Georgia,serif; letter-spacing: -.05em }
 h1 small { font: 14px "Microsoft YaHei",sans-serif; letter-spacing: .1em; margin-left: 7px }
 .pager { gap: 8px; font: 13px Consolas,monospace }
-.pager button { width: 36px; height: 36px; border-radius: 50%; font: 23px/1 Arial; border: 1px solid var(--line) }
+.pager button { width: 36px; height: 36px; border-radius: 50%; border: 1px solid var(--line) }
+button svg, a svg { vertical-align: middle }
 .pager button:hover { border-color: var(--fg); text-decoration: none }
 #browse, #close { display: none }
 section { container-type: inline-size }
@@ -24,7 +25,7 @@ section { container-type: inline-size }
 #name { font: normal 6cqw/1.07 Georgia,serif; letter-spacing: -.056em }
 #work { font: 600 max(19px,2.5cqw)/1.4 "Songti SC",SimSun,serif; letter-spacing: .08em; margin: 10px 0 }
 #date { font: max(13px,1.55cqw)/1.4 Georgia,serif }
-#open { align-self: start; font-weight: 600; background: var(--accent); color: var(--on-accent); padding: 9px 15px; display: flex; gap: 24px }
+#open { align-self: start; align-items: center; font-weight: 600; background: var(--accent); color: var(--on-accent); padding: 9px 15px; display: flex; gap: 24px }
 #art { position: relative; overflow: hidden; cursor: zoom-in }
 #art img, .abstract { position: absolute; inset: 0; height: 100%; width: 100%; object-fit: cover }
 #art:focus-visible { outline-color: white; outline-offset: -6px }
@@ -56,7 +57,8 @@ aside { display: flex; flex-direction: column; height: 0; min-height: 100% }
 #list span { font-family: Georgia,serif; font-size: 16px }
 #list small { color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: right; font-size: 12px }
 #list button div { grid-column: 1/-1; height: 17px }
-#message:not(:empty) { position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%); background: var(--fg); color: var(--bg); padding: 9px 14px; text-align: center; z-index: 5 }
+#message:not(:empty) { position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%); background: var(--fg); color: var(--bg); padding: 9px 14px; text-align: center; z-index: 5; width: max-content; max-width: 95vw }
+#message textarea { display: block; margin-top: 6px; width: min(36ch,80vw); font: 14px monospace }
 dialog { width: min(640px,94vw); padding: 0 18px 18px; color: var(--fg); background: var(--bg); border: 0 }
 dialog::backdrop { background: #111a }
 dialog form { position: sticky; top: 0; text-align: right; background: var(--bg) }
@@ -76,7 +78,7 @@ dialog a { color: inherit }
 @media(max-width:540px) {
   h1 small { display: none }
   .pager { gap: 5px; font-size: 12px }
-  .pager button { width: 30px; height: 30px; font-size: 20px }
+  .pager button { width: 30px; height: 30px }
   .print { display: flex; flex-direction: column-reverse }
   #art { width: 100%; height: 55cqw }
   .plate { display: grid; grid-template-columns: 1fr auto; align-items: center; padding: 18px; gap: 10px }
@@ -90,7 +92,6 @@ dialog a { color: inherit }
 }
 @media(max-width:360px) {
   .plate { padding: 13px }
-  #roles label::before, #open span { display: none }
+  #roles label::before, #open svg { display: none }
   .pager { gap: 3px }
-  #position { font-size: 11px }
 }

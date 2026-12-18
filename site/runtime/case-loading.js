@@ -25,7 +25,10 @@
   'uma-musume':{roots:'header,#home',images:['assets/header-blue.jpg']},
   'zelda-world':{roots:'header,#entry-gate,#world-1,.chapters',native:'#entry-gate',videos:'#world-1 video',images:['assets/bg_loading.webp','assets/mask_loading.webp','assets/frame_thumbnail.webp','assets/logo.webp']}
  };
- let config=cases[id];if(!config)return;if(id==='chatgpt-platform'&&innerWidth>=768&&matchMedia('(prefers-color-scheme: dark)').matches){config.images.push('assets/chat-dark.webp');config.sections['#showcase'].push('assets/work-dark.webp','assets/code-dark.webp');}
+ const {native: nativeSelector, entry} = document.currentScript.dataset;
+ let config=entry && nativeSelector ? {native:nativeSelector,entry} : cases[id];
+ if(!config)return;
+ if(id==='chatgpt-platform'&&innerWidth>=768&&matchMedia('(prefers-color-scheme: dark)').matches){config.images.push('assets/chat-dark.webp');config.sections['#showcase'].push('assets/work-dark.webp','assets/code-dark.webp');}
  // A first hover can immediately enter Work or Codex; decode every mode before that opening.
  if(id==='chatgpt-platform')config.images=[...new Set([...config.images,...config.sections['#showcase']])];
  if(id==='blue-archive'&&location.pathname.endsWith('/character.html'))config={roots:'header,#characters',images:['assets/shiroko.png','assets/school-abydos-card.png','assets/character-background.png','assets/character-background-mobile.png','assets/student-card.png'],sections:{'#characters':['assets/hoshino.png','assets/serika.png','assets/nonomi.png']}};
@@ -35,7 +38,7 @@
  const hostManaged=isHosted&&!config.native;
  if(config.native)html.dataset.atlasLoadUi='native';
  else if(hostManaged)html.dataset.atlasLoadUi='host';
- html.dataset.caseLoading='pending';html.dataset.caseId=id;
+ html.dataset.caseLoading=config.entry?'loading':'pending';html.dataset.caseId=id;
  const runtime=import(new URL('embed-loading.js',document.currentScript.src));
  let resolveReady;const ready=new Promise(resolve=>resolveReady=resolve);
  const api=window.CaseLoading={id,startedAt,ready,prepare,config,state:'pending',completed:0,total:0,failures:[]};
@@ -294,13 +297,18 @@
    if(live(context))marker.dataset.executed='true';
   }
  }
- function createAttempt(id){
+ function createAttempt(id,onSlow){
   activeAttempt?.controller.abort();
   activeAttempt?.activity.stop();
   const controller=new AbortController();
   const context={id,controller,signal:controller.signal,phase:'pending'};
   context.activity=loading.watchLoadActivity(phase=>{
    if(phase==='stalled')report(context,phase,'页面加载超时','暂未收到新进展，可继续等待或重试。');
+   else if(onSlow&&phase==='slow'){
+    onSlow();
+    report(context,phase,'页面仍在加载','可继续等待或重试。');
+    panel.hidden=retry.hidden=false;
+   }
    else if(hostManaged)report(context,phase);
   });
   activeAttempt=context;
@@ -422,6 +430,38 @@
   document.addEventListener('pointerover',preload,{passive:true,signal});
   document.addEventListener('focusin',preload,{signal});
  }
+ async function startNative(){
+  let onSlow;
+  const slow=new Promise(resolve=>{onSlow=resolve;});
+  const context=createAttempt(1,onSlow);
+  context.starting=true;
+  retry.onclick=()=>location.reload();
+  const advance=()=>{
+   if(!live(context)||started||context.phase==='failed')return;
+   panel.hidden=true;
+   context.activity.progress();
+  };
+  try{
+   const module=await import(new URL(config.entry,document.baseURI).href);
+   if(!live(context))return;
+   advance();
+   const state=await module.start({advance,slow});
+   if(!live(context))return;
+   started=true;
+   context.activity.stop();
+   api.readyAt=performance.now();
+   html.dataset.caseLoading=api.state=state==='degraded'?'degraded':'ready';
+   report(context,api.state);
+   resolveReady({continued:false,failures:api.failures});
+   document.dispatchEvent(new CustomEvent('case:ready',{detail:{id,continued:false}}));
+  }catch(error){
+   if(!live(context))return;
+   console.error(error);
+   context.activity.stop();
+   html.dataset.caseLoading=api.state='failed';
+   report(context,'failed','页面未能加载','请重试或刷新页面');
+  }
+ }
  async function boot(){
   if(id==='google-material'){let theme;try{theme=localStorage.getItem('material-study-theme');}catch{}html.dataset.theme=theme==='dark'||theme!=='light'&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';}
   document.querySelectorAll('video').forEach(video=>{if(video.hasAttribute('autoplay'))autoplay.push(video);video.pause();video.removeAttribute('autoplay');if(video.readyState>=1&&video.currentTime>0)try{video.currentTime=0;}catch{}});
@@ -434,6 +474,7 @@
    panel.hidden=retry.hidden=false;proceed.hidden=true;retry.onclick=()=>location.reload();
    return;
   }
+  if(config.entry)return startNative();
   attempt({attempt:Number(window.frameElement?.getAttribute('data-atlas-attempt'))||1});
  }
  window.addEventListener('pagehide',event=>{

@@ -256,6 +256,28 @@ function injectAssets(text, documentPath, assetsMode) {
   return text.replace(/<head\b[^>]*>/i, head => head + setup);
 }
 
+// Import maps match serialized URLs, including the spelling of redirected package paths.
+function expandImportMapPaths(html) {
+  const localPath = /^(?:\.\.?\/|\/(?!\/))/;
+  const spell = (value, at) => value.replace(/^[^?#]*/, path => path.replace(/@|%40/g, at));
+  return html.replace(/(<script\b[^>]*\btype\s*=\s*["']importmap["'][^>]*>)([\s\S]*?)(<\/script\s*>)/gi, (tag, open, json, close) => {
+    const map = JSON.parse(json);
+    let changed = false;
+    for (const imports of [map.imports, ...Object.values(map.scopes ?? {})]) {
+      for (const [key, target] of Object.entries(imports ?? {})) {
+        if (!localPath.test(key)) continue;
+        for (const at of ['@', '%40']) {
+          const alias = spell(key, at);
+          if (Object.hasOwn(imports, alias)) continue;
+          imports[alias] = localPath.test(target) ? spell(target, at) : target;
+          changed = true;
+        }
+      }
+    }
+    return changed ? open + JSON.stringify(map).replaceAll('<', '\\u003c') + close : tag;
+  });
+}
+
 function normalizeEncodedAt() {
   const extensions = new Set(['.html', '.htm', '.js', '.mjs', '.css', '.json']);
   function visit(directory) {
@@ -346,7 +368,9 @@ export function prepareStatic(assetsMode = 'local', commit) {
           const original = fs.readFileSync(target, 'utf8');
           let text = item.name.endsWith('.css') ? stripMissingSourceMap(original, canonical) : original;
           if (assetsMode === 'github') text = item.name.endsWith('.html') ? rewriteHTML(text, canonical, sources) : rewriteCSS(text, canonical, sources);
-          if (item.name.endsWith('.html') && /<head\b[^>]*>/i.test(text)) text = injectAssets(text, canonical, assetsMode);
+          if (item.name.endsWith('.html') && /<head\b[^>]*>/i.test(text)) {
+            text = injectAssets(expandImportMapPaths(text), canonical, assetsMode);
+          }
           if (text !== original) { fs.writeFileSync(target, text, 'utf8'); rewrittenDocuments++; }
         } else if (item.name.endsWith('.md')) {
           const bytes = fs.readFileSync(target);

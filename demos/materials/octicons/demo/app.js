@@ -166,9 +166,5 @@ async function init() {
   show(fromURL());
   bridge = window.AtlasEmbedDemo.connect({read: () => scenario, select: target => show(target.query?.demo ?? target.id)});
   addEventListener('popstate', () => show(fromURL()));
-  $('#loading').hidden = true;
-  $('main').hidden = false;
 }
-init().catch(() => {
-  $('#loading').textContent = '图标目录加载失败，请刷新重试。';
-});
+window.AtlasMaterialLoading.run(init());

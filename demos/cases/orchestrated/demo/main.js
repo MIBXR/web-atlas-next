@@ -1,7 +1,6 @@
 import {
   $,
   coarse,
-  delay,
   ease,
   html,
   makeScroller,
@@ -54,10 +53,6 @@ function report() {
     $('#loading-status').textContent = step + '%'
   }
 }
-const track = (key) => (value) => {
-  stages[key] = Math.max(stages[key], value)
-  if (gate.isConnected) report()
-}
 function hideInvitation() {
   gsap.to(invite, { autoAlpha: 0, duration: 0.3, ease: 'power2.out', overwrite: true })
 }
@@ -109,7 +104,13 @@ function launch() {
   return Promise.all([tl, hero.released])
 }
 
-async function start() {
+export async function start({ advance, slow }) {
+  const track = (key) => (value) => {
+    if (!gate.isConnected || value <= stages[key]) return
+    stages[key] = value
+    advance()
+    report()
+  }
   cursor()
   const audio = sound()
   invite.textContent = coarse ? 'Tap to enable sound' : 'Click to enable sound'
@@ -138,12 +139,7 @@ async function start() {
   gsap.to(invite, { autoAlpha: 1, duration: 0.5, delay: 0.3, ease: 'power2.out' })
   const minimum = gsap.to(time, { p: 1, duration: 0.8, ease: 'none', onUpdate: report })
 
-  const world = Promise.race([
-    hero.load(track('world')),
-    delay(20000).then(() => {
-      if (!hero.scene) throw new Error('Scene loading timed out')
-    }),
-  ])
+  const world = hero.load(track('world'))
     .catch((error) => {
       console.warn(error)
       hero.fallback()
@@ -161,7 +157,7 @@ async function start() {
     item.textContent = service
     $('#services-list').append(item)
   }
-  await Promise.race([document.fonts.ready, delay(12000)])
+  await Promise.race([document.fonts.ready, slow])
   words()
   panels(logos)
   const gallery = new Gallery(work, engine)
@@ -169,14 +165,12 @@ async function start() {
   performancePanel(hero, gallery)
   overlays(hero, engine, credits)
   ScrollTrigger.refresh()
-  await Promise.race([world, delay(8000)])
   const loadFloor = gallery.ground.load(track('ground')).catch((error) => console.warn(error))
   const loadAudio = audio.prepare(track('sound'))
   await Promise.all([
     world,
     minimum,
-    Promise.race([loadFloor, delay(12000)]),
-    Promise.race([loadAudio, delay(12000)]),
+    Promise.race([Promise.all([loadFloor, loadAudio]), slow]),
   ])
   track('ground')(1)
   track('sound')(1)
@@ -193,13 +187,5 @@ async function start() {
   gallery.measure()
   ScrollTrigger.refresh()
   await hero.introDone
-  html.dataset.caseLoading = CaseLoading.state = hero.unavailable ? 'degraded' : 'ready'
-  CaseLoading.finish()
+  return hero.unavailable ? 'degraded' : 'ready'
 }
-
-start().catch((error) => {
-  console.error(error)
-  invite.textContent = 'Unable to load — Retry'
-  gsap.set(invite, { autoAlpha: 1 })
-  invite.addEventListener('click', () => location.reload(), { once: true })
-})
