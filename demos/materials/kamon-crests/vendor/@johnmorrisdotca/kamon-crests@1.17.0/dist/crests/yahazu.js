@@ -1,0 +1,1 @@
+var svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" fill="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M100 36.27l44.47-21.35-16.43 167.62-28.04 13.46-28.04-13.46-16.43-167.62 44.47 21.35z"/></svg>';var yahazu_default=svg;export{yahazu_default as default,svg};

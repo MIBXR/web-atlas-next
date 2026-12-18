@@ -1,0 +1,1 @@
+var svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" fill="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M100 36l96 64h-34v67h-32v-67h-60v67h-32v-67h-34z"/></svg>';var iori_default=svg;export{iori_default as default,svg};

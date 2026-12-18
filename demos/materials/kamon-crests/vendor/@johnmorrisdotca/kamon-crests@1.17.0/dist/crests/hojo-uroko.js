@@ -1,0 +1,1 @@
+var svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" fill="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M100 61.5l-43.95 38.5h87.9l-43.95-38.5z"/><path d="M143.95 100l-43.95 38.5h87.9l-43.95-38.5z"/><path d="M56.05 100l-43.95 38.5h87.9l-43.95-38.5z"/></svg>';var hojo_uroko_default=svg;export{hojo_uroko_default as default,svg};

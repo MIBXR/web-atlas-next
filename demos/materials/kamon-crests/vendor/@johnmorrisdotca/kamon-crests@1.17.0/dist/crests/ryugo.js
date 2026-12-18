@@ -1,0 +1,1 @@
+var svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" fill="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M49.5 20h101l-43.3 80 43.3 80h-101l43.3-80-43.3-80z"/></svg>';var ryugo_default=svg;export{ryugo_default as default,svg};

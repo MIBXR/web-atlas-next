@@ -1,0 +1,1 @@
+var svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" fill="currentColor" stroke-linecap="round" stroke-linejoin="round"><path fill-rule="evenodd" d="M100 4l96 96-96 96-96-96 96-96zm62.5 96a62.5 62.5 0 0 0-93.75-54.13 62.5 62.5 0 0 0 0 108.26 62.5 62.5 0 0 0 93.75-54.13z"/></svg>';var teppo_kaku_default=svg;export{teppo_kaku_default as default,svg};

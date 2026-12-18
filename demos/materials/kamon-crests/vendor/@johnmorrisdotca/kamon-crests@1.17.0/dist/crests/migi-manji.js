@@ -1,0 +1,1 @@
+var svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" fill="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M167.88 73.96h-41.84v5.12h41.84v88.8h-41.84v-41.84h-5.12v41.84h-88.8v-41.84h41.84v-5.12h-41.84v-88.8h41.84v41.84h5.12v-41.84h88.8z"/></svg>';var migi_manji_default=svg;export{migi_manji_default as default,svg};
