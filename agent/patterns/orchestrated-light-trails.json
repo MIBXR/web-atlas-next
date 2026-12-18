@@ -1,0 +1,858 @@
+{
+  "schemaVersion": 1,
+  "id": "orchestrated-light-trails",
+  "pattern": {
+    "id": "orchestrated-light-trails",
+    "order": 205,
+    "title": "被岩石遮住、也能照亮岩石的粒子",
+    "category": "交互反馈",
+    "experienceTypes": [
+      "visual",
+      "page-motion"
+    ],
+    "summary": "每颗粒子有三维位置、前一帧速度与寿命。飞过地形时，拖影会被遮住，发出的光仍能落在岩面上。",
+    "mechanism": "三个浮点目标轮换记录位置与年龄。用最新两帧之差取惯性，叠加吸引力、旋度噪声、地面碰撞和标志排斥。位置与相机矩阵一起回看半帧，分九次相加。光点读深度但不写入，附近粒子另向地形坐标投射一张加色光照图，给下一帧的材质取样。",
+    "trigger": "入场后沿山脊横移、急转、停住，再滚过首屏并返回。",
+    "effect": "快速划动时留下有透视和遮挡的弧线，停下仍有细小回旋。粒子与环境能互相影响。",
+    "useCases": [
+      "有不透明前景的夜景微光",
+      "环绕三维展品的悬浮粒子"
+    ],
+    "avoid": [
+      "无法得到主场景深度的跨域叠层"
+    ],
+    "constraints": [
+      "地面与主体先写同一深度缓冲，光点用加色混合。",
+      "历史投影也要保存。相机移动时只插值世界位置会丢失相机造成的拖影。"
+    ],
+    "composition": {
+      "role": "foundation",
+      "pairsWellWith": [
+        "orchestrated-terrain-lamp",
+        "orchestrated-disperse"
+      ],
+      "conflicts": []
+    },
+    "parameters": [
+      {
+        "name": "状态纹理",
+        "value": "3 × 32 × 32，RGBA32F",
+        "note": "原站图形调用与粒子积分程序。前三通道放位置，第四通道放年龄。"
+      },
+      {
+        "name": "运动",
+        "value": "惯性 0.95，吸引 1.04，噪声频率 0.2、幅度 0.5",
+        "note": "原站粒子初始化参数。"
+      },
+      {
+        "name": "拖影与反照",
+        "value": "9,216 个光点样本，2,048² 地面光照图",
+        "note": "原站完整效果模式的绘制调用。"
+      }
+    ],
+    "prompt": "为【场景】建立 1,024 颗受地形和主体约束的光粒。用三张浮点纹理轮换更新位置、年龄和历史速度，加入连续旋度场与指针吸引。主渲染先写实物深度，再叠加九份历史投影样本。另按粒子离地高度衰减，把能量投到地面 UV，在下一帧反照。核对前景遮挡、停手惯性和镜头反转。",
+    "sources": [
+      {
+        "caseId": "orchestrated",
+        "locator": "entries/cases/orchestrated.json#interaction/4",
+        "observation": "指针掠过首屏会牵起一群弯曲的光迹，停止后光迹继续游动。粒子靠近岩脊时会被前景截断，地表会收到粒子投射的光。",
+        "evidence": "observed",
+        "referenceUrl": "https://orchestrated.nl/",
+        "capturedAt": "2026-12-17",
+        "focus": {
+          "target": "#hero",
+          "label": "光迹与遮挡",
+          "instruction": "贴着下方山脊横扫后急停。看光点从石后出现，随后把页面往下滚半屏再拉回。",
+          "viewport": "wide"
+        }
+      }
+    ],
+    "sourceFiles": [
+      "entries/cases/orchestrated.json",
+      "docs/cases/orchestrated.md",
+      "demos/cases/orchestrated/fidelity.md",
+      "demos/cases/orchestrated/index.html",
+      "demos/cases/orchestrated/demo/graphics/particles.js",
+      "demos/cases/orchestrated/demo/graphics/hero.js",
+      "demos/cases/orchestrated/demo/graphics/surface.js",
+      "demos/cases/orchestrated/demo/graphics/gl.js",
+      "demos/cases/orchestrated/demo/graphics/bloom.js"
+    ],
+    "preview": "previews/patterns/orchestrated-light-trails.jpg"
+  },
+  "sourceCases": [
+    {
+      "id": "orchestrated",
+      "title": "Orchestrated · 会发光、会发声的作品集",
+      "paths": {
+        "bundle": "agent/cases/orchestrated.json",
+        "demo": "demos/cases/orchestrated/index.html"
+      }
+    }
+  ],
+  "documents": [
+    {
+      "path": "prompts/patterns/orchestrated-light-trails.md",
+      "role": "prompt",
+      "content": "# 被岩石遮住、也能照亮岩石的粒子 · 复用 Prompt\n\n[结构化条目](../../entries/patterns/orchestrated-light-trails.json)\n\n为【场景】建立 1,024 颗受地形和主体约束的光粒。用三张浮点纹理轮换更新位置、年龄和历史速度，加入连续旋度场与指针吸引。主渲染先写实物深度，再叠加九份历史投影样本。另按粒子离地高度衰减，把能量投到地面 UV，在下一帧反照。核对前景遮挡、停手惯性和镜头反转。\n\n## 制作约束\n\n- 地面与主体先写同一深度缓冲，光点用加色混合。\n- 历史投影也要保存。相机移动时只插值世界位置会丢失相机造成的拖影。\n"
+    }
+  ],
+  "files": [
+    {
+      "path": "asset-cache-worker.js",
+      "role": "source"
+    },
+    {
+      "path": "data/asset-sources.js",
+      "role": "source"
+    },
+    {
+      "path": "demos/cases/orchestrated/assets-manifest.json",
+      "role": "context"
+    },
+    {
+      "path": "demos/cases/orchestrated/assets/apple-touch-icon.png",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/orchestrated/assets/credits.json",
+      "role": "context"
+    },
+    {
+      "path": "demos/cases/orchestrated/assets/favicon.ico",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/orchestrated/assets/images/cases/bitkraft/caseslide01-mvgp4ouz.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/orchestrated/assets/images/cases/bitkraft/clip01portfolio-mv5b14kd-frame-mv5b3zp7.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/orchestrated/assets/images/cases/bitkraft/clip01portfolio-mv5b14kd.mp4",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/orchestrated/assets/images/cases/bitkraft/clip01portfoliomobile-mv5b3bcb.mp4",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/orchestrated/assets/images/cases/bitkraft/clip02people-mv5b14o1-frame-mv5b1goo.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/orchestrated/assets/images/cases/bitkraft/clip02people-mv5b14o1.mp4",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/orchestrated/assets/images/cases/bitkraft/clip02peoplemobile-mv5b3779.mp4",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/orchestrated/assets/images/cases/featured/extraexplainer01v0031x1-mvaztkix-frame-mvazxp8f.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/orchestrated/assets/images/cases/featured/extraexplainer01v0031x1-mvaztkix.rmvazu8fl.mp4",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/orchestrated/assets/images/cases/mugler/muglerclip01-mv59upx3.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/orchestrated/assets/images/cases/mugler/muglerclip01mobile-mv59ulq5.mp4",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/orchestrated/assets/images/cases/mugler/muglerclip01small-mv59uhs1.mp4",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/orchestrated/assets/images/cases/mugler/muglerclip02-mv59v5yb.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/orchestrated/assets/images/cases/mugler/muglerclip02mobile-mv59v1e5.mp4",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/orchestrated/assets/images/cases/mugler/muglerclip02small-mv59uygw.mp4",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/orchestrated/assets/images/cases/mugler/muglerclip03-mv59vh6r.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/orchestrated/assets/images/cases/mugler/muglerclip03mobile-mv59vczh.mp4",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/orchestrated/assets/images/cases/mugler/muglerclip03small-mv59vad9.mp4",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/orchestrated/assets/images/cases/mugler/muglermobile01-mv5aen6x.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/orchestrated/assets/images/cases/new-case/coach01-mvwhd2e1.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/orchestrated/assets/images/cases/new-case/coachcase01-mvwhdack-frame-mvwhe5ha.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/orchestrated/assets/images/cases/new-case/coachcase01-mvwhdack-mobile.mp4",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/orchestrated/assets/images/cases/new-case/coachcase01-mvwhdack.mp4",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/orchestrated/assets/images/cases/new-case/coachcase02-mvwhdn04-frame-mvwhei9m.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/orchestrated/assets/images/cases/new-case/coachcase02-mvwhdn04-mobile.mp4",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/orchestrated/assets/images/cases/new-case/coachcase02-mvwhdn04.mp4",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/orchestrated/assets/images/cases/new-case/coachcase03-mvwhelcx-frame-mvwhezub.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/orchestrated/assets/images/cases/new-case/coachcase03-mvwhelcx-mobile.mp4",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/orchestrated/assets/images/cases/new-case/coachcase03-mvwhelcx.mp4",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/orchestrated/assets/images/cases/new-case/coachcase04-mvwhijv2-frame-mvwhj2r6.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/orchestrated/assets/images/cases/new-case/coachcase04-mvwhijv2-mobile.mp4",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/orchestrated/assets/images/cases/new-case/coachcase04-mvwhijv2.mp4",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/orchestrated/assets/images/cases/new-case/coachcase05-mvwhismy-frame-mvwhk8b7.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/orchestrated/assets/images/cases/new-case/coachcase05-mvwhismy-mobile.mp4",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/orchestrated/assets/images/cases/new-case/coachcase05-mvwhismy.mp4",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/orchestrated/assets/images/cases/persepolis/01persepolis-1medium-mv59sgz3.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/orchestrated/assets/images/cases/persepolis/02persepolistumbeditfirstframehigh-mv6s73mi.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/orchestrated/assets/images/cases/persepolis/02persepolistumbeditfull-mv6s6xal.mp4",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/orchestrated/assets/images/cases/persepolis/02persepolistumbeditfullmobile-mv6s6zyc.mp4",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/orchestrated/assets/images/cases/persepolis/03persepolisclip2-mv59sw1g.mp4",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/orchestrated/assets/images/cases/persepolis/03persepolisclip2medium-mv59t2zv.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/orchestrated/assets/images/cases/persepolis/03persepolisclip2mobile-mv59syl9.mp4",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/orchestrated/assets/images/cases/persepolis/04unityworkflow01-mv59td5w.mp4",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/orchestrated/assets/images/cases/persepolis/04unityworkflow01medium-mv59tplb.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/orchestrated/assets/images/cases/persepolis/04unityworkflow01mobile-mv59tmbw.mp4",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/orchestrated/assets/images/cases/persepolis/05award-mv6sgz14.mp4",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/orchestrated/assets/images/cases/persepolis/05awardmedium-mv6sh41r.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/orchestrated/assets/images/cases/vast/01titlecardleftalignlargeeyebrow16x9medi-mv5854xx.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/orchestrated/assets/images/cases/vast/01titlecardleftalignlargeeyebrow16x9mobi-mv5857zu.mp4",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/orchestrated/assets/images/cases/vast/01titlecardleftalignlargeeyebrow16x9smal-mv584zot.mp4",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/orchestrated/assets/images/cases/vast/02lowerthirds4x5medium-mv586pgg.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/orchestrated/assets/images/cases/vast/02lowerthirds4x5small-mv5867p3.mp4",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/orchestrated/assets/images/cases/vast/03endcardmoonrockonvaporgray16x9medium-mv5872fy.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/orchestrated/assets/images/cases/vast/03endcardmoonrockonvaporgray16x9mobile-mv5874vm.mp4",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/orchestrated/assets/images/cases/vast/03endcardmoonrockonvaporgray16x9small-mv586vrl.mp4",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/orchestrated/assets/images/cases/vast/04transitiontitleslide16x9medium-mv58idub.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/orchestrated/assets/images/cases/vast/04transitiontitleslide16x9mobile-mv58ih06.mp4",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/orchestrated/assets/images/cases/vast/04transitiontitleslide16x9small-mv58i6mp.mp4",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/orchestrated/assets/images/cases/year-of-greta/gretaclip1-mv5ajbo2.mp4",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/orchestrated/assets/images/cases/year-of-greta/gretaclip1medium-mv5akmsx.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/orchestrated/assets/images/cases/year-of-greta/gretaclip1mobile-mv5ajev8.mp4",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/orchestrated/assets/images/cases/year-of-greta/gretaclip2-mv5akqwh.mp4",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/orchestrated/assets/images/cases/year-of-greta/gretaclip2medium-mv5al014.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/orchestrated/assets/images/cases/year-of-greta/gretaclip2mobile-mv5akthn.mp4",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/orchestrated/assets/images/cases/year-of-greta/gretaintromedium-mv5aiudf.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/orchestrated/assets/images/cases/year-of-greta/gretalandingmedium-mv5aj7hg.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/orchestrated/assets/images/cases/year-of-greta/gretashotmobile01-mv5arxes.mp4",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/orchestrated/assets/images/cases/year-of-greta/gretashotmobile01medium-mv5as3rc.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/orchestrated/assets/images/cases/year-of-greta/gretashotmobile01mobile-mv5as6hq.mp4",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/orchestrated/assets/images/portrait.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/orchestrated/assets/images/svg/awards/awwwards.svg",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/orchestrated/assets/images/svg/awards/cssda.svg",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/orchestrated/assets/images/svg/awards/fwa.svg",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/orchestrated/assets/images/svg/awards/lovie.svg",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/orchestrated/assets/images/svg/awards/webby.svg",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/orchestrated/assets/images/svg/clients/bmw.svg",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/orchestrated/assets/images/svg/clients/coach.svg",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/orchestrated/assets/images/svg/clients/fortnite.svg",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/orchestrated/assets/images/svg/clients/getty.svg",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/orchestrated/assets/images/svg/clients/gucci.svg",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/orchestrated/assets/images/svg/clients/koeningsegg.svg",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/orchestrated/assets/images/svg/clients/lucid.svg",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/orchestrated/assets/images/svg/clients/moncler.svg",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/orchestrated/assets/images/svg/clients/nike.svg",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/orchestrated/assets/images/svg/clients/porsche.svg",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/orchestrated/assets/images/svg/clients/vast.svg",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/orchestrated/assets/images/svg/close_icon.svg",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/orchestrated/assets/logos.json",
+      "role": "context"
+    },
+    {
+      "path": "demos/cases/orchestrated/assets/mark.svg",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/orchestrated/assets/profile.json",
+      "role": "context"
+    },
+    {
+      "path": "demos/cases/orchestrated/assets/share.jpg",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/orchestrated/assets/sound.json",
+      "role": "context"
+    },
+    {
+      "path": "demos/cases/orchestrated/assets/sound/s12g57g3vha.mp3",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/orchestrated/assets/sound/s1xkb33s11c4.mp3",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/orchestrated/assets/video/showreel_mobile.mp4",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/orchestrated/assets/video/showreel.mp4",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/orchestrated/assets/webgl/blueNoise.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/orchestrated/assets/webgl/header_reel_edit.mp4",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/orchestrated/assets/webgl/rocks02/lightMap_high.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/orchestrated/assets/webgl/rocks02/lightMap_medium.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/orchestrated/assets/webgl/rocks02/rocks_ground_02_col_1k.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/orchestrated/assets/webgl/rocks02/rocks_ground_02_col_2k.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/orchestrated/assets/webgl/rocks02/rocks_ground_02_height_2k.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/orchestrated/assets/webgl/rocks02/rocks_ground_02_rough_1k.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/orchestrated/assets/webgl/rocks02/rocks_ground_02_rough_2k.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/orchestrated/assets/webgl/Scene.e7a7fc69.json",
+      "role": "context"
+    },
+    {
+      "path": "demos/cases/orchestrated/assets/wordmark.svg",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/orchestrated/assets/work.json",
+      "role": "context"
+    },
+    {
+      "path": "demos/cases/orchestrated/demo/audio/banks.js",
+      "role": "source"
+    },
+    {
+      "path": "demos/cases/orchestrated/demo/audio/gestures.js",
+      "role": "source"
+    },
+    {
+      "path": "demos/cases/orchestrated/demo/audio/index.js",
+      "role": "source"
+    },
+    {
+      "path": "demos/cases/orchestrated/demo/audio/mixer.js",
+      "role": "source"
+    },
+    {
+      "path": "demos/cases/orchestrated/demo/audio/monitor.js",
+      "role": "source"
+    },
+    {
+      "path": "demos/cases/orchestrated/demo/audio/score.js",
+      "role": "source"
+    },
+    {
+      "path": "demos/cases/orchestrated/demo/audio/synth.js",
+      "role": "source"
+    },
+    {
+      "path": "demos/cases/orchestrated/demo/audio/world.js",
+      "role": "source"
+    },
+    {
+      "path": "demos/cases/orchestrated/demo/gallery/canvas.js",
+      "role": "source"
+    },
+    {
+      "path": "demos/cases/orchestrated/demo/gallery/case.js",
+      "role": "source"
+    },
+    {
+      "path": "demos/cases/orchestrated/demo/gallery/cloth.js",
+      "role": "source"
+    },
+    {
+      "path": "demos/cases/orchestrated/demo/gallery/images.js",
+      "role": "source"
+    },
+    {
+      "path": "demos/cases/orchestrated/demo/gallery/index.js",
+      "role": "source"
+    },
+    {
+      "path": "demos/cases/orchestrated/demo/gallery/layout.js",
+      "role": "source"
+    },
+    {
+      "path": "demos/cases/orchestrated/demo/gallery/paper.js",
+      "role": "source"
+    },
+    {
+      "path": "demos/cases/orchestrated/demo/gallery/pull.js",
+      "role": "source"
+    },
+    {
+      "path": "demos/cases/orchestrated/demo/gallery/turn.js",
+      "role": "source"
+    },
+    {
+      "path": "demos/cases/orchestrated/demo/gallery/video.js",
+      "role": "source"
+    },
+    {
+      "path": "demos/cases/orchestrated/demo/gallery/work.css",
+      "role": "source"
+    },
+    {
+      "path": "demos/cases/orchestrated/demo/graphics/bloom.js",
+      "role": "source"
+    },
+    {
+      "path": "demos/cases/orchestrated/demo/graphics/gl.js",
+      "role": "source"
+    },
+    {
+      "path": "demos/cases/orchestrated/demo/graphics/ground.js",
+      "role": "source"
+    },
+    {
+      "path": "demos/cases/orchestrated/demo/graphics/hero.js",
+      "role": "source"
+    },
+    {
+      "path": "demos/cases/orchestrated/demo/graphics/motion.js",
+      "role": "source"
+    },
+    {
+      "path": "demos/cases/orchestrated/demo/graphics/particles.js",
+      "role": "source"
+    },
+    {
+      "path": "demos/cases/orchestrated/demo/graphics/surface.js",
+      "role": "source"
+    },
+    {
+      "path": "demos/cases/orchestrated/demo/home.js",
+      "role": "source"
+    },
+    {
+      "path": "demos/cases/orchestrated/demo/interaction.js",
+      "role": "source"
+    },
+    {
+      "path": "demos/cases/orchestrated/demo/main.js",
+      "role": "source"
+    },
+    {
+      "path": "demos/cases/orchestrated/demo/overlays.js",
+      "role": "source"
+    },
+    {
+      "path": "demos/cases/orchestrated/demo/panels.js",
+      "role": "source"
+    },
+    {
+      "path": "demos/cases/orchestrated/demo/performance.js",
+      "role": "source"
+    },
+    {
+      "path": "demos/cases/orchestrated/demo/shared.js",
+      "role": "source"
+    },
+    {
+      "path": "demos/cases/orchestrated/demo/site.css",
+      "role": "source"
+    },
+    {
+      "path": "demos/cases/orchestrated/demo/ui.css",
+      "role": "source"
+    },
+    {
+      "path": "demos/cases/orchestrated/demo/waves.js",
+      "role": "source"
+    },
+    {
+      "path": "demos/cases/orchestrated/demo/words.js",
+      "role": "source"
+    },
+    {
+      "path": "demos/cases/orchestrated/fidelity.md",
+      "role": "context"
+    },
+    {
+      "path": "demos/cases/orchestrated/fonts/MetroSans-Medium.a17114bc.woff",
+      "role": "font"
+    },
+    {
+      "path": "demos/cases/orchestrated/fonts/MetroSans-Medium.d018509a.woff2",
+      "role": "font"
+    },
+    {
+      "path": "demos/cases/orchestrated/fonts/MetroSans-Regular.68131766.woff2",
+      "role": "font"
+    },
+    {
+      "path": "demos/cases/orchestrated/fonts/MetroSans-Regular.ec7305d8.woff",
+      "role": "font"
+    },
+    {
+      "path": "demos/cases/orchestrated/index.html",
+      "role": "source"
+    },
+    {
+      "path": "demos/cases/orchestrated/LICENSES.md",
+      "role": "license"
+    },
+    {
+      "path": "demos/cases/orchestrated/licenses/BakingLab.txt",
+      "role": "context"
+    },
+    {
+      "path": "demos/cases/orchestrated/licenses/CC-BY-4.0.txt",
+      "role": "context"
+    },
+    {
+      "path": "demos/cases/orchestrated/licenses/CC0-1.0.txt",
+      "role": "context"
+    },
+    {
+      "path": "demos/cases/orchestrated/licenses/GSAP.txt",
+      "role": "context"
+    },
+    {
+      "path": "demos/cases/orchestrated/licenses/webgl-noise.txt",
+      "role": "context"
+    },
+    {
+      "path": "demos/cases/orchestrated/source/extract.mjs",
+      "role": "process"
+    },
+    {
+      "path": "demos/cases/orchestrated/source/README.md",
+      "role": "process"
+    },
+    {
+      "path": "demos/cases/orchestrated/vendor/gl-matrix@3.4.4/gl-matrix-min.js",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/cases/orchestrated/vendor/gl-matrix@3.4.4/LICENSE.md",
+      "role": "license"
+    },
+    {
+      "path": "demos/cases/orchestrated/vendor/gsap@3.12.7/CustomEase.min.js",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/cases/orchestrated/vendor/gsap@3.12.7/gsap.min.js",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/cases/orchestrated/vendor/gsap@3.12.7/ScrollTrigger.min.js",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/cases/orchestrated/vendor/gsap@3.14.2/SplitText.min.js",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/cases/orchestrated/vendor/lenis@1.3.19/lenis.min.js",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/cases/orchestrated/vendor/lenis@1.3.19/LICENSE",
+      "role": "license"
+    },
+    {
+      "path": "docs/cases/orchestrated.md",
+      "role": "context"
+    },
+    {
+      "path": "entries/cases/orchestrated.json",
+      "role": "context"
+    },
+    {
+      "path": "entries/patterns/orchestrated-light-trails.json",
+      "role": "context"
+    },
+    {
+      "path": "previews/cases/orchestrated-mobile.jpg",
+      "role": "preview"
+    },
+    {
+      "path": "previews/cases/orchestrated-reference.png",
+      "role": "preview"
+    },
+    {
+      "path": "previews/cases/orchestrated.jpg",
+      "role": "preview"
+    },
+    {
+      "path": "previews/patterns/orchestrated-light-trails.jpg",
+      "role": "preview"
+    },
+    {
+      "path": "prompts/cases/orchestrated.md",
+      "role": "context"
+    },
+    {
+      "path": "prompts/patterns/orchestrated-light-trails.md",
+      "role": "context"
+    },
+    {
+      "path": "site/icons/favicon.svg",
+      "role": "asset"
+    },
+    {
+      "path": "site/runtime/asset-cache.js",
+      "role": "source"
+    },
+    {
+      "path": "site/runtime/asset-runtime.js",
+      "role": "source"
+    },
+    {
+      "path": "site/runtime/case-loading.css",
+      "role": "source"
+    },
+    {
+      "path": "site/runtime/case-loading.js",
+      "role": "source"
+    },
+    {
+      "path": "site/runtime/demo-scrollbars.css",
+      "role": "source"
+    },
+    {
+      "path": "site/runtime/embed-loading.js",
+      "role": "source"
+    }
+  ]
+}

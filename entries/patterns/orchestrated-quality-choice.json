@@ -1,0 +1,81 @@
+{
+  "id": "orchestrated-quality-choice",
+  "order": 220,
+  "title": "连续掉帧后再询问是否降低效果",
+  "category": "导航与状态",
+  "experienceTypes": [
+    "structure",
+    "micro-motion"
+  ],
+  "summary": "用两段连续帧耗时过滤短暂卡顿。只有持续吃力时才给出轻量入口，用户可以原地恢复。",
+  "mechanism": "每两秒对有效帧时长取中值，排除后台与样本不足的区间。连续两组超限才显示一次选择。用户接受后让精细投影、背景、布面和声音各自收束，保存偏好。恢复入口常驻，回到完整模式时重新测量。",
+  "trigger": "前台连续两次出现高帧耗时，或进入原站的低性能演示入口。",
+  "effect": "偶发的解码停顿不会打断阅读。确实跑不动时，用户也能在同一位置自行恢复流畅操作。",
+  "useCases": [
+    "同时用到多个 WebGL 与视频层的作品集",
+    "需要在不同硬件上保留内容入口的展示页"
+  ],
+  "avoid": [
+    "完全依赖某个效果才能完成的精密操作"
+  ],
+  "constraints": [
+    "以用户选择为准，避免在轻量与完整模式间自动振荡。",
+    "性能选择和操作系统的减少动态偏好分开处理。"
+  ],
+  "composition": {
+    "role": "support",
+    "pairsWellWith": [
+      "viewport-animation-lifecycle",
+      "sound-opt-in"
+    ],
+    "conflicts": []
+  },
+  "parameters": [
+    {
+      "name": "采样",
+      "value": "每 2 秒至少 8 帧，连续两窗中值大于 40 ms",
+      "note": "原站前台低性能判断。"
+    },
+    {
+      "name": "邀请",
+      "value": "演示入口延后 1.5 秒，常态邀请 20 秒后收起",
+      "note": "原站 lowperf 查询分支与提示计时。"
+    }
+  ],
+  "prompt": "为【高负载展示页】每两秒统计前台帧时的中值，连续两窗高于 40 ms 再给出一次减效邀请。保留内容和手动操作。选择后按模块减少绘制、过渡与声音，保存偏好，提供随时恢复的入口。",
+  "sources": [
+    {
+      "caseId": "orchestrated",
+      "locator": "entries/cases/orchestrated.json#interaction/22",
+      "observation": "持续低帧率时出现 Reduce effects?。选择后页面保留原来的内容和操作入口，运动与画面成本下降，声音静下，按钮改成返回完整效果。",
+      "evidence": "observed",
+      "referenceUrl": "https://orchestrated.nl/",
+      "capturedAt": "2026-12-17",
+      "focus": {
+        "target": "#quality button",
+        "label": "完整与轻量效果",
+        "instruction": "点 Reduce effects?，观察岩面和运动的变化，再用同一位置的按钮恢复完整效果。重播可重看邀请。",
+        "entrypoint": "demos/cases/orchestrated/index.html?lowperf",
+        "prepare": [
+          {
+            "waitFor": "#quality:not([hidden]) button"
+          }
+        ]
+      }
+    }
+  ],
+  "sourceFiles": [
+    "entries/cases/orchestrated.json",
+    "docs/cases/orchestrated.md",
+    "demos/cases/orchestrated/fidelity.md",
+    "demos/cases/orchestrated/index.html",
+    "demos/cases/orchestrated/demo/home.js",
+    "demos/cases/orchestrated/demo/shared.js",
+    "demos/cases/orchestrated/demo/graphics/hero.js",
+    "demos/cases/orchestrated/demo/graphics/bloom.js",
+    "demos/cases/orchestrated/demo/gallery/canvas.js",
+    "demos/cases/orchestrated/demo/audio/index.js",
+    "demos/cases/orchestrated/demo/ui.css"
+  ],
+  "preview": "previews/patterns/orchestrated-quality-choice.jpg"
+}

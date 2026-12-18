@@ -39,6 +39,11 @@
       "name": "终末地本地真实后台检查",
       "value": "hidden 8.025秒：Lore frame542/angle.5491946559、BGM t8.031918保持；返回frame557/angle.6241946、BGM t8.605204",
       "note": "2040×939真实切后台/返回，非派发模拟事件；仅本地当前模块，不推广为源站或全部35人物链路通过。"
+    },
+    {
+      "name": "Orchestrated 焦点影片",
+      "value": "可见比例至少 0.6，上一焦点加 0.15",
+      "note": "原站粗指针分支。用可见比例减去中心距离，再加入当前影片的保留权重。手动选择独立于自动轮换。"
     }
   ],
   "prompt": "为【目标页面/组件】实现「视口与前台驱动的动态生命周期」。用进入/离开视口及页面可见性控制媒体和演示计时，用户暂停优先于自动恢复；减少动态直接给可读状态。触发：进入/离开视口、切后台或用户暂停。可见结果：观看控制清楚，离屏不会继续夺取状态。适用任务：自动产品演示与动态主视觉。恢复策略按任务明确，自动计时不能覆盖手动状态。键盘：暂停/播放按钮文字与实际媒体事件同步，状态可读；所有手动选择保留。减少动态：停用自动推进与大幅运动，手动选择即时完成，终态内容及状态说明保持可见。组合边界：负责是否运行帧/媒体计时，具体换图、任务或粒子负责内容状态。可共享可见性信号，用户暂停意图仍独立保留，重入不能无条件重启。 终末地作为本地适配补充：同时控制点云GPU帧与已主动开启的BGM，真实切后台期间时间/角度冻结，返回按先前意图恢复。此证据只证明当前本地模块，未完整观察源站相同visibility自然行为，也未逐项验收全部媒体组合；不要将适配标为原站observed。",
@@ -180,6 +185,27 @@
         "instruction": "观察香气场；滚出香气区域或切到其他标签页后暂停，返回时继续绘制。",
         "entrypoint": "demos/cases/hallmark/themes/atelier/index.html"
       }
+    },
+    {
+      "caseId": "orchestrated",
+      "locator": "entries/cases/orchestrated.json#interaction/12",
+      "observation": "桌面可见影片并行静音循环，手动暂停离开再回来仍暂停。触屏优先播放居中的影片，快速滑动时推迟解码。开启减少动态后保留封面与主动播放。",
+      "evidence": "observed",
+      "referenceUrl": "https://orchestrated.nl/",
+      "capturedAt": "2026-12-17",
+      "focus": {
+        "target": "[data-feature-index=\"1\"] [data-frame]",
+        "label": "可见影片与手动暂停",
+        "instruction": "停在这部竖片上，点角落的播放环暂停。滚过一屏再回来，检查手动暂停有没有被覆盖。",
+        "prepare": [
+          {
+            "scroll": "[data-feature-index=\"1\"] [data-frame]"
+          },
+          {
+            "images": "[data-feature-index=\"1\"]"
+          }
+        ]
+      }
     }
   ],
   "sourceFiles": [
@@ -255,7 +281,16 @@
     "docs/cases/hallmark.md",
     "demos/cases/hallmark/fidelity.md",
     "demos/cases/hallmark/themes/atelier/air.js",
-    "demos/cases/hallmark/themes/coral/scene.js"
+    "demos/cases/hallmark/themes/coral/scene.js",
+    "entries/cases/orchestrated.json",
+    "docs/cases/orchestrated.md",
+    "demos/cases/orchestrated/fidelity.md",
+    "demos/cases/orchestrated/index.html",
+    "demos/cases/orchestrated/demo/gallery/canvas.js",
+    "demos/cases/orchestrated/demo/gallery/images.js",
+    "demos/cases/orchestrated/demo/gallery/video.js",
+    "demos/cases/orchestrated/demo/gallery/layout.js",
+    "demos/cases/orchestrated/assets/work.json"
   ],
   "preview": "previews/patterns/viewport-animation-lifecycle.jpg"
 }

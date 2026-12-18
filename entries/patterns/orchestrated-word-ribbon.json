@@ -1,0 +1,82 @@
+{
+  "id": "orchestrated-word-ribbon",
+  "order": 211,
+  "title": "正文中的一个词展开整条标识带",
+  "category": "内容组织",
+  "experienceTypes": [
+    "structure",
+    "micro-motion"
+  ],
+  "summary": "把合作方和奖项放进句子。鼠标读到关键词时出现跟随条，触摸时可就地横拖。",
+  "mechanism": "同一时刻只选择一个名录。细指针下把条带放到跟随层，利用横向速度调节倾角。粗指针下把它放回段落旁的固定位置，判别拖动方向，水平方向移交给条带。复制一次轨道，用一份宽度取模，抬手时保留末速度再收敛。",
+  "trigger": "悬停、键盘聚焦或点按关键词，横拖标识，点外侧或按 Escape。",
+  "effect": "正文先完整讲清合作经验，想看证据时不必离开这一句。快速横滑可以直接找到后面的品牌。",
+  "useCases": [
+    "作品简介里的客户与奖项",
+    "访谈里可展开的术语范例"
+  ],
+  "avoid": [
+    "每一个项目都应提供独立永久链接的目录"
+  ],
+  "constraints": [
+    "关键词能聚焦，关闭后留在原句。复制轨道不参与读屏。",
+    "触屏先判断横纵方向，竖向交给页面滚动。"
+  ],
+  "composition": {
+    "role": "support",
+    "pairsWellWith": [
+      "orchestrated-line-spacing"
+    ],
+    "conflicts": []
+  },
+  "parameters": [
+    {
+      "name": "标识与数量",
+      "value": "11 个品牌，5 组奖项，触屏预留 72 px",
+      "note": "源端正文、标志尺寸表与触屏实测。"
+    },
+    {
+      "name": "拖拽判别",
+      "value": "6 px 开始，80 ms 内有效，末速度限 ±3,000 px/s",
+      "note": "原站标识模块。"
+    },
+    {
+      "name": "匀速回落",
+      "value": "1.6 秒回至 60 px/s",
+      "note": "原站触屏松手时间线。"
+    }
+  ],
+  "prompt": "在【介绍段落】用两个关键词分别召出客户标识和奖项计数。桌面跟随指针并带一点倾角，键盘聚焦能看，手机轻点切换并允许横甩。用完整轨道宽度取模衔接副本。松手用 1.6 秒回到每秒 60 px 的速度，外点与 Esc 关闭。",
+  "sources": [
+    {
+      "caseId": "orchestrated",
+      "locator": "entries/cases/orchestrated.json#interaction/11",
+      "observation": "移到 brands 或 awards，分别出现 11 个合作标识或 5 组奖项计数，条带随指针轻微倾斜。手机上轻点切换，再横向甩动条带，松手后慢慢回到匀速。",
+      "evidence": "observed",
+      "referenceUrl": "https://orchestrated.nl/",
+      "capturedAt": "2026-12-17",
+      "focus": {
+        "target": "#collab-text",
+        "label": "正文里的名录",
+        "instruction": "依次停在 brands、awards 上。触屏轻点切换，再横拖出现的条带，观察松手后的速度。",
+        "prepare": [
+          {
+            "scroll": "#collab-text"
+          }
+        ]
+      }
+    }
+  ],
+  "sourceFiles": [
+    "entries/cases/orchestrated.json",
+    "docs/cases/orchestrated.md",
+    "demos/cases/orchestrated/fidelity.md",
+    "demos/cases/orchestrated/index.html",
+    "demos/cases/orchestrated/demo/panels.js",
+    "demos/cases/orchestrated/demo/waves.js",
+    "demos/cases/orchestrated/demo/words.js",
+    "demos/cases/orchestrated/demo/ui.css",
+    "demos/cases/orchestrated/assets/logos.json"
+  ],
+  "preview": "previews/patterns/orchestrated-word-ribbon.jpg"
+}

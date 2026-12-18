@@ -1,0 +1,88 @@
+{
+  "id": "orchestrated-staggered-work",
+  "order": 219,
+  "title": "按相邻作品的画幅排一整行",
+  "category": "视觉构成",
+  "experienceTypes": [
+    "visual",
+    "structure"
+  ],
+  "summary": "相邻两件作品先比对画幅，再决定是否共用一行。长短边保留原比例，两列之间有错落的留白。",
+  "mechanism": "先从序列取当前和下一项的画幅。横竖、竖横与双竖按不同列宽配对，双横拆成独行，相邻行交替换侧。长竖图酌减一列，文字单独成行。以整行为单位决定初始数量与追加范围，图注继续跟随原语义顺序。",
+  "trigger": "从作品标题滚到各行，改变窗口宽度，或用 Show more work 展开剩余项目。",
+  "effect": "在大屏上用空隙显示项目之间的节奏。小屏仍按原顺序阅读，也不会把手机录屏硬裁成横图。",
+  "useCases": [
+    "横版与手机实录混排的作品集",
+    "图文比例不统一的项目档案"
+  ],
+  "avoid": [
+    "需要严格对齐同一字段的产品比较表"
+  ],
+  "constraints": [
+    "先排完整序列，再按行号控制本次出现的数量。",
+    "图片、视频和海报要声明准确比例，图注与作品在同一个 figure 里。"
+  ],
+  "composition": {
+    "role": "foundation",
+    "pairsWellWith": [
+      "orchestrated-wall-turn",
+      "viewport-animation-lifecycle"
+    ],
+    "conflicts": []
+  },
+  "parameters": [
+    {
+      "name": "桌面网格",
+      "value": "12 列，列隙 4vw，行隙 12vw",
+      "note": "原站作品样式，768 px 起采用分栏。"
+    },
+    {
+      "name": "画幅",
+      "value": "16∶9、4∶5、3∶5",
+      "note": "原站作品数据和版式槽位。"
+    },
+    {
+      "name": "追加",
+      "value": "默认取至第 5 项所在行，手动追加 4 项并补完整行",
+      "note": "原站首批与展开逻辑。默认数据首批即含全部六件。"
+    }
+  ],
+  "prompt": "用【影像序列】的相邻画幅决定 12 栏内的配对。横竖搭配保留比例，两横分行，窄长画面减宽，下一行换侧。把偏移量、图注与进入顺序交给同一份行数据。768 px 以下退为单栏。追加时把最后一行排完。",
+  "sources": [
+    {
+      "caseId": "orchestrated",
+      "locator": "entries/cases/orchestrated.json#interaction/21",
+      "observation": "作品区把横图、竖图和窄长画面排成不等宽的行，标题和图注保留在图外。窄屏按阅读顺序落成一列。限制首批数量时，展开操作会补齐整行。",
+      "evidence": "observed",
+      "referenceUrl": "https://orchestrated.nl/",
+      "capturedAt": "2026-12-17",
+      "focus": {
+        "target": "[data-feature-index=\"0\"]",
+        "label": "同一行的不同画幅",
+        "instruction": "观察第一横幅与右侧竖幅的错位，向下滚动找到 Show more work，展开后比较下一行。",
+        "entrypoint": "demos/cases/orchestrated/index.html?featured=1",
+        "viewport": "wide",
+        "prepare": [
+          {
+            "scroll": "[data-feature-index=\"0\"]"
+          },
+          {
+            "images": "[data-feature-index=\"0\"]"
+          }
+        ]
+      }
+    }
+  ],
+  "sourceFiles": [
+    "entries/cases/orchestrated.json",
+    "docs/cases/orchestrated.md",
+    "demos/cases/orchestrated/fidelity.md",
+    "demos/cases/orchestrated/index.html",
+    "demos/cases/orchestrated/demo/gallery/layout.js",
+    "demos/cases/orchestrated/demo/gallery/images.js",
+    "demos/cases/orchestrated/demo/gallery/index.js",
+    "demos/cases/orchestrated/demo/gallery/work.css",
+    "demos/cases/orchestrated/assets/work.json"
+  ],
+  "preview": "previews/patterns/orchestrated-staggered-work.jpg"
+}

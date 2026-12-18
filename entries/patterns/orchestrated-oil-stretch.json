@@ -1,0 +1,87 @@
+{
+  "id": "orchestrated-oil-stretch",
+  "order": 213,
+  "title": "滚动拉伸与视口底缘的油膜虹彩",
+  "category": "滚动叙事",
+  "experienceTypes": [
+    "page-motion",
+    "visual"
+  ],
+  "summary": "滚动方向决定作品的哪条边落后。靠近视口底部时，另一个场让画面起伏、张开并出现游动的彩纹。",
+  "mechanism": "把有方向的速度和绝对速率分两路平滑。前者选择滞后边、弓高和收腰，后者放大局部波动。将视口下方 45% 的渐变量取三次方，调制顶点与油膜。片元绕灰轴旋转原色，再混入三个错相的余弦色带。",
+  "trigger": "让作品横跨视口中部与下沿，快速滚动、停住，然后立刻回滚。",
+  "effect": "速度看得见，同时还能区分停下后仍有的薄膜光与逐渐消散的拉力。画面中部保持作品原色。",
+  "useCases": [
+    "希望观众放慢速度细看单件影像的滚动作品集",
+    "深色材质上的动感预览"
+  ],
+  "avoid": [
+    "用于校色、审片或精确比色的画面"
+  ],
+  "constraints": [
+    "有符号速度和速率分开积累，反向时不能丢掉原来的惯性。",
+    "控制图形与媒体共同变形。减少动态时保留原比例和静态控件。"
+  ],
+  "composition": {
+    "role": "accent",
+    "pairsWellWith": [
+      "orchestrated-cloth",
+      "orchestrated-pull-close"
+    ],
+    "conflicts": []
+  },
+  "parameters": [
+    {
+      "name": "速度饱和与响应",
+      "value": "3,200 px/s，加速 60 ms，衰减 300 ms",
+      "note": "原站作品循环，强度与方向各有一个状态。"
+    },
+    {
+      "name": "形变",
+      "value": "拉伸系数 0.09，竖波幅 0.035 倍卡高，每屏推进 1.4 周",
+      "note": "原站作品顶点程序和滚程相位。"
+    },
+    {
+      "name": "虹彩",
+      "value": "smoothstep(0.55, 1, y/H)³，油膜系数 0.58",
+      "note": "原站片元程序与运行参数，H 指视口高度。"
+    }
+  ],
+  "prompt": "给【滚动影像】分开积累带方向的速度和绝对速率，60 ms 起、300 ms 落。令滞后边弯曲，中心比两侧延展更多。另在视口下 45% 引入三次衰减带，以滚程控制波相，以时间控制薄膜色带。绕灰轴扭转色相，让停滚时局部虹彩继续微动。",
+  "sources": [
+    {
+      "caseId": "orchestrated",
+      "locator": "entries/cases/orchestrated.json#interaction/14",
+      "observation": "加速下滚时作品下缘被拖长，反滚后另一端接手。靠近视口下沿的区域会横向张开并出现虹彩。停滚后拉伸复位，底缘仍有缓慢流动的彩纹。",
+      "evidence": "observed",
+      "referenceUrl": "https://orchestrated.nl/",
+      "capturedAt": "2026-12-17",
+      "focus": {
+        "target": "[data-feature-index=\"4\"] [data-frame]",
+        "label": "作品底缘的拉伸和虹彩",
+        "instruction": "让画面下半截落在视口下沿，快速滚动后突然反向。停住比较上缘、下缘的恢复和余光。",
+        "prepare": [
+          {
+            "scroll": "[data-feature-index=\"4\"] [data-frame]"
+          },
+          {
+            "images": "[data-feature-index=\"4\"]"
+          }
+        ]
+      }
+    }
+  ],
+  "sourceFiles": [
+    "entries/cases/orchestrated.json",
+    "docs/cases/orchestrated.md",
+    "demos/cases/orchestrated/fidelity.md",
+    "demos/cases/orchestrated/index.html",
+    "demos/cases/orchestrated/demo/gallery/canvas.js",
+    "demos/cases/orchestrated/demo/gallery/images.js",
+    "demos/cases/orchestrated/demo/gallery/paper.js",
+    "demos/cases/orchestrated/demo/gallery/cloth.js",
+    "demos/cases/orchestrated/demo/gallery/work.css",
+    "demos/cases/orchestrated/assets/work.json"
+  ],
+  "preview": "previews/patterns/orchestrated-oil-stretch.jpg"
+}

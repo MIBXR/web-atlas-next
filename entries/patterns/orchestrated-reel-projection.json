@@ -1,0 +1,86 @@
+{
+  "id": "orchestrated-reel-projection",
+  "order": 206,
+  "title": "把影片预告嵌进发光标志",
+  "category": "加载与媒体",
+  "experienceTypes": [
+    "micro-motion",
+    "visual",
+    "sound"
+  ],
+  "summary": "射线命中三维标志时，模型内的循环预告变亮。播放按钮随模型投影移动，文字和图标各自回弹。",
+  "mechanism": "用鼠标射线检测包围球。影片平面使用标志的模型矩阵并参与深度测试，取样时向边缘散开并衰减。独立把中心投到屏幕，带动语义按钮的位置。模型径向和竖向使用不同跟随速度，提示的字、圈、三角各自受指针吸引。",
+  "trigger": "鼠标进入和离开三维标志，或用键盘聚焦播放按钮。",
+  "effect": "可以先看到播放内容的局部，再决定是否打开全片。镜头偏移时入口仍贴合主体。",
+  "useCases": [
+    "把短样片藏在三维字标里的导演作品集",
+    "实物展品上的主动播放入口"
+  ],
+  "avoid": [
+    "首屏必须明确交代全片信息的新闻视频"
+  ],
+  "constraints": [
+    "短预览静音循环，单击才打开独立长片。",
+    "粗指针模式直接展示入口，不加载悬停短片。投影与无障碍焦点保留同一按钮。"
+  ],
+  "composition": {
+    "role": "support",
+    "pairsWellWith": [
+      "orchestrated-inward-cursor",
+      "film-overlay"
+    ],
+    "conflicts": []
+  },
+  "parameters": [
+    {
+      "name": "命中与投影",
+      "value": "球半径 2，纵向中心偏置 0.0075H",
+      "note": "原站相机射线与屏幕投影计算，H 为视口高度。"
+    },
+    {
+      "name": "增长与显影",
+      "value": "最大缩放 1.10，混合目标从 0.05 到 0.60",
+      "note": "原站全站模块。水平与竖向每帧权重分别为 min(1,10Δt) 与 min(1,6Δt)。"
+    },
+    {
+      "name": "悬停提示",
+      "value": "0 / 40 / 80 ms",
+      "note": "原站首页播放文案从左到右的入场延迟。"
+    }
+  ],
+  "prompt": "将【预告片】做成主体局部坐标中的静音纹理。鼠标射线命中包围球时提高影片透明度，让主体横纵轴以不同速度增大约一成。每帧投影中心，定位一个能键盘操作的真实播放按钮。粗指针直接显示入口，长片只在主动点击时播放。",
+  "sources": [
+    {
+      "caseId": "orchestrated",
+      "locator": "entries/cases/orchestrated.json#interaction/5",
+      "observation": "指针进入发光标志，环内的预告由暗转亮，标志沿不同轴略有先后地鼓起，播放字样在投影位置出现。离开时提示退去，开声后还会听到降调回应。",
+      "evidence": "observed",
+      "referenceUrl": "https://orchestrated.nl/",
+      "capturedAt": "2026-12-17",
+      "focus": {
+        "target": "[data-logo-hit]",
+        "label": "标志中的预告",
+        "instruction": "把指针从岩石移进白色标志，稍停再移开。开启声音后重复一次，听进入与离开的音高差。",
+        "viewport": "wide",
+        "prepare": [
+          {
+            "scroll": "#hero"
+          }
+        ]
+      }
+    }
+  ],
+  "sourceFiles": [
+    "entries/cases/orchestrated.json",
+    "docs/cases/orchestrated.md",
+    "demos/cases/orchestrated/fidelity.md",
+    "demos/cases/orchestrated/index.html",
+    "demos/cases/orchestrated/demo/home.js",
+    "demos/cases/orchestrated/demo/interaction.js",
+    "demos/cases/orchestrated/demo/graphics/hero.js",
+    "demos/cases/orchestrated/demo/graphics/motion.js",
+    "demos/cases/orchestrated/demo/audio/world.js",
+    "demos/cases/orchestrated/assets/webgl/header_reel_edit.mp4"
+  ],
+  "preview": "previews/patterns/orchestrated-reel-projection.jpg"
+}

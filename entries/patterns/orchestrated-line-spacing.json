@@ -1,0 +1,81 @@
+{
+  "id": "orchestrated-line-spacing",
+  "order": 210,
+  "title": "用每行剩余宽度收拢词距",
+  "category": "滚动叙事",
+  "experienceTypes": [
+    "page-motion",
+    "micro-motion"
+  ],
+  "summary": "把右端剩余的空间均摊给行内词隙。文字刚露出时松散，接近阅读区时自行靠拢。",
+  "mechanism": "按实际字体拆行，量出末词到段落右边的余量。把余量除以间隙数后限幅，第 i 个词平移 i 倍间隙。用行中心相对视口的位置控制收拢，整行位移和透明度另走时间线。字符调光跟随鼠标距离，选区内暂让。",
+  "trigger": "从视口底部缓慢送入一段文字，再反向滚出或移动指针选择一段。",
+  "effect": "长行与短行有不同的张开幅度。文字进入阅读区后恢复排印时的换行和字距。",
+  "useCases": [
+    "以成段自述衔接视觉开场",
+    "有较长留白的英文编辑版面"
+  ],
+  "avoid": [
+    "按固定列位比较数字的报表",
+    "没有显式词界且未做分词的正文"
+  ],
+  "constraints": [
+    "字体就绪再测量，改变宽度时撤销拆分后重排。",
+    "保留可读连续文本、原有链接、选区和减少动态时的正常行流。"
+  ],
+  "composition": {
+    "role": "support",
+    "pairsWellWith": [
+      "orchestrated-word-ribbon"
+    ],
+    "conflicts": []
+  },
+  "parameters": [
+    {
+      "name": "间隙上限",
+      "value": "每一词隙 26 px",
+      "note": "原站首页拆行与行末测量。"
+    },
+    {
+      "name": "收拢区",
+      "value": "行中心从 105%H 到 80%H",
+      "note": "原站位置曲线。进入回放阈值在视口 95% 与 5%。"
+    },
+    {
+      "name": "整行入场",
+      "value": "上移 60 px，1.1 秒，每行相隔 40 ms",
+      "note": "原站通用正文时间线。"
+    }
+  ],
+  "prompt": "为【自述段落】按实排测量每行余宽，以每隙至多 26 px 向右散开单词。行中心由 105%H 进入 80%H 时把偏移平滑归零，另让每行错开 40 ms 向上显现。选区操作优先，缩放或换行后重新测量，减少动态时直接排版。",
+  "sources": [
+    {
+      "caseId": "orchestrated",
+      "locator": "entries/cases/orchestrated.json#interaction/10",
+      "observation": "自述的每一行从下方逐次升起。行内词语先散在可用宽度里，随行中心升高逐渐靠拢。鼠标掠过时只有附近字母变亮，选中文字时让出高亮。",
+      "evidence": "observed",
+      "referenceUrl": "https://orchestrated.nl/",
+      "capturedAt": "2026-12-17",
+      "focus": {
+        "target": "#statement",
+        "label": "逐行收紧词距",
+        "instruction": "向上滚到这段文字刚露出的位置，再慢慢向下。看每行末词与前几个词的位移差。",
+        "prepare": [
+          {
+            "scroll": "#statement"
+          }
+        ]
+      }
+    }
+  ],
+  "sourceFiles": [
+    "entries/cases/orchestrated.json",
+    "docs/cases/orchestrated.md",
+    "demos/cases/orchestrated/fidelity.md",
+    "demos/cases/orchestrated/index.html",
+    "demos/cases/orchestrated/demo/words.js",
+    "demos/cases/orchestrated/demo/site.css",
+    "demos/cases/orchestrated/demo/shared.js"
+  ],
+  "preview": "previews/patterns/orchestrated-line-spacing.jpg"
+}

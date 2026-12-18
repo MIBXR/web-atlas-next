@@ -1,0 +1,71 @@
+{
+  "id": "orchestrated-inward-cursor",
+  "order": 203,
+  "title": "指向主角的三角与慢半拍的圆点",
+  "category": "交互反馈",
+  "experienceTypes": [
+    "micro-motion"
+  ],
+  "summary": "把方向和点击位置拆给两个跟随物。急转时能看见它们的速度差，命中目标后只留下操作提示。",
+  "mechanism": "用视口中心减去指针坐标，取 atan2 给三角定向。给三角、圆点与关闭图形各自一对可改目标的缓动。命中链接、聚焦的播放区或吸附按钮时切换圆环，弹层外侧优先显示关闭盘。离开首屏文字上方区域时隐藏三角。",
+  "trigger": "移进首屏空地、转弯、停住、经过按钮，或从弹层内容移到遮罩。",
+  "effect": "快速横穿时圆点和三角拉开，停住又重合。三角给出探索方向，圆环说明能点，叉号说明点击外侧会关闭。",
+  "useCases": [
+    "以单个立体标志为播放入口的作品集",
+    "需要同时暗示方向和点击结果的沉浸式封面"
+  ],
+  "avoid": [
+    "精确绘制、框选或表格编辑"
+  ],
+  "constraints": [
+    "光标层禁用指针事件，实际点击仍落在 DOM 按钮上。",
+    "细指针才显示跟随物。触屏保留明确的播放和关闭入口。"
+  ],
+  "composition": {
+    "role": "accent",
+    "pairsWellWith": [
+      "orchestrated-reel-projection",
+      "film-overlay"
+    ],
+    "conflicts": []
+  },
+  "parameters": [
+    {
+      "name": "三种追随时长",
+      "value": "0.10 / 0.45 / 0.30 秒",
+      "note": "原站全站模块，依次为三角、圆点和叉号。"
+    },
+    {
+      "name": "外径",
+      "value": "14 / 28 / 80 px",
+      "note": "原站运行样式，分别对应点、环和关闭盘。"
+    }
+  ],
+  "prompt": "为【主视觉】做一组有方向的光标。三角用 atan2 指向主体并在 100 ms 内追上指针，白点用 450 ms 缓动追上。可操作区域让白点扩成空心环，影片外侧改成带关闭符的磨砂圆盘。只在精细指针上启用，保留原生按钮与键盘焦点。",
+  "sources": [
+    {
+      "caseId": "orchestrated",
+      "locator": "entries/cases/orchestrated.json#interaction/2",
+      "observation": "桌面在标志外移动，空心三角始终朝向视口中心，白点走得更慢。经过可操作位置，点变成圆环。移到影片或致谢的外侧，圆环变成带叉的玻璃圆盘。",
+      "evidence": "observed",
+      "referenceUrl": "https://orchestrated.nl/",
+      "capturedAt": "2026-12-17",
+      "focus": {
+        "target": "#hero",
+        "label": "双速指针",
+        "instruction": "在字标和岩石之间快速画折线，再移到右上角 Credits。停住时看点与三角如何靠拢。",
+        "viewport": "wide"
+      }
+    }
+  ],
+  "sourceFiles": [
+    "entries/cases/orchestrated.json",
+    "docs/cases/orchestrated.md",
+    "demos/cases/orchestrated/fidelity.md",
+    "demos/cases/orchestrated/index.html",
+    "demos/cases/orchestrated/demo/interaction.js",
+    "demos/cases/orchestrated/demo/home.js",
+    "demos/cases/orchestrated/demo/ui.css"
+  ],
+  "preview": "previews/patterns/orchestrated-inward-cursor.jpg"
+}

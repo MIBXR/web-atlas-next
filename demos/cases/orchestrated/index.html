@@ -1,0 +1,301 @@
+<!doctype html>
+<html lang="en" data-demo-scrollbars="original" data-atlas-load-ui="native" data-case-loading="pending">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <meta name="theme-color" content="#0a0a0a" />
+    <title>Orchestrated — Immersive Motion Design</title>
+    <link rel="icon" href="assets/favicon.ico" />
+    <link rel="apple-touch-icon" href="assets/apple-touch-icon.png" />
+    <link rel="preload" href="fonts/MetroSans-Medium.d018509a.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="fonts/MetroSans-Regular.68131766.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="demo/site.css" />
+    <link rel="stylesheet" href="demo/gallery/work.css" />
+    <link rel="stylesheet" href="demo/ui.css" />
+    <script>
+      window.CaseLoading = { id: 'orchestrated', state: 'pending' }
+      CaseLoading.ready = new Promise((resolve) => {
+        CaseLoading.finish = resolve
+      })
+    </script>
+    <script defer src="vendor/gsap@3.12.7/gsap.min.js"></script>
+    <script defer src="vendor/gsap@3.12.7/ScrollTrigger.min.js"></script>
+    <script defer src="vendor/gsap@3.12.7/CustomEase.min.js"></script>
+    <script defer src="vendor/gsap@3.14.2/SplitText.min.js"></script>
+    <script defer src="vendor/lenis@1.3.19/lenis.min.js"></script>
+    <script defer src="vendor/gl-matrix@3.4.4/gl-matrix-min.js"></script>
+    <script type="module" src="demo/main.js"></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#content">Skip to content</a>
+    <div id="world" aria-hidden="true"><div data-hero-canvas></div></div>
+    <div id="preload">
+      <progress class="sr-only" aria-label="Loading the site" aria-busy="true" value="0" max="100"></progress>
+      <span class="sr-only" aria-live="polite" id="loading-status">0%</span>
+      <div class="mark" aria-hidden="true">
+        <div id="launch"><img src="assets/mark.svg" alt="" /></div>
+      </div>
+      <button id="invite" type="button">Click to enable sound</button>
+      <div class="meter" aria-hidden="true"><span>Loading</span><span id="percent">0</span></div>
+    </div>
+    <header id="masthead">
+      <div data-header-bar>
+        <img class="brand" src="assets/wordmark.svg" width="276" height="40" alt="Orchestrated" />
+        <nav aria-label="Site">
+          <button id="thanks" type="button"><span>Credits</span></button>
+        </nav>
+      </div>
+    </header>
+    <div id="available" data-fixed-ui>
+      <button class="pill" aria-label="Available for freelance — copy my e-mail address" type="button">
+        <span data-glass-surface
+          ><span data-glass-content
+            ><i class="green"></i><span class="flip">Available for freelance</span></span
+          ></span
+        >
+      </button>
+    </div>
+    <div data-sound-slot data-fixed-ui>
+      <button type="button" id="power" aria-label="Unmute" data-on="false">
+        <span class="snd-copy"
+          ><span class="snd-move"><span class="snd-inner"></span></span
+        ></span>
+        <span class="snd-line"></span>
+      </button>
+      <span id="sound-status" aria-live="polite" class="sr-only"></span>
+    </div>
+    <div id="quality" data-fixed-ui hidden>
+      <button type="button" class="pill">
+        <span data-glass-surface><span data-glass-content>Reduce effects?</span></span>
+      </button>
+    </div>
+    <main>
+      <div id="hero">
+        <h1 class="sr-only">Joris van Raaij — Motion Director at Orchestrated</h1>
+        <p data-still hidden>
+          WebGL couldn’t load — showing a still image instead
+          <button type="button">Use the lighter site</button>
+        </p>
+        <button type="button" data-logo-hit aria-label="Play reel">
+          <span data-play-reel>
+            <span>Play</span>
+            <span class="play-icon"
+              ><span data-play-circle>
+                <svg viewBox="-0.6 -0.6 19.6 20.8" aria-hidden="true">
+                  <path
+                    d="M14.75 6.25 7.65 2.15C5.1.7 1.7 2.5 1.7 5.6v8.2c0 3.1 3.4 4.9 5.95 3.45l7.1-4.1c2.65-1.5 2.65-5.4 0-6.9Z"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.8"
+                    stroke-linejoin="round"
+                  />
+                </svg> </span
+            ></span>
+            <span>Reel</span>
+          </span>
+        </button>
+        <div data-hero-words aria-hidden="true">
+          <div><div>Orchestrated</div></div>
+          <div><div>Immersive</div></div>
+          <div><div>Motion</div></div>
+          <div><div>Design</div></div>
+        </div>
+        <div id="indicator" aria-hidden="true"><span>Scroll</span><canvas></canvas></div>
+      </div>
+      <div class="travel" aria-hidden="true"></div>
+      <div data-content-veil hidden></div>
+      <section id="content" tabindex="-1" data-about-section>
+        <h2 class="sr-only">About</h2>
+        <div><p id="about-text" class="lead"></p></div>
+      </section>
+      <section id="collaboration">
+        <div class="collab-block">
+          <h2>Impactful collaborations</h2>
+          <div id="ticker-inline"></div>
+          <p id="collab-text">
+            I’ve had the chance to work with big and small
+            <a href="#clients" data-hover-panel="clients">brands</a> across the globe, on everything from motion
+            systems to one-pagers and immersive experiences. And picked up a few
+            <a href="#awards" data-hover-panel="awards">awards</a> along the way.
+          </p>
+          <p class="sr-only">
+            Clients include BMW, Vast, Nike, Lucid, Moncler, Gucci, Koenigsegg, Porsche, Coach, Fortnite, Getty.
+            Awards: Awwwards, FWA, CSS Design Awards, The Webby Awards, The Lovie Awards.
+          </p>
+        </div>
+      </section>
+      <section id="work">
+        <h2 class="sr-only">Work</h2>
+        <canvas data-cases-ground aria-hidden="true"></canvas>
+        <canvas id="gallery-media" aria-hidden="true"></canvas>
+        <article data-featured><div data-gallery-grid></div></article>
+        <div id="more" hidden>
+          <button type="button" class="pill">
+            <span data-glass-surface
+              ><span data-glass-content><i></i>Show more work</span></span
+            >
+          </button>
+        </div>
+      </section>
+      <section id="together">
+        <div class="direction">
+          <h2>Working together</h2>
+          <p class="lead" id="statement">
+            Orchestrated is built around one idea: motion should be a core part of the production process. It’s
+            a powerful tool that can solve as many problems as it can create. Getting it right isn’t the
+            animator’s job alone. Nor should it be a last-minute task for a developer: everyone involved should
+            be Motion&nbsp;Minded<span class="trademark">™</span> from the start. And I help teams get there.
+          </p>
+        </div>
+        <div class="hands">
+          <p class="lead" id="services-intro">
+            Other times I’m hands-on: directing motion inside your team, building motion mockups and Rive
+            animations, or making tangible prototypes so you can try an idea before it’s built.
+          </p>
+          <div id="copy-wrap"></div>
+        </div>
+        <div class="contact-block" data-sound-footer-play>
+          <div class="card">
+            <div class="portrait">
+              <div data-sound-cloth data-depth="0">
+                <div data-inner>
+                  <img
+                    crossorigin="anonymous"
+                    width="360"
+                    height="450"
+                    src="assets/images/portrait.webp"
+                    alt="Portrait of Joris"
+                  />
+                </div>
+              </div>
+            </div>
+            <div id="services">
+              <h3>What I do</h3>
+              <ul id="services-list"></ul>
+              <p id="bio"></p>
+            </div>
+          </div>
+          <div id="contact">
+            <h2>Get in touch</h2>
+            <div class="mail">
+              <button
+                type="button"
+                id="email"
+                aria-label="info@orchestrated.nl, copy e-mail address"
+                data-hover-panel="copy"
+              >
+                info@orchestrated.nl
+              </button>
+            </div>
+            <div id="connect">
+              <a href="https://www.linkedin.com/in/jorisvanraaij/" target="_blank" rel="noopener noreferrer"
+                ><span
+                  >LinkedIn<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 9 9 3M4 3h5v5" /></svg></span
+              ></a>
+            </div>
+          </div>
+        </div>
+        <footer><span>© 2026</span><span>KvK 70202796</span><span>BTW NL002261720B43</span></footer>
+      </section>
+    </main>
+    <div class="sr-only" aria-live="polite" id="feedback"></div>
+    <div id="follower" aria-hidden="true"></div>
+    <div id="cursor" aria-hidden="true">
+      <div id="pointer"></div>
+      <div id="pointer-close">
+        <svg viewBox="0 0 20 20">
+          <path
+            d="m2 5 5 5-5 5a2 2 0 1 0 3 3l5-5 5 5a2 2 0 1 0 3-3l-5-5 5-5a2 2 0 1 0-3-3l-5 5-5-5a2 2 0 1 0-3 3Z"
+          />
+        </svg>
+      </div>
+      <div id="arrow">
+        <svg viewBox="0 0 18.4 19.6">
+          <path
+            fill="white"
+            d="M15 5.8 7.9 1.7c-3-1.7-6.7.5-6.7 3.9v8.2c0 3.5 3.7 5.6 6.7 3.9l7.1-4.1c3-1.7 3-6.1 0-7.8m-.5 7-7.1 4.1c-2.3 1.3-5.2-.3-5.2-3V5.6c0-2.7 2.9-4.4 5.2-3l7.1 4.1c2.3 1.3 2.3 4.7 0 6.1"
+          />
+        </svg>
+      </div>
+    </div>
+    <template id="copy-template">
+      <button class="pill copy" type="button">
+        <span data-glass-surface
+          ><span data-glass-content>
+            <svg class="clipboard" viewBox="0 0 48 48" aria-hidden="true">
+              <rect class="rear" x="25.95" y="29.15" width="9.8" height="14.7" rx="2.1" />
+              <rect class="front" x="22.35" y="33.5" width="10.7" height="14.9" rx="2.4" />
+            </svg>
+            <span class="flip">Copy email address</span>
+          </span></span
+        >
+      </button>
+    </template>
+    <template id="detail">
+      <div data-case-overlay data-lenis-prevent>
+        <div class="backing"></div>
+        <canvas aria-hidden="true"></canvas>
+        <div class="panel">
+          <div class="case-page">
+            <article data-content><div data-gallery-grid></div></article>
+            <footer>
+              <button aria-label="Close case" class="pull" type="button">
+                <svg class="meter-ring" viewBox="0 0 56 56">
+                  <circle class="pull-arc" cx="28" cy="28" r="27.25" pathLength="1" />
+                </svg>
+                <svg viewBox="0 0 14 14" width="14" height="14"><path d="M7 2v9M3 7.5 7 11.5l4-4" /></svg>
+              </button>
+              <span>Scroll to close</span>
+            </footer>
+          </div>
+        </div>
+        <button type="button" class="pill case-close" aria-label="Close case">
+          <span data-glass-surface
+            ><span data-glass-content
+              >Close<svg data-glass-icon viewBox="0 0 10 10"><path d="M1 1l8 8M9 1l-8 8" /></svg></span
+          ></span>
+        </button>
+      </div>
+    </template>
+    <template id="reel">
+      <div class="overlay cinema" data-lenis-prevent>
+        <div class="scrim"></div>
+        <div class="player" data-content>
+          <video aria-label="Showreel" playsinline crossorigin="anonymous"></video>
+          <span class="badge" aria-hidden="true"
+            ><svg viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z" /></svg
+          ></span>
+          <div class="transport" data-cursor-ring>
+            <span class="remaining" aria-hidden="true">0:00</span>
+            <div class="track" role="slider" tabindex="0" aria-label="Seek" aria-valuemin="0" aria-valuenow="0">
+              <i></i>
+            </div>
+            <button type="button" class="volume" aria-label="Mute">
+              <svg viewBox="0 0 24 24">
+                <path d="M4 9.5h3l4-3.5v12l-4-3.5H4z" />
+                <path class="waves" d="M15 9.5a3.5 3.5 0 0 1 0 5M17.5 7a7 7 0 0 1 0 10" />
+                <path class="silence" d="M15.5 9.5l5 5M20.5 9.5l-5 5" />
+              </svg>
+            </button>
+            <button type="button" aria-label="Full screen">
+              <svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" /></svg>
+            </button>
+          </div>
+        </div>
+      </div>
+    </template>
+    <template id="credits"
+      ><div class="overlay acknowledgements" data-lenis-prevent>
+        <div data-content>
+          <h2></h2>
+          <p></p>
+        </div></div
+    ></template>
+    <template id="dismiss"
+      ><button type="button" class="dismiss" aria-label="Close" data-close>
+        Close<svg data-glass-icon viewBox="0 0 10 10" aria-hidden="true">
+          <path d="M1 1l8 8M1 9l8-8" />
+        </svg></button
+    ></template>
+  </body>
+</html>

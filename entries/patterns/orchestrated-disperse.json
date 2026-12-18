@@ -1,0 +1,82 @@
+{
+  "id": "orchestrated-disperse",
+  "order": 207,
+  "title": "同一道滚动阈值触发散开与回聚",
+  "category": "滚动叙事",
+  "experienceTypes": [
+    "page-motion",
+    "sound"
+  ],
+  "summary": "分开管理镜头的连续行程和跨过界线的一次性事件。反向时光点就地折返，听觉也给出方向。",
+  "mechanism": "按滚程取场景中两段事件间的相机、标志和天空曲线。另在阈值翻转时改变粒子的飞散目标，沿现有进度升降后平方使用，抑制吸引与老化。声音用不同和弦短音叠加移动的 HRTF 噪声源，回程反向扫频并缩短。",
+  "trigger": "越过首屏 0.35H，再以相同或更短的行程反向越线。",
+  "effect": "往复小滚时镜头不跳切。感到穿过边界的时刻很清楚，松手后光迹还会沿原来的动量走一段。",
+  "useCases": [
+    "立体封面进入正文的交接",
+    "允许随时回退的滚动章节"
+  ],
+  "avoid": [
+    "大量间距很小、频繁跨越的分节"
+  ],
+  "constraints": [
+    "判断过线用滚动位置，渲染保留当前进度和速度。",
+    "声音只在边界翻转时触发，静音仍要看得到完整回程。"
+  ],
+  "composition": {
+    "role": "foundation",
+    "pairsWellWith": [
+      "orchestrated-light-trails",
+      "orchestrated-ground-handoff",
+      "continuous-bgm-bridge"
+    ],
+    "conflicts": []
+  },
+  "parameters": [
+    {
+      "name": "镜头区间",
+      "value": "7.7667–8.7167 秒，跟随系数 1−exp(−14Δt)",
+      "note": "原场景数据的 content-transition 至 content 与播放器的阻尼。"
+    },
+    {
+      "name": "飞散量",
+      "value": "超过 0.35H 开始，升 0.90 秒、落 0.35 秒",
+      "note": "原站粒子程序，平方后的权重才进入积分。"
+    },
+    {
+      "name": "擦过声",
+      "value": "450→1,300 Hz，1.8 秒。反向 1.44 秒，峰值减半",
+      "note": "原站声音工程的 whoosh 及空间声源控制。"
+    }
+  ],
+  "prompt": "把【首屏】的相机曲线沿一屏滚程采样。0.35 屏处切换粒子散开目标，出程 0.9 秒、回程 0.35 秒，当前量平方后再调吸引和推力。开声时只在翻转瞬间触发对应的短和弦与 HRTF 扫频。用连续小反向验证光迹和声音的衔接。",
+  "sources": [
+    {
+      "caseId": "orchestrated",
+      "locator": "entries/cases/orchestrated.json#interaction/7",
+      "observation": "在约 35% 屏高处来回滚动，镜头连续俯移，发光标志像被提起，粒子向镜头散开又收拢。两次过线各有一组不同的亮音和扫过耳边的气声。",
+      "evidence": "observed",
+      "referenceUrl": "https://orchestrated.nl/",
+      "capturedAt": "2026-12-17",
+      "focus": {
+        "target": "#hero",
+        "label": "首屏的散开与回聚",
+        "instruction": "在作品内开声。缓慢下滚约三分之一屏，刚看到光点散开就回滚，再加速重复。"
+      }
+    }
+  ],
+  "sourceFiles": [
+    "entries/cases/orchestrated.json",
+    "docs/cases/orchestrated.md",
+    "demos/cases/orchestrated/fidelity.md",
+    "demos/cases/orchestrated/index.html",
+    "demos/cases/orchestrated/demo/graphics/hero.js",
+    "demos/cases/orchestrated/demo/graphics/motion.js",
+    "demos/cases/orchestrated/demo/graphics/particles.js",
+    "demos/cases/orchestrated/demo/audio/world.js",
+    "demos/cases/orchestrated/demo/audio/gestures.js",
+    "demos/cases/orchestrated/demo/audio/banks.js",
+    "demos/cases/orchestrated/assets/webgl/Scene.e7a7fc69.json",
+    "demos/cases/orchestrated/assets/sound.json"
+  ],
+  "preview": "previews/patterns/orchestrated-disperse.jpg"
+}

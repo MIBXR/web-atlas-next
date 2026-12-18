@@ -1,0 +1,91 @@
+{
+  "id": "orchestrated-cloth",
+  "order": 212,
+  "title": "让指针划痕在影像布面上传播",
+  "category": "交互反馈",
+  "experienceTypes": [
+    "micro-motion",
+    "visual",
+    "sound"
+  ],
+  "summary": "一处划动能把邻近的图像一起带走，松手后凹痕向四周传开。方向、速度、位置都参与受力。",
+  "mechanism": "按卡片高度统一三轴位移的单位。对横向距离做宽高比补偿，把指针速度分解为平面牵引和向内压力。每个格点由相邻位移、回正力、阻尼和高斯外力共同推进。把位移纹理传给绘制网格，片元仍用原始 UV 采样媒体与控件。",
+  "trigger": "在影片、静图或肖像上扫动，突然停住、折返，或在触屏上短按。",
+  "effect": "受力只发生在手经过的地方，波会沿表面传到手没有经过的地方。移动、短按和回弹的手感可以分别调整。",
+  "useCases": [
+    "有连续图像的作品墙",
+    "能被触碰的肖像或杂志封面"
+  ],
+  "avoid": [
+    "要求像素精确选取或文字不形变的编辑器"
+  ],
+  "constraints": [
+    "保留时间余数，小步积分，四边镜像取样。",
+    "手势结束后让波自然阻尼。区分轻点和滚动，别在拖动时误开详情。"
+  ],
+  "composition": {
+    "role": "foundation",
+    "pairsWellWith": [
+      "orchestrated-oil-stretch",
+      "orchestrated-wall-turn"
+    ],
+    "conflicts": []
+  },
+  "parameters": [
+    {
+      "name": "模拟与绘制",
+      "value": "32 列，行数夹在 12–40 行，绘制网格 24 × 48",
+      "note": "原站作品网格程序。16∶9 的模拟为 32 × 18。"
+    },
+    {
+      "name": "速度传播 / 回正 / 阻尼",
+      "value": "扫动 1.56 / 13.4 / 8.15，触按 2 / 8 / 4",
+      "note": "原站三轴波动方程的两组参数。"
+    },
+    {
+      "name": "施力尺度",
+      "value": "扫动半径 0.14H，短按 0.26H，位移上界 0.105H",
+      "note": "H 指这张卡自身高度。原站在上界的 70% 开始软限制。"
+    }
+  ],
+  "prompt": "把【媒体卡】接到三轴波动网格。用卡高归一距离，按横纵速度牵引，用速率向里压，按高斯衰减扩散。步长至多 1/120 秒，镜像边界，临近 0.105 倍卡高时平滑限幅。短按改用较宽的向内冲量。让媒体和播放环共用位移后的网格，文字说明留在外面。",
+  "sources": [
+    {
+      "caseId": "orchestrated",
+      "locator": "entries/cases/orchestrated.json#interaction/13",
+      "observation": "桌面横扫作品时，影片、边框和控件沿划动方向凹陷，停住后相邻区域还有余波。手机短按在接触点压出一个较宽的坑。页尾肖像也会响应。",
+      "evidence": "observed",
+      "referenceUrl": "https://orchestrated.nl/",
+      "capturedAt": "2026-12-17",
+      "focus": {
+        "target": "[data-feature-index=\"3\"] [data-frame]",
+        "label": "可受力的 Coach 静图",
+        "instruction": "在静图中央急划一个折线后停手，观察凹痕向两侧传播。手机轻点图面，避开 View case。",
+        "prepare": [
+          {
+            "scroll": "[data-feature-index=\"3\"] [data-frame]"
+          },
+          {
+            "images": "[data-feature-index=\"3\"]"
+          }
+        ]
+      }
+    }
+  ],
+  "sourceFiles": [
+    "entries/cases/orchestrated.json",
+    "docs/cases/orchestrated.md",
+    "demos/cases/orchestrated/fidelity.md",
+    "demos/cases/orchestrated/index.html",
+    "demos/cases/orchestrated/demo/gallery/cloth.js",
+    "demos/cases/orchestrated/demo/gallery/canvas.js",
+    "demos/cases/orchestrated/demo/gallery/images.js",
+    "demos/cases/orchestrated/demo/gallery/paper.js",
+    "demos/cases/orchestrated/demo/gallery/layout.js",
+    "demos/cases/orchestrated/demo/audio/index.js",
+    "demos/cases/orchestrated/demo/audio/world.js",
+    "demos/cases/orchestrated/assets/work.json",
+    "demos/cases/orchestrated/assets/sound.json"
+  ],
+  "preview": "previews/patterns/orchestrated-cloth.jpg"
+}

@@ -1,0 +1,89 @@
+{
+  "id": "orchestrated-woven-controls",
+  "order": 216,
+  "title": "把播放环和玻璃按钮画进作品表面",
+  "category": "交互反馈",
+  "experienceTypes": [
+    "visual",
+    "micro-motion"
+  ],
+  "summary": "点击交给真正的按钮，外观交给影像的同一组着色器。表面弯曲时，播放环、玻璃和图标也跟着弯曲。",
+  "mechanism": "用真实 DOM 定义命中和键盘行为。文字按字体量好写入小纹理，在媒体 UV 中用距离函数画进度圆、暂停条与胶囊。胶囊内从影像取多点模糊，外框和文字分别跟随指针。最后把这张带控件的表面送入同一透视和形变。",
+  "trigger": "靠近影片右上角或左下角按钮，停在边缘，滚动后用键盘聚焦并操作。",
+  "effect": "画面起伏时控件不会像贴在屏幕表面一样滑开，形变停下又能清楚辨认图标和进度。",
+  "useCases": [
+    "可弯曲的影片封面",
+    "动态曲面上的小型播放或展开控件"
+  ],
+  "avoid": [
+    "需要精确拖曳或勾选很多目标的表单"
+  ],
+  "constraints": [
+    "可聚焦按钮要有准确名称并同步当前播放状态。",
+    "形变要限制在命中区附近。关闭 WebGL 后用 DOM 呈现相同控制。"
+  ],
+  "composition": {
+    "role": "support",
+    "pairsWellWith": [
+      "orchestrated-cloth",
+      "orchestrated-oil-stretch",
+      "viewport-animation-lifecycle"
+    ],
+    "conflicts": []
+  },
+  "parameters": [
+    {
+      "name": "播放环",
+      "value": "半径 22.75 px，窄屏按 40/48 缩放",
+      "note": "原站播放环着色参数，圆心到边缘为 44 或 34 px。"
+    },
+    {
+      "name": "玻璃取样",
+      "value": "半径 8 px，16 点",
+      "note": "原站片元程序，按黄金角排布取样位置。"
+    },
+    {
+      "name": "磁吸上限",
+      "value": "表面 13 px、标签 3 px，离开各用 0.9、1.35 秒",
+      "note": "原站磁吸控件，内层回弹延后 0.15 秒。"
+    }
+  ],
+  "prompt": "在【可形变影像】的 UV 中直接绘制播放进度、暂停条和玻璃按钮。用原画面做 16 点模糊，用实测字形做标签纹理，外框与标签采用两档磁吸。保留对应的真实按钮、键盘焦点和播放状态。拖动表面时检查环与图像是否一起弯曲。",
+  "sources": [
+    {
+      "caseId": "orchestrated",
+      "locator": "entries/cases/orchestrated.json#interaction/17",
+      "observation": "停在作品上，播放环随片长推进。靠近 View case 时外框和标签以不同幅度被吸引。滚动或划过时控件与画面一起起伏，键盘仍能选中。",
+      "evidence": "observed",
+      "referenceUrl": "https://orchestrated.nl/",
+      "capturedAt": "2026-12-17",
+      "focus": {
+        "target": "[data-feature-index=\"2\"] [data-frame]",
+        "label": "布面上的播放环",
+        "instruction": "停在 Getty 作品右上角，点击播放环，再移动到左下角按钮。缓慢滚动，查看两处控件如何跟着画面弯曲。",
+        "prepare": [
+          {
+            "scroll": "[data-feature-index=\"2\"] [data-frame]"
+          },
+          {
+            "images": "[data-feature-index=\"2\"]"
+          }
+        ]
+      }
+    }
+  ],
+  "sourceFiles": [
+    "entries/cases/orchestrated.json",
+    "docs/cases/orchestrated.md",
+    "demos/cases/orchestrated/fidelity.md",
+    "demos/cases/orchestrated/index.html",
+    "demos/cases/orchestrated/demo/gallery/layout.js",
+    "demos/cases/orchestrated/demo/gallery/video.js",
+    "demos/cases/orchestrated/demo/gallery/canvas.js",
+    "demos/cases/orchestrated/demo/gallery/images.js",
+    "demos/cases/orchestrated/demo/gallery/paper.js",
+    "demos/cases/orchestrated/demo/interaction.js",
+    "demos/cases/orchestrated/demo/gallery/work.css"
+  ],
+  "preview": "previews/patterns/orchestrated-woven-controls.jpg"
+}

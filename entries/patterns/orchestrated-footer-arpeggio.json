@@ -1,0 +1,84 @@
+{
+  "id": "orchestrated-footer-arpeggio",
+  "order": 218,
+  "title": "把页尾变成一架跟着和弦换音的乐器",
+  "category": "交互反馈",
+  "experienceTypes": [
+    "sound"
+  ],
+  "summary": "横向位置挑选当前和弦中的音，纵向位置控制明暗，划动速度决定下一颗音何时有机会响起。",
+  "mechanism": "把伴奏正在播放的和弦去重并按音级排序，横向映到三个八度，纵向用指数曲线改截止频率。按速度累计触发量，达到一次时把音符排到下一格，重复位置偶尔换相邻音。大幅甩动还给延迟器送入一小段信号。",
+  "trigger": "声音已启用，联络区进入视口，在肖像和邮箱附近快速或慢速划动。",
+  "effect": "读到最后一屏时，手能参与配乐，又不会脱离伴奏的和声与节拍。",
+  "useCases": [
+    "音乐人和动态设计师的联络区",
+    "由环境声过渡到主动演奏的互动结尾"
+  ],
+  "avoid": [
+    "需要读屏解说或维持严格安静的结账页"
+  ],
+  "constraints": [
+    "当前和弦与量化时钟来自同一个播放位置。",
+    "音符只在主动开声、进入联络区且达到速度阈值时触发，不能影响邮件复制。"
+  ],
+  "composition": {
+    "role": "accent",
+    "pairsWellWith": [
+      "continuous-bgm-bridge",
+      "sound-opt-in"
+    ],
+    "conflicts": []
+  },
+  "parameters": [
+    {
+      "name": "速度与节拍",
+      "value": "归一速度从 0.2 起累积，每四分之一拍一格",
+      "note": "原声音工程 fnote.from、fnote.grid 与 74 BPM 时钟。"
+    },
+    {
+      "name": "音区",
+      "value": "从第 4 八度起跨 3 个八度，截止频率 600–7,000 Hz",
+      "note": "原站 fnote 参数。"
+    },
+    {
+      "name": "甩动延迟",
+      "value": "速度阈值 0.65，发送增益 0.7，反馈 0.55",
+      "note": "原站 fplay 参数，独立于短音的速度判定。"
+    }
+  ],
+  "prompt": "把【联络区】接到已经在播放的和弦时钟。横向位置从当前和弦音中跨三个八度取音，纵向控制明暗，速度累积到阈值再量化到下一格。快速甩动送一点延迟尾声，离开区域逐渐退回伴奏。邮件和链接照常可用，静音时不触发音符。",
+  "sources": [
+    {
+      "caseId": "orchestrated",
+      "locator": "entries/cases/orchestrated.json#interaction/20",
+      "observation": "在页尾开声后左右划动，会在伴奏上听见一串音。高低位置改变声音的明暗，快速划过还会带出延迟尾声。离开联络区后这组反馈逐渐收回。",
+      "evidence": "observed",
+      "referenceUrl": "https://orchestrated.nl/",
+      "capturedAt": "2026-12-17",
+      "focus": {
+        "target": "#email",
+        "label": "页尾演奏区",
+        "instruction": "在作品内按 M 开声，在邮箱上方由左向右急划，换个高度再来一次。停一停再试，听当前和弦如何改变音高。",
+        "viewport": "wide",
+        "prepare": [
+          {
+            "scroll": "#email"
+          }
+        ]
+      }
+    }
+  ],
+  "sourceFiles": [
+    "entries/cases/orchestrated.json",
+    "docs/cases/orchestrated.md",
+    "demos/cases/orchestrated/fidelity.md",
+    "demos/cases/orchestrated/index.html",
+    "demos/cases/orchestrated/demo/audio/gestures.js",
+    "demos/cases/orchestrated/demo/audio/world.js",
+    "demos/cases/orchestrated/demo/audio/score.js",
+    "demos/cases/orchestrated/demo/audio/synth.js",
+    "demos/cases/orchestrated/demo/audio/mixer.js",
+    "demos/cases/orchestrated/assets/sound.json"
+  ],
+  "preview": "previews/patterns/orchestrated-footer-arpeggio.jpg"
+}
