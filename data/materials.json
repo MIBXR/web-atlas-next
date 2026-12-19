@@ -20435,7 +20435,7 @@
     "title": "Logo Grid · 标志网格设计工具",
     "type": "component-library",
     "category": "动效与图形",
-    "summary": "用 27 种网格和自绘形状切出封闭区域，拖动填色，合并同色轮廓。可以叠加网格、导入底图、测量距离与角度，导出矢量标志、应用图标包或绘制动画。",
+    "summary": "从随机设计卡片或空白画板开始，用 27 种网格和自绘形状构造标志。画到边缘可继续向外扩展，旋转复制会预览落笔位置。支持底图描摹、测量和矢量、图标包、动画导出。",
     "tags": [
       "Logo Grid",
       "One Design",
@@ -20443,6 +20443,8 @@
       "图标设计",
       "设计工具",
       "几何构图",
+      "随机设计",
+      "扩展画板",
       "网格",
       "Shape Builder",
       "SVG",
@@ -20474,7 +20476,7 @@
     "demo": "demos/materials/logo-grid/index.html",
     "preview": "previews/materials/logo-grid.png",
     "research": "docs/materials/logo-grid.md",
-    "demoNote": "点击花瓣试色，或新建设计后添加网格。M 拖动填色，Alt 擦除，I 测量。设计文件保留网格、底图和可编辑轮廓。",
+    "demoNote": "点击「随机设计」抽取构图，调好颜色和动势后应用到画板。M 拖动填色，Alt 擦除，I 测量。空格拖动平移，按 0 查看全图。",
     "demos": [
       {
         "id": "studio",
@@ -20482,6 +20484,11 @@
         "entrypoint": "demos/materials/logo-grid/index.html",
         "summary": "用网格生成轮廓，在画板上编辑并导出标志。",
         "parameters": [
+          {
+            "name": "随机设计",
+            "value": "6 类构图，3 种填色方式",
+            "note": "可控制规整度、动势、密度和用色上限。选择色系或沿用当前色板，应用后仍能逐格编辑。"
+          },
           {
             "name": "构图",
             "value": "27 种预设和空白画板",
@@ -20506,7 +20513,7 @@
       "交付网格构成图、应用图标包和绘制动画"
     ],
     "constraints": [
-      "画板为 1000 × 1000 个设计单位。高密度网格相交时计算量随交点增加。",
+      "初始画板为 1000 × 1000 个设计单位。扩展时保持网格间距与旋转中心，密集交点或大范围带网格导出会增加计算量。",
       "草稿与设计库保存在当前浏览器。跨设备编辑请下载 JSON 设计文件。",
       "MP4 需要浏览器在安全上下文中支持 WebCodecs 的 H.264 编码。"
     ],
@@ -20514,6 +20521,8 @@
     "sourceFiles": [
       "demos/materials/logo-grid/index.html",
       "demos/materials/logo-grid/demo/grids.js",
+      "demos/materials/logo-grid/demo/draw.js",
+      "demos/materials/logo-grid/demo/deck.js",
       "demos/materials/logo-grid/demo/geometry.js",
       "demos/materials/logo-grid/demo/model.js",
       "demos/materials/logo-grid/demo/stage.js",

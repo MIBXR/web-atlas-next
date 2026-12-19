@@ -16,6 +16,7 @@ import { path, colorAt } from './geometry.js';
 import { stage, shapeName } from './stage.js';
 import { Studio, example, blank } from './model.js';
 import { saveFile, output } from './export.js';
+import { Deck, openDeck } from './deck.js';
 const root = createRoot(document.querySelector('main')),
   storage = 'atlas-logo-grid:';
 const saved = JSON.parse(localStorage.getItem(storage + 'draft') || 'null');
@@ -118,6 +119,14 @@ function prop(obj, k, type = 'style') {
       type,
       () => {
         obj[k] = v;
+        if (k === 'turn' && type === 'grid') {
+          m.turnGrid = obj;
+          clearTimeout(m.turnTimer);
+          m.turnTimer = setTimeout(() => {
+            m.turnGrid = null;
+            m.render();
+          }, 1100);
+        }
       },
       typeof v === 'number' || Array.isArray(obj)
         ? [k, m.d.grids.indexOf(obj), m.selected].join('/')
@@ -293,6 +302,7 @@ function grids(d) {
       );
     }),
     btn('叠加网格', () => pick(d.grids.length), 'Plus'),
+    btn('扩展画板', expandBoard, 'Scan'),
     range(d, 'weight', '网格线宽', 0.5, 4, 0.5, ' px'),
     check('标志跟随网格变化', d.followGrid, prop(d, 'followGrid'))
   );
@@ -407,7 +417,6 @@ function reorder(d, i, j) {
     d.palette = order.map((k) => d.palette[k - 1]);
     for (let l of d.ink) l.color = order.indexOf(l.color) + 1;
     m.color = order.indexOf(m.color) + 1;
-    m.patches = null;
   });
 }
 function swatches(d, edit = false) {
@@ -474,7 +483,6 @@ function style(d) {
             d.ink = d.ink.filter((l) => l.color !== m.color);
             for (let l of d.ink) if (l.color > m.color) l.color--;
             m.color = Math.min(d.palette.length, m.color);
-            m.patches = null;
           }),
         false,
         d.palette.length <= 1
@@ -496,6 +504,9 @@ function style(d) {
 function logo(d) {
   return div(
     'settings',
+    heading('画板'),
+    btn('扩展画板', expandBoard, 'Scan'),
+    h('p', null, '按住空格拖动平移，画到纸面外会自动扩展。按 0 查看全图。'),
     heading('导出范围'),
     tabs('导出范围', { logo: '仅标志', board: '整画板', grid: '带网格' }, d.frame, prop(d, 'frame')),
     range(d, 'margin', '外围留白', 0, 40, 1, '%'),
@@ -524,7 +535,6 @@ function logo(d) {
         m.change('style', () => {
           d.ink = [];
           d.corners = {};
-          m.patches = null;
         }),
       'Eraser',
       false,
@@ -587,7 +597,7 @@ async function download() {
   try {
     progress = 0;
     m.redraw();
-    const blob = await output(m.d, m.wires, { format, size, grid: withGrid }, (v) => {
+    const blob = await output(m.d, { format, size, grid: withGrid }, (v) => {
       progress = v;
       m.redraw();
     });
@@ -674,10 +684,19 @@ function load(d) {
   m.tools = 'fill';
   m.panel = 'grids';
   m.measure = null;
+  m.turnGrid = null;
   m.rebuild();
   m.resetView();
   m.update();
   modal(null);
+}
+function expandBoard() {
+  const [l, t, r, b] = m.board;
+  m.mark();
+  m.d.board = [l - 500, t - 500, r + 500, b + 500];
+  m.rebuild();
+  m.resetView();
+  m.update();
 }
 function clearCanvas() {
   const { name, palette } = m.d;
@@ -803,6 +822,16 @@ function help() {
     h(
       'p',
       null,
+      '打开「随机设计」抽取卡片。可固定构图与色系，拖动规整度和动势预览变化。点击「应用到画板」后仍能逐格修改。'
+    ),
+    h(
+      'p',
+      null,
+      '平移后可以在画板外继续绘制，按 0 查看全图。旋转复制时，中心、角度和各落笔区域会随指针显示。'
+    ),
+    h(
+      'p',
+      null,
       '在「网格」中选择预设或添加网格，再用形状生成器点击或拖过封闭区域。按住 Alt 临时擦除。右键可吸色。'
     ),
     h(
@@ -836,6 +865,7 @@ function popup() {
       export: ['导出标志', exportsPanel],
       files: ['设计文件', files],
       help: ['使用与快捷键', help],
+      deal: ['随机设计', () => h(Deck, { palette: m.d.palette, apply: load })],
     }[m.modal] || [];
   return (
     title &&
@@ -869,6 +899,8 @@ function view(d) {
           title: '清空网格、形状、填色和底图，可撤销',
           onClick: clearCanvas,
           disabled:
+            m.board[2] - m.board[0] === 1000 &&
+            m.board[3] - m.board[1] === 1000 &&
             !d.grids.some((g) => g.id) &&
             !d.shapes.length &&
             !d.ink.length &&
@@ -943,6 +975,12 @@ function validDesign(data) {
   const numeric = (obj, keys) => keys.every((k) => Number.isFinite(obj?.[k]));
   const coord = (p) => numeric(p, ['x', 'y']);
   return (
+    (!data.board ||
+      (Array.isArray(data.board) &&
+        data.board.length === 4 &&
+        data.board.every(Number.isFinite) &&
+        data.board[0] < data.board[2] &&
+        data.board[1] < data.board[3])) &&
     Array.isArray(data?.grids) &&
     data.grids.every(
       (g) =>
@@ -1030,6 +1068,17 @@ function Editor() {
       ),
       row(
         ib('新建设计', 'FilePlus', () => load(blank())),
+        btn(
+          '随机设计',
+          () => {
+            openDeck(d.palette);
+            modal('deal');
+          },
+          'Shuffle',
+          false,
+          false,
+          'random-design'
+        ),
         btn('导出', () => modal('export'), 'Download', true),
         ib(
           m.hidden ? '显示面板' : '收起面板',
@@ -1081,6 +1130,7 @@ function Editor() {
           ib('缩小', 'Minus', () => m.zoomAt(m.zoom / 1.25)),
           btn(Math.round(m.zoom * 100) + '%', () => m.resetView()),
           ib('放大', 'Plus', () => m.zoomAt(m.zoom * 1.25)),
+          ib('向四周扩展画板', 'Scan', expandBoard),
           ib('适应画板', 'Maximize', () => m.resetView())
         )
       )

@@ -115,8 +115,8 @@ export function inside(edges, p) {
   }
   return odd;
 }
-export function arrange(lines) {
-  const corners = [point(0, 0), point(1000, 0), point(1000, 1000), point(0, 1000)];
+export function arrange(lines, [left, top, right, bottom] = [0, 0, 1000, 1000]) {
+  const corners = [point(left, top), point(right, top), point(right, bottom), point(left, bottom)];
   const work = [...lines, ...corners.map((p, i) => segment(p, corners[(i + 1) % 4]))]
     .filter((e) => length(e) > eps)
     .map((e) => ({
@@ -166,7 +166,14 @@ export function arrange(lines) {
     for (let j = 1; j < ts.length; j++) {
       const g = part(e, ts[j - 1], ts[j]),
         m = at(g, 0.5);
-      if (m.x < -eps || m.y < -eps || m.x > 1000 + eps || m.y > 1000 + eps || length(g) < 1e-4) continue;
+      if (
+        m.x < left - eps ||
+        m.y < top - eps ||
+        m.x > right + eps ||
+        m.y > bottom + eps ||
+        length(g) < 1e-4
+      )
+        continue;
       const a = vertex(g.a),
         b = vertex(g.b),
         id = key(m) + '/' + [key(g.a), key(g.b)].sort().join('/');
@@ -217,9 +224,12 @@ export function arrange(lines) {
   // Disconnected nested contours belong to the smallest enclosing face.
   const sorted = faces.slice().sort((a, b) => a.size - b.size);
   const bins = new Map();
-  const bucket = (n) => Math.floor(n / 50);
+  const bucket = (v, start, end) =>
+    Math.max(0, Math.min(20, Math.floor((20 * (v - start)) / (end - start))));
+  const col = (x) => bucket(x, left, right),
+    row = (y) => bucket(y, top, bottom);
   for (const f of sorted) {
-    let [x, y, r, b] = f.box.map((v) => Math.max(0, Math.min(20, bucket(v))));
+    let [x, y, r, b] = f.box.map((v, i) => (i % 2 ? row(v) : col(v)));
     for (let i = x; i <= r; i++)
       for (let j = y; j <= b; j++) {
         let id = i * 21 + j;
@@ -229,7 +239,7 @@ export function arrange(lines) {
   }
   const hit = (p) =>
     bins
-      .get(bucket(p.x) * 21 + bucket(p.y))
+      .get(col(p.x) * 21 + row(p.y))
       ?.find(
         (f) =>
           p.x >= f.box[0] && p.y >= f.box[1] && p.x <= f.box[2] && p.y <= f.box[3] && inside(f.edges, p)
@@ -365,4 +375,14 @@ export function painted(loops, style, handles = []) {
       );
   }
   return [...by].map(([color, d]) => ({ color, d }));
+}
+
+export function facePath(face) {
+  let d = '';
+  for (const h of face.loop) {
+    if (h === h.loop[0]) d += 'M' + xy(h.e.a);
+    d += command(h.e);
+    if (h === h.loop.at(-1)) d += 'Z';
+  }
+  return d;
 }

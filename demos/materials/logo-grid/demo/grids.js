@@ -64,45 +64,47 @@ export const arc = (o, r, start = 0, sweep = tau) => ({
   a: polar(o, r, start),
   b: polar(o, r, start + sweep),
 });
-export function generate(g, margin = 0) {
+export const initialBox = [0, 0, 1000, 1000];
+export function generate(g, region = initialBox) {
   const { id, n, angle } = g,
     out = [];
   if (!id) return out;
+  const [left, top, right, bottom] = region;
   const s = 1000 / n,
     phi = (Math.sqrt(5) + 1) / 2,
     h = (s * Math.sqrt(3)) / 2;
   const local = (p) => gridPoint(p, g),
-    origin = ungrid(center, g),
+    origin = ungrid(point((left + right) / 2, (top + bottom) / 2), g),
     reach =
-      (((500 + margin) * 100) / g.size) *
+      ((Math.max(right - left, bottom - top) * 50) / g.size) *
       (Math.abs(Math.sin(g.turn * rad)) + Math.abs(Math.cos(g.turn * rad)));
-  const R = Math.hypot(origin.x - 500, origin.y - 500) + 1.5 * reach + 2 * s;
+  const distance = dist(origin, center),
+    R = distance + 1.5 * reach + 2 * s;
   const add = (e) => {
     let { a, b, o, r } = e;
     if (
       o
-        ? o.x + r >= -margin && o.x - r <= 1000 + margin && o.y + r >= -margin && o.y - r <= 1000 + margin
-        : Math.min(a.x, b.x) <= 1000 + margin &&
-          Math.max(a.x, b.x) >= -margin &&
-          Math.min(a.y, b.y) <= 1000 + margin &&
-          Math.max(a.y, b.y) >= -margin
+        ? o.x + r >= left && o.x - r <= right && o.y + r >= top && o.y - r <= bottom
+        : Math.min(a.x, b.x) <= right &&
+          Math.max(a.x, b.x) >= left &&
+          Math.min(a.y, b.y) <= bottom &&
+          Math.max(a.y, b.y) >= top
     )
       out.push(e);
   };
   const line = (x, y, u, v) => add(segment(local(point(x, y)), local(point(u, v))));
   const circle = (x, y, r, a = 0, b = tau) =>
     add(arc(local(point(x, y)), (r * g.size) / 100, a + g.turn * rad, b));
-  const around = (d, fn) => {
-    for (let i = -Math.ceil(R / d); i <= Math.ceil(R / d); i++) fn(i * d, i);
-  };
   function stripes(a, d, shift = 0) {
     const x = Math.cos(a),
       y = Math.sin(a);
-    around(d, (k) => {
-      let u = 500 - y * (k + shift),
-        v = 500 + x * (k + shift);
-      line(u - R * x, v - R * y, u + R * x, v + R * y);
-    });
+    const across = (origin.y - 500) * x - (origin.x - 500) * y - shift,
+      span = 1.5 * reach;
+    for (let i = Math.floor((across - span) / d); i <= Math.ceil((across + span) / d); i++) {
+      const u = origin.x - y * (i * d - across),
+        v = origin.y + x * (i * d - across);
+      line(u - span * x, v - span * y, u + span * x, v + span * y);
+    }
   }
   function lattice(dx, dy, fn, offset = 0) {
     let x0 = origin.x - 500,
@@ -196,12 +198,18 @@ export function generate(g, margin = 0) {
     }
   }
   if (id === 13 || id === 23 || id === 25) {
-    for (let i = 1; (i - (id === 25 ? 0.5 : 0)) * (id === 25 ? s : id === 23 ? 480 / n : s / 2) <= R; i++)
-      circle(500, 500, (i - (id === 25 ? 0.5 : 0)) * (id === 25 ? s : id === 23 ? 480 / n : s / 2));
+    const step = id === 25 ? s : id === 23 ? 480 / n : s / 2,
+      offset = id === 25 ? 0.5 : 0;
+    for (let i = Math.max(1, Math.floor((distance - 1.5 * reach) / step)); (i - offset) * step <= R; i++)
+      circle(500, 500, (i - offset) * step);
     if (id !== 25) spokes(id === 13 ? 8 : 2);
   }
   if (id === 14) {
-    for (let r = s / 2; r <= R; r += s / 2) box(500 - r, 500 - r, 2 * r, 2 * r);
+    const first = Math.max(
+      1,
+      Math.floor(((Math.max(Math.abs(origin.x - 500), Math.abs(origin.y - 500)) - reach) * 2) / s)
+    );
+    for (let r = (first * s) / 2; r <= R; r += s / 2) box(500 - r, 500 - r, 2 * r, 2 * r);
     spokes(4);
   }
   if (id === 15) {
@@ -277,10 +285,10 @@ export function shapePoint(s, x, y) {
     s
   );
 }
-export function outline(s) {
+export function outline(s, extent = 5000) {
   const at = (x, y) => shapePoint(s, x, y);
   if (s.type === 'line')
-    return [segment(at(s.extend ? -5000 / s.w : -0.5, 0), at(s.extend ? 5000 / s.w : 0.5, 0))];
+    return [segment(at(s.extend ? -extent / s.w : -0.5, 0), at(s.extend ? extent / s.w : 0.5, 0))];
   if (s.type === 'circle' && s.w === s.h && !s.skew) return [arc(point(s.x, s.y), s.w / 2)];
   let pts =
     s.type === 'circle'
@@ -291,4 +299,19 @@ export function outline(s) {
         ? [at(0, -0.5), at(0.5, 0.5), at(-0.5, 0.5)]
         : [at(-0.5, -0.5), at(0.5, -0.5), at(0.5, 0.5), at(-0.5, 0.5)];
   return pts.map((p, i) => segment(p, pts[(i + 1) % pts.length]));
+}
+export function construction(d, box) {
+  const [l, t, r, b] = box;
+  return [
+    ...d.grids.flatMap((g) => (g.hidden ? [] : generate(g, box))),
+    ...d.shapes.flatMap((s) =>
+      outline(
+        s,
+        Math.hypot(
+          Math.max(Math.abs(l - s.x), Math.abs(r - s.x)),
+          Math.max(Math.abs(t - s.y), Math.abs(b - s.y))
+        ) + 1
+      )
+    ),
+  ];
 }

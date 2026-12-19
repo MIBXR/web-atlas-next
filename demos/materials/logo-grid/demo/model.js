@@ -2,6 +2,8 @@ import {
   grid,
   generate,
   outline,
+  initialBox,
+  construction,
   ungrid,
   gridPoint,
   point,
@@ -11,11 +13,12 @@ import {
   rad,
   tau,
 } from './grids.js';
-import { arrange, contours, colorAt, closest, path, at } from './geometry.js';
+import { arrange, contours, colorAt, closest, inside, path, at } from './geometry.js';
 export const palette = ['#215144', '#00a889', '#bde859', '#ff7038', '#4477ec', '#8d56d8'];
 export function blank() {
   return {
     name: '未命名设计',
+    board: initialBox.slice(),
     grids: [grid(2)],
     shapes: [],
     ink: [],
@@ -91,7 +94,9 @@ export class Studio {
   restore(from, to) {
     if (!from.length) return;
     to.push(JSON.stringify(this.d));
+    const before = this.board;
     this.d = JSON.parse(from.pop());
+    if (before.some((v, i) => v !== this.board[i])) this.fit?.();
     this.selected = -1;
     this.last = null;
     this.color = Math.min(this.d.palette.length, this.color);
@@ -103,14 +108,72 @@ export class Studio {
     clearTimeout(this.timer);
     this.timer = setTimeout(() => this.save(), 350);
   }
+  get board() {
+    return this.d.board ?? initialBox;
+  }
   rebuild() {
-    this.lines = [
-      ...this.d.grids.flatMap((g) => (g.hidden ? [] : generate(g))),
-      ...this.d.shapes.flatMap(outline),
-    ];
-    this.wires = this.lines.map(path).join('');
-    this.mesh = arrange(this.lines);
-    this.patches = null;
+    this.tiles = new Map();
+    this.pending = new Set();
+    this.visible = null;
+  }
+  // Keep an overlap around each working region so ordinary cells straddling a tile stay whole.
+  tile(p) {
+    const [l, t, r, b] = this.board;
+    const full = r - l <= 2000 && b - t <= 2000 && p.x >= l && p.y >= t && p.x <= r && p.y <= b;
+    const x = Math.floor(p.x / 500) * 500,
+      y = Math.floor(p.y / 500) * 500;
+    const key = full ? 'board' : x + ',' + y;
+    if (!this.tiles.has(key)) {
+      const box = full ? this.board : [x - 500, y - 500, x + 1000, y + 1000];
+      const lines = construction(this.d, box);
+      if (this.tiles.size >= 16) this.tiles.delete(this.tiles.keys().next().value);
+      this.tiles.set(key, { mesh: arrange(lines, box), lines });
+    }
+    return this.tiles.get(key);
+  }
+  visibleGrid(view) {
+    const [l, t, r, b] = view;
+    const hit = this.visible?.box;
+    if (!hit || l < hit[0] || t < hit[1] || r > hit[2] || b > hit[3] || hit[2] - hit[0] > 3 * (r - l)) {
+      const pad = Math.max(r - l, b - t) * 0.18;
+      const box = [l - pad, t - pad, r + pad, b + pad];
+      const grids = this.d.grids.filter(
+        (g) =>
+          [13, 14, 15, 19, 22, 23, 24, 25, 26].includes(g.id) ||
+          (Math.max(r - l, b - t) * g.n) / (10 * g.size) < 180
+      );
+      this.visible = {
+        box,
+        path: construction({ ...this.d, grids }, box)
+          .map(path)
+          .join(''),
+      };
+    }
+    return this.visible.path;
+  }
+  extend(points) {
+    let [l, t, r, b] = this.board;
+    for (let p of points) {
+      l = Math.min(l, Math.floor((p.x + 1e-5) / 500) * 500);
+      t = Math.min(t, Math.floor((p.y + 1e-5) / 500) * 500);
+      r = Math.max(r, Math.ceil((p.x - 1e-5) / 500) * 500);
+      b = Math.max(b, Math.ceil((p.y - 1e-5) / 500) * 500);
+    }
+    const box = [l, t, r, b];
+    if (box.some((n, i) => n !== this.board[i])) {
+      this.d.board = box;
+      this.tiles.clear();
+    }
+  }
+  copiesOf(p) {
+    const { copies, mirrorX, mirrorY } = this.d,
+      points = [];
+    for (let i = 0; i < copies; i++) {
+      const a = transform(p, center, (tau * i) / copies);
+      for (let x of mirrorX ? [a.x, 1000 - a.x] : [a.x])
+        for (let y of mirrorY ? [a.y, 1000 - a.y] : [a.y]) points.push(point(x, y));
+    }
+    return points;
   }
   change(kind, fn, group, layer = 0) {
     this.mark(group);
@@ -118,76 +181,107 @@ export class Studio {
       old = kind === 'grid' ? structuredClone(d.grids[layer]) : structuredClone(this.shape);
     fn();
     if (kind === 'grid' || kind === 'shape') {
+      if (kind === 'shape' && this.shape)
+        this.extend(
+          outline({ ...this.shape, extend: false }).flatMap((e) => [
+            e.a,
+            at(e, 0.25),
+            at(e, 0.5),
+            at(e, 0.75),
+            e.b,
+          ])
+        );
       this.rebuild();
       const g = d.grids[layer],
         s = this.shape;
       if (d.ink.length && ((kind === 'grid' && d.followGrid) || (kind === 'shape' && d.followShape))) {
-        let map = (p) => p;
-        if (kind === 'grid' && old?.id && g?.id)
-          map = (p) => {
-            let v = ungrid(p, g);
-            if (g.id === old.id) v = transform(v, center, 0, g.n / old.n);
-            return gridPoint(v, old);
+        let forward = (p) => p,
+          backward = (p) => p;
+        if (kind === 'grid' && old?.id && g?.id) {
+          const move = (p, a, b) => {
+            let v = ungrid(p, a);
+            if (a.id === b.id) v = transform(v, center, 0, a.n / b.n);
+            return gridPoint(v, b);
           };
-        if (kind === 'shape' && old && s)
-          map = (p) => {
-            let v = transform(p, s, -s.turn * rad, 1, point(0, 0));
-            let y = (v.y * old.h) / s.h,
-              x = ((v.x - v.y * Math.tan(s.skew * rad)) * old.w) / s.w + y * Math.tan(old.skew * rad);
-            return transform(point(x, y), point(0, 0), old.turn * rad, 1, old);
+          forward = (p) => move(p, old, g);
+          backward = (p) => move(p, g, old);
+        }
+        if (kind === 'shape' && old && s) {
+          const move = (p, a, b) => {
+            const v = transform(p, a, -a.turn * rad, 1, point(0, 0));
+            const y = (v.y * b.h) / a.h,
+              x = ((v.x - v.y * Math.tan(a.skew * rad)) * b.w) / a.w + y * Math.tan(b.skew * rad);
+            return transform(point(x, y), point(0, 0), b.turn * rad, 1, b);
           };
-        d.ink = contours(
-          this.mesh,
-          this.mesh.faces.map((f) => colorAt(d.ink, map(f.sample)))
-        );
-        this.patches = null;
+          forward = (p) => move(p, old, s);
+          backward = (p) => move(p, s, old);
+        }
+        // Only rebuild cells near the moved ink. Distant motifs do not require meshing the gap.
+        const occupied = d.ink.map((loop) => {
+          const points = loop.edges.flatMap((e) => [forward(e.a), forward(at(e, 0.5))]);
+          this.extend(points);
+          const xs = points.map((p) => p.x),
+            ys = points.map((p) => p.y);
+          return [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)];
+        });
+        const [l, t, r, b] = this.board;
+        const parts = [];
+        for (let y = t; y < b; y += 1000) {
+          const row = occupied.filter((box) => box[3] >= y && box[1] <= y + 1000);
+          if (!row.length) continue;
+          for (let x = l; x < r; x += 1000) {
+            if (!row.some((box) => box[2] >= x && box[0] <= x + 1000)) continue;
+            const region = [x, y, Math.min(x + 1000, r), Math.min(y + 1000, b)];
+            const mesh = arrange(construction(d, region), region);
+            parts.push(
+              ...contours(
+                mesh,
+                mesh.faces.map((f) => colorAt(d.ink, backward(f.sample)))
+              )
+            );
+          }
+        }
+        if (parts.length) {
+          const combined = arrange(
+            parts.flatMap((l) => l.edges),
+            this.board
+          );
+          d.ink = contours(
+            combined,
+            combined.faces.map((f) => colorAt(parts, f.sample))
+          );
+        } else d.ink = [];
+
         d.corners = {};
       }
     }
     this.update();
   }
-  // Keep existing vector boundaries during a grid change. One new cell may cover many fragments.
+  // Overlay only the touched cells on the stored artwork, even if they are far apart.
   paint(p, erase, commit = true) {
-    const d = this.d,
-      targets = new Set();
-    for (let i = 0; i < d.copies; i++) {
-      let a = transform(p, center, (tau * i) / d.copies);
-      for (let x of d.mirrorX ? [a.x, 1000 - a.x] : [a.x])
-        for (let y of d.mirrorY ? [a.y, 1000 - a.y] : [a.y]) {
-          let face = this.mesh.hit(point(x, y));
-          if (face) targets.add(face.index);
-        }
+    const d = this.d;
+    for (const q of this.copiesOf(p)) {
+      const face = this.tile(q).mesh.hit(q);
+      if (face) this.pending.add(face);
     }
-    if (!targets.size && !this.patches?.dirty) return;
-    if (!this.patches) {
-      let mesh = d.ink.length ? arrange([...this.lines, ...d.ink.flatMap((l) => l.edges)]) : this.mesh;
-      const fragments = this.mesh.faces.map(() => []);
-      for (const f of mesh.faces) {
-        const owner = mesh === this.mesh ? f : this.mesh.hit(f.sample);
-        if (owner) fragments[owner.index].push(f.index);
-      }
-      this.patches = { mesh, fragments, colors: mesh.faces.map((f) => colorAt(d.ink, f.sample)) };
-    }
-    const { mesh, fragments, colors } = this.patches;
-    let changed = false;
-    for (let owner of targets)
-      for (let i of fragments[owner])
-        if (colors[i] !== (erase ? 0 : this.color)) {
-          colors[i] = erase ? 0 : this.color;
-          changed = true;
-        }
-    if (changed) this.patches.dirty = true;
-    if (commit && this.patches.dirty) {
-      d.ink = contours(mesh, colors);
-      this.patches.dirty = false;
-    }
+    if (!commit || !this.pending.size) return;
+    const cells = Array.from(this.pending, (face) => face.loop.map((h) => h.e));
+    this.pending.clear();
+    const edges = cells.flat();
+    if (!erase) this.extend(edges.flatMap((e) => [e.a, at(e, 0.5)]));
+    const mesh = arrange([...edges, ...d.ink.flatMap((l) => l.edges)], this.board);
+    const colors = mesh.faces.map((f) =>
+      cells.some((cell) => inside(cell, f.sample)) ? (erase ? 0 : this.color) : colorAt(d.ink, f.sample)
+    );
+    d.ink = contours(mesh, colors);
   }
   magnet(p, max, skip = false) {
     this.guides = [];
     if (skip || !this.snap) return p;
+    const { mesh, lines } = this.tile(p);
     let best = max,
       v = p,
-      points = [center, ...this.mesh.points, ...this.d.shapes];
+      points = [center, ...mesh.points, ...this.d.shapes];
     for (let q of points) {
       let r = dist(p, q);
       if (r < best) {
@@ -202,7 +296,7 @@ export class Studio {
       ];
       return point(v.x, v.y);
     }
-    for (let e of this.lines) {
+    for (let e of lines) {
       let q = closest(e, p),
         r = dist(p, q);
       if (r < best) {
@@ -242,8 +336,7 @@ export class Studio {
     });
   }
   resetView() {
-    this.pan = point(0, 0);
-    this.zoom = 1;
+    this.fit();
     this.redraw();
   }
 }

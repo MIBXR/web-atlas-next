@@ -1,4 +1,5 @@
-import { painted } from './geometry.js';
+import { painted, path } from './geometry.js';
+import { initialBox, construction } from './grids.js';
 export function saveFile(blob, name) {
   const a = document.createElement('a');
   a.download = name;
@@ -7,7 +8,7 @@ export function saveFile(blob, name) {
   setTimeout(() => URL.revokeObjectURL(a.href), 30000);
 }
 const NS = 'http://www.w3.org/2000/svg';
-function scene(d, wires, options) {
+function scene(d, options) {
   const layers = painted(d.ink, d).map((l) => ({ ...l, width: d.stroke }));
   const svg = document.createElementNS(NS, 'svg');
   svg.setAttribute('style', 'position:fixed;visibility:hidden');
@@ -25,8 +26,11 @@ function scene(d, wires, options) {
     x = b.x - d.stroke / 2,
     y = b.y - d.stroke / 2;
   if (!layers.length || d.frame !== 'logo') {
-    x = y = 0;
-    w = h = 1000;
+    const [l, t, r, bottom] = d.board ?? initialBox;
+    x = l;
+    y = t;
+    w = r - l;
+    h = bottom - t;
   }
   if (options.square) {
     const s = Math.max(w, h);
@@ -35,8 +39,12 @@ function scene(d, wires, options) {
     w = h = s;
   }
   const margin = (d.margin / 100) * Math.max(w, h);
-  if (options.grid || d.frame === 'grid')
+  if (options.grid || d.frame === 'grid') {
+    const wires = construction(d, [x - margin, y - margin, x + w + margin, y + h + margin])
+      .map(path)
+      .join('');
     layers.push({ d: wires, width: d.weight * 2, color: options.gridColor || '#939da5' });
+  }
   return { box: [x - margin, y - margin, w + 2 * margin, h + 2 * margin], layers, bg: d.bg };
 }
 function vector({ box, layers, bg }, tone) {
@@ -301,9 +309,9 @@ async function movie(s, gif, progress) {
   }
   return finish();
 }
-export async function output(d, wires, options, progress) {
+export async function output(d, options, progress) {
   const { format, size } = options;
-  const s = scene(d, wires, { ...options, square: ['zip', 'mp4', 'gif'].includes(format) });
+  const s = scene(d, { ...options, square: ['zip', 'mp4', 'gif'].includes(format) });
   if (format === 'svg') return new Blob([vector(s)], { type: 'image/svg+xml' });
   if (format === 'pdf') return pdf(s);
   if (format === 'zip') return pack(s);

@@ -1,5 +1,5 @@
-import { point, dist, outline, shapePoint, transform, polar, rad } from './grids.js';
-import { painted, path, inside, closest } from './geometry.js';
+import { point, dist, outline, shapePoint, transform, polar, rad, tau, center } from './grids.js';
+import { painted, path, inside, closest, facePath } from './geometry.js';
 const xy = (p) => p.x + ',' + p.y;
 const clamp = (n, min, max) => Math.min(max, Math.max(min, n));
 const angle = (p, q) => Math.atan2(q.y - p.y, q.x - p.x) / rad;
@@ -27,11 +27,21 @@ export function stage(m, el) {
   const snap = (e) => m.magnet(pos(e), 8 / scale, e.ctrlKey || e.metaKey);
   function zoom(value, p = point(0, 0)) {
     const old = m.zoom;
-    m.zoom = clamp(value, 0.15, 15);
+    m.zoom = clamp(value, Math.min(0.15, m.fitZoom || 1), 15);
     m.pan = transform(m.pan, p, 0, m.zoom / old);
     m.redraw();
   }
   m.zoomAt = zoom;
+  m.fit = () => {
+    const [l, t, r, b] = m.board;
+    const size = Math.min(el.clientWidth, el.clientHeight);
+    const unit = (size - (size < 460 ? 34 : 90)) / 1000;
+    m.fitZoom = Math.min(1000 / (r - l), 1000 / (b - t));
+    m.zoom = m.fitZoom;
+    m.pan = point((500 - (l + r) / 2) * unit * m.zoom, (500 - (t + b) / 2) * unit * m.zoom);
+  };
+  m.fit();
+  if (m.zoom !== 1) queueMicrotask(m.redraw);
   function render() {
     const { d, tools } = m;
     size = Math.min(el.clientWidth, el.clientHeight);
@@ -84,7 +94,16 @@ export function stage(m, el) {
       );
     }
     handles = [];
-    items.push(rect(0, 0, 1000, 1000, d.bg || paper));
+    const [l, t, r, b] = m.board,
+      w = r - l,
+      h = b - t;
+    const view = [
+      500 - (el.clientWidth / 2 + m.pan.x) * u,
+      500 - (el.clientHeight / 2 + m.pan.y) * u,
+      500 + (el.clientWidth / 2 - m.pan.x) * u,
+      500 + (el.clientHeight / 2 - m.pan.y) * u,
+    ];
+    items.push(rect(l, t, w, h, d.bg || paper));
     const pic = d.sketch;
     if (pic && pic.visible)
       items.push(
@@ -119,22 +138,130 @@ export function stage(m, el) {
               '"/>'
           : '<path fill="' + color + '" fill-rule="evenodd" d="' + data + '"/>'
       );
-    if (d.show)
+    if (d.show) {
+      const grid = m.visibleGrid(view);
       items.push(
-        '<g clip-path="url(#board)">' + stroke(m.wires, ink, d.weight, light ? 0.27 : 0.32) + '</g>'
+        stroke(grid, ink, d.weight, 0.14),
+        '<g clip-path="url(#board)">' + stroke(grid, ink, d.weight, light ? 0.17 : 0.22) + '</g>'
       );
-    if (hover && !drag && ['fill', 'erase'].includes(tools)) {
-      const f = m.mesh.hit(hover);
-      if (f)
+    }
+    const guide = light ? '#7450d3' : '#c4a3ff';
+    const ray = (a, b) =>
+      '<g stroke-dasharray="' +
+      4 * u +
+      ' ' +
+      4 * u +
+      '">' +
+      stroke('M' + xy(a) + 'L' + xy(b), guide, 1.25, 0.9) +
+      '</g>';
+    const dot = (p, r = 3.5) =>
+      '<circle cx="' +
+      p.x +
+      '" cy="' +
+      p.y +
+      '" r="' +
+      r * u +
+      '" stroke="' +
+      paper +
+      '" stroke-width="' +
+      1.2 * u +
+      '" fill="' +
+      guide +
+      '"/>';
+    const label = (p, text) =>
+      '<g transform="translate(' +
+      xy(p) +
+      ') scale(' +
+      u +
+      ')"><rect x="-' +
+      (text.length * 3.7 + 6) +
+      '" y="-11" width="' +
+      (text.length * 7.4 + 12) +
+      '" height="22" rx="6" fill="' +
+      guide +
+      '"/><text text-anchor="middle" y="4" font-size="12" font-family="system-ui" fill="' +
+      paper +
+      '">' +
+      text +
+      '</text></g>';
+    if (m.turnGrid && d.grids.includes(m.turnGrid)) {
+      const g = m.turnGrid,
+        pivot = point(500 + 10 * g.x, 500 + 10 * g.y);
+      const radius = Math.hypot(el.clientWidth, el.clientHeight) * u;
+      const theta = g.turn * rad,
+        arm = 50 * u;
+      for (const a of [0, theta, theta - Math.PI / 2])
+        items.push(ray(polar(pivot, radius, a), polar(pivot, radius, a + Math.PI)));
+      if (g.turn)
         items.push(
-          '<path d="' +
-            f.loop.map((t) => path(t.e)).join('') +
+          stroke(
+            'M' +
+              xy(polar(pivot, arm, 0)) +
+              'A' +
+              arm +
+              ' ' +
+              arm +
+              ' 0 0 1 ' +
+              xy(polar(pivot, arm, theta)),
+            guide,
+            2
+          )
+        );
+      items.push(dot(pivot, 5), label(point(pivot.x + 65 * u, pivot.y + 28 * u), g.turn + '°'));
+    }
+    if (d.copies > 1 || d.mirrorX || d.mirrorY) {
+      const far = Math.hypot(el.clientWidth, el.clientHeight) * u + dist(center, doc(point(0, 0)));
+      if (d.mirrorX) items.push(ray(point(500, view[1]), point(500, view[3])));
+      if (d.mirrorY) items.push(ray(point(view[0], 500), point(view[2], 500)));
+      if (d.copies > 1) {
+        const step = tau / d.copies;
+        for (let i = 0; i < d.copies; i++)
+          items.push(ray(center, polar(center, far, i * step - Math.PI / 2)));
+        items.push(
+          label(point(500 + 54 * u, 500 - 18 * u), d.copies + ' × ' + +(360 / d.copies).toFixed(1) + '°')
+        );
+      }
+      items.push(dot(center, 5));
+    }
+    if (hover && (!drag || drag.role === 'paint') && ['fill', 'erase'].includes(tools)) {
+      const copies = m.copiesOf(hover),
+        color = tools === 'erase' || drag?.erase ? '#ef5656' : d.palette[m.color - 1];
+      const seen = new Set();
+      if (d.copies > 1)
+        items.push(
+          '<circle cx="500" cy="500" r="' +
+            dist(center, hover) +
             '" fill="none" stroke="' +
-            accent +
+            guide +
             '" stroke-width="' +
-            1.4 * u +
+            u +
+            '" stroke-dasharray="' +
+            3 * u +
+            ' ' +
+            5 * u +
             '"/>'
         );
+      for (const p of copies) {
+        if (p.x < view[0] || p.x > view[2] || p.y < view[1] || p.y > view[3]) continue;
+        const f = m.tile(p).mesh.hit(p);
+        if (f && !seen.has(f)) {
+          seen.add(f);
+          items.push(
+            '<path d="' +
+              facePath(f) +
+              '" fill="' +
+              color +
+              '" fill-opacity="' +
+              (copies.length > 1 ? 0.32 : 0.13) +
+              '" fill-rule="evenodd" stroke="' +
+              accent +
+              '" stroke-width="' +
+              1.4 * u +
+              '"/>'
+          );
+        }
+        if (copies.length > 1) items.push(dot(p, 3));
+      }
     }
     let s = drag?.draft ?? (tools === 'sketch' ? pic : m.shape);
     if ((s && ['select', 'sketch'].includes(tools)) || drag?.draft) {
@@ -170,6 +297,33 @@ export function stage(m, el) {
         items.push(handle(shapePoint(s, x, y), 'resize', { x, y }, x * y === 0 ? 'diamond' : 'square'));
       let a = shapePoint(s, 0, s.type === 'line' ? 0 : -0.5),
         p = polar(a, 21 * u, (s.turn - 90) * rad);
+      if (!drag?.draft) {
+        const start = drag?.role === 'rotate' ? drag.orig.turn : 0;
+        const delta = ((s.turn - start + 540) % 360) - 180;
+        const reach = dist(s, p);
+        const angle0 = (start - 90) * rad;
+        items.push(ray(s, polar(s, reach, angle0)), ray(s, p), dot(s, 4));
+        if (Math.abs(delta) > 0.01) {
+          const radius = Math.min(reach, 46 * u);
+          items.push(
+            stroke(
+              'M' +
+                xy(polar(s, radius, angle0)) +
+                'A' +
+                radius +
+                ' ' +
+                radius +
+                ' 0 0 ' +
+                (delta > 0 ? 1 : 0) +
+                ' ' +
+                xy(polar(s, radius, angle0 + delta * rad)),
+              guide,
+              2
+            )
+          );
+        }
+        items.push(label(point(s.x + 40 * u, s.y + 18 * u), +s.turn.toFixed(1) + '°'));
+      }
       items.push(stroke('M' + xy(a) + 'L' + xy(p), accent, 1), handle(p, 'rotate', {}, 'dot'));
     }
     if (tools === 'select' && !drag?.draft)
@@ -184,7 +338,13 @@ export function stage(m, el) {
       );
     }
     for (let [axis, v] of m.guides || [])
-      items.push(stroke(axis === 'x' ? 'M' + v + ' 0V1000' : 'M0 ' + v + 'H1000', '#ed579e', 1));
+      items.push(
+        stroke(
+          axis === 'x' ? 'M' + v + ' ' + view[1] + 'V' + view[3] : 'M' + view[0] + ' ' + v + 'H' + view[2],
+          '#ed579e',
+          1
+        )
+      );
     svg.setAttribute(
       'viewBox',
       [
@@ -195,7 +355,7 @@ export function stage(m, el) {
       ].join(' ')
     );
     svg.innerHTML =
-      '<defs><clipPath id="board"><rect width="1000" height="1000"/></clipPath></defs>' + items.join('');
+      '<defs><clipPath id="board">' + rect(l, t, w, h, 'white') + '</clipPath></defs>' + items.join('');
     const fmt = (x) => +x.toFixed(1);
     if (m.measure) {
       const [a, b] = m.measure;
@@ -212,10 +372,10 @@ export function stage(m, el) {
     } else
       status.textContent =
         (s ? fmt(s.w) + ' × ' + fmt(s.h) + ' · ' + fmt(s.turn) + '°  /  ' : '') +
-        (hover ? 'X ' + fmt(hover.x) + '   Y ' + fmt(hover.y) : '1000 × 1000') +
-        '  ·  ' +
-        m.mesh.faces.length +
-        ' 个区域';
+        (hover ? 'X ' + fmt(hover.x) + '   Y ' + fmt(hover.y) + ' · ' : '') +
+        w +
+        ' × ' +
+        h;
   }
   m.render = render;
   new ResizeObserver(render).observe(el);
@@ -249,7 +409,7 @@ export function stage(m, el) {
     if (pointers.size === 2) {
       if (drag?.role === 'paint') {
         m.d = JSON.parse(m.undo.pop());
-        m.patches = null;
+        m.rebuild();
       }
       drag = null;
       pinch = { ...getPinch(), zoom: m.zoom, pan: m.pan };
@@ -299,7 +459,7 @@ export function stage(m, el) {
     if (pointers.has(e.pointerId)) pointers.set(e.pointerId, local(e));
     if (pinch && pointers.size === 2) {
       const v = getPinch();
-      m.zoom = clamp((pinch.zoom * v.d) / pinch.d, 0.15, 15);
+      m.zoom = clamp((pinch.zoom * v.d) / pinch.d, Math.min(0.15, m.fitZoom || 1), 15);
       m.pan = transform(pinch.pan, pinch.mid, 0, m.zoom / pinch.zoom, v.mid);
       render();
       return;
