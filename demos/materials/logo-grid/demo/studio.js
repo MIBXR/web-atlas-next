@@ -679,6 +679,11 @@ function load(d) {
   m.update();
   modal(null);
 }
+function clearCanvas() {
+  const { name, palette } = m.d;
+  m.hidden = false;
+  load({ ...blank(), name, palette, grids: [grid(0)] });
+}
 function files() {
   let prefix = storage + 'file:',
     list = Object.keys(localStorage).filter((k) => k.startsWith(prefix));
@@ -803,6 +808,11 @@ function help() {
     h(
       'p',
       null,
+      '点「清屏」移除所有网格、形状、填色和底图，可按 Ctrl + Z 撤销。只想重新上色时，选「标志」里的「清空填色」。'
+    ),
+    h(
+      'p',
+      null,
       '形状和网格共同分割画板。用选择工具拖动方柄调整大小，圆柄旋转，Ctrl 拖动上下菱形柄倾斜。方向键微调，Shift 大步移动，Alt 精调。'
     ),
     h(
@@ -850,7 +860,24 @@ function view(d) {
     'bar',
     row(
       ib('撤销 Ctrl+Z', 'Undo2', () => m.restore(m.undo, m.redo), false, !m.undo.length),
-      ib('重做 Ctrl+Shift+Z', 'Redo2', () => m.restore(m.redo, m.undo), false, !m.redo.length)
+      ib('重做 Ctrl+Shift+Z', 'Redo2', () => m.restore(m.redo, m.undo), false, !m.redo.length),
+      h(
+        Button,
+        {
+          size: 'sm',
+          variant: 'secondary',
+          title: '清空网格、形状、填色和底图，可撤销',
+          onClick: clearCanvas,
+          disabled:
+            !d.grids.some((g) => g.id) &&
+            !d.shapes.length &&
+            !d.ink.length &&
+            !d.sketch &&
+            !d.bg &&
+            !m.measure,
+        },
+        '清屏'
+      )
     ),
     row(
       ib("显示网格 (')", 'Grid3x3', () => toggle('show'), d.show),
