@@ -1,0 +1,426 @@
+{
+  "schemaVersion": 1,
+  "id": "wired-frosted-glass",
+  "material": {
+    "id": "wired-frosted-glass",
+    "order": 44,
+    "title": "Wired Frosted Glass · 夹丝压花磨砂玻璃 WebGL2 着色器",
+    "type": "component-library",
+    "category": "动效与图形",
+    "summary": "围绕 Neilson Koerner-Safrata（@neilsonks）的开源温室夹丝玻璃项目 toy-rain-webgpu 与博主 Hankz 的中文图形学解析，收录零依赖多 Pass 原生 WebGL2 渲染管线与 10 份完整 GLSL ES 3.00 着色器源码，聚焦夹丝压花磨砂玻璃主线复刻、雨滴滑落湿润折射，以及深度感知模糊、Voronoi 压花法线演进与微表面双波瓣 GGX 高光三组实时 GPU 原理拆解实验。",
+    "install": "将 demos/materials/wired-frosted-glass/demo/engine.js 与 demo/shaders/ 下 10 份 GLSL ES 3.00 文件拷贝至项目，通过 createWiredFrostedGlassRenderer(canvas, sources) 零依赖初始化 WebGL2 管线；上游仓库与解析页均未声明明确开源协议，仅限个人非商业学习与技术参考，商用前须自行独立实现或联系作者获权。",
+    "demoNote": "左侧工作台采用站点 Arc UI 壳体包裹暗室 WebGL2 实时画布，聚焦夹丝压花玻璃主线、雨滴滑落模式与原理分屏实验 3 个核心视图；移动指针可体验 3D 玻璃倾斜与微表面高光流动，调节 7 项光学参数与原景分屏对照，点击工具栏代码按钮可浏览并一键复制全部 10 份 GLSL ES 3.00 源码。",
+    "tags": [
+      "WebGL2",
+      "GLSL",
+      "磨砂玻璃",
+      "夹丝玻璃",
+      "压花玻璃",
+      "深度模糊",
+      "Kawase",
+      "Voronoi",
+      "法线烘焙",
+      "GGX",
+      "折射色散",
+      "雨滴"
+    ],
+    "useCases": [
+      "学习“近清远雾”深度感知磨砂玻璃的完整 GPU 实现：场景深度通道输出 + 4 级 Dual Kawase 模糊金字塔 + 8 点黄金角散射采样",
+      "参考无缝周期 Smooth Voronoi + Value Noise 法线/高度/曲率四通道贴图烘焙、双尺度旋转抗平铺与嵌入丝网法线微折射做法",
+      "理解双波瓣 GGX 微表面高光如何配合压花法线在视角倾斜时逐颗点亮颗粒，以及程序化雨滴如何局部清除磨砂并形成水透镜折射",
+      "在个人非商业设计研究或图形学教学演示中直接调配 7 项压花夹丝玻璃光学参数与三组实时 GPU 分屏实验"
+    ],
+    "avoid": [
+      "未经原作者与解析博主授权直接将上游 GLSL 文件或原作缩略图用于商业产品分发（上游未声明商业开源许可）",
+      "在低性能移动端或长文本阅读页面中同时挂载多个全屏 8-Pass Kawase 模糊 WebGL2 画布而不提供降级与离屏暂停",
+      "把核心页面文案与交互控件画在 GPU 画布内而缺少真实 DOM 语义与减少动态策略"
+    ],
+    "constraints": [
+      "实时渲染依赖浏览器 WebGL2；支持 EXT_color_buffer_float 或 EXT_color_buffer_half_float 时启用 RGBA16F 线性 HDR 帧缓冲，否则自动回退 RGBA8。",
+      "依据仓库收录边界，不收录 Hankz 课页中的 Remotion 30fps 配音解析视频与时间轴播放器，只收录可实时交互的 WebGL2 着色器管线、10 份 GLSL 源码与原理解析。",
+      "工作台聚焦压花夹丝磨砂玻璃本体与核心原理拆解；上游 glass.frag.glsl 保留原始字节（含其尾部延伸分支），但在本库演示界面中不另行展开无关玻璃或水波纹样例。",
+      "原作者仓库 neilsonnn/toy-rain-webgpu 使用 Three.js WebGL 温室 + WebGPU 降雨计算与 Freesound 雨声；本条目聚焦 Hankz 拆解移植的零依赖原生 WebGL2 光学着色器，并在画廊保留原作者缩略图与 GitHub 仓库溯源作对照。",
+      "上游仓库与解析页均未附带独立开源协议文件，本库仅作个人非商业学习归档，保留 Neilson Koerner-Safrata 与 Hankz 的完整署名。"
+    ],
+    "upstream": {
+      "url": "https://shader02.hkz404.com/lessons/wired-frosted-glass/",
+      "repository": "neilsonnn/toy-rain-webgpu",
+      "commit": "beef681dd175f99607b7ebb5762343880a78bbe3",
+      "verifiedAt": "2026-12-19"
+    },
+    "license": {
+      "name": "未声明明确开源许可（上游公开代码，仅限个人非商业学习与技术参考）",
+      "scope": "覆盖 Neilson Koerner-Safrata（@neilsonks / neilsonnn/toy-rain-webgpu）的原作参考图与算法溯源，以及 Hankz（@hkz404）在解析页公开展示的 10 份原生 WebGL2 GLSL ES 3.00 着色器源码。",
+      "notes": "上游 GitHub 仓库与 Hankz 解析页均未附带独立 LICENSE 文件；本仓库仅作个人非商业学习与技术参考归档并保留完整署名，外围工作台复用站点 Arc UI（MIT 等开源许可），完整索引见 demos/materials/wired-frosted-glass/LICENSES.md。"
+    },
+    "workflow": [
+      "先在左侧工作台的「夹丝压花玻璃」中移动指针，观察 3D 倾斜时压花凸包如何接力反射双波瓣 GGX 高光，并通过原景/玻璃分屏与 7 项光学滑块感受磨砂、凹凸、折射与夹层丝网的作用。",
+      "切换至「雨滴滑落模式」，查看 Heartfelt 程序化静态凝珠与双层滑落水珠如何冲开磨砂雾面并在水珠边缘形成局部透镜折射与高光。",
+      "切至「原理分屏实验」，依次交互验证深度感知模糊 vs 均匀模糊（含光学深度热力图）、Voronoi→平滑圆包→烘焙法线→折射色散 5 阶段演变与平镜 vs 压花微表面 GGX 对照。",
+      "从工具栏打开 10 份完整 GLSL ES 3.00 源码弹窗或阅读 docs/materials/wired-frosted-glass.md，按多 Pass 顺序学习与非商业实验。"
+    ],
+    "relatedEntries": [
+      {
+        "kind": "material",
+        "id": "sand-glint",
+        "note": "同属 Hankz「网络热门 Shader 解析」系列的零依赖多 Pass 原生 WebGL2 拆解素材，可对照微表面 GGX 在离散闪光与压花玻璃中的不同建模方式。"
+      }
+    ],
+    "sources": [
+      {
+        "title": "Neilson Koerner-Safrata · toy-rain-webgpu（GitHub 原作仓库）",
+        "url": "https://github.com/neilsonnn/toy-rain-webgpu/tree/beef681dd175f99607b7ebb5762343880a78bbe3",
+        "note": "原作者公开的温室夹丝压花玻璃与 WebGPU 交互降雨项目（wire-glass，提交 beef681d，2026-11-29），提供视觉原型、光学架构参考与缩略图 media/thumbnail.jpg。",
+        "evidence": "source"
+      },
+      {
+        "title": "Neilson (@neilsonks) · X 平台夹丝磨砂玻璃原始演示",
+        "url": "https://x.com/neilsonks/status/2118757539957633115",
+        "note": "引发热议的原作者演示帖（110.6 万浏览、7,300+ 点赞），为 Hankz 拆解分析的直接触发源。",
+        "evidence": "observed"
+      },
+      {
+        "title": "Hankz · 网络热门 Shader 解析 NO.001《夹丝磨砂玻璃》",
+        "url": "https://shader02.hkz404.com/lessons/wired-frosted-glass/",
+        "note": "提供完整 10 份零依赖原生 WebGL2 GLSL ES 3.00 源码、7 项光学参数调配、雨滴模式与中文图形学原理拆解。",
+        "evidence": "observed"
+      }
+    ],
+    "demos": [
+      {
+        "id": "wired-glass",
+        "title": "夹丝压花玻璃 · 主线复刻",
+        "component": "4 级 Kawase 金字塔 + 双尺度 Voronoi + 嵌入丝网 + 双波瓣 GGX",
+        "group": "主线复刻",
+        "summary": "原生 WebGL2 完整夹丝压花磨砂玻璃：433 枚实例化 3D 逆光绿植输出光学深度，经 8-Pass Dual Kawase 模糊金字塔、8 点黄金角色散采样、双尺度旋转 Voronoi 法线、嵌入金属丝网与双波瓣 GGX 合成；支持指针 3D 倾斜与原景/玻璃分屏。",
+        "entrypoint": "demos/materials/wired-frosted-glass/index.html?demo=wired-glass",
+        "parameters": [
+          {
+            "name": "frost / bumpStrength",
+            "value": "0.96 / 0.20",
+            "note": "深度感知磨砂雾度（0.10–1.00）与压花凹凸起伏强度（0–0.45）；取自 Hankz 交互预设默认值。"
+          },
+          {
+            "name": "pebbleScale / refract",
+            "value": "3.00 / 0.080",
+            "note": "压花颗粒平铺密度（0.80–3.00）与双尺度法线折射/色散偏移幅度（0–0.140）。"
+          },
+          {
+            "name": "glare / wireOpacity / maxTiltDeg",
+            "value": "0.32 / 90% / 18°",
+            "note": "双波瓣 GGX 微表面高光强度、夹层金属丝网可见度与 3D 指针倾斜最大倾角。"
+          }
+        ]
+      },
+      {
+        "id": "rain-glass",
+        "title": "雨滴滑落模式 · 湿润折射",
+        "component": "Heartfelt 静态微珠 + 双层重力滑落水珠与尾迹",
+        "group": "主线复刻",
+        "summary": "在夹丝压花玻璃表面开启程序化降雨：静态细密凝珠与两层重力滑落水珠划出清透湿痕，局部降低磨砂雾度并将水珠梯度转为微透镜法线，增强折射与水珠高光。",
+        "entrypoint": "demos/materials/wired-frosted-glass/index.html?demo=rain-glass",
+        "parameters": [
+          {
+            "name": "rain",
+            "value": "100%（范围 0%–100%）",
+            "note": "控制静态凝珠、双层滑落水珠、尾迹清雾与局部水透镜法线混合权重。"
+          },
+          {
+            "name": "glare / wind",
+            "value": "0.36 / 55%",
+            "note": "增强湿润水珠边缘反光与雨天绿植摆幅。"
+          }
+        ]
+      },
+      {
+        "id": "pipeline-lab",
+        "title": "原理分屏实验 · GPU 拆解",
+        "component": "深度模糊对比 / Voronoi 法线演进 / 平镜 vs 微表面 GGX",
+        "group": "原理拆解",
+        "summary": "脱离时间轴视频，在实时 GPU 画布上交互验证压花夹丝玻璃的 3 组核心机制：均匀模糊 vs 深度感知模糊（含光学深度热力图）、Voronoi→smin 圆包→切线法线→双尺度烘焙法线→折射色散 5 阶段演变，以及平镜 vs 压花微表面双波瓣 GGX 对比。",
+        "entrypoint": "demos/materials/wired-frosted-glass/index.html?demo=pipeline-lab",
+        "parameters": [
+          {
+            "name": "uViewMode / uPebblePhase",
+            "value": "1 / 2 / 0（Phase 0–4）",
+            "note": "直接调用 glass.frag.glsl 内置的实时教学检查分支与连续演变参数。"
+          },
+          {
+            "name": "uCompareMix / uChromaBoost / uFlatNormalMix",
+            "value": "5%–95% / 1×–4× / 0%–100%",
+            "note": "支持自由拖动左右分屏线、放大棱镜色散观察与切换平整镜面和压花微表面。"
+          }
+        ]
+      }
+    ],
+    "galleryRatio": "16/9",
+    "galleryFit": "cover",
+    "gallery": [
+      {
+        "path": "previews/materials/wired-frosted-glass/neilson-wire-glass.jpg",
+        "caption": "原作 · Neilson Koerner-Safrata《toy-rain-webgpu》（Three.js 温室夹丝压花玻璃 + WebGPU 降雨）静态参考",
+        "kind": "work",
+        "width": 880,
+        "height": 510,
+        "sourceUrl": "https://github.com/neilsonnn/toy-rain-webgpu/blob/beef681dd175f99607b7ebb5762343880a78bbe3/media/thumbnail.jpg",
+        "license": "Neilson Koerner-Safrata (@neilsonks) 原作缩略图，仅作个人非商业视觉对照与署名引用。"
+      },
+      {
+        "path": "previews/materials/wired-frosted-glass/wired-glass.jpg",
+        "caption": "主线复刻 · 夹丝压花磨砂玻璃（深度感知 4 级 Kawase 模糊 + 双尺度 Voronoi 折射 + 嵌入金属丝网 + 双波瓣 GGX）",
+        "kind": "style",
+        "width": 1280,
+        "height": 720,
+        "sourceUrl": "https://shader02.hkz404.com/lessons/wired-frosted-glass/",
+        "replicaPage": "demos/materials/wired-frosted-glass/index.html?demo=wired-glass",
+        "license": "Hankz 原生 WebGL2 教学复刻实现，个人非商业学习与技术参考。"
+      },
+      {
+        "path": "previews/materials/wired-frosted-glass/rain-glass.jpg",
+        "caption": "湿润折射 · 雨滴滑落模式（Heartfelt 静态微珠 + 双层重力滑落清雾轨迹 + 水滴透镜高光）",
+        "kind": "style",
+        "width": 1280,
+        "height": 720,
+        "sourceUrl": "https://shader02.hkz404.com/lessons/wired-frosted-glass/",
+        "replicaPage": "demos/materials/wired-frosted-glass/index.html?demo=rain-glass",
+        "license": "Hankz 原生 WebGL2 教学复刻实现，个人非商业学习与技术参考。"
+      },
+      {
+        "path": "previews/materials/wired-frosted-glass/wired-split.jpg",
+        "caption": "前后分屏 · 左侧清晰 3D 逆光绿植原景 vs 右侧完整夹丝压花磨砂玻璃光学合成",
+        "kind": "style",
+        "width": 1280,
+        "height": 720,
+        "sourceUrl": "https://shader02.hkz404.com/lessons/wired-frosted-glass/",
+        "replicaPage": "demos/materials/wired-frosted-glass/index.html?demo=wired-glass",
+        "license": "Hankz 原生 WebGL2 教学复刻实现，个人非商业学习与技术参考。"
+      },
+      {
+        "path": "previews/materials/wired-frosted-glass/depth-blur-split.jpg",
+        "caption": "原理拆解 · 左侧均匀模糊 vs 右侧深度感知“近清远雾”模糊金字塔分屏对照",
+        "kind": "style",
+        "width": 1280,
+        "height": 720,
+        "sourceUrl": "https://shader02.hkz404.com/lessons/wired-frosted-glass/",
+        "replicaPage": "demos/materials/wired-frosted-glass/index.html?demo=pipeline-lab",
+        "license": "Hankz 原生 WebGL2 教学拆解实现，个人非商业学习与技术参考。"
+      }
+    ],
+    "prompt": "使用零依赖原生 WebGL2 搭建夹丝压花磨砂玻璃多 Pass 光学渲染管线，参考 demos/materials/wired-frosted-glass/demo/engine.js 与 demo/shaders/ 下的 10 份 GLSL ES 3.00 源码。启动时一次性烘焙 1024×1024 无缝周期 Smooth Voronoi + Value Noise 四通道贴图（RG 切线法线、B 高度、A 曲率）；Pass 1 渲染背景与前景对象，并将归一化光学深度写入 Alpha 通道；Pass 2 执行 4 级 8-Pass Dual Kawase 模糊金字塔并同步过滤 RGB 与深度 Alpha；Pass 3 以双尺度旋转压花法线探测深度并驱动“近清远雾”混合，结合 8 点黄金角圆盘散射、RGB 色散、凸包焦散、受前表面法线微折射的嵌入金属丝网、双波瓣 GGX 微表面高光与可选的程序化雨滴轨迹，最后经 ACES Filmic 与 sRGB 曲线输出。保留 RGBA16F 到 RGBA8 回退、WebGL2 不可用时的可读后备，并在离屏、隐藏或 prefers-reduced-motion 时停止持续动画循环。注意上游 Neilson toy-rain-webgpu 与 Hankz 解析源码未声明商业开源协议，仅限个人非商业学习与参考，商用须自行独立实现或另行获权。",
+    "demo": "demos/materials/wired-frosted-glass/index.html",
+    "fidelity": "demos/materials/wired-frosted-glass/fidelity.md",
+    "preview": "previews/materials/wired-frosted-glass.jpg",
+    "research": "docs/materials/wired-frosted-glass.md",
+    "sourceFiles": [
+      "demos/materials/wired-frosted-glass/index.html",
+      "demos/materials/wired-frosted-glass/demo/engine.js",
+      "demos/materials/wired-frosted-glass/demo/demo.js",
+      "demos/materials/wired-frosted-glass/demo/demo.css",
+      "demos/materials/wired-frosted-glass/demo/shaders/glass.frag.glsl",
+      "demos/materials/wired-frosted-glass/demo/shaders/glass.vert.glsl",
+      "demos/materials/wired-frosted-glass/demo/shaders/normal-bake.frag.glsl",
+      "demos/materials/wired-frosted-glass/demo/shaders/fullscreen.vert.glsl",
+      "demos/materials/wired-frosted-glass/demo/shaders/forest-backdrop.vert.glsl",
+      "demos/materials/wired-frosted-glass/demo/shaders/forest-backdrop.frag.glsl",
+      "demos/materials/wired-frosted-glass/demo/shaders/custom-background.frag.glsl",
+      "demos/materials/wired-frosted-glass/demo/shaders/foliage.vert.glsl",
+      "demos/materials/wired-frosted-glass/demo/shaders/foliage.frag.glsl",
+      "demos/materials/wired-frosted-glass/demo/shaders/kawase-blur.frag.glsl",
+      "demos/materials/wired-frosted-glass/fidelity.md",
+      "demos/materials/wired-frosted-glass/LICENSES.md",
+      "demos/materials/wired-frosted-glass/source/README.md"
+    ]
+  },
+  "documents": [
+    {
+      "path": "docs/materials/wired-frosted-glass.md",
+      "role": "research",
+      "content": "# Wired Frosted Glass · 夹丝压花磨砂玻璃 WebGL2 着色器\n\n[结构化条目](../../entries/materials/wired-frosted-glass.json) · [打开交互工作台](../../demos/materials/wired-frosted-glass/index.html)\n\n本条目收录围绕 **Neilson Koerner-Safrata（`@neilsonks` / GitHub `neilsonnn`）** 公开的温室夹丝压花玻璃作品（[X 平台演示](https://x.com/neilsonks/status/2118757539957633115)与 [toy-rain-webgpu](https://github.com/neilsonnn/toy-rain-webgpu) 仓库），以及博主 **Hankz（`@hkz404`）** 在[夹丝磨砂玻璃解析页](https://shader02.hkz404.com/lessons/wired-frosted-glass/)中独立拆解并调配的**零外部依赖原生 WebGL2 渲染管线**与 **10 份完整 GLSL ES 3.00 着色器源码**。\n\n依据仓库收录边界，本条目不收录解析页中的 Remotion 30fps 双画幅配音教学视频与时间轴播放器，工作台聚焦**压花夹丝磨砂玻璃本体**、**雨滴滑落湿润折射**与**三组实时 GPU 原理拆解实验**。\n\n## 两层上游来源与架构对照\n\n| 维度 | 原作者开源项目（Neilson · `toy-rain-webgpu`） | 解析与调配版（Hankz · NO.001） |\n| --- | --- | --- |\n| 运行技术栈 | React 19 + Three.js WebGL 温室场景 + **WebGPU** 计算着色器降雨模拟 | 零外部依赖原生 **WebGL2** + 10 份独立 GLSL ES 3.00 文件 |\n| 场景与交互 | 完整温室植物程序化建模、WebGPU 交互式雨滴冲击/滑落、Orbit 轨道缩放与 Freesound 环境雨声 | 433 枚实例化 3D 逆光绿植、指针 3D 倾斜视角、Heartfelt 程序化雨滴与 7 项实时光学滑块 |\n| 原理拆解能力 | 聚焦温室压花玻璃与 WebGPU 降雨主场景 | 内置深度感知模糊对比、Voronoi→法线演进、平镜 vs 微表面 GGX 实时分屏拆解 |\n| 本库收录方式 | 保留仓库溯源、技术对照与原始缩略图 `neilson-wire-glass.jpg` | 完整保留 10 份 GLSL 源码与多 Pass 实时工作台（以站点 Arc UI 壳体统一封装） |\n\n## 为什么普通毛玻璃很“平”，而真实夹丝压花玻璃有立体空间感？\n\n常规网页毛玻璃往往只对整张背景套一层均匀的高斯模糊（如单层 `backdrop-filter: blur()`），贴在玻璃后的近景与远景糊成同一平面，既缺乏纵深，也少了老式压花玻璃那种随视角流动的微颗粒反光。\n\n真实夹丝压花磨砂玻璃的质感来自五个串联的光学环节：**近清远雾的深度感知模糊**、**橘皮状 Smooth Voronoi 微表面法线**、**黄金角散射与 RGB 棱镜色散**、**受前表面法线微折射的夹层金属丝网**，以及**随视角实时跳动的双波瓣 GGX 微表面高光**。\n\n## 多 Pass 原生 WebGL2 渲染管线\n\n整套实现无需 Three.js，在支持 `EXT_color_buffer_float` / `EXT_color_buffer_half_float` 的设备上使用 `RGBA16F` 线性 HDR 帧缓冲（否则自动回退 `RGBA8`），串联四个阶段完成实时渲染：\n\n| 阶段 | 着色器文件 | 分辨率与目标 | 核心职责 |\n| --- | --- | --- | --- |\n| 启动烘焙 | `fullscreen.vert.glsl` + `normal-bake.frag.glsl` | 1024×1024 `RGBA8`（Mipmap） | 启动时一次性烘焙无缝周期 Smooth Voronoi + 多频 Value Noise 贴图：RG 存切线法线、B 存凸包高度、A 存拉普拉斯曲率 |\n| Pass 1a | `forest-backdrop.{vert,frag}.glsl`（或 `custom-background.frag.glsl`） | 全分辨率 HDR | 绘制温室阳光林冠虚化背景，并将远景归一化光学深度 `Alpha = 1.0` 写入场景缓冲 |\n| Pass 1b | `foliage.{vert,frag}.glsl` | 全分辨率 HDR + 16-bit 深度 | 实例化绘制 433 枚弯曲 3D 绿叶（双频风动、主脉/侧脉、逆光次表面透光），将每像素到玻璃的距离归一化写入 `Alpha` 通道 |\n| Pass 2 | `kawase-blur.frag.glsl` | 1/2 → 1/4 → 1/8 → 1/16（4 级 8-Pass） | 对场景缓冲做 4 级 Ping-Pong Dual Kawase 模糊，同时平滑过滤 RGB 颜色与 Alpha 光学深度，构建连续模糊金字塔 |\n| Pass 3 | `glass.{vert,frag}.glsl` | 全分辨率 LDR（ACES + sRGB） | 倾斜 3D 玻璃面板，采样双尺度压花法线、按深度混合 4 级金字塔并做 8 点黄金角色散采样、叠加夹层丝网、双波瓣 GGX 高光、雨滴与原理拆解模式 |\n\n## 核心图形学机制拆解\n\n### 1. 深度感知模糊（Depth-Aware Frost）与 4 级 Kawase 金字塔\n\nPass 1 将每个前景像素距离玻璃平面的实际光学深度（`vRigDepth`）归一化存入 `tScene.a`。Pass 3 先用压花法线微偏移探测坐标 `probeUv`，结合 4 邻域最小深度保护紧贴玻璃的清晰叶片边缘（避免远处散射光渗入近景轮廓），再按 `pow(opticalDepth, 0.72)` 计算每像素的 `effectiveFrost`，在 `tScene` 与 `tBlur1`–`tBlur4` 间平滑插值，实现“近贴玻璃叶脉清晰、远处林冠化作柔雾”的真实空间感。\n\n### 2. Smooth Voronoi + Value Noise 法线烘焙与双尺度旋转\n\n- **为什么用 Smooth Voronoi**：普通 Voronoi 细胞边界存在锐利折角，像硬质多面体。`normal-bake.frag.glsl` 在计算最近特征点距离时引入多项式平滑最小（`smin`），将棱角柔化成老式压花玻璃的圆润橘皮凸包，再叠入低频宏观起伏与高频细纹 Value Noise。\n- **有限差分与四通道编码**：对烘焙高度场做邻域中心差分得到切线空间法线（写入 RG），并把高度（B）与拉普拉斯曲率（A）一并打包进同一张 1024×1024 无缝平铺贴图，供片元阶段零开销计算凸包透镜焦散。\n- **双尺度旋转防重复**：片元阶段以原尺度与 `1.63×` 尺度（经 37° 旋转矩阵 `rot37` 错开并通过转置矩阵 `rot37T` 还原梯度方向）叠加两次采样，彻底消除平铺规律感。\n\n### 3. 8 点黄金角圆盘散射、RGB 色散与凸包焦散\n\n在折射后的 UV 周围，片元以屏幕坐标哈希驱动的随机旋转角沿**黄金角（`2.399963 rad`）**做 8 点圆盘采样，并分别对 R/G/B 施加 `1 + chroma` / `1` / `1 - chroma` 的微小偏移模拟玻璃棱镜色散，同时依据烘焙的曲率与高度为透射光叠入柔和的微透镜明暗浮雕。\n\n### 4. 嵌入玻璃内部的金属丝网（Embedded Wire Mesh）\n\n若直接用屏幕或平面 UV 绘制网格，丝网会显得“浮在玻璃表面”。`glass.frag.glsl` 在计算网格坐标前先叠加前表面压花法线偏移：\n\n```glsl\nvec2 wireSpace = glassCoord * uWireDensity + refractN * uWireRefract * uWireDensity * 0.024;\n```\n\n让每根金属细丝顺着玻璃凹凸微微弯折，再用 `fwidth` 做屏幕空间抗锯齿，配以丝网暗晕、交叉焊点微增亮与金属半程高光，使其真正“嵌”进玻璃夹层中。\n\n### 5. 双波瓣 GGX 微表面高光与 Heartfelt 雨滴系统\n\n- **双波瓣 GGX**：用固定世界空间光源与倾斜玻璃面板的 TBN 法线计算 `V`、`L`、`H`，将较宽的柔和散射高光（`broadRough`）与锐利的小凸包闪光（`crispRough`）配合 Schlick 菲涅尔叠加；移动指针倾斜面板时，只有法线恰好对准半程向量的微凸包逐颗亮起。\n- **雨滴滑落（`DropsField`）**：基于经典的 Heartfelt 雨滴思路组合静态微凝珠与两层重力滑落水珠。水珠及滑落尾迹会局部清除 `effectiveFrost`（将磨砂变清透），同时把凸起水珠的梯度转为局部水透镜法线，增强折射与锐利水珠高光。\n\n## 工作台三大核心样例\n\n| 样例 ID | 名称 | 核心机制 | 交互看点 |\n| --- | --- | --- | --- |\n| `wired-glass` | **夹丝压花玻璃**（主线复刻） | 4 级 Kawase 深度模糊 + 双尺度 Voronoi 折射 + 嵌入丝网 + 双波瓣 GGX | 移动指针体验 3D 压花高光流动，支持原景/玻璃分屏与 7 项光学参数调配 |\n| `rain-glass` | **雨滴滑落模式**（湿润折射） | 动态水滴透镜法线 + 尾迹清雾遮罩 + 夹丝压花底板 | 观察重力水珠沿压花玻璃滑落时冲开磨砂雾面并折射背后绿植 |\n| `pipeline-lab` | **原理分屏实验**（GPU 拆解） | 直接驱动 `uViewMode = 1 / 2` 与 `uFlatNormalMix` | 交互验证深度感知 vs 均匀模糊（含深度热力图）、Voronoi→平滑圆包→烘焙法线→折射色散 5 阶段演变与平镜 vs 压花 GGX |\n\n## 运行、性能与许可说明\n\n- **入口参数**：支持 `index.html?demo=wired-glass`、`rain-glass`、`pipeline-lab`；外围 Arc UI 壳体通过 `embed-theme.js` 自动同步浅深色主题，画布舞台保持光学暗室。\n- **完整源码查阅**：点击工具栏「查看完整 GLSL 源码」可在弹窗中切换阅读全部 10 份 `.glsl` 原文件，并支持单文件或一键复制全部 10 份源码。\n- **节能与降级**：渲染循环最高按 60 FPS 节流；画布离屏（`IntersectionObserver`）、页面隐藏（`visibilitychange`）、主动暂停或系统开启 `prefers-reduced-motion` 时自动停止 `requestAnimationFrame`，调参或移动指针时即时单帧重绘；无浮点 FBO 扩展时自动回退 `RGBA8`，WebGL2 不可用时显示静态后备提示。\n- **许可与署名边界**：原作者仓库 `neilsonnn/toy-rain-webgpu` 与 Hankz 解析页均未附带独立开源协议文件，本条目仅作个人非商业学习与技术参考归档，完整出处见 [LICENSES.md](../../demos/materials/wired-frosted-glass/LICENSES.md)。\n"
+    },
+    {
+      "path": "prompts/materials/wired-frosted-glass.md",
+      "role": "prompt",
+      "content": "# Wired Frosted Glass · 夹丝压花磨砂玻璃 WebGL2 着色器 · 复用 Prompt\n\n[结构化条目](../../entries/materials/wired-frosted-glass.json)\n\n使用零依赖原生 WebGL2 搭建夹丝压花磨砂玻璃多 Pass 光学渲染管线，参考 demos/materials/wired-frosted-glass/demo/engine.js 与 demo/shaders/ 下的 10 份 GLSL ES 3.00 源码。启动时一次性烘焙 1024×1024 无缝周期 Smooth Voronoi + Value Noise 四通道贴图（RG 切线法线、B 高度、A 曲率）；Pass 1 渲染背景与前景对象，并将归一化光学深度写入 Alpha 通道；Pass 2 执行 4 级 8-Pass Dual Kawase 模糊金字塔并同步过滤 RGB 与深度 Alpha；Pass 3 以双尺度旋转压花法线探测深度并驱动“近清远雾”混合，结合 8 点黄金角圆盘散射、RGB 色散、凸包焦散、受前表面法线微折射的嵌入金属丝网、双波瓣 GGX 微表面高光与可选的程序化雨滴轨迹，最后经 ACES Filmic 与 sRGB 曲线输出。保留 RGBA16F 到 RGBA8 回退、WebGL2 不可用时的可读后备，并在离屏、隐藏或 prefers-reduced-motion 时停止持续动画循环。注意上游 Neilson toy-rain-webgpu 与 Hankz 解析源码未声明商业开源协议，仅限个人非商业学习与参考，商用须自行独立实现或另行获权。\n\n## 制作约束\n\n- 实时渲染依赖浏览器 WebGL2；支持 EXT_color_buffer_float 或 EXT_color_buffer_half_float 时启用 RGBA16F 线性 HDR 帧缓冲，否则自动回退 RGBA8。\n- 依据仓库收录边界，不收录 Hankz 课页中的 Remotion 30fps 配音解析视频与时间轴播放器，只收录可实时交互的 WebGL2 着色器管线、10 份 GLSL 源码与原理解析。\n- 工作台聚焦压花夹丝磨砂玻璃本体与核心原理拆解；上游 glass.frag.glsl 保留原始字节（含其尾部延伸分支），但在本库演示界面中不另行展开无关玻璃或水波纹样例。\n- 原作者仓库 neilsonnn/toy-rain-webgpu 使用 Three.js WebGL 温室 + WebGPU 降雨计算与 Freesound 雨声；本条目聚焦 Hankz 拆解移植的零依赖原生 WebGL2 光学着色器，并在画廊保留原作者缩略图与 GitHub 仓库溯源作对照。\n- 上游仓库与解析页均未附带独立开源协议文件，本库仅作个人非商业学习归档，保留 Neilson Koerner-Safrata 与 Hankz 的完整署名。\n"
+    },
+    {
+      "path": "demos/materials/wired-frosted-glass/LICENSES.md",
+      "role": "license",
+      "content": "# Wired Frosted Glass 许可与署名索引\n\n[结构化条目](../../../entries/materials/wired-frosted-glass.json)\n\n本条目包含两层公开来源：原作者 Neilson Koerner-Safrata 的开源温室夹丝玻璃演示与仓库，以及博主 Hankz 独立拆解迁移的零依赖原生 WebGL2 实现与 10 份完整 GLSL ES 3.00 着色器源码。\n\n| 来源与组件 | 作者 / 维护者 | 许可状态 | 许可说明与链接 |\n| --- | --- | --- | --- |\n| `toy-rain-webgpu`（`wire-glass`）原作构想与公开仓库 | Neilson Koerner-Safrata（`@neilsonks` / `neilsonnn`） | 仓库未附 `LICENSE` 文件（按默认版权保留权利；本库不引入其 Three.js/WebGPU 源码与音频文件） | [上游声明与署名](licenses/UPSTREAM-NOTICE.txt) · [GitHub 仓库](https://github.com/neilsonnn/toy-rain-webgpu) · [原作 X 演示](https://x.com/neilsonks/status/2118757539957633115) |\n| 原作静态缩略图（`previews/materials/wired-frosted-glass/neilson-wire-glass.jpg`） | Neilson Koerner-Safrata（`@neilsonks`） | 取自 `toy-rain-webgpu` 固定提交 `media/thumbnail.jpg` 原始字节，仅作个人非商业视觉对照 | [上游声明与署名](licenses/UPSTREAM-NOTICE.txt) · [GitHub 仓库](https://github.com/neilsonnn/toy-rain-webgpu/blob/beef681dd175f99607b7ebb5762343880a78bbe3/media/thumbnail.jpg) |\n| 10 份原生 WebGL2 GLSL ES 3.00 着色器源码与交互参数调配 | Hankz（`@hkz404`） | 公开教学解析页未另行声明开源协议，本库按个人非商业学习与技术参考归档并完整署名 | [上游声明与署名](licenses/UPSTREAM-NOTICE.txt) · [Hankz 解析页](https://shader02.hkz404.com/lessons/wired-frosted-glass/) |\n| 本地交互工作台外围控件与样式 | Web Atlas / Arc UI | MIT / 各依赖开源许可 | [Arc UI 与运行依赖](../../../site/runtime/material-shell-LICENSE.txt) |\n\n- 本仓库仅作个人非商业学习、图形学原理拆解与设计研究用途，保留原作者与解析博主的完整署名与出处。\n- 若需将夹丝磨砂玻璃、深度感知模糊或相关迁移植入商业项目，请依据文档与图形学原理自行独立编写着色器，或直接联系相应作者确认授权。\n"
+    },
+    {
+      "path": "demos/materials/wired-frosted-glass/fidelity.md",
+      "role": "fidelity",
+      "content": "# Wired Frosted Glass 收录范围与对照记录\n\n采集日期：2026-12-19\n\n## 来源与分层关系\n\n本条目同时关联两份公开上游资料，分工清晰：\n\n1. **原作者开源演示与仓库**：Neilson Koerner-Safrata（`@neilsonks` / GitHub `neilsonnn`）发布的 [X 平台夹丝压花玻璃演示](https://x.com/neilsonks/status/2118757539957633115) 与公开仓库 [neilsonnn/toy-rain-webgpu](https://github.com/neilsonnn/toy-rain-webgpu)（提交 `beef681dd175f99607b7ebb5762343880a78bbe3`，2026-11-29）。原作采用 React 19 + Three.js WebGL 温室场景 + WebGPU 降雨计算着色器与环境雨声录音，确立了近清远雾压花玻璃、嵌入式金属丝网与温室绿植互动的视觉原型。\n2. **博主解析与零依赖 WebGL2 调配版**：Hankz（`@hkz404`）的 [夹丝磨砂玻璃 · 网络热门 Shader 解析 NO.001](https://shader02.hkz404.com/lessons/wired-frosted-glass/)，将整套光学效果拆解并移植为零外部依赖的原生 WebGL2 多 Pass 渲染管线，完整公开了 10 份 GLSL ES 3.00 着色器源码、交互调参面板，以及着色器内置的深度模糊、Voronoi 法线与微表面高光拆解分支。\n\n## 依据仓库边界的取舍\n\n| 内容模块 | 来源状态 | 本地处理 | 依据与原因 |\n| --- | --- | --- | --- |\n| 10 份 GLSL ES 3.00 完整着色器 | Hankz 公开页面 `02 核心 Shader 代码` | 原字节保留于 `demo/shaders/*.glsl` | 保持算法、常量、烘焙法线与雨滴实现原样，可直接编译运行、阅读与取材 |\n| 多 Pass 原生 WebGL2 渲染管线 | Hankz 交互演示核心渲染器 | 等价移植至 `demo/engine.js` | 完整保留 1024×1024 法线烘焙、433 枚实例化 3D 绿植与深度通道、4 级 8-Pass Dual Kawase 模糊金字塔与主玻璃片元 |\n| 夹丝压花玻璃主线复刻与雨滴滑落模式 | Hankz 交互演示与参数面板 | 拆分为 `wired-glass` 与 `rain-glass` 两个独立样例 | 覆盖全部 7 项光学参数、3D 指针倾斜高光流动、原景/玻璃分屏对比、雨滴强度与绿植微风开关 |\n| 着色器内置 GPU 原理拆解模式（`uViewMode = 1 / 2` 与 `uFlatNormalMix`） | 原页仅在 Remotion 视频中播放 | 整理为独立样例 `pipeline-lab` | 支持实时拖动深度感知 vs 均匀模糊分屏、光学深度热力图、Voronoi→smin→法线→折射 5 阶段演进及平镜 vs 微表面 GGX 对比 |\n| `glass.frag.glsl` 尾部的延伸分支（`uViewMode = 4`） | Hankz 课页视频结尾的跨场景延伸演示 | 仅随上游原字节保留在源码内，不在工作台样例中展开 | 聚焦压花夹丝磨砂玻璃本体与核心机制，避免无关玻璃 UI 或水波纹稀释条目主题 |\n| 外围工具栏与参数控件 | 原页浮动深色胶囊按钮与原生 `<input type=\"range\">` | 替换为站点默认 Arc UI (`material-shell`) | 遵循本库「外围壳体与核心舞台分离」规范，支持浅深色主题同步与样例菜单双向热切 |\n| Remotion 30fps 双画幅解析视频与配音 | 原页 `01 完整解析演示` | 不收录 | 依据 `CONTRIBUTING.md` 收录边界：时间线视频作品不收录于 Web Atlas；其核心原理与拆解脉络已整理为中文技术文档 `docs/materials/wired-frosted-glass.md` |\n| 原作 Three.js + WebGPU 暴雨计算管线与 Freesound 雨声录音 | `neilsonnn/toy-rain-webgpu` | 保留仓库溯源、技术架构对照与原作缩略图 `neilson-wire-glass.jpg` | 聚焦零依赖原生 WebGL2 通用光学着色器与 Hankz 拆解调配版；不复制未声明开源协议的原仓库源码及第三方音频 |\n\n## 逐项验证结果\n\n| 检查项 | 桌面端（1440×900） | 移动端（390×844） | 结论 |\n| --- | --- | --- | --- |\n| 10 份 GLSL 源码加载与 WebGL2 编译 | 6 个 Program 编译链接零报错，1024×1024 法线烘焙与 `RGBA16F` 帧缓冲就绪 | 自动适配画布尺寸与单列参数区 | 通过 |\n| 3 大核心样例与 3 组原理实验切换 | 顶部样例菜单与独立 `Select` 双向热切，不重载 iframe、不污染后退栈 | 紧凑布局正常切换，不溢出 | 通过 |\n| 指针 3D 倾斜、分屏对比、暂停与重置 | 悬停平滑倾斜、离开后自动柔摆，暂停态调节参数与指针均即时单帧重绘 | 触控滑动倾斜与滑块独立响应 | 通过 |\n| GLSL 源码弹窗与复制 | 10 个文件按需切换，单文件与全部 10 文件复制正常 | 弹窗自适应滚动 | 通过 |\n| 浅/深色主题与 `prefers-reduced-motion` | 外围 Arc UI 壳体跟随宿主切换，光学画布保持暗室原貌；减少动态自动暂停首帧 | 同左 | 通过 |\n"
+    },
+    {
+      "path": "demos/materials/wired-frosted-glass/source/README.md",
+      "role": "process",
+      "content": "# Wired Frosted Glass 制作溯源\n\n- **采集日期**：2026-12-19\n- **原作出处**：Neilson Koerner-Safrata（`@neilsonks` / `neilsonnn`）· [X 演示帖](https://x.com/neilsonks/status/2118757539957633115) · [GitHub `neilsonnn/toy-rain-webgpu`](https://github.com/neilsonnn/toy-rain-webgpu)（提交 `beef681dd175f99607b7ebb5762343880a78bbe3`）\n- **解析与原生 WebGL2 实现出处**：Hankz（`@hkz404`）· [网络热门 Shader 解析 NO.001 · 夹丝磨砂玻璃](https://shader02.hkz404.com/lessons/wired-frosted-glass/)\n\n## 上游文件提取记录\n\n1. `demo/shaders/` 下的 10 份 GLSL ES 3.00 文件完整提取自 `https://shader02.hkz404.com/lessons/wired-frosted-glass/` 公开展示的核心着色器源码区：\n   - `glass.frag.glsl`（753 行）\n   - `glass.vert.glsl`（20 行）\n   - `normal-bake.frag.glsl`（104 行）\n   - `fullscreen.vert.glsl`（9 行）\n   - `forest-backdrop.vert.glsl`（11 行）\n   - `forest-backdrop.frag.glsl`（66 行）\n   - `custom-background.frag.glsl`（32 行）\n   - `foliage.vert.glsl`（55 行）\n   - `foliage.frag.glsl`（66 行）\n   - `kawase-blur.frag.glsl`（21 行）\n2. 原作静态参考图 `previews/materials/wired-frosted-glass/neilson-wire-glass.jpg`（880×510，205,078 字节）取自 `neilsonnn/toy-rain-webgpu` 提交 `beef681dd175f99607b7ebb5762343880a78bbe3` 的 `media/thumbnail.jpg`，保留原始字节供画廊对照。\n3. 夹丝玻璃主线、雨滴滑落、原景前后分屏与深度模糊对比等单幅画廊预览图与列表 2×2 拼图封面均由本库运行 `demos/materials/wired-frosted-glass/index.html` 的真实 WebGL2 画布实拍生成（仅截取纯画布主体，不含外围壳体控件）。\n4. 本目录不参与运行态加载，在线发布时由构建流程自动剥离。\n"
+    }
+  ],
+  "files": [
+    {
+      "path": "demos/materials/wired-frosted-glass/LICENSES.md",
+      "role": "license"
+    },
+    {
+      "path": "demos/materials/wired-frosted-glass/demo/demo.css",
+      "role": "source"
+    },
+    {
+      "path": "demos/materials/wired-frosted-glass/demo/demo.js",
+      "role": "source"
+    },
+    {
+      "path": "demos/materials/wired-frosted-glass/demo/engine.js",
+      "role": "source"
+    },
+    {
+      "path": "demos/materials/wired-frosted-glass/demo/shaders/custom-background.frag.glsl",
+      "role": "source"
+    },
+    {
+      "path": "demos/materials/wired-frosted-glass/demo/shaders/foliage.frag.glsl",
+      "role": "source"
+    },
+    {
+      "path": "demos/materials/wired-frosted-glass/demo/shaders/foliage.vert.glsl",
+      "role": "source"
+    },
+    {
+      "path": "demos/materials/wired-frosted-glass/demo/shaders/forest-backdrop.frag.glsl",
+      "role": "source"
+    },
+    {
+      "path": "demos/materials/wired-frosted-glass/demo/shaders/forest-backdrop.vert.glsl",
+      "role": "source"
+    },
+    {
+      "path": "demos/materials/wired-frosted-glass/demo/shaders/fullscreen.vert.glsl",
+      "role": "source"
+    },
+    {
+      "path": "demos/materials/wired-frosted-glass/demo/shaders/glass.frag.glsl",
+      "role": "source"
+    },
+    {
+      "path": "demos/materials/wired-frosted-glass/demo/shaders/glass.vert.glsl",
+      "role": "source"
+    },
+    {
+      "path": "demos/materials/wired-frosted-glass/demo/shaders/kawase-blur.frag.glsl",
+      "role": "source"
+    },
+    {
+      "path": "demos/materials/wired-frosted-glass/demo/shaders/normal-bake.frag.glsl",
+      "role": "source"
+    },
+    {
+      "path": "demos/materials/wired-frosted-glass/fidelity.md",
+      "role": "source"
+    },
+    {
+      "path": "demos/materials/wired-frosted-glass/index.html",
+      "role": "source"
+    },
+    {
+      "path": "demos/materials/wired-frosted-glass/licenses/UPSTREAM-NOTICE.txt",
+      "role": "context"
+    },
+    {
+      "path": "demos/materials/wired-frosted-glass/source/README.md",
+      "role": "process"
+    },
+    {
+      "path": "docs/materials/wired-frosted-glass.md",
+      "role": "context"
+    },
+    {
+      "path": "entries/materials/wired-frosted-glass.json",
+      "role": "context"
+    },
+    {
+      "path": "previews/materials/wired-frosted-glass.jpg",
+      "role": "preview"
+    },
+    {
+      "path": "previews/materials/wired-frosted-glass/depth-blur-split.jpg",
+      "role": "asset"
+    },
+    {
+      "path": "previews/materials/wired-frosted-glass/neilson-wire-glass.jpg",
+      "role": "asset"
+    },
+    {
+      "path": "previews/materials/wired-frosted-glass/rain-glass.jpg",
+      "role": "asset"
+    },
+    {
+      "path": "previews/materials/wired-frosted-glass/wired-glass.jpg",
+      "role": "asset"
+    },
+    {
+      "path": "previews/materials/wired-frosted-glass/wired-split.jpg",
+      "role": "asset"
+    },
+    {
+      "path": "prompts/materials/wired-frosted-glass.md",
+      "role": "context"
+    },
+    {
+      "path": "site/runtime/case-loading.css",
+      "role": "source"
+    },
+    {
+      "path": "site/runtime/demo-scrollbars.css",
+      "role": "source"
+    },
+    {
+      "path": "site/runtime/embed-demo.js",
+      "role": "source"
+    },
+    {
+      "path": "site/runtime/embed-loading.js",
+      "role": "source"
+    },
+    {
+      "path": "site/runtime/embed-theme.js",
+      "role": "source"
+    },
+    {
+      "path": "site/runtime/material-loading.js",
+      "role": "source"
+    },
+    {
+      "path": "site/runtime/material-shell-LICENSE.txt",
+      "role": "license"
+    },
+    {
+      "path": "site/runtime/material-shell.css",
+      "role": "source"
+    },
+    {
+      "path": "site/runtime/material-shell.js",
+      "role": "source"
+    }
+  ],
+  "sourceFiles": [
+    "demos/materials/wired-frosted-glass/index.html",
+    "demos/materials/wired-frosted-glass/demo/engine.js",
+    "demos/materials/wired-frosted-glass/demo/demo.js",
+    "demos/materials/wired-frosted-glass/demo/demo.css",
+    "demos/materials/wired-frosted-glass/demo/shaders/glass.frag.glsl",
+    "demos/materials/wired-frosted-glass/demo/shaders/glass.vert.glsl",
+    "demos/materials/wired-frosted-glass/demo/shaders/normal-bake.frag.glsl",
+    "demos/materials/wired-frosted-glass/demo/shaders/fullscreen.vert.glsl",
+    "demos/materials/wired-frosted-glass/demo/shaders/forest-backdrop.vert.glsl",
+    "demos/materials/wired-frosted-glass/demo/shaders/forest-backdrop.frag.glsl",
+    "demos/materials/wired-frosted-glass/demo/shaders/custom-background.frag.glsl",
+    "demos/materials/wired-frosted-glass/demo/shaders/foliage.vert.glsl",
+    "demos/materials/wired-frosted-glass/demo/shaders/foliage.frag.glsl",
+    "demos/materials/wired-frosted-glass/demo/shaders/kawase-blur.frag.glsl",
+    "demos/materials/wired-frosted-glass/fidelity.md",
+    "demos/materials/wired-frosted-glass/LICENSES.md",
+    "demos/materials/wired-frosted-glass/source/README.md"
+  ]
+}
