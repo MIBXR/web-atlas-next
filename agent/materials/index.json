@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "repository": "https://github.com/MIBXR/web-atlas-next",
-  "materialCount": 41,
+  "materialCount": 42,
   "materials": [
     {
       "id": "shaders",
@@ -1675,6 +1675,50 @@
         "demo": "demos/materials/kamon-crests/index.html",
         "entry": "entries/materials/kamon-crests.json",
         "preview": "previews/materials/kamon-crests.png"
+      }
+    },
+    {
+      "id": "sand-glint",
+      "title": "Sand Glint · 微表面闪光与散景 WebGL2 着色器",
+      "type": "component-library",
+      "category": "动效与图形",
+      "summary": "收录基于 Tonny Espeset 开源 Shadertoy 作品《Diamond Dust Mk II》并由博主 Hankz 拆解迁移的原生 5-Pass WebGL2 实时着色器与 6 份完整 GLSL ES 3.00 源码，涵盖流麻闪粉、日落金沙、阳春白雪与珠光车漆四类离散微面元材质，以及单点/5 点超采样、微片加密与散景精修实时 GPU 对照实验。",
+      "tags": [
+        "WebGL2",
+        "GLSL",
+        "微表面闪光",
+        "散景",
+        "GGX",
+        "超采样",
+        "Bloom",
+        "Shadertoy",
+        "流麻",
+        "流沙",
+        "雪地",
+        "车漆"
+      ],
+      "useCases": [
+        "学习离散微面元闪光（Specular Glints）、2D 网格步进、像素内 5 点超采样（SSAA）与双层 GGX 三次方能量分布的完整 GPU 实现",
+        "参考半分辨率 64 点 Shirley 同心圆盘散景 + 3×3 深度加权精修 + 多尺度 HDR Bloom + ACES + 35mm 胶片颗粒的零依赖 WebGL2 后处理管线",
+        "对比同一套微表面闪光机制如何通过更换微法线与表层光学模型迁移至流麻、沙漠金沙、阳光雪坡与双层珠光车漆",
+        "在个人非商业创意网页、互动主视觉或图形学教学演示中直接调用并调节实时着色器参数"
+      ],
+      "avoid": [
+        "未取得原作者授权直接将本着色器源码用于商业产品或闭源商业分发（原作遵循 Shadertoy CC BY-NC-SA 3.0 非商业许可）",
+        "在无降级方案的长阅读页面或低端移动端主流程里同时运行多个高分辨率多 Pass WebGL2 画布",
+        "把整页核心文案与交互操作绘制在 GPU 画布内而缺失真实 DOM 与减少动态暂停策略"
+      ],
+      "constraints": [
+        "实时渲染依赖浏览器 WebGL2；支持 EXT_color_buffer_float 或 EXT_color_buffer_half_float 时启用 RGBA16F HDR 帧缓冲，否则自动回退 RGBA8。",
+        "依据仓库收录边界，不收录 Hankz 课页中的 Remotion 30fps 配音教学视频与时间轴播放器，只收录可实时交互的 WebGL2 着色器管线、6 份 GLSL 源码与原理解析。",
+        "沿用 Hankz 复刻口径舍弃 Shadertoy 原作的文字溶解与音频支线，并在画廊中保留 Tonny Espeset 原作静态预览图与 Shadertoy 外链作对照。",
+        "遵循 CC BY-NC-SA 3.0（署名-非商业-相同方式共享），保留 Tonny Espeset 与 Hankz 的完整出处说明。"
+      ],
+      "paths": {
+        "bundle": "agent/materials/sand-glint.json",
+        "demo": "demos/materials/sand-glint/index.html",
+        "entry": "entries/materials/sand-glint.json",
+        "preview": "previews/materials/sand-glint.jpg"
       }
     }
   ]

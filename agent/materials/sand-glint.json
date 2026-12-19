@@ -1,0 +1,439 @@
+{
+  "schemaVersion": 1,
+  "id": "sand-glint",
+  "material": {
+    "id": "sand-glint",
+    "order": 42,
+    "title": "Sand Glint · 微表面闪光与散景 WebGL2 着色器",
+    "type": "component-library",
+    "category": "动效与图形",
+    "summary": "收录基于 Tonny Espeset 开源 Shadertoy 作品《Diamond Dust Mk II》并由博主 Hankz 拆解迁移的原生 5-Pass WebGL2 实时着色器与 6 份完整 GLSL ES 3.00 源码，涵盖流麻闪粉、日落金沙、阳春白雪与珠光车漆四类离散微面元材质，以及单点/5 点超采样、微片加密与散景精修实时 GPU 对照实验。",
+    "install": "将 demos/materials/sand-glint/demo/engine.js 与 demo/shaders/ 下 6 份 GLSL ES 3.00 文件拷贝至项目，通过 createSandGlintRenderer(canvas, sources) 零依赖初始化 WebGL2 管线；源码受 CC BY-NC-SA 3.0 非商业条款约束，商用前须独立重写或联系原作者授权。",
+    "demoNote": "左侧工作台采用站点 Arc UI 壳体包裹暗室 WebGL2 实时画布，支持流麻闪粉、日落金沙、阳春白雪、珠光车漆四类场景与原理分屏实验切换；拖拽画布可旋转视角，点击工具栏代码按钮可浏览并一键复制全部 6 份 GLSL ES 3.00 着色器源码。",
+    "tags": [
+      "WebGL2",
+      "GLSL",
+      "微表面闪光",
+      "散景",
+      "GGX",
+      "超采样",
+      "Bloom",
+      "Shadertoy",
+      "流麻",
+      "流沙",
+      "雪地",
+      "车漆"
+    ],
+    "useCases": [
+      "学习离散微面元闪光（Specular Glints）、2D 网格步进、像素内 5 点超采样（SSAA）与双层 GGX 三次方能量分布的完整 GPU 实现",
+      "参考半分辨率 64 点 Shirley 同心圆盘散景 + 3×3 深度加权精修 + 多尺度 HDR Bloom + ACES + 35mm 胶片颗粒的零依赖 WebGL2 后处理管线",
+      "对比同一套微表面闪光机制如何通过更换微法线与表层光学模型迁移至流麻、沙漠金沙、阳光雪坡与双层珠光车漆",
+      "在个人非商业创意网页、互动主视觉或图形学教学演示中直接调用并调节实时着色器参数"
+    ],
+    "avoid": [
+      "未取得原作者授权直接将本着色器源码用于商业产品或闭源商业分发（原作遵循 Shadertoy CC BY-NC-SA 3.0 非商业许可）",
+      "在无降级方案的长阅读页面或低端移动端主流程里同时运行多个高分辨率多 Pass WebGL2 画布",
+      "把整页核心文案与交互操作绘制在 GPU 画布内而缺失真实 DOM 与减少动态暂停策略"
+    ],
+    "constraints": [
+      "实时渲染依赖浏览器 WebGL2；支持 EXT_color_buffer_float 或 EXT_color_buffer_half_float 时启用 RGBA16F HDR 帧缓冲，否则自动回退 RGBA8。",
+      "依据仓库收录边界，不收录 Hankz 课页中的 Remotion 30fps 配音教学视频与时间轴播放器，只收录可实时交互的 WebGL2 着色器管线、6 份 GLSL 源码与原理解析。",
+      "沿用 Hankz 复刻口径舍弃 Shadertoy 原作的文字溶解与音频支线，并在画廊中保留 Tonny Espeset 原作静态预览图与 Shadertoy 外链作对照。",
+      "遵循 CC BY-NC-SA 3.0（署名-非商业-相同方式共享），保留 Tonny Espeset 与 Hankz 的完整出处说明。"
+    ],
+    "upstream": {
+      "url": "https://shader02.hkz404.com/lessons/sand-glint/",
+      "verifiedAt": "2026-12-19"
+    },
+    "license": {
+      "name": "CC BY-NC-SA 3.0（Shadertoy 原作默认条款，非商业署名相同方式共享）",
+      "url": "https://creativecommons.org/licenses/by-nc-sa/3.0/",
+      "scope": "覆盖 Tonny Espeset 的 Shadertoy 原作 Diamond Dust Mk II（7Xy3WW）与前作 Diamond Dust（ffKXRw），以及 Hankz 基于原作改编并公开的 6 份 GLSL ES 3.00 着色器源码与原作静态预览图。",
+      "notes": "本仓库仅作个人非商业学习与技术参考用途；外围交互工作台复用站点 Arc UI（MIT 等开源许可），完整索引见 demos/materials/sand-glint/LICENSES.md。"
+    },
+    "workflow": [
+      "先在左侧工作台体验「流麻闪粉」主线复刻，拖拽画布旋转视角，切换「4-Pass 散景 / 关闭散景 / 分屏对照」并调节光圈、对焦距离、辉光与 35mm 胶片颗粒。",
+      "依次切换至「日落金沙」「阳春白雪」「珠光车漆」，对比同一套微表面闪光算法如何迁移到沙丘 Voronoi 颗粒、棱镜冰晶与双层清漆铝粉。",
+      "切至「原理分屏实验」，在实时 GPU 画面上验证光滑平面加密为旋转微片、单点 vs 5 点超采样、均匀高光 vs 三次方衰减、64 点散景精修与 CoC 深度热力带。",
+      "打开工具栏「查看完整 GLSL 源码」或阅读 docs/materials/sand-glint.md，按 Pass 0–4 顺序拷贝 demos/materials/sand-glint/demo/shaders/ 与 engine.js 进行二次学习与非商业实验。"
+    ],
+    "sources": [
+      {
+        "title": "Tonny Espeset · Diamond Dust Mk II（Shadertoy 7Xy3WW）",
+        "url": "https://www.shadertoy.com/view/7Xy3WW",
+        "note": "开源 Shader 原作，确立微距旋转亮片、流动矿石底色、Shirley 圆盘散景与 3×3 深度精修的视觉与算法源头（CC BY-NC-SA 3.0）。",
+        "evidence": "source"
+      },
+      {
+        "title": "Tonny Espeset · Diamond Dust 前作（Shadertoy ffKXRw）",
+        "url": "https://www.shadertoy.com/view/ffKXRw",
+        "note": "原作者早期 Diamond Dust 版本，为 Mk II 散景与微片演进的前置作品。",
+        "evidence": "source"
+      },
+      {
+        "title": "Hankz · 网络热门 Shader 解析 NO.005《流麻闪粉》",
+        "url": "https://shader02.hkz404.com/lessons/sand-glint/",
+        "note": "提供完整 6 份原生 WebGL2 GLSL ES 3.00 源码、四大材质场景调配、GPU 原理对照实验与中文图形学拆解脉络。",
+        "evidence": "observed"
+      },
+      {
+        "title": "Creative Commons BY-NC-SA 3.0 条款",
+        "url": "https://creativecommons.org/licenses/by-nc-sa/3.0/",
+        "note": "Shadertoy 公开着色器默认适用的非商业署名相同方式共享许可协议。",
+        "evidence": "source"
+      }
+    ],
+    "demos": [
+      {
+        "id": "diamond-dust",
+        "title": "流麻闪粉 · 主线复刻",
+        "component": "Pass 0–4 完整管线",
+        "group": "主线复刻",
+        "summary": "基于 Tonny Espeset《Diamond Dust Mk II》的原生 WebGL2 实时复刻：512×512 无散度矿石颜料流场、双层 3D 旋转微片、5 点超采样、64 点 Shirley 散景、3×3 深度精修与 35mm 胶片颗粒。",
+        "entrypoint": "demos/materials/sand-glint/index.html?demo=diamond-dust",
+        "parameters": [
+          {
+            "name": "sparkle",
+            "value": "0.56（范围 0.10–0.98）",
+            "note": "微片 GGX 锐度与闪烁能量分布；取自 Hankz 交互预设默认参数。"
+          },
+          {
+            "name": "focusDist / aperture",
+            "value": "2.85 m / 0.62",
+            "note": "长焦微距合焦距离与散景光圈，驱动 Pass 1 有符号 CoC 深度与 Pass 2/3 半分辨率散景。"
+          },
+          {
+            "name": "filmGrain",
+            "value": "0.046（默认开启）",
+            "note": "RGB 三通道独立旋转 35mm 梯度胶片颗粒，仅作用于中间调。"
+          }
+        ]
+      },
+      {
+        "id": "sunset-sand",
+        "title": "日落金沙 · 材质迁移 1",
+        "component": "Voronoi 石英微沙 + 自适应双层网格",
+        "group": "举一反三迁移",
+        "summary": "致敬《风之旅人》夕阳沙海：将方片替换为不规则 Voronoi 石英微沙法线与自适应双层级网格，在低角度落日下打碎宽塑料高光，呈现连绵碎金闪烁。",
+        "entrypoint": "demos/materials/sand-glint/index.html?demo=sunset-sand",
+        "parameters": [
+          {
+            "name": "sparkle / glintIntensity",
+            "value": "0.70 / 2.25",
+            "note": "高对比夕阳微沙闪点强度与锐度，取自预设 1。"
+          },
+          {
+            "name": "bloomStrength",
+            "value": "1.20（阈值 1.45）",
+            "note": "高阈值软膝 HDR 辉光，让沙脊逆光金芒柔化晕开而不糊白暗部。"
+          }
+        ]
+      },
+      {
+        "id": "sunlit-snow",
+        "title": "阳春白雪 · 材质迁移 2",
+        "component": "宽倾角随机冰晶 + 棱镜色散",
+        "group": "举一反三迁移",
+        "summary": "切入清透冰蓝雪坡，放宽微面元倾角至全场随机并加入细微棱镜色散，让阳光下的雪地呈现清脆、星散的冷暖彩光点。",
+        "entrypoint": "demos/materials/sand-glint/index.html?demo=sunlit-snow",
+        "parameters": [
+          {
+            "name": "sparkle / glintIntensity",
+            "value": "0.76 / 2.10",
+            "note": "更尖锐的冰晶反射波瓣与高动态亮点。"
+          },
+          {
+            "name": "focusDist / aperture",
+            "value": "5.70 m / 0.24",
+            "note": "中景清晰雪坡配克制远景散景。"
+          }
+        ]
+      },
+      {
+        "id": "car-paint",
+        "title": "珠光车漆 · 材质迁移 3",
+        "component": "双层清漆 + 金属铝粉底层",
+        "group": "举一反三迁移",
+        "summary": "在致密金属铝粉微片上方覆一层光滑透明清漆：清漆层锐利倒映棚灯条纹，底层铝粉随视角拖拽细密流转。",
+        "entrypoint": "demos/materials/sand-glint/index.html?demo=car-paint",
+        "parameters": [
+          {
+            "name": "displayMode",
+            "value": "0（默认关闭散景）",
+            "note": "车漆表面需要全幅清晰观察清漆条纹与铝粉颗粒，亦可切回 4-Pass 散景。"
+          },
+          {
+            "name": "sparkle / glintIntensity",
+            "value": "0.62 / 1.45",
+            "note": "控制底层铝粉闪烁颗粒感与金属高光强度。"
+          }
+        ]
+      },
+      {
+        "id": "pipeline-lab",
+        "title": "原理分屏实验 · GPU 拆解",
+        "component": "Preset 4 教学实验 + CoC / 分屏对照",
+        "group": "原理拆解",
+        "summary": "脱离时间轴视频，在实时 GPU 上交互验证 6 组核心图形学机制：单点 vs 5 点超采样像素矩阵、光滑平面加密为微片、均匀 vs 三次方能量分布、7 点散景与 3×3 精修、沙海塑料对比及 CoC 深度热力带。",
+        "entrypoint": "demos/materials/sand-glint/index.html?demo=pipeline-lab",
+        "parameters": [
+          {
+            "name": "uDemoMode / uPreset=4",
+            "value": "6 组实时对照实验",
+            "note": "直接调用 sand-scene.frag.glsl 与 composite.frag.glsl 内置的 GPU 教学分支。"
+          },
+          {
+            "name": "uFlakeScale / uDemoSplit",
+            "value": "1–240 / 5%–95%",
+            "note": "支持自由拖动微片密铺密度与左右分屏对照线，以及开关 Pass 3 3×3 深度精修。"
+          }
+        ]
+      }
+    ],
+    "galleryRatio": "16/9",
+    "galleryFit": "cover",
+    "gallery": [
+      {
+        "path": "previews/materials/sand-glint/espeset-diamond-dust.jpg",
+        "caption": "原作 · Tonny Espeset《Diamond Dust Mk II》（Shadertoy 7Xy3WW）静态预览参考",
+        "kind": "work",
+        "width": 728,
+        "height": 402,
+        "sourceUrl": "https://www.shadertoy.com/view/7Xy3WW",
+        "license": "Tonny Espeset (@Espeset) 原作，Shadertoy CC BY-NC-SA 3.0。"
+      },
+      {
+        "path": "previews/materials/sand-glint/diamond-dust.jpg",
+        "caption": "主线复刻 · 流麻闪粉（512×512 矿石颜料流场 + 双层微片 + 64 点散景 + 35mm 胶片颗粒）",
+        "kind": "style",
+        "width": 1280,
+        "height": 720,
+        "sourceUrl": "https://shader02.hkz404.com/lessons/sand-glint/",
+        "replicaPage": "demos/materials/sand-glint/index.html?demo=diamond-dust",
+        "license": "基于 Tonny Espeset 原作由 Hankz 编写的原生 WebGL2 教学实现（CC BY-NC-SA 3.0）。"
+      },
+      {
+        "path": "previews/materials/sand-glint/sunset-sand.jpg",
+        "caption": "材质迁移 1 · 日落金沙（Voronoi 石英微沙法线 + 自适应双层级网格）",
+        "kind": "style",
+        "width": 1280,
+        "height": 720,
+        "sourceUrl": "https://shader02.hkz404.com/lessons/sand-glint/",
+        "replicaPage": "demos/materials/sand-glint/index.html?demo=sunset-sand",
+        "license": "Hankz 原生 WebGL2 材质迁移实现，沿用非商业学习署名条款。"
+      },
+      {
+        "path": "previews/materials/sand-glint/sunlit-snow.jpg",
+        "caption": "材质迁移 2 · 阳春白雪（宽倾角冰晶微面元 + 细微棱镜色散）",
+        "kind": "style",
+        "width": 1280,
+        "height": 720,
+        "sourceUrl": "https://shader02.hkz404.com/lessons/sand-glint/",
+        "replicaPage": "demos/materials/sand-glint/index.html?demo=sunlit-snow",
+        "license": "Hankz 原生 WebGL2 材质迁移实现，沿用非商业学习署名条款。"
+      },
+      {
+        "path": "previews/materials/sand-glint/car-paint.jpg",
+        "caption": "材质迁移 3 · 珠光车漆（致密铝粉底层 + 光滑清漆棚灯倒映）",
+        "kind": "style",
+        "width": 1280,
+        "height": 720,
+        "sourceUrl": "https://shader02.hkz404.com/lessons/sand-glint/",
+        "replicaPage": "demos/materials/sand-glint/index.html?demo=car-paint",
+        "license": "Hankz 原生 WebGL2 材质迁移实现，沿用非商业学习署名条款。"
+      }
+    ],
+    "prompt": "使用零依赖原生 WebGL2 搭建 5-Pass 离散微表面闪光（Specular Glints）与光学散景管线，参考 demos/materials/sand-glint/demo/engine.js 与 demo/shaders/ 下的 6 份 GLSL ES 3.00 源码。Pass 0 用 512×512 Ping-Pong 缓冲模拟无散度矿石颜料流场（可选）；Pass 1 通过 2D 网格步进密铺双层 3D 旋转微片（或迁移为 Voronoi 石英沙粒、宽倾角棱镜冰晶、清漆金属铝粉），在像素内执行 5 点并行超采样消除边缘跳闪，用 GGX 与三次方能量分布保留约 85% 饱和色域并让少数对准半程向量的微片迸发 HDR 星芒，同时把有符号离焦半径写入 Alpha 通道；Pass 2/3 在半分辨率浮点缓冲上执行 64 点 Shirley 同心圆盘散景与 3×3 深度加权精修；Pass 4 将清晰焦带接回全分辨率原图并叠加径向色散、多尺度软阈值 Bloom、ACES 色调映射与中间调 35mm 胶片颗粒。保留浮点 FBO 回退 RGBA8 与 WebGL2 不可用时的可读后备，在页面隐藏、离屏或 prefers-reduced-motion 时停止持续动画循环。注意原作 Tonny Espeset《Diamond Dust Mk II》与本套改编遵循 CC BY-NC-SA 3.0，仅限非商业署名学习与实验，商用须独立实现或另行获权。",
+    "demo": "demos/materials/sand-glint/index.html",
+    "fidelity": "demos/materials/sand-glint/fidelity.md",
+    "preview": "previews/materials/sand-glint.jpg",
+    "research": "docs/materials/sand-glint.md",
+    "sourceFiles": [
+      "demos/materials/sand-glint/index.html",
+      "demos/materials/sand-glint/demo/engine.js",
+      "demos/materials/sand-glint/demo/demo.js",
+      "demos/materials/sand-glint/demo/demo.css",
+      "demos/materials/sand-glint/demo/shaders/fullscreen.vert.glsl",
+      "demos/materials/sand-glint/demo/shaders/pigment-fluid.frag.glsl",
+      "demos/materials/sand-glint/demo/shaders/sand-scene.frag.glsl",
+      "demos/materials/sand-glint/demo/shaders/bokeh-dof.frag.glsl",
+      "demos/materials/sand-glint/demo/shaders/bokeh-refine.frag.glsl",
+      "demos/materials/sand-glint/demo/shaders/composite.frag.glsl",
+      "demos/materials/sand-glint/fidelity.md",
+      "demos/materials/sand-glint/LICENSES.md",
+      "demos/materials/sand-glint/source/README.md"
+    ]
+  },
+  "documents": [
+    {
+      "path": "docs/materials/sand-glint.md",
+      "role": "research",
+      "content": "# Sand Glint · 微表面闪光与散景 WebGL2 着色器\n\n[结构化条目](../../entries/materials/sand-glint.json) · [打开交互工作台](../../demos/materials/sand-glint/index.html)\n\n本条目收录围绕 **Tonny Espeset (`@Espeset`)** 开源 Shadertoy 作品 [Diamond Dust Mk II](https://www.shadertoy.com/view/7Xy3WW)（及前作 [Diamond Dust](https://www.shadertoy.com/view/ffKXRw)）展开的原生 **WebGL2 5-Pass 实时着色器管线**、**6 份完整 GLSL ES 3.00 源码**，以及博主 **Hankz (`@hkz404`)** 在[流麻闪粉解析页](https://shader02.hkz404.com/lessons/sand-glint/)中完成的原理拆解与三类经典材质迁移（日落金沙、阳春白雪、珠光车漆）。\n\n依据仓库收录边界，本条目不收录原页的 Remotion 配音教学视频与时间线播放器，仅保留可实时交互、可拆解验证、可直接取材的网页 GPU 渲染管线、完整着色器源码与原理笔记。\n\n## 核心问题：为什么普通 3D 高光像塑料，而流沙与闪粉会碎成星光？\n\n普通光滑表面的法线连续缓慢变化，平行光照射后只会在半程向量附近聚成一块连续的「塑料高光」。在真实世界里，流麻亮片、石英沙粒、雪地冰晶与金属车漆铝粉由成千上万枚**离散微面元（Discrete Microfacets）**组成——每枚微片各自随机倾斜，只有法线恰好对准视线与光线角平分线（半程向量 $H$）的极少数微片，才会把刺眼强光反射进镜头，随视角微动明灭闪烁，即图形学中的**微表面闪光（Specular Glints）**。\n\n## 5-Pass WebGL2 实时渲染管线\n\n整套实现零外部依赖（不依赖 Three.js），仅通过全屏三角形（`gl_VertexID` 零 VBO 生成）串联 5 个着色器 Pass，并在支持 `EXT_color_buffer_float` / `EXT_color_buffer_half_float` 的设备上使用 `RGBA16F` 浮点帧缓冲保留高动态范围（HDR）星芒能量：\n\n| Pass | 文件 | 分辨率 | 核心职责 |\n| --- | --- | --- | --- |\n| 顶点着色器 | `fullscreen.vert.glsl` | — | 仅凭 `gl_VertexID` 生成覆盖全屏的大三角形，无需顶点缓冲 |\n| Pass 0（可选） | `pigment-fluid.frag.glsl` | 512×512 | 专供「流麻闪粉」场景的 Ping-Pong 无散度矿石颜料流场（4 套旋涡流型平滑过渡，支持切回无状态解析底色） |\n| Pass 1 | `sand-scene.frag.glsl` | 全分辨率 HDR | 四大场景光线步进 / 2D 网格步进 + 5 点像素内超采样 + 双层 GGX 微片着色；RGB 输出线性 HDR，Alpha 通道写入有符号离焦半径（CoC） |\n| Pass 2 | `bokeh-dof.frag.glsl` | 半分辨率 HDR | 将正方形采样格通过 Shirley 同心圆盘映射（`concentricDisk`）展开为 64 点圆盘散景，节省 75% 片段算力 |\n| Pass 3 | `bokeh-refine.frag.glsl` | 半分辨率 HDR | 3×3 深度加权散景精修（`refineBokeh3x3`），抹平大光斑内部采样颗粒同时防止前景/焦面漏光 |\n| Pass 4 | `composite.frag.glsl` | 全分辨率 LDR | 清晰焦带接回全分辨率原图 + 径向红蓝光学色散 + 多尺度软阈值 HDR Bloom + ACES 色调映射 + 35mm 静态梯度胶片颗粒 |\n\n## 关键图形学机制拆解\n\n### 1. 密铺 3D 旋转微片与 2D 网格步进（`marchFlakeBed`）\n\n流麻底床被划分为约 $500 \\times 500$ 的微观网格，每格生成 4 枚独立随机旋转的 3D 小方片，并让两代微片随水流周期交替淡入淡出，整张平面相当于密铺约 200 万枚小镜面。为了避免暴力遍历，片元着色器沿视线方向对薄层微片床执行 2D DDA 网格步进：每条射线只穿过有限十余格，命中前片即提前终止，跳过 99% 以上无关网格。\n\n### 2. 像素内 5 点超采样（`touchFlake5`）\n\n收细至粉末尺度后，单枚微片投影面积小于一个屏幕像素。如果每像素仅在中心做一次相交测试，微片边缘轻微掠过中心点就会在纯黑与过曝之间剧烈跳变（电视雪花噪点）。管线将 3D 方片投影到像素局部平面后，在**同一个像素格内并行检测中心与四个角共 5 个采样点**，按命中覆盖比例平滑过渡边缘，从根源消除闪烁。可在「原理分屏实验 → 单点采样 vs 5 点超采样」中直接拖动分割线对比。\n\n### 3. 双层微片、GGX 高光与三次方能量分布（`shadeDiamondHit`）\n\n- **双层分工**：底层微片粗糙、自转慢，负责承接青绿与暖金矿石颜料底色（配合多散射补偿避免暗部发闷）；顶层微片光滑、自转快，负责迸发锐利星火。\n- **三次方衰减（`cubicPower`）**：若所有微片都赋予相同的极高反射强度，叠加窄半径 Bloom 后会被色调映射压成一片死白圆点。通过三次方能量分布，约 85% 的微片保持在饱和的琥珀、翠绿与宝蓝色域，仅少数法线与半程向量夹角极小的微片才冲破 HDR 阈值，在后处理中化为通透星芒。\n\n### 4. 半分辨率 Shirley 圆盘散景与 3×3 深度精修\n\nPass 1 将带正负号的散焦量（前景为负、远景为正、焦面为零）写入 Alpha 通道。Pass 2 在半分辨率上用 64 点 Shirley 同心圆盘将焦外星点展宽为均匀圆斑；Pass 3 再以深度权重执行 3×3 邻域平滑，抹除圆盘内部采样纹路。最终在 Pass 4 按离焦量将清晰焦带无缝接回全分辨率原图，实现「近虚、中锐、远虚」的微距纵深感。\n\n### 5. 径向色散、ACES 与 35mm 胶片颗粒（`applyFilmGrain`）\n\n在 ACES 色调映射压缩高动态范围后，叠加约 1.8 像素尺度的梯度胶片颗粒：RGB 三通道采用互不相同的旋转角（避免灰噪条纹），权重集中在画面中间调，保证暗部纯净、高光星芒不被糊脏。\n\n## 一套机制，四类材质迁移对照\n\n| 样例 ID | 名称 | 核心几何与光学改造 | 默认关键参数（来自原交互预设） |\n| --- | --- | --- | --- |\n| `diamond-dust` | **流麻闪粉**（主线复刻） | 512×512 无散度矿石颜料流场 + 双层 3D 旋转微片 + 4-Pass 散景 + 35mm 胶片颗粒 | `sparkle: 0.56`、`glintIntensity: 1.00`、`focusDist: 2.85`、`aperture: 0.62`、`bloomStrength: 0.42`、`filmGrain: 0.046` |\n| `sunset-sand` | **日落金沙**（迁移 1） | 致敬《风之旅人》：起伏沙丘光线步进 + Voronoi 石英沙粒微法线 + 自适应双层网格 | `sparkle: 0.70`、`glintIntensity: 2.25`、`focusDist: 13.10`、`aperture: 0.06`、`bloomStrength: 1.20` |\n| `sunlit-snow` | **阳春白雪**（迁移 2） | 冰蓝雪坡地形 + 宽倾角全场随机冰晶 + 细微棱镜色散与清透冬日天光 | `sparkle: 0.76`、`glintIntensity: 2.10`、`focusDist: 5.70`、`aperture: 0.24`、`bloomStrength: 0.40` |\n| `car-paint` | **珠光车漆**（迁移 3） | 曲面双层着色：致密金属铝粉底层 + 光滑透明清漆层倒映柔和棚灯条纹 | `sparkle: 0.62`、`glintIntensity: 1.45`、`displayMode: 0`（默认锐利无散景）、`bloomStrength: 0.52` |\n| `pipeline-lab` | **原理分屏实验** | 暴露 `sand-scene.frag.glsl` 内置的 `uPreset == 4` 独立 GPU 教学台与 CoC / 分屏对照 | 含 6 组实时对照：5 点超采样像素矩阵、微片加密（1–240）、三次方能量对比、7 点散景精修、沙海塑料对比、CoC 深度带 |\n\n## 运行、调参与取材指南\n\n- **入口参数**：支持 `index.html?demo=diamond-dust`、`sunset-sand`、`sunlit-snow`、`car-paint`、`pipeline-lab`；外围 Arc UI 壳体通过 `embed-theme.js` 自动同步浅深色，画布舞台保持光学暗室。\n- **实时操作**：在四类场景画布上直接按住拖拽可自由旋转相机（`camYaw` / `camPitch`）；点击工具栏「查看完整 GLSL 源码」可切换浏览 6 个 `.glsl` 原文件，并一键复制单文件或全部 6 文件。\n- **性能与节能**：渲染器最高按 60 FPS 节流；视口离开屏幕（`IntersectionObserver`）、标签页隐藏（`visibilitychange`）、主动暂停或系统开启 `prefers-reduced-motion` 时自动停止 `requestAnimationFrame` 循环，调节参数时按需单帧重绘。\n- **无浮点 FBO 降级**：若设备不支持 `EXT_color_buffer_float` / `EXT_color_buffer_half_float`，自动退回 `RGBA8` 帧缓冲；WebGL2 不可用时显示后备提示且仍可查阅全部源码。\n- **许可与复用提醒**：原作 *Diamond Dust Mk II* 与本套改编遵循 Shadertoy 默认的 **CC BY-NC-SA 3.0**（署名-非商业-相同方式共享），详见 [LICENSES.md](../../demos/materials/sand-glint/LICENSES.md)。\n"
+    },
+    {
+      "path": "prompts/materials/sand-glint.md",
+      "role": "prompt",
+      "content": "# Sand Glint · 微表面闪光与散景 WebGL2 着色器 · 复用 Prompt\n\n[结构化条目](../../entries/materials/sand-glint.json)\n\n使用零依赖原生 WebGL2 搭建 5-Pass 离散微表面闪光（Specular Glints）与光学散景管线，参考 demos/materials/sand-glint/demo/engine.js 与 demo/shaders/ 下的 6 份 GLSL ES 3.00 源码。Pass 0 用 512×512 Ping-Pong 缓冲模拟无散度矿石颜料流场（可选）；Pass 1 通过 2D 网格步进密铺双层 3D 旋转微片（或迁移为 Voronoi 石英沙粒、宽倾角棱镜冰晶、清漆金属铝粉），在像素内执行 5 点并行超采样消除边缘跳闪，用 GGX 与三次方能量分布保留约 85% 饱和色域并让少数对准半程向量的微片迸发 HDR 星芒，同时把有符号离焦半径写入 Alpha 通道；Pass 2/3 在半分辨率浮点缓冲上执行 64 点 Shirley 同心圆盘散景与 3×3 深度加权精修；Pass 4 将清晰焦带接回全分辨率原图并叠加径向色散、多尺度软阈值 Bloom、ACES 色调映射与中间调 35mm 胶片颗粒。保留浮点 FBO 回退 RGBA8 与 WebGL2 不可用时的可读后备，在页面隐藏、离屏或 prefers-reduced-motion 时停止持续动画循环。注意原作 Tonny Espeset《Diamond Dust Mk II》与本套改编遵循 CC BY-NC-SA 3.0，仅限非商业署名学习与实验，商用须独立实现或另行获权。\n\n## 制作约束\n\n- 实时渲染依赖浏览器 WebGL2；支持 EXT_color_buffer_float 或 EXT_color_buffer_half_float 时启用 RGBA16F HDR 帧缓冲，否则自动回退 RGBA8。\n- 依据仓库收录边界，不收录 Hankz 课页中的 Remotion 30fps 配音教学视频与时间轴播放器，只收录可实时交互的 WebGL2 着色器管线、6 份 GLSL 源码与原理解析。\n- 沿用 Hankz 复刻口径舍弃 Shadertoy 原作的文字溶解与音频支线，并在画廊中保留 Tonny Espeset 原作静态预览图与 Shadertoy 外链作对照。\n- 遵循 CC BY-NC-SA 3.0（署名-非商业-相同方式共享），保留 Tonny Espeset 与 Hankz 的完整出处说明。\n"
+    },
+    {
+      "path": "demos/materials/sand-glint/LICENSES.md",
+      "role": "license",
+      "content": "# Sand Glint 许可与署名索引\n\n[结构化条目](../../../entries/materials/sand-glint.json)\n\n本条目包含两层公开来源：原始 Shadertoy 开源作品的视觉构想与核心算法，以及博主 Hankz 的独立原生 WebGL2 教学复刻、多场景迁移与完整 GLSL ES 3.00 源码。\n\n| 来源与组件 | 作者 / 维护者 | 许可状态 | 许可说明与链接 |\n| --- | --- | --- | --- |\n| Diamond Dust Mk II (`7Xy3WW`) 与前作 Diamond Dust (`ffKXRw`) | Tonny Espeset (`@Espeset`) | CC BY-NC-SA 3.0（Shadertoy 默认条款） | [CC BY-NC-SA 3.0 说明](licenses/CC-BY-NC-SA-3.0-NOTICE.txt) · [原作页面](https://www.shadertoy.com/view/7Xy3WW) |\n| 6 份原生 WebGL2 GLSL ES 3.00 着色器源码与四场景参数配置 | Hankz (`@hkz404`) | 非商业学习署名引用（基于 Shadertoy CC BY-NC-SA 3.0 原作改编，未另行声明商业许可） | [CC BY-NC-SA 3.0 说明](licenses/CC-BY-NC-SA-3.0-NOTICE.txt) · [解析页面](https://shader02.hkz404.com/lessons/sand-glint/) |\n| 原作静态预览图（`previews/materials/sand-glint/espeset-diamond-dust.jpg`） | Tonny Espeset (`@Espeset`) | 随原作按 CC BY-NC-SA 3.0 保留原始字节供非商业对照 | [原作页面](https://www.shadertoy.com/view/7Xy3WW) |\n| 本地交互工作台外围控件与样式 | Web Atlas / Arc UI | MIT / 各依赖开源许可 | [Arc UI 与运行依赖](../../../site/runtime/material-shell-LICENSE.txt) |\n\n- 本仓库仅作个人非商业学习与设计研究用途，遵循 CC BY-NC-SA 3.0 的署名、非商业与相同方式共享要求。\n- 如需将相关着色器思路用于商业项目，请自行独立实现或直接联系原作者确认授权。\n"
+    },
+    {
+      "path": "demos/materials/sand-glint/fidelity.md",
+      "role": "fidelity",
+      "content": "# Sand Glint 收录范围与对照记录\n\n采集日期：2026-12-19\n\n## 来源与分层关系\n\n本条目同时关联两份上游资料：\n\n1. **原始 Shadertoy 开源作品**：Tonny Espeset (`@Espeset`) 的 [Diamond Dust Mk II](https://www.shadertoy.com/view/7Xy3WW)（及前作 [Diamond Dust](https://www.shadertoy.com/view/ffKXRw)），首创微距流动矿石底色、高密度 3D 旋转亮片与光学散景组合。\n2. **博主解析与 WebGL2 调配版**：Hankz (`@hkz404`) 的 [流麻闪粉 · 网络热门 Shader 解析 NO.005](https://shader02.hkz404.com/lessons/sand-glint/)，完整公开了 6 份零依赖 GLSL ES 3.00 着色器源码、5-Pass WebGL2 渲染管线、四大场景预设以及着色器内置的独立 GPU 教学对照模式。\n\n## 依据仓库边界的取舍\n\n| 内容模块 | 来源状态 | 本地处理 | 依据与原因 |\n| --- | --- | --- | --- |\n| 6 份 GLSL ES 3.00 完整着色器 | Hankz 公开页面 `02 核心 Shader 代码` | 原字节保留于 `demo/shaders/*.glsl` | 保持算法、常量、宏与材质调配原样，可直接运行、阅读与取材 |\n| 5-Pass WebGL2 渲染管线 | Hankz 交互演示核心渲染器 | 等价移植至 `demo/engine.js` | 保持 Pass 0（512×512 Ping-Pong 流体）至 Pass 4（合成/Bloom/ACES/胶片颗粒）完全一致 |\n| 4 大实时场景预设（流麻闪粉 / 日落金沙 / 阳春白雪 / 珠光车漆） | Hankz 交互演示标签页 | 完整保留全部初始参数与相机交互 | 支持拖拽旋转视角、景深三模式、全部核心光学与材质滑块 |\n| 着色器内置 GPU 教学实验（`uPreset == 4` 及分屏 `uDemoMode`） | 原页仅在 Remotion 视频中播放 | 整理为独立样例 `pipeline-lab` | 脱离时间轴视频后，仍可在实时 GPU 画布上交互验证网格加密、5 点超采样、能量分布、64 点散景精修与 CoC 深度带 |\n| 外围工具栏与参数控件 | 原页自建深色浮动抽屉与原生 `<input type=\"range\">` | 替换为站点默认 Arc UI (`material-shell`) | 遵循本库「外围壳体与核心舞台分离」规范，支持浅深色主题同步与样例菜单双向热切 |\n| Remotion 30fps 双画幅解析视频与配音 | 原页 `01 完整解析演示` | 不收录 | 依据 `CONTRIBUTING.md` 收录边界：时间线视频作品不收录于 Web Atlas；其核心原理与拆解脉络已整理为中文技术文档 `docs/materials/sand-glint.md` |\n| Shadertoy 原作文字溶解（\"FORM\"）与音频支线 | Tonny Espeset 原作 | 沿用 Hankz 复刻口径不实现，保留原作预览图对照 | 聚焦微表面闪光与散景核心材质管线；画廊保留原作静态预览图与 Shadertoy 外链 |\n\n## 逐项验证结果\n\n| 检查项 | 桌面端（1440×900） | 移动端（390×844） | 结论 |\n| --- | --- | --- | --- |\n| 6 份 GLSL 源码加载与 WebGL2 编译 | 5 个 Program 编译链接无警告，支持 `RGBA16F` 浮点 FBO | 自动适配低像素比画布与单列参数区 | 通过 |\n| 4 大预设与原理实验切换 | 顶部样例菜单与独立 `Select` 双向同步，不重载 iframe | 紧凑布局正常切换，不溢出 | 通过 |\n| 实时调参、视角拖拽、暂停与重置 | 拖拽平滑改 yaw/pitch，暂停时停止 rAF 且调参即时重绘 | 触控拖拽与滑块独立响应 | 通过 |\n| GLSL 源码弹窗与复制 | 6 个文件按需切换，单文件与全部 6 文件复制正常 | 弹窗自适应滚动 | 通过 |\n| 浅/深色主题与 `prefers-reduced-motion` | 外围 Arc UI 壳体跟随宿主切换，暗室画布保持原貌；减少动态自动暂停首帧 | 同左 | 通过 |\n"
+    },
+    {
+      "path": "demos/materials/sand-glint/source/README.md",
+      "role": "process",
+      "content": "# Sand Glint 制作溯源\n\n- **采集日期**：2026-12-19\n- **原作出处**：Tonny Espeset (`@Espeset`) · Shadertoy · [Diamond Dust Mk II (`7Xy3WW`)](https://www.shadertoy.com/view/7Xy3WW) / [Diamond Dust (`ffKXRw`)](https://www.shadertoy.com/view/ffKXRw)\n- **解析与 WebGL2 实现出处**：Hankz (`@hkz404`) · [网络热门 Shader 解析 NO.005 · 流麻闪粉](https://shader02.hkz404.com/lessons/sand-glint/)\n\n## 上游文件提取记录\n\n1. `demo/shaders/` 下的 6 份 GLSL ES 3.00 文件完整提取自 `https://shader02.hkz404.com/lessons/sand-glint/` 公开展示的只读着色器源码区：\n   - `fullscreen.vert.glsl`（13 行）\n   - `pigment-fluid.frag.glsl`（221 行）\n   - `sand-scene.frag.glsl`（1450 行）\n   - `bokeh-dof.frag.glsl`（90 行）\n   - `bokeh-refine.frag.glsl`（59 行）\n   - `composite.frag.glsl`（268 行）\n2. 原作静态预览图 `previews/materials/sand-glint/espeset-diamond-dust.jpg`（728×402，105,470 字节）取自同一公开页面内嵌的原作预览素材，保留原始字节。\n3. 四大实时场景的单幅画廊预览图与列表 2×2 拼图封面均由本库运行 `demos/materials/sand-glint/index.html` 的 WebGL2 画布实拍生成（仅截取纯画布主体，不含外围壳体控件）。\n4. 本目录不参与运行态加载，在线发布时由构建流程自动剥离。\n"
+    }
+  ],
+  "files": [
+    {
+      "path": "demos/materials/sand-glint/LICENSES.md",
+      "role": "license"
+    },
+    {
+      "path": "demos/materials/sand-glint/demo/demo.css",
+      "role": "source"
+    },
+    {
+      "path": "demos/materials/sand-glint/demo/demo.js",
+      "role": "source"
+    },
+    {
+      "path": "demos/materials/sand-glint/demo/engine.js",
+      "role": "source"
+    },
+    {
+      "path": "demos/materials/sand-glint/demo/shaders/bokeh-dof.frag.glsl",
+      "role": "source"
+    },
+    {
+      "path": "demos/materials/sand-glint/demo/shaders/bokeh-refine.frag.glsl",
+      "role": "source"
+    },
+    {
+      "path": "demos/materials/sand-glint/demo/shaders/composite.frag.glsl",
+      "role": "source"
+    },
+    {
+      "path": "demos/materials/sand-glint/demo/shaders/fullscreen.vert.glsl",
+      "role": "source"
+    },
+    {
+      "path": "demos/materials/sand-glint/demo/shaders/pigment-fluid.frag.glsl",
+      "role": "source"
+    },
+    {
+      "path": "demos/materials/sand-glint/demo/shaders/sand-scene.frag.glsl",
+      "role": "source"
+    },
+    {
+      "path": "demos/materials/sand-glint/fidelity.md",
+      "role": "source"
+    },
+    {
+      "path": "demos/materials/sand-glint/index.html",
+      "role": "source"
+    },
+    {
+      "path": "demos/materials/sand-glint/licenses/CC-BY-NC-SA-3.0-NOTICE.txt",
+      "role": "context"
+    },
+    {
+      "path": "demos/materials/sand-glint/source/README.md",
+      "role": "process"
+    },
+    {
+      "path": "docs/materials/sand-glint.md",
+      "role": "context"
+    },
+    {
+      "path": "entries/materials/sand-glint.json",
+      "role": "context"
+    },
+    {
+      "path": "previews/materials/sand-glint.jpg",
+      "role": "preview"
+    },
+    {
+      "path": "previews/materials/sand-glint/car-paint.jpg",
+      "role": "asset"
+    },
+    {
+      "path": "previews/materials/sand-glint/diamond-dust.jpg",
+      "role": "asset"
+    },
+    {
+      "path": "previews/materials/sand-glint/espeset-diamond-dust.jpg",
+      "role": "asset"
+    },
+    {
+      "path": "previews/materials/sand-glint/sunlit-snow.jpg",
+      "role": "asset"
+    },
+    {
+      "path": "previews/materials/sand-glint/sunset-sand.jpg",
+      "role": "asset"
+    },
+    {
+      "path": "prompts/materials/sand-glint.md",
+      "role": "context"
+    },
+    {
+      "path": "site/runtime/case-loading.css",
+      "role": "source"
+    },
+    {
+      "path": "site/runtime/demo-scrollbars.css",
+      "role": "source"
+    },
+    {
+      "path": "site/runtime/embed-demo.js",
+      "role": "source"
+    },
+    {
+      "path": "site/runtime/embed-loading.js",
+      "role": "source"
+    },
+    {
+      "path": "site/runtime/embed-theme.js",
+      "role": "source"
+    },
+    {
+      "path": "site/runtime/material-loading.js",
+      "role": "source"
+    },
+    {
+      "path": "site/runtime/material-shell-LICENSE.txt",
+      "role": "license"
+    },
+    {
+      "path": "site/runtime/material-shell.css",
+      "role": "source"
+    },
+    {
+      "path": "site/runtime/material-shell.js",
+      "role": "source"
+    }
+  ],
+  "sourceFiles": [
+    "demos/materials/sand-glint/index.html",
+    "demos/materials/sand-glint/demo/engine.js",
+    "demos/materials/sand-glint/demo/demo.js",
+    "demos/materials/sand-glint/demo/demo.css",
+    "demos/materials/sand-glint/demo/shaders/fullscreen.vert.glsl",
+    "demos/materials/sand-glint/demo/shaders/pigment-fluid.frag.glsl",
+    "demos/materials/sand-glint/demo/shaders/sand-scene.frag.glsl",
+    "demos/materials/sand-glint/demo/shaders/bokeh-dof.frag.glsl",
+    "demos/materials/sand-glint/demo/shaders/bokeh-refine.frag.glsl",
+    "demos/materials/sand-glint/demo/shaders/composite.frag.glsl",
+    "demos/materials/sand-glint/fidelity.md",
+    "demos/materials/sand-glint/LICENSES.md",
+    "demos/materials/sand-glint/source/README.md"
+  ]
+}

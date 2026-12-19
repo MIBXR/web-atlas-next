@@ -45,3 +45,4 @@
 | 和田三造 · 配色辞典 | 配色 | [配色辞典](dictionary-of-colour-combinations.md) |
 | MetBrewer · 大都会馆藏配色 | 配色 | [大都会馆藏配色](metbrewer.md) |
 | Kamon Crests · 日本家纹尺规矢量库 | 图标 | [尺规之间的日本家纹矢量图鉴](kamon-crests.md) |
+| Sand Glint · 微表面闪光与散景 WebGL2 着色器 | 动效与图形 | [微表面闪光与散景 WebGL2 着色器](sand-glint.md) |
