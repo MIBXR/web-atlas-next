@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "repository": "https://github.com/MIBXR/web-atlas-next",
-  "materialCount": 44,
+  "materialCount": 45,
   "materials": [
     {
       "id": "shaders",
@@ -1801,6 +1801,49 @@
         "demo": "demos/materials/wired-frosted-glass/index.html",
         "entry": "entries/materials/wired-frosted-glass.json",
         "preview": "previews/materials/wired-frosted-glass.jpg"
+      }
+    },
+    {
+      "id": "neon-gi",
+      "title": "Neon GI · 2D 霓虹多光源全局光照 WebGL2 着色器",
+      "type": "component-library",
+      "category": "动效与图形",
+      "summary": "收录博主 Hankz 原创教学系列《Shader 案例解析 · NO.021 霓虹全局光照》的零依赖单 Pass 原生 WebGL2 着色器与 4 份完整 GLSL ES 3.00 源码，结合 Jorge Jimenez 交错梯度噪声（IGN）、2D 双距离场球面追踪与 360° 蒙特卡洛采样，提供可拖拽暖金光球的赛博走廊主线复刻、0° / hash21 / IGN 实时分屏与 3×3 像素邻域实验，以及 8 步从零搭建 GPU 演进工作台。",
+      "tags": [
+        "WebGL2",
+        "GLSL",
+        "全局光照",
+        "Ray Marching",
+        "SDF",
+        "交错梯度噪声",
+        "IGN",
+        "蒙特卡洛",
+        "彩色软阴影",
+        "霓虹",
+        "ACES"
+      ],
+      "useCases": [
+        "学习零依赖单 Pass 2D 多光源全局光照的完整 GPU 写法：双距离场统一描述障碍与任意形状灯管 + 36 步球面追踪 + 360° 多射线积分",
+        "直观理解为什么 Jorge Jimenez 的 3 行交错梯度噪声（IGN）能在低采样数（12 条射线）下同时击败固定 0° 放射条纹与 hash21 白噪声雪花",
+        "参考 safeRayOrigin 墙皮法线外推避开自遮挡、工业地砖反照率、由真实辐射度染亮的墙棱倒角与 ACES Filmic 压回的高性价比着色技巧",
+        "在个人非商业图形学教学、互动主视觉实验或 2D 光照原型研究中直接交互拖拽光源、调配射线数与衰减范围"
+      ],
+      "avoid": [
+        "未经作者授权直接将上游赛博走廊场景与 GLSL 源码用于商业产品或闭源商业分发（上游教学页未声明开源商业许可）",
+        "在低端移动端高 DPR 大尺寸画布上把 u_rays 长期拉满 64 射线且不设帧率节流或离屏暂停（单像素最高 64×36 步 SDF 查询）",
+        "把核心页面文案与交互控件绘制在 GPU 画布内而缺少真实 DOM 语义与减少动态暂停策略"
+      ],
+      "constraints": [
+        "实时渲染依赖浏览器 WebGL2；全程采用全屏三角形单 Pass 渲染，无需浮点 FBO 扩展，WebGL2 不可用时显示静态后备提示且仍可查阅完整源码。",
+        "依据仓库收录边界，不收录原课页中的 Remotion 30fps 双画幅配音教学视频与时间轴播放器，将完整原理解析与 GPU 实拍对照整理为中文图文文档 docs/materials/neon-gi.md。",
+        "聚焦 2D 霓虹全局光照本体：原课页打包脚本末尾因片尾预告附带的 527 行 NO.022《镭射闪卡与光盘衍射》着色器与本效果无关，已明确剔除并在 fidelity.md 记录取舍。",
+        "经核查 github.com/hkz404 公开仓库列表，shader01 系列未托管公开 GitHub 仓库且课页未附独立 LICENSE 文件，本库仅作个人非商业学习与技术参考归档并保留完整署名。"
+      ],
+      "paths": {
+        "bundle": "agent/materials/neon-gi.json",
+        "demo": "demos/materials/neon-gi/index.html",
+        "entry": "entries/materials/neon-gi.json",
+        "preview": "previews/materials/neon-gi.jpg"
       }
     }
   ]

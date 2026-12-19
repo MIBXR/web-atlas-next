@@ -1,0 +1,93 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 350" width="960" height="350" role="img" aria-labelledby="ng-pipe-title ng-pipe-desc">
+  <title id="ng-pipe-title">Neon GI 单 Pass 零依赖 WebGL2 2D 全局光照管线</title>
+  <desc id="ng-pipe-desc">展示双距离场场景描述、36 步球面追踪、360 度多射线采样与 3 行交错梯度抖动，以及墙皮外推、工业地砖、倒角亮边与 ACES 色调映射的完整片元管线。</desc>
+  <defs>
+    <style>
+      .sans { font-family: system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif; }
+      .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+      .h1 { font-size: 17px; font-weight: 700; fill: #0F172A; }
+      .sub { font-size: 12px; fill: #475569; }
+      .tag { font-size: 10.5px; font-weight: 700; letter-spacing: 0.04em; }
+      .title { font-size: 13.5px; font-weight: 700; fill: #0F172A; }
+      .body { font-size: 11.5px; fill: #334155; }
+      .meta { font-size: 10.5px; fill: #64748B; }
+      .badge { font-size: 10px; font-weight: 600; }
+    </style>
+    <marker id="arr" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-cyan" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#0891B2"/>
+    </marker>
+  </defs>
+
+  <rect x="0.5" y="0.5" width="959" height="349" rx="16" fill="#F8FAFC" stroke="#E2E8F0"/>
+  <text x="28" y="34" class="sans h1">Neon GI · 单 Pass 零依赖 WebGL2 2D 全局光照片元管线</text>
+  <text x="28" y="54" class="sans sub">全屏三角形（gl_VertexID 零 VBO）单 Pass 完成双 SDF 追踪、360° 蒙特卡洛采样、3 行 IGN 抖动与霓虹走廊合成</text>
+  <line x1="28" y1="68" x2="932" y2="68" stroke="#E2E8F0"/>
+
+  <!-- Stage 1: Dual SDF -->
+  <g transform="translate(28, 88)">
+    <rect width="204" height="178" rx="12" fill="#ECFEFF" stroke="#22D3EE" stroke-width="1.3"/>
+    <text x="14" y="24" class="sans tag" fill="#0E7490">STAGE 1 · 双距离场场景</text>
+    <text x="14" y="45" class="sans title">墙柱与彩灯统一编码</text>
+    <text x="14" y="64" class="mono meta">mapWalls + mapLights</text>
+    <rect x="14" y="76" width="176" height="22" rx="6" fill="#CFFAFE"/>
+    <text x="102" y="91" text-anchor="middle" class="mono badge" fill="#155E75">float dWall / vec4(d, rgb)</text>
+    <text x="14" y="118" class="sans body">• 9 处圆角墙体与立柱 SDF</text>
+    <text x="14" y="137" class="sans body">• 4 盏多形状彩灯（圆/胶囊）</text>
+    <text x="14" y="156" class="sans body">• 任意光源皆可一次查询返回</text>
+  </g>
+
+  <line x1="232" y1="168" x2="258" y2="168" stroke="#475569" stroke-width="1.6" marker-end="url(#arr)"/>
+
+  <!-- Stage 2: Single-ray Ray Marching -->
+  <g transform="translate(260, 88)">
+    <rect width="204" height="178" rx="12" fill="#F0FDF4" stroke="#4ADE80" stroke-width="1.3"/>
+    <text x="14" y="24" class="sans tag" fill="#15803D">STAGE 2 · 单射线步进</text>
+    <text x="14" y="45" class="sans title">36 步球面追踪与截断</text>
+    <text x="14" y="64" class="mono meta">traceNeon(ro, rd, t)</text>
+    <rect x="14" y="76" width="176" height="22" rx="6" fill="#DCFCE7"/>
+    <text x="102" y="91" text-anchor="middle" class="mono badge" fill="#166534">step = min(dw, dl.x)</text>
+    <text x="14" y="118" class="sans body">• dl.x &lt; 0.004：平方衰减收色</text>
+    <text x="14" y="137" class="sans body">• dw &lt; 0.002：撞墙归零截断</text>
+    <text x="14" y="156" class="sans body">• dist &gt; 3.2：超距提前早停</text>
+  </g>
+
+  <line x1="464" y1="168" x2="490" y2="168" stroke="#475569" stroke-width="1.6" marker-end="url(#arr)"/>
+
+  <!-- Stage 3: 360° Stratified Sampling + IGN -->
+  <g transform="translate(492, 88)">
+    <rect width="204" height="178" rx="12" fill="#F5F3FF" stroke="#A78BFA" stroke-width="1.3"/>
+    <text x="14" y="24" class="sans tag" fill="#6D28D9">STAGE 3 · 360° 与抖动</text>
+    <text x="14" y="45" class="sans title">多射线积分 + 3 行 IGN</text>
+    <text x="14" y="64" class="mono meta">sampleGI + ign(fc)</text>
+    <rect x="14" y="76" width="176" height="22" rx="6" fill="#EDE9FE"/>
+    <text x="102" y="91" text-anchor="middle" class="mono badge" fill="#5B21B6">TAU*(i + ign) / N (6–64)</text>
+    <text x="14" y="118" class="sans body">• 每像素四周均发 N 条射线</text>
+    <text x="14" y="137" class="sans body">• 3 行 IGN 错开相邻起步角</text>
+    <text x="14" y="156" class="sans body">• 累加求均值 × 3.2 得辐射度</text>
+  </g>
+
+  <line x1="696" y1="168" x2="722" y2="168" stroke="#475569" stroke-width="1.6" marker-end="url(#arr)"/>
+
+  <!-- Stage 4: Carrier & ACES -->
+  <g transform="translate(724, 88)">
+    <rect width="208" height="178" rx="12" fill="#FFFBEB" stroke="#FBBF24" stroke-width="1.3"/>
+    <text x="14" y="24" class="sans tag" fill="#B45309">STAGE 4 · 载体合成</text>
+    <text x="14" y="45" class="sans title">墙棱倒角与 ACES 压回</text>
+    <text x="14" y="64" class="mono meta">neonScene + acesTone</text>
+    <rect x="14" y="76" width="180" height="22" rx="6" fill="#FEF3C7"/>
+    <text x="104" y="91" text-anchor="middle" class="mono badge" fill="#92400E">ACES Filmic → Gamma 1/1.45</text>
+    <text x="14" y="118" class="sans body">• safeRayOrigin 外推 0.004</text>
+    <text x="14" y="137" class="sans body">• floorAlbedo 地砖 + 0.18 辉晕</text>
+    <text x="14" y="156" class="sans body">• 墙棱倒角受 rad 染色 + 白热芯</text>
+  </g>
+
+  <!-- Safe origin feedback note -->
+  <path d="M 130 266 L 130 304 L 828 304 L 828 270" fill="none" stroke="#0891B2" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#arr-cyan)"/>
+  <rect x="302" y="290" width="356" height="26" rx="13" fill="#ECFEFF" stroke="#67E8F9"/>
+  <text x="480" y="307" text-anchor="middle" class="sans badge" fill="#155E75">dWall 与 lightHit 直通合成层：控制墙皮外推、抗锯齿墙体倒角与白热灯芯</text>
+
+  <text x="28" y="336" class="sans meta">注：全部逻辑在单份 157 行 GLSL ES 3.00 片元着色器（neon-gi.frag.glsl）内完成，无需离屏 FBO 与多 Pass 依赖。</text>
+</svg>

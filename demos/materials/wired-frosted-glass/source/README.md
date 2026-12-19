@@ -18,5 +18,5 @@
    - `foliage.frag.glsl`（66 行）
    - `kawase-blur.frag.glsl`（21 行）
 2. 原作静态参考图 `previews/materials/wired-frosted-glass/neilson-wire-glass.jpg`（880×510，205,078 字节）取自 `neilsonnn/toy-rain-webgpu` 提交 `beef681dd175f99607b7ebb5762343880a78bbe3` 的 `media/thumbnail.jpg`，保留原始字节供画廊对照。
-3. 夹丝玻璃主线、雨滴滑落、原景前后分屏与深度模糊对比等单幅画廊预览图与列表 2×2 拼图封面均由本库运行 `demos/materials/wired-frosted-glass/index.html` 的真实 WebGL2 画布实拍生成（仅截取纯画布主体，不含外围壳体控件）。
+3. 夹丝玻璃主线、雨滴滑落、原景前后分屏与深度模糊对比等单幅画廊预览图，以及列表 1600×1000 单主图封面（雨滴滑落模式完整最终效果）均由本库运行 `demos/materials/wired-frosted-glass/index.html` 的真实 WebGL2 画布实拍生成（仅截取纯画布主体，不含外围壳体控件）。
 4. 本目录不参与运行态加载，在线发布时由构建流程自动剥离。
