@@ -1,0 +1,217 @@
+{
+  "id": "neon-gi",
+  "order": 45,
+  "title": "Neon GI · 2D 霓虹多光源全局光照 WebGL2 着色器",
+  "type": "component-library",
+  "category": "动效与图形",
+  "summary": "收录博主 Hankz 原创教学系列《Shader 案例解析 · NO.021 霓虹全局光照》的零依赖单 Pass 原生 WebGL2 着色器与 4 份完整 GLSL ES 3.00 源码，结合 Jorge Jimenez 交错梯度噪声（IGN）、2D 双距离场球面追踪与 360° 蒙特卡洛采样，提供可拖拽暖金光球的赛博走廊主线复刻、0° / hash21 / IGN 实时分屏与 3×3 像素邻域实验，以及 8 步从零搭建 GPU 演进工作台。",
+  "install": "将 demos/materials/neon-gi/demo/engine.js 与 demo/shaders/ 下 GLSL ES 3.00 文件拷贝至项目，通过 createNeonGiRenderer(canvas, sources) 零依赖初始化单 Pass WebGL2 管线；也可直接复用 157 行原字节片段 demos/materials/neon-gi/demo/shaders/neon-gi.frag.glsl。上游教学页未声明明确开源协议，仅限个人非商业学习与技术参考，商用前须自行独立实现或联系作者获权。",
+  "demoNote": "左侧工作台采用站点 Arc UI 壳体包裹暗室 WebGL2 实时画布，聚焦霓虹走廊主线复刻、0° / hash21 / IGN 抖动分屏对照（含单灯 3×3 像素邻域实验）与 8 步搭建演进拆解 3 个核心视图；在主线画布上按住拖拽可直接移动暖金光球观察四色软阴影与墙棱泛光，点击工具栏代码按钮可浏览并一键复制全部 4 份 GLSL ES 3.00 源码。",
+  "tags": [
+    "WebGL2",
+    "GLSL",
+    "全局光照",
+    "Ray Marching",
+    "SDF",
+    "交错梯度噪声",
+    "IGN",
+    "蒙特卡洛",
+    "彩色软阴影",
+    "霓虹",
+    "ACES"
+  ],
+  "useCases": [
+    "学习零依赖单 Pass 2D 多光源全局光照的完整 GPU 写法：双距离场统一描述障碍与任意形状灯管 + 36 步球面追踪 + 360° 多射线积分",
+    "直观理解为什么 Jorge Jimenez 的 3 行交错梯度噪声（IGN）能在低采样数（12 条射线）下同时击败固定 0° 放射条纹与 hash21 白噪声雪花",
+    "参考 safeRayOrigin 墙皮法线外推避开自遮挡、工业地砖反照率、由真实辐射度染亮的墙棱倒角与 ACES Filmic 压回的高性价比着色技巧",
+    "在个人非商业图形学教学、互动主视觉实验或 2D 光照原型研究中直接交互拖拽光源、调配射线数与衰减范围"
+  ],
+  "avoid": [
+    "未经作者授权直接将上游赛博走廊场景与 GLSL 源码用于商业产品或闭源商业分发（上游教学页未声明开源商业许可）",
+    "在低端移动端高 DPR 大尺寸画布上把 u_rays 长期拉满 64 射线且不设帧率节流或离屏暂停（单像素最高 64×36 步 SDF 查询）",
+    "把核心页面文案与交互控件绘制在 GPU 画布内而缺少真实 DOM 语义与减少动态暂停策略"
+  ],
+  "constraints": [
+    "实时渲染依赖浏览器 WebGL2；全程采用全屏三角形单 Pass 渲染，无需浮点 FBO 扩展，WebGL2 不可用时显示静态后备提示且仍可查阅完整源码。",
+    "依据仓库收录边界，不收录原课页中的 Remotion 30fps 双画幅配音教学视频与时间轴播放器，将完整原理解析与 GPU 实拍对照整理为中文图文文档 docs/materials/neon-gi.md。",
+    "聚焦 2D 霓虹全局光照本体：原课页打包脚本末尾因片尾预告附带的 527 行 NO.022《镭射闪卡与光盘衍射》着色器与本效果无关，已明确剔除并在 fidelity.md 记录取舍。",
+    "经核查 github.com/hkz404 公开仓库列表，shader01 系列未托管公开 GitHub 仓库且课页未附独立 LICENSE 文件，本库仅作个人非商业学习与技术参考归档并保留完整署名。"
+  ],
+  "upstream": {
+    "url": "https://shader01.hkz404.com/lessons/neon-gi/",
+    "verifiedAt": "2026-12-19"
+  },
+  "license": {
+    "name": "未声明明确开源许可（上游公开教学页，仅限个人非商业学习与技术参考）",
+    "scope": "覆盖 Hankz（@hkz404）在 shader01.hkz404.com/lessons/neon-gi/ 公开的完整 GLSL ES 3.00 着色器源码、赛博走廊场景设计与单灯 3×3 像素邻域实验。",
+    "notes": "经核查未发现对应公开 GitHub 仓库或独立 LICENSE 文件；经典底层算法分别溯源至 Jorge Jimenez（SIGGRAPH 2014 IGN）、Inigo Quilez（2D SDF）、Dave Hoskins（MIT hash21）与 Krzysztof Narkowicz（ACES 拟合）；外围工作台复用站点 Arc UI（MIT 等开源许可），完整索引见 demos/materials/neon-gi/LICENSES.md。"
+  },
+  "workflow": [
+    "先在左侧工作台的「霓虹走廊 · 主线复刻」中按住拖拽画布移动暖金光球，观察青/洋红/暖金/薄荷绿四盏灯在墙角交织出的彩色软阴影与墙棱倒角反光，并调节射线数 u_rays 与光照范围 u_range。",
+    "切换至「抖动策略对照 · IGN」，在默认 12 条低采样射线下拖动左右分屏线，先后在「霓虹走廊辐射度」与「3×3 像素邻域单灯」中对比固定 0° 放射条纹、hash21 结块雪花与 3 行 IGN 均匀柔化。",
+    "切至「搭建演进拆解 · 8 步」，沿双 SDF → 单射线追灯 → 撞墙截断 → 360° 条纹 → IGN 软影 → 墙皮外推 → 地砖辉晕 → 倒角成品逐步体验整套着色器的构建逻辑。",
+    "点击工具栏「查看完整 GLSL 源码」复制 157 行原字节 neon-gi.frag.glsl，或阅读 docs/materials/neon-gi.md 深入学习每一步数学推导与工程细节。"
+  ],
+  "relatedEntries": [
+    {
+      "kind": "material",
+      "id": "sand-glint",
+      "note": "同属博主 Hankz 的零依赖原生 WebGL2 着色器解析素材，可对照离线/多 Pass 光学散景管线与本条目单 Pass 2D 全局光照的设计取舍。"
+    },
+    {
+      "kind": "material",
+      "id": "wired-frosted-glass",
+      "note": "同属博主 Hankz 的零依赖原生 WebGL2 着色器解析素材，均采用 Arc UI 工作台 + 实时 GPU 原理分屏拆解与完整 GLSL 源码查阅。"
+    }
+  ],
+  "sources": [
+    {
+      "title": "Hankz · Shader 案例解析 NO.021《霓虹全局光照》",
+      "url": "https://shader01.hkz404.com/lessons/neon-gi/",
+      "note": "博主原创 2D 多光源全局光照教学页，提供 157 行完整 GLSL ES 3.00 片元着色器、8 步搭建演进逻辑、单灯 3×3 像素邻域实验与中文图形学拆解脉络。",
+      "evidence": "observed"
+    },
+    {
+      "title": "Jorge Jimenez · Next Generation Post Processing in Call of Duty: Advanced Warfare（SIGGRAPH 2014）",
+      "url": "https://www.iryoku.com/next-generation-post-processing-in-call-of-duty-advanced-warfare/",
+      "note": "提出 3 行无贴图屏幕空间交错梯度噪声（Interleaved Gradient Noise, IGN）公式，为本着色器破除低采样放射条纹的核心算法源头。",
+      "evidence": "source"
+    },
+    {
+      "title": "Inigo Quilez · 2D Distance Functions",
+      "url": "https://iquilezles.org/articles/distfunctions2d/",
+      "note": "提供 sdCircle、sdRoundedBox、sdCapsule 等 2D 解析有向距离原语，支撑本场景 9 处墙柱与 4 盏多形状彩灯的统一距离场建模。",
+      "evidence": "source"
+    }
+  ],
+  "demos": [
+    {
+      "id": "neon-gallery",
+      "title": "霓虹走廊 · 主线复刻",
+      "component": "双 SDF + 36 步球面追踪 + 360° 采样 + 3 行 IGN + ACES",
+      "group": "主线复刻",
+      "summary": "基于 Hankz NO.021 上游原字节 157 行 GLSL 的单 Pass 2D 全局光照：默认采用核显友好的 24 射线 + 均衡内部分辨率（约 23 万像素）+ 30 FPS 节流与 3 行 IGN 交错梯度抖动，可在侧栏一键拉高至 48/64 射线、原生分辨率与 60 FPS，并支持画布拖拽暖金光球、抖动策略与 ACES 开关。",
+      "entrypoint": "demos/materials/neon-gi/index.html?demo=neon-gallery",
+      "parameters": [
+        {
+          "name": "u_rays",
+          "value": "默认 24（范围 6–64，原课页锁定值 48）",
+          "note": "每像素向四周 360° 发射的采样射线数；默认 24 条配合 IGN 兼顾核显流畅度与细腻软影，独显可随时拉至 48–64 条。"
+        },
+        {
+          "name": "quality / maxFps",
+          "value": "均衡（~23 万像素）/ 30 FPS",
+          "note": "提供流畅/均衡/高清/原生四档内部分辨率与 24/30/60 FPS 上限，避免低算力核显被单 Pass 光线步进占满。"
+        },
+        {
+          "name": "u_range",
+          "value": "1.15（范围 0.40–2.00）",
+          "note": "控制平方距离衰减 1 / (1 + dist² × 3.6 / u_range²) 的有效光照半径。"
+        }
+      ]
+    },
+    {
+      "id": "jitter-compare",
+      "title": "抖动策略对照 · IGN",
+      "component": "0° 扇叶条纹 vs hash21 结块雪花 vs IGN 细腻软影（含 3×3 邻域单灯）",
+      "group": "原理拆解",
+      "summary": "在默认 12 条低采样射线下实时拖动左右分屏对照线，先后在霓虹走廊辐射度与上游单青灯 3×3 像素邻域融合实验中直观验证 3 行 IGN 为何完胜固定起步角与白噪声。",
+      "entrypoint": "demos/materials/neon-gi/index.html?demo=jitter-compare",
+      "parameters": [
+        {
+          "name": "u_rays",
+          "value": "12（可扫 6–64 看收敛）",
+          "note": "12 射线最能清晰暴露 0° 放射扇叶条纹、hash21 雪花结团与 IGN 平滑柔化的差距。"
+        },
+        {
+          "name": "compareScene",
+          "value": "霓虹走廊辐射度 / 3×3 像素邻域单灯",
+          "note": "单灯模式直接运行移植自上游 lampScene 的 lamp-3x3.frag.glsl 放大像素格实验。"
+        }
+      ]
+    },
+    {
+      "id": "pipeline-lab",
+      "title": "搭建演进拆解 · 8 步",
+      "component": "双 SDF → 单射线步进 → 撞墙截断 → 360° 条纹 → IGN → 墙皮外推 → 倒角成品",
+      "group": "原理拆解",
+      "summary": "脱离视频时间轴，在实时 GPU 画布上逐步重现 NO.021 的 8 个搭建里程碑：可手转单射线探测角验证逆向找灯与撞墙截断，或开关 safeRayOrigin 墙皮外推与 ACES 观察载体合成细节。",
+      "entrypoint": "demos/materials/neon-gi/index.html?demo=pipeline-lab",
+      "parameters": [
+        {
+          "name": "u_stage",
+          "value": "8 步主线里程碑（stage 0–8）",
+          "note": "严格对应原课页 scene_sdf、trace_light、trace_wall、gi_loop、gi_jitter、rim_origin、floor_lit 与 finish。"
+        },
+        {
+          "name": "u_safe_origin / u_aces",
+          "value": "可独立开关对照",
+          "note": "关闭 safeRayOrigin 可直观看到墙缘自遮挡黑边；关闭 ACES 可对比高光截断发白。"
+        }
+      ]
+    }
+  ],
+  "galleryRatio": "16/9",
+  "galleryFit": "cover",
+  "gallery": [
+    {
+      "path": "previews/materials/neon-gi/neon-gallery.jpg",
+      "caption": "主线复刻 · 赛博霓虹走廊（48 射线 360° 采样 + 3 行 IGN + 墙棱倒角反光 + ACES 色调映射）",
+      "kind": "style",
+      "width": 1280,
+      "height": 720,
+      "sourceUrl": "https://shader01.hkz404.com/lessons/neon-gi/",
+      "replicaPage": "demos/materials/neon-gi/index.html?demo=neon-gallery",
+      "license": "Hankz 原生 WebGL2 教学实现，个人非商业学习与技术参考。"
+    },
+    {
+      "path": "previews/materials/neon-gi/jitter-split.jpg",
+      "caption": "抖动分屏 · 12 射线裸辐射度对照：左固定 0° 放射状扇叶条纹 vs 右 3 行 IGN 细腻彩色软影",
+      "kind": "style",
+      "width": 1280,
+      "height": 720,
+      "sourceUrl": "https://shader01.hkz404.com/lessons/neon-gi/",
+      "replicaPage": "demos/materials/neon-gi/index.html?demo=jitter-compare",
+      "license": "Hankz 原生 WebGL2 教学拆解实现，个人非商业学习与技术参考。"
+    },
+    {
+      "path": "previews/materials/neon-gi/lamp-3x3-split.jpg",
+      "caption": "3×3 像素邻域融合实验 · 12 射线单青灯下左固定 0° 十二道宽条纹 vs 右 IGN 均匀柔化光雾",
+      "kind": "style",
+      "width": 1280,
+      "height": 720,
+      "sourceUrl": "https://shader01.hkz404.com/lessons/neon-gi/",
+      "replicaPage": "demos/materials/neon-gi/index.html?demo=jitter-compare",
+      "license": "基于 Hankz 原课页 lampScene 移植，个人非商业学习与技术参考。"
+    },
+    {
+      "path": "previews/materials/neon-gi/dual-sdf.jpg",
+      "caption": "双距离场等值线 · min(dWall, light.x) 同心等值环、9 处走廊墙柱与 4 盏多形状彩灯",
+      "kind": "style",
+      "width": 1280,
+      "height": 720,
+      "sourceUrl": "https://shader01.hkz404.com/lessons/neon-gi/",
+      "replicaPage": "demos/materials/neon-gi/index.html?demo=pipeline-lab",
+      "license": "Hankz 原生 WebGL2 教学拆解实现，个人非商业学习与技术参考。"
+    }
+  ],
+  "prompt": "使用零依赖原生 WebGL2 搭建单 Pass 2D 多光源霓虹全局光照（Global Illumination）着色器，参考 demos/materials/neon-gi/demo/shaders/neon-gi.frag.glsl 与 fullscreen.vert.glsl。通过 gl_VertexID 生成零 VBO 全屏三角形；在片元中分别构建障碍距离场 mapWalls(p)（圆角矩形与圆形立柱）与光源距离场 mapLights(p, t)（返回 vec4(dist, rgb) 统一封装圆球与胶囊长条灯管）；编写 36 步球面追踪函数 traceNeon(ro, rd, t)，每步按安全步长 min(dw, dl.x) 前进，命中 dl.x < 0.004 按平方距离衰减返回彩光，命中 dw < 0.002 归零截断，超距 3.2 早停；外层 sampleGI(p, t) 向四周 360° 发射 6–64 条射线累加求平均并乘以曝光系数，并用 3 行 Jorge Jimenez 交错梯度噪声 ign(gl_FragCoord.xy) 错开相邻像素起步角以彻底消除低采样放射状条纹；合成阶段用 safeRayOrigin(p, dWall) 将墙皮采样点沿法线外推至 0.004 避开自遮挡，乘以工业地砖 floorAlbedo、叠加 0.18 体积辉晕与受真实辐射度染亮的墙棱倒角和白热灯芯，最后经 ACES Filmic 与 1/1.45 伽马校正输出。保留 WebGL2 不可用时的可读后备，并在离屏、隐藏或 prefers-reduced-motion 时停止持续动画循环。注意上游 Hankz shader01 教学页未声明开源商业许可，仅限个人非商业学习与参考，商用须自行独立实现或另行获权。",
+  "demo": "demos/materials/neon-gi/index.html",
+  "fidelity": "demos/materials/neon-gi/fidelity.md",
+  "preview": "previews/materials/neon-gi.jpg",
+  "research": "docs/materials/neon-gi.md",
+  "sourceFiles": [
+    "demos/materials/neon-gi/index.html",
+    "demos/materials/neon-gi/demo/engine.js",
+    "demos/materials/neon-gi/demo/demo.js",
+    "demos/materials/neon-gi/demo/demo.css",
+    "demos/materials/neon-gi/demo/shaders/fullscreen.vert.glsl",
+    "demos/materials/neon-gi/demo/shaders/neon-gi.frag.glsl",
+    "demos/materials/neon-gi/demo/shaders/neon-gi-lab.frag.glsl",
+    "demos/materials/neon-gi/demo/shaders/lamp-3x3.frag.glsl",
+    "demos/materials/neon-gi/fidelity.md",
+    "demos/materials/neon-gi/LICENSES.md",
+    "demos/materials/neon-gi/licenses/UPSTREAM-NOTICE.txt",
+    "demos/materials/neon-gi/source/README.md"
+  ]
+}

@@ -1,0 +1,159 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 380" width="960" height="380" role="img" aria-labelledby="ng-opt-title ng-opt-desc">
+  <title id="ng-opt-title">360° 蒙特卡洛采样多色半影与交错梯度噪声 IGN 原理图解</title>
+  <desc id="ng-opt-desc">左侧演示像素 P 向四周发射多条射线在墙角自然形成青粉彩色软阴影；右侧对比一排 12 个相邻像素采用固定 0 度、hash21 白噪声与交错梯度噪声 IGN 时的命中分布与远看融合差异。</desc>
+  <defs>
+    <style>
+      .sans { font-family: system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif; }
+      .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+      .h1 { font-size: 16.5px; font-weight: 700; fill: #0F172A; }
+      .h2 { font-size: 13.5px; font-weight: 700; fill: #0F172A; }
+      .lbl { font-size: 11.5px; font-weight: 600; }
+      .note { font-size: 11px; fill: #475569; }
+      .chip { font-size: 10.5px; font-weight: 600; }
+    </style>
+  </defs>
+
+  <rect x="0.5" y="0.5" width="959" height="379" rx="16" fill="#F8FAFC" stroke="#E2E8F0"/>
+  <text x="28" y="34" class="sans h1">核心算法图解：360° 采样自然涌现彩色半影（左）与 3 行 IGN 破除放射条纹（右）</text>
+  <line x1="28" y1="48" x2="932" y2="48" stroke="#E2E8F0"/>
+
+  <!-- LEFT: 360° Monte Carlo Fan & Colored Penumbra -->
+  <g transform="translate(28, 66)">
+    <rect width="440" height="286" rx="12" fill="#FFFFFF" stroke="#E2E8F0"/>
+    <text x="18" y="26" class="sans h2">1. 为什么不用写软阴影公式，彩色半影就会自然出现？</text>
+    <text x="18" y="45" class="sans note">像素 P 向四周均发 N 条射线：撞灯收色、撞墙归零、全部求平均</text>
+
+    <!-- Dark cyber floor mini canvas -->
+    <rect x="18" y="58" width="404" height="190" rx="10" fill="#0B1220"/>
+
+    <!-- Cyan neon tube (top-left) -->
+    <line x1="46" y1="98" x2="108" y2="74" stroke="#22D3EE" stroke-width="11" stroke-linecap="round" opacity="0.28"/>
+    <line x1="46" y1="98" x2="108" y2="74" stroke="#67E8F9" stroke-width="5" stroke-linecap="round"/>
+    <text x="42" y="122" class="sans chip" fill="#67E8F9">青色灯管</text>
+
+    <!-- Magenta neon tube (right) -->
+    <line x1="344" y1="100" x2="394" y2="156" stroke="#F43F5E" stroke-width="11" stroke-linecap="round" opacity="0.28"/>
+    <line x1="344" y1="100" x2="394" y2="156" stroke="#F472B6" stroke-width="5" stroke-linecap="round"/>
+    <text x="330" y="90" class="sans chip" fill="#F9A8D4">洋红灯管</text>
+
+    <!-- Diagonal wall blocking part of cyan tube -->
+    <rect x="128" y="114" width="84" height="18" rx="5" transform="rotate(-18 170 123)" fill="#1E293B" stroke="#64748B" stroke-width="1.5"/>
+    <text x="148" y="106" class="sans chip" fill="#CBD5E1">障碍墙体</text>
+
+    <!-- Pixel P -->
+    <!-- Rays from P (222, 186) -->
+    <!-- Blocked rays hitting wall -->
+    <line x1="222" y1="186" x2="178" y2="128" stroke="#64748B" stroke-width="1.4" stroke-dasharray="4 3"/>
+    <line x1="222" y1="186" x2="152" y2="136" stroke="#64748B" stroke-width="1.4" stroke-dasharray="4 3"/>
+    <circle cx="178" cy="128" r="3" fill="#94A3B8"/>
+    <circle cx="152" cy="136" r="3" fill="#94A3B8"/>
+    <!-- Cyan hit rays passing around corner -->
+    <line x1="222" y1="186" x2="96" y2="80" stroke="#22D3EE" stroke-width="1.8" opacity="0.9"/>
+    <line x1="222" y1="186" x2="76" y2="87" stroke="#22D3EE" stroke-width="1.8" opacity="0.9"/>
+    <!-- Magenta hit rays -->
+    <line x1="222" y1="186" x2="352" y2="112" stroke="#F472B6" stroke-width="1.8" opacity="0.9"/>
+    <line x1="222" y1="186" x2="372" y2="134" stroke="#F472B6" stroke-width="1.8" opacity="0.9"/>
+    <line x1="222" y1="186" x2="386" y2="150" stroke="#F472B6" stroke-width="1.8" opacity="0.9"/>
+    <!-- Ambient miss rays -->
+    <line x1="222" y1="186" x2="236" y2="236" stroke="#334155" stroke-width="1.2"/>
+    <line x1="222" y1="186" x2="294" y2="226" stroke="#334155" stroke-width="1.2"/>
+    <line x1="222" y1="186" x2="156" y2="228" stroke="#334155" stroke-width="1.2"/>
+    <line x1="222" y1="186" x2="254" y2="76" stroke="#334155" stroke-width="1.2"/>
+
+    <!-- Pixel P dot + label -->
+    <circle cx="222" cy="186" r="7" fill="#FDE047" stroke="#FFFFFF" stroke-width="1.8"/>
+    <text x="206" y="212" class="mono chip" fill="#FEF08A">像素 P</text>
+
+    <!-- Legend pill inside canvas -->
+    <rect x="28" y="214" width="122" height="24" rx="6" fill="#0F172A" stroke="#334155"/>
+    <circle cx="42" cy="226" r="4" fill="#64748B"/>
+    <text x="52" y="230" class="sans chip" fill="#CBD5E1">撞墙 = 0（截断）</text>
+
+    <rect x="282" y="214" width="130" height="24" rx="6" fill="#0F172A" stroke="#334155"/>
+    <circle cx="296" cy="226" r="4" fill="#A855F7"/>
+    <text x="306" y="230" class="sans chip" fill="#E9D5FF">均值 = 青+粉半影</text>
+
+    <text x="220" y="270" text-anchor="middle" class="sans note">像素 P 滑过墙角时，命中青灯的射线占比连续递减，右侧粉光仍照入 → 物理级多色软影</text>
+  </g>
+
+  <!-- RIGHT: 12 Adjacent Pixels Jitter Distribution Comparison -->
+  <g transform="translate(492, 66)">
+    <rect width="440" height="286" rx="12" fill="#FFFFFF" stroke="#E2E8F0"/>
+    <text x="18" y="26" class="sans h2">2. 同为 12 射线，为何 IGN 胜过 0° 与 hash21？</text>
+    <text x="18" y="45" class="sans note">观察紧挨着的 12 颗地面像素：同样一半命中，分布规律决定视觉质量</text>
+
+    <!-- Row 1: Fixed 0° -->
+    <g transform="translate(18, 64)">
+      <text x="0" y="13" class="sans lbl" fill="#B91C1C">① 固定 0° 起步（无抖动）</text>
+      <text x="404" y="13" text-anchor="end" class="sans note" fill="#B91C1C">连亮连黑 → 裂成宽条纹</text>
+      <!-- 12 pixels: 1 1 1 0 0 0 1 1 1 0 0 0 -->
+      <g transform="translate(0, 21)">
+        <rect x="0" y="0" width="31" height="24" rx="4" fill="#22D3EE"/>
+        <rect x="34" y="0" width="31" height="24" rx="4" fill="#22D3EE"/>
+        <rect x="68" y="0" width="31" height="24" rx="4" fill="#22D3EE"/>
+        <rect x="102" y="0" width="31" height="24" rx="4" fill="#0F172A"/>
+        <rect x="136" y="0" width="31" height="24" rx="4" fill="#0F172A"/>
+        <rect x="170" y="0" width="31" height="24" rx="4" fill="#0F172A"/>
+        <rect x="204" y="0" width="31" height="24" rx="4" fill="#22D3EE"/>
+        <rect x="238" y="0" width="31" height="24" rx="4" fill="#22D3EE"/>
+        <rect x="272" y="0" width="31" height="24" rx="4" fill="#22D3EE"/>
+        <rect x="306" y="0" width="31" height="24" rx="4" fill="#0F172A"/>
+        <rect x="340" y="0" width="31" height="24" rx="4" fill="#0F172A"/>
+        <rect x="374" y="0" width="30" height="24" rx="4" fill="#0F172A"/>
+      </g>
+      <!-- Blurred fusion strip -->
+      <rect x="0" y="49" width="100" height="8" rx="4" fill="#06B6D4" opacity="0.85"/>
+      <rect x="102" y="49" width="100" height="8" rx="4" fill="#1E293B"/>
+      <rect x="204" y="49" width="100" height="8" rx="4" fill="#06B6D4" opacity="0.85"/>
+      <rect x="306" y="49" width="98" height="8" rx="4" fill="#1E293B"/>
+    </g>
+
+    <!-- Row 2: hash21 White Noise -->
+    <g transform="translate(18, 134)">
+      <text x="0" y="13" class="sans lbl" fill="#B45309">② hash21 白噪声（随机乱转）</text>
+      <text x="404" y="13" text-anchor="end" class="sans note" fill="#B45309">局部扎堆结团 → 粗糙雪花</text>
+      <!-- 12 pixels: 1 0 1 1 1 0 0 0 1 1 0 0 -->
+      <g transform="translate(0, 21)">
+        <rect x="0" y="0" width="31" height="24" rx="4" fill="#22D3EE"/>
+        <rect x="34" y="0" width="31" height="24" rx="4" fill="#0F172A"/>
+        <rect x="68" y="0" width="31" height="24" rx="4" fill="#22D3EE"/>
+        <rect x="102" y="0" width="31" height="24" rx="4" fill="#22D3EE"/>
+        <rect x="136" y="0" width="31" height="24" rx="4" fill="#22D3EE"/>
+        <rect x="170" y="0" width="31" height="24" rx="4" fill="#0F172A"/>
+        <rect x="204" y="0" width="31" height="24" rx="4" fill="#0F172A"/>
+        <rect x="238" y="0" width="31" height="24" rx="4" fill="#0F172A"/>
+        <rect x="272" y="0" width="31" height="24" rx="4" fill="#22D3EE"/>
+        <rect x="306" y="0" width="31" height="24" rx="4" fill="#22D3EE"/>
+        <rect x="340" y="0" width="31" height="24" rx="4" fill="#0F172A"/>
+        <rect x="374" y="0" width="30" height="24" rx="4" fill="#0F172A"/>
+      </g>
+      <rect x="0" y="49" width="66" height="8" rx="4" fill="#155E75"/>
+      <rect x="68" y="49" width="100" height="8" rx="4" fill="#06B6D4" opacity="0.85"/>
+      <rect x="170" y="49" width="100" height="8" rx="4" fill="#1E293B"/>
+      <rect x="272" y="49" width="66" height="8" rx="4" fill="#0891B2"/>
+      <rect x="340" y="49" width="64" height="8" rx="4" fill="#1E293B"/>
+    </g>
+
+    <!-- Row 3: Interleaved Gradient Noise (IGN) -->
+    <g transform="translate(18, 204)">
+      <text x="0" y="13" class="sans lbl" fill="#047857">③ 交错梯度噪声 IGN（3 行公式）</text>
+      <text x="404" y="13" text-anchor="end" class="sans note" fill="#047857">高频均匀交替 → 人眼柔化软影</text>
+      <!-- 12 pixels: 1 0 1 0 1 0 1 0 1 0 1 0 -->
+      <g transform="translate(0, 21)">
+        <rect x="0" y="0" width="31" height="24" rx="4" fill="#22D3EE"/>
+        <rect x="34" y="0" width="31" height="24" rx="4" fill="#0F172A"/>
+        <rect x="68" y="0" width="31" height="24" rx="4" fill="#22D3EE"/>
+        <rect x="102" y="0" width="31" height="24" rx="4" fill="#0F172A"/>
+        <rect x="136" y="0" width="31" height="24" rx="4" fill="#22D3EE"/>
+        <rect x="170" y="0" width="31" height="24" rx="4" fill="#0F172A"/>
+        <rect x="204" y="0" width="31" height="24" rx="4" fill="#22D3EE"/>
+        <rect x="238" y="0" width="31" height="24" rx="4" fill="#0F172A"/>
+        <rect x="272" y="0" width="31" height="24" rx="4" fill="#22D3EE"/>
+        <rect x="306" y="0" width="31" height="24" rx="4" fill="#0F172A"/>
+        <rect x="340" y="0" width="31" height="24" rx="4" fill="#22D3EE"/>
+        <rect x="374" y="0" width="30" height="24" rx="4" fill="#0F172A"/>
+      </g>
+      <rect x="0" y="49" width="404" height="8" rx="4" fill="#0E7490"/>
+    </g>
+  </g>
+</svg>
