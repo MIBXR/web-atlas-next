@@ -30,6 +30,19 @@ let starred = JSON.parse(localStorage.getItem(storage + 'stars') || '[]'),
   layer = 0,
   query = '',
   moving;
+const compactQuery = window.matchMedia('(max-width: 760px)');
+let compact = compactQuery.matches,
+  sheetOpen = false,
+  sheetFull = false,
+  fabOpen = false,
+  tray = null;
+compactQuery.addEventListener('change', (e) => {
+  compact = e.matches;
+  fabOpen = false;
+  tray = null;
+  if (compact) sheetOpen = false;
+  m.redraw();
+});
 let format = 'svg',
   size = 4096,
   withGrid = false,
@@ -139,9 +152,17 @@ const range = (obj, key, label, min, max, step = 1, unit = '', type) =>
 function modal(id) {
   m.modal = id;
   query = '';
+  if (id) {
+    fabOpen = false;
+    tray = null;
+  }
   m.redraw();
 }
 function setTool(id) {
+  if (compact) {
+    fabOpen = false;
+    tray = null;
+  }
   if (id === 'image') {
     document.getElementById('picture').click();
     return;
@@ -170,7 +191,27 @@ const tools = {
   measure: ['测量', 'Ruler', 'I'],
   image: ['导入底图', 'ImagePlus', 'P'],
 };
+const shortTool = {
+  select: '选择',
+  hand: '平移',
+  sketch: '移底图',
+  fill: '填色',
+  erase: '擦除',
+  line: '直线',
+  rect: '矩形',
+  triangle: '三角形',
+  circle: '椭圆',
+  measure: '测量',
+  image: '导底图',
+};
 const panels = { sketch: '底图', grids: '网格', shapes: '形状', style: '样式', logo: '标志' };
+const panelIcons = {
+  sketch: 'Image',
+  grids: 'LayoutGrid',
+  shapes: 'Shapes',
+  style: 'Palette',
+  logo: 'Hexagon',
+};
 const labels = [
   '',
   '横向格数',
@@ -302,7 +343,7 @@ function grids(d) {
       );
     }),
     btn('叠加网格', () => pick(d.grids.length), 'Plus'),
-    btn('扩展画板', expandBoard, 'Scan'),
+    btn('扩展画板', expandBoard, 'Expand'),
     range(d, 'weight', '网格线宽', 0.5, 4, 0.5, ' px'),
     check('标志跟随网格变化', d.followGrid, prop(d, 'followGrid'))
   );
@@ -452,7 +493,10 @@ function swatches(d, edit = false) {
             title: c,
             onClick: () => {
               m.color = i + 1;
-              if (!edit) setTool('fill');
+              if (!edit) {
+                tray = null;
+                setTool('fill');
+              }
               m.redraw();
             },
           },
@@ -510,7 +554,7 @@ function logo(d) {
   return div(
     'settings',
     heading('画板'),
-    btn('扩展画板', expandBoard, 'Scan'),
+    btn('扩展画板', expandBoard, 'Expand'),
     h('p', null, '按住空格拖动平移，在纸面外落笔会自动扩展画板。按 0 查看全图。'),
     heading('导出设置'),
     tabs('导出范围', { logo: '仅标志', board: '整画板', grid: '带网格' }, d.frame, prop(d, 'frame')),
@@ -861,6 +905,90 @@ function help() {
     )
   );
 }
+function canClear(d) {
+  return !(
+    m.board[2] - m.board[0] === 1000 &&
+    m.board[3] - m.board[1] === 1000 &&
+    !d.grids.some((g) => g.id) &&
+    !d.shapes.length &&
+    !d.ink.length &&
+    !d.sketch &&
+    !d.bg &&
+    !m.measure
+  );
+}
+function morePanel() {
+  const d = m.d;
+  const light = m.light ?? document.documentElement.dataset.theme !== 'dark';
+  const toggle = (k) => prop(d, k)(!d[k]);
+  return div(
+    'stack',
+    heading('创作与画板'),
+    div(
+      'more-grid',
+      btn(
+        '随机设计',
+        () => {
+          openDeck(d.palette);
+          modal('deal');
+        },
+        'Shuffle'
+      ),
+      btn(
+        '新建设计',
+        () => {
+          load(blank());
+        },
+        'FilePlus'
+      ),
+      btn(
+        '清屏',
+        () => {
+          clearCanvas();
+          modal(null);
+        },
+        'Eraser',
+        false,
+        !canClear(d)
+      ),
+      btn(
+        '扩展画板',
+        () => {
+          expandBoard();
+          modal(null);
+        },
+        'Expand'
+      )
+    ),
+    heading('对称与复制'),
+    div(
+      'more-grid',
+      btn('左右镜像', () => toggle('mirrorX'), 'FlipHorizontal2', d.mirrorX),
+      btn('上下镜像', () => toggle('mirrorY'), 'FlipVertical2', d.mirrorY),
+      btn('旋转复制', () => prop(d, 'copies')(d.copies > 1 ? 1 : 6), 'Orbit', d.copies > 1)
+    ),
+    d.copies > 1 &&
+      choice(
+        '旋转份数',
+        Object.fromEntries(Array.from({ length: 7 }, (_, i) => [i + 2, i + 2 + ' 份'])),
+        d.copies,
+        (v) => prop(d, 'copies')(+v)
+      ),
+    heading('视图与帮助'),
+    div(
+      'more-grid',
+      btn(
+        light ? '深色画布' : '浅色画布',
+        () => {
+          m.light = !light;
+          m.redraw();
+        },
+        light ? 'Moon' : 'Sun'
+      ),
+      btn('使用说明', () => modal('help'), 'CircleQuestionMark')
+    )
+  );
+}
 function popup() {
   let [title, body] =
     {
@@ -869,6 +997,7 @@ function popup() {
       export: ['导出标志', exportsPanel],
       files: ['设计文件', files],
       help: ['使用说明与快捷键', help],
+      more: ['更多工具', morePanel],
       deal: ['随机设计', () => h(Deck, { palette: m.d.palette, apply: load })],
     }[m.modal] || [];
   return (
@@ -902,15 +1031,7 @@ function view(d) {
           variant: 'secondary',
           title: '清空网格、形状、填色与底图并重置画板，保留名称与色板，可撤销',
           onClick: clearCanvas,
-          disabled:
-            m.board[2] - m.board[0] === 1000 &&
-            m.board[3] - m.board[1] === 1000 &&
-            !d.grids.some((g) => g.id) &&
-            !d.shapes.length &&
-            !d.ink.length &&
-            !d.sketch &&
-            !d.bg &&
-            !m.measure,
+          disabled: !canClear(d),
         },
         '清屏'
       )
@@ -1048,11 +1169,281 @@ async function project(file) {
   }
 }
 const mount = (el) => stage(m, el);
-function Editor() {
-  const d = m.d;
+function CompactEditor(d) {
+  const activeColor = d.palette[m.color - 1] || d.palette[0];
+  const hasSymmetry = d.mirrorX || d.mirrorY || d.copies > 1;
+  const dismissFloat = () => {
+    if (fabOpen || tray) {
+      fabOpen = false;
+      tray = null;
+      m.redraw();
+    }
+  };
   return h(
     'div',
-    { className: 'studio ' + (m.hidden ? 'wide' : ''), style: { '--panel': (m.width || 306) + 'px' } },
+    { key: 'compact', className: 'studio compact' },
+    h(
+      'header',
+      { className: 'compact-header' },
+      row(
+        div('mark compact-mark', icon('Aperture', 20)),
+        btn(
+          d.name,
+          () => {
+            filename = d.name;
+            modal('files');
+          },
+          'FolderOpen',
+          false,
+          false,
+          'file'
+        )
+      ),
+      row(
+        ib('撤销', 'Undo2', () => m.restore(m.undo, m.redo), false, !m.undo.length),
+        ib('重做', 'Redo2', () => m.restore(m.redo, m.undo), false, !m.redo.length),
+        ib(d.show ? '隐藏网格' : '显示网格', 'Grid3x3', () => prop(d, 'show')(!d.show), d.show),
+        h(
+          Button,
+          {
+            variant: hasSymmetry ? 'secondary' : 'ghost',
+            size: 'sm',
+            'aria-label': '更多工具',
+            title: '更多工具',
+            onClick: () => modal('more'),
+            className: 'icon' + (hasSymmetry ? ' has-dot' : ''),
+          },
+          icon('Ellipsis')
+        ),
+        h(
+          Button,
+          {
+            variant: 'primary',
+            size: 'sm',
+            'aria-label': '导出',
+            title: '导出',
+            onClick: () => modal('export'),
+            className: 'compact-export',
+          },
+          icon('Download'),
+          h('span', { className: 'export-label' }, '导出')
+        )
+      )
+    ),
+    h(
+      'div',
+      { className: 'work compact-work' },
+      div(
+        'workspace',
+        h(
+          'div',
+          {
+            key: 'board',
+            className: 'board',
+            ref: mount,
+            onPointerDownCapture: dismissFloat,
+            onDragOver: (e) => e.preventDefault(),
+            onDrop: (e) => {
+              e.preventDefault();
+              picture(e.dataTransfer.files[0]);
+            },
+          },
+          h('svg', { role: 'img', 'aria-label': '标志网格画布' }),
+          h('output')
+        ),
+        !sheetOpen &&
+          div(
+            'hud-left',
+            tray === 'color' &&
+              div(
+                'hud-tray color-tray',
+                swatches(d),
+                ib('编辑色板与样式', 'SlidersHorizontal', () => {
+                  m.panel = 'style';
+                  sheetOpen = true;
+                  tray = null;
+                  m.redraw();
+                })
+              ),
+            tray === 'zoom' &&
+              div(
+                'hud-tray zoom-tray',
+                ib('缩小', 'Minus', () => m.zoomAt(m.zoom / 1.25)),
+                ib('适应画板', 'Maximize', () => {
+                  m.resetView();
+                  tray = null;
+                  m.redraw();
+                }),
+                ib('放大', 'Plus', () => m.zoomAt(m.zoom * 1.25)),
+                ib('向四周扩展画板', 'Expand', () => {
+                  expandBoard();
+                  tray = null;
+                  m.redraw();
+                })
+              ),
+            div(
+              'hud-row',
+              h(
+                'button',
+                {
+                  type: 'button',
+                  className: 'hud-pill hud-color' + (tray === 'color' ? ' active' : ''),
+                  'aria-label': '当前颜色 ' + activeColor + '，点击切换色板',
+                  'aria-expanded': tray === 'color',
+                  onClick: () => {
+                    tray = tray === 'color' ? null : 'color';
+                    fabOpen = false;
+                    m.redraw();
+                  },
+                },
+                h('i', { style: { background: activeColor } })
+              ),
+              h(
+                'button',
+                {
+                  type: 'button',
+                  className: 'hud-pill hud-zoom' + (tray === 'zoom' ? ' active' : ''),
+                  'aria-label': '缩放比例 ' + Math.round(m.zoom * 100) + '%',
+                  'aria-expanded': tray === 'zoom',
+                  onClick: () => {
+                    tray = tray === 'zoom' ? null : 'zoom';
+                    fabOpen = false;
+                    m.redraw();
+                  },
+                },
+                Math.round(m.zoom * 100) + '%',
+                icon('ChevronUp', 14)
+              )
+            )
+          ),
+        !sheetOpen &&
+          div(
+            'hud-right',
+            fabOpen &&
+              h(
+                'div',
+                { className: 'tool-pop', role: 'toolbar', 'aria-label': '绘图工具' },
+                ...Object.entries(tools).map(([id, [name, img]]) =>
+                  h(
+                    'button',
+                    {
+                      key: id,
+                      type: 'button',
+                      className: 'tool-item' + (m.tools === id ? ' active' : ''),
+                      'aria-label': name,
+                      'aria-pressed': m.tools === id,
+                      onClick: () => setTool(id),
+                    },
+                    icon(img, 18),
+                    h('span', null, shortTool[id])
+                  )
+                )
+              ),
+            h(
+              Button,
+              {
+                variant: 'primary',
+                size: 'sm',
+                className: 'fab' + (fabOpen ? ' open' : ''),
+                'aria-label': fabOpen ? '收起工具菜单' : '绘图工具：' + tools[m.tools][0],
+                'aria-expanded': fabOpen,
+                onClick: () => {
+                  fabOpen = !fabOpen;
+                  tray = null;
+                  m.redraw();
+                },
+              },
+              icon(fabOpen ? 'X' : tools[m.tools][1], 20)
+            )
+          ),
+        sheetOpen &&
+          h(
+            'aside',
+            { className: 'sheet' + (sheetFull ? ' full' : ''), 'aria-label': panels[m.panel] + '设置' },
+            div(
+              'sheet-head',
+              h('strong', { className: 'sheet-title' }, panels[m.panel]),
+              h(
+                'button',
+                {
+                  type: 'button',
+                  className: 'sheet-handle',
+                  'aria-label': sheetFull ? '恢复半高抽屉' : '展开更高抽屉',
+                  onClick: () => {
+                    sheetFull = !sheetFull;
+                    m.redraw();
+                  },
+                },
+                h('span', { 'aria-hidden': true })
+              ),
+              ib('收起抽屉', 'X', () => {
+                sheetOpen = false;
+                sheetFull = false;
+                m.redraw();
+              })
+            ),
+            h('div', { className: 'scroll', key: m.panel }, { sketch, grids, shapes, style, logo }[m.panel](d))
+          )
+      )
+    ),
+    h(
+      'div',
+      { className: 'dock-tabs', role: 'tablist', 'aria-label': '设置面板' },
+      ...Object.entries(panels).map(([id, label]) => {
+        const active = sheetOpen && m.panel === id;
+        return h(
+          'button',
+          {
+            key: id,
+            type: 'button',
+            role: 'tab',
+            className: 'dock-tab' + (active ? ' active' : ''),
+            'aria-selected': active,
+            onClick: () => {
+              if (active) {
+                sheetOpen = false;
+                sheetFull = false;
+              } else {
+                m.panel = id;
+                sheetOpen = true;
+                fabOpen = false;
+                tray = null;
+              }
+              m.redraw();
+            },
+          },
+          h('span', { className: 'dock-icon' }, icon(panelIcons[id], 18)),
+          h('span', { className: 'dock-label' }, label)
+        );
+      })
+    ),
+    ...['picture', 'project'].map((id) =>
+      h('input', {
+        key: id,
+        id,
+        type: 'file',
+        hidden: true,
+        accept: id === 'picture' ? 'image/*' : '.json',
+        onChange: (e) => {
+          (id === 'picture' ? picture : project)(e.target.files[0]);
+          e.target.value = '';
+        },
+      })
+    ),
+    popup(),
+    notice && h('div', { className: 'toast', role: 'status' }, notice)
+  );
+}
+function Editor() {
+  const d = m.d;
+  if (compact) return CompactEditor(d);
+  return h(
+    'div',
+    {
+      key: 'desktop',
+      className: 'studio ' + (m.hidden ? 'wide' : ''),
+      style: { '--panel': (m.width || 306) + 'px' },
+    },
     h(
       'header',
       null,
@@ -1104,6 +1495,7 @@ function Editor() {
         h(
           'div',
           {
+            key: 'board',
             className: 'board',
             ref: mount,
             onDragOver: (e) => e.preventDefault(),
@@ -1134,7 +1526,7 @@ function Editor() {
           ib('缩小', 'Minus', () => m.zoomAt(m.zoom / 1.25)),
           btn(Math.round(m.zoom * 100) + '%', () => m.resetView()),
           ib('放大', 'Plus', () => m.zoomAt(m.zoom * 1.25)),
-          ib('向四周扩展画板', 'Scan', expandBoard),
+          ib('向四周扩展画板', 'Expand', expandBoard),
           ib('适应画板', 'Maximize', () => m.resetView())
         )
       )

@@ -6,7 +6,13 @@ const angle = (p, q) => Math.atan2(q.y - p.y, q.x - p.x) / rad;
 const shapeName = { line: '直线', circle: '椭圆', rect: '矩形', triangle: '三角形' };
 export { shapeName };
 export function stage(m, el) {
-  if (!el) return;
+  if (!el) {
+    m._cleanup?.();
+    return;
+  }
+  if (m._stageEl === el) return;
+  m._cleanup?.();
+  m._stageEl = el;
   const svg = el.querySelector('svg'),
     status = el.querySelector('output');
   let size,
@@ -378,11 +384,28 @@ export function stage(m, el) {
         h;
   }
   m.render = render;
-  new ResizeObserver(render).observe(el);
-  new MutationObserver(render).observe(document.documentElement, {
+  const ro = new ResizeObserver(render);
+  ro.observe(el);
+  const mo = new MutationObserver(render);
+  mo.observe(document.documentElement, {
     attributes: true,
     attributeFilter: ['data-theme'],
   });
+  m._cleanup = () => {
+    ro.disconnect();
+    mo.disconnect();
+    el.onwheel =
+      el.oncontextmenu =
+      el.onpointerdown =
+      el.onpointermove =
+      el.onpointerleave =
+      el.onpointerup =
+      el.onpointercancel =
+        null;
+    el.style.background = '';
+    el.style.cursor = '';
+    if (m._stageEl === el) m._stageEl = null;
+  };
   el.onwheel = (e) => {
     e.preventDefault();
     zoom(m.zoom * Math.exp(-e.deltaY * 0.0016), local(e));
