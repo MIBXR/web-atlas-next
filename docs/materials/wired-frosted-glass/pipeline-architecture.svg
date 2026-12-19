@@ -1,0 +1,91 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 360" width="960" height="360" role="img" aria-labelledby="wfg-pipe-title wfg-pipe-desc">
+  <title id="wfg-pipe-title">Wired Frosted Glass 多 Pass 原生 WebGL2 渲染管线</title>
+  <desc id="wfg-pipe-desc">展示启动法线烘焙、Pass 1 3D 绿植与深度输出、Pass 2 4级8-Pass Dual Kawase 模糊金字塔，以及 Pass 3 倾斜夹丝压花玻璃光学合成的完整流程。</desc>
+  <defs>
+    <style>
+      .sans { font-family: system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif; }
+      .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+      .h1 { font-size: 17px; font-weight: 700; fill: #0F172A; }
+      .sub { font-size: 12px; fill: #475569; }
+      .tag { font-size: 10.5px; font-weight: 700; letter-spacing: 0.04em; }
+      .title { font-size: 13.5px; font-weight: 700; fill: #0F172A; }
+      .body { font-size: 11.5px; fill: #334155; }
+      .meta { font-size: 10.5px; fill: #64748B; }
+      .badge { font-size: 10px; font-weight: 600; }
+    </style>
+    <marker id="arr" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-purple" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#7C3AED"/>
+    </marker>
+  </defs>
+
+  <rect x="0.5" y="0.5" width="959" height="359" rx="16" fill="#F8FAFC" stroke="#E2E8F0"/>
+  <text x="28" y="34" class="sans h1">Wired Frosted Glass · 多 Pass 零依赖 WebGL2 光学管线</text>
+  <text x="28" y="54" class="sans sub">启动一次性烘焙压花微表面贴图；每帧串联 3D 绿植深度渲染、4 级 Dual Kawase 模糊金字塔与夹丝玻璃合成</text>
+  <line x1="28" y1="68" x2="932" y2="68" stroke="#E2E8F0"/>
+
+  <!-- Startup Bake -->
+  <g transform="translate(28, 88)">
+    <rect width="196" height="178" rx="12" fill="#F5F3FF" stroke="#A78BFA" stroke-width="1.3"/>
+    <text x="14" y="24" class="sans tag" fill="#6D28D9">启动烘焙 · 仅执行一次</text>
+    <text x="14" y="45" class="sans title">压花微表面四通道贴图</text>
+    <text x="14" y="64" class="mono meta">normal-bake.frag.glsl</text>
+    <rect x="14" y="76" width="168" height="22" rx="6" fill="#EDE9FE"/>
+    <text x="98" y="91" text-anchor="middle" class="mono badge" fill="#5B21B6">1024×1024 无缝平铺 + Mip</text>
+    <text x="14" y="118" class="sans body">• RG：切线空间微斜面法线</text>
+    <text x="14" y="137" class="sans body">• B：Smooth Voronoi 高度</text>
+    <text x="14" y="156" class="sans body">• A：拉普拉斯曲率（焦散）</text>
+  </g>
+
+  <!-- Pass 1 -->
+  <g transform="translate(250, 88)">
+    <rect width="204" height="178" rx="12" fill="#F0FDF4" stroke="#4ADE80" stroke-width="1.3"/>
+    <text x="14" y="24" class="sans tag" fill="#15803D">PASS 1 · 3D 背景与深度</text>
+    <text x="14" y="45" class="sans title">温室林冠 + 433 枚绿叶</text>
+    <text x="14" y="64" class="mono meta">forest-backdrop + foliage</text>
+    <rect x="14" y="76" width="176" height="22" rx="6" fill="#DCFCE7"/>
+    <text x="102" y="91" text-anchor="middle" class="mono badge" fill="#166534">全分辨率 RGBA16F + Depth16</text>
+    <text x="14" y="118" class="sans body">• 实例化弯曲叶片与风动摆幅</text>
+    <text x="14" y="137" class="sans body">• 逆光次表面透光与叶脉着色</text>
+    <text x="14" y="156" class="sans body">• Alpha 写入离玻璃光学深度</text>
+  </g>
+
+  <line x1="454" y1="164" x2="480" y2="164" stroke="#475569" stroke-width="1.6" marker-end="url(#arr)"/>
+
+  <!-- Pass 2 -->
+  <g transform="translate(482, 88)">
+    <rect width="194" height="178" rx="12" fill="#EFF6FF" stroke="#60A5FA" stroke-width="1.3"/>
+    <text x="14" y="24" class="sans tag" fill="#1D4ED8">PASS 2 · 模糊金字塔</text>
+    <text x="14" y="45" class="sans title">4 级 Dual Kawase 模糊</text>
+    <text x="14" y="64" class="mono meta">kawase-blur.frag.glsl</text>
+    <rect x="14" y="76" width="166" height="22" rx="6" fill="#DBEAFE"/>
+    <text x="97" y="91" text-anchor="middle" class="mono badge" fill="#1E40AF">1/2 → 1/4 → 1/8 → 1/16</text>
+    <text x="14" y="118" class="sans body">• 每级 2-Pass 共 8-Pass</text>
+    <text x="14" y="137" class="sans body">• 同步模糊 RGB 与深度 Alpha</text>
+    <text x="14" y="156" class="sans body">• 产出 tBlur1 ~ tBlur4</text>
+  </g>
+
+  <line x1="676" y1="164" x2="702" y2="164" stroke="#475569" stroke-width="1.6" marker-end="url(#arr)"/>
+
+  <!-- Pass 3 -->
+  <g transform="translate(704, 88)">
+    <rect width="228" height="178" rx="12" fill="#FFFBEB" stroke="#FBBF24" stroke-width="1.3"/>
+    <text x="14" y="24" class="sans tag" fill="#B45309">PASS 3 · 夹丝玻璃合成</text>
+    <text x="14" y="45" class="sans title">深度折射、丝网与 GGX</text>
+    <text x="14" y="64" class="mono meta">glass.vert + glass.frag</text>
+    <rect x="14" y="76" width="200" height="22" rx="6" fill="#FEF3C7"/>
+    <text x="114" y="91" text-anchor="middle" class="mono badge" fill="#92400E">全分辨率 ACES Filmic → sRGB</text>
+    <text x="14" y="118" class="sans body">• 深度插值金字塔 + 8 点散射</text>
+    <text x="14" y="137" class="sans body">• 双尺度法线折射 + RGB 色散</text>
+    <text x="14" y="156" class="sans body">• 夹层丝网 + 双波瓣 GGX + 雨滴</text>
+  </g>
+
+  <!-- Bake texture feed to Pass 3 -->
+  <path d="M 126 266 L 126 308 L 818 308 L 818 270" fill="none" stroke="#7C3AED" stroke-width="1.6" stroke-dasharray="5 4" marker-end="url(#arr-purple)"/>
+  <rect x="336" y="294" width="286" height="26" rx="13" fill="#F5F3FF" stroke="#C4B5FD"/>
+  <text x="479" y="311" text-anchor="middle" class="sans badge" fill="#5B21B6">tGlassNormal（原尺度 + 37° 旋转 1.63× 叠加采样）</text>
+
+  <text x="28" y="344" class="sans meta">注：tScene（清晰原景）同步直连 Pass 3，供紧贴玻璃的近景叶片保持清晰叶脉并支持原景/玻璃分屏对比。</text>
+</svg>

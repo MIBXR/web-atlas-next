@@ -1,0 +1,99 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 370" width="960" height="370" role="img" aria-labelledby="wfg-opt-title wfg-opt-desc">
+  <title id="wfg-opt-title">夹丝压花磨砂玻璃光学剖面：散射光锥、半程向量与夹层丝网微折射</title>
+  <desc id="wfg-opt-desc">左侧解释近清远雾的散射光锥物理原理；右侧展示凹凸压花玻璃切面中法线 N 扫过半程向量 H 点亮颗粒，以及嵌入式金属丝网如何被前表面压花法线微微折射弯折。</desc>
+  <defs>
+    <style>
+      .sans { font-family: system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif; }
+      .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+      .h1 { font-size: 16.5px; font-weight: 700; fill: #0F172A; }
+      .h2 { font-size: 13.5px; font-weight: 700; fill: #0F172A; }
+      .lbl { font-size: 11.5px; font-weight: 600; }
+      .note { font-size: 11px; fill: #475569; }
+    </style>
+    <marker id="arr-g" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-a" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#D97706"/>
+    </marker>
+    <marker id="arr-b" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#0284C7"/>
+    </marker>
+  </defs>
+
+  <rect x="0.5" y="0.5" width="959" height="369" rx="16" fill="#F8FAFC" stroke="#E2E8F0"/>
+  <text x="28" y="34" class="sans h1">光学剖面图解：近清远雾散射光锥（左）与压花微镜 / 夹层丝网（右）</text>
+  <line x1="28" y1="48" x2="932" y2="48" stroke="#E2E8F0"/>
+
+  <!-- LEFT: Scattering cone -> depth-aware blur -->
+  <g transform="translate(28, 66)">
+    <rect width="440" height="276" rx="12" fill="#FFFFFF" stroke="#E2E8F0"/>
+    <text x="18" y="26" class="sans h2">1. 为什么近贴玻璃清晰、远处树影雾化？</text>
+    <text x="18" y="45" class="sans note">光线穿过粗糙磨砂面按固定张角散射：距离 d 越大，采样光锥覆盖面积越宽</text>
+
+    <!-- Viewer eye on left -->
+    <circle cx="48" cy="158" r="14" fill="#E0F2FE" stroke="#0284C7" stroke-width="1.6"/>
+    <circle cx="52" cy="158" r="5" fill="#0369A1"/>
+    <text x="48" y="188" text-anchor="middle" class="sans lbl" fill="#0369A1">观察者</text>
+
+    <!-- Frosted glass vertical slab -->
+    <rect x="128" y="76" width="22" height="164" rx="4" fill="#ECFDF5" stroke="#10B981" stroke-width="1.6"/>
+    <text x="139" y="256" text-anchor="middle" class="sans lbl" fill="#047857">磨砂玻璃</text>
+
+    <!-- Ray from eye to glass -->
+    <line x1="62" y1="158" x2="128" y2="158" stroke="#0284C7" stroke-width="2"/>
+
+    <!-- Scattering cone expanding rightward -->
+    <polygon points="150,158 398,84 398,232" fill="#10B981" fill-opacity="0.14"/>
+    <line x1="150" y1="158" x2="398" y2="84" stroke="#10B981" stroke-width="1.5" stroke-dasharray="5 3"/>
+    <line x1="150" y1="158" x2="398" y2="232" stroke="#10B981" stroke-width="1.5" stroke-dasharray="5 3"/>
+
+    <!-- Near leaf close to glass -->
+    <ellipse cx="186" cy="158" rx="8" ry="22" fill="#16A34A" opacity="0.9"/>
+    <line x1="186" y1="147" x2="186" y2="169" stroke="#064E3B" stroke-width="2.5"/>
+    <text x="196" y="114" class="sans lbl" fill="#15803D">近景叶片（d 小）</text>
+    <text x="196" y="130" class="sans note">光锥窄 → 采样 tScene/tBlur1</text>
+
+    <!-- Far canopy far from glass -->
+    <ellipse cx="368" cy="158" rx="22" ry="54" fill="#86EFAC" opacity="0.65"/>
+    <line x1="368" y1="93" x2="368" y2="223" stroke="#047857" stroke-width="2" stroke-dasharray="3 3"/>
+    <text x="278" y="218" class="sans lbl" fill="#0F766E">远景林冠（d 大）</text>
+    <text x="278" y="234" class="sans note">光锥宽 → 采样 tBlur3/tBlur4</text>
+  </g>
+
+  <!-- RIGHT: Pebbled surface cross-section + Half-vector + Embedded wire -->
+  <g transform="translate(492, 66)">
+    <rect width="440" height="276" rx="12" fill="#FFFFFF" stroke="#E2E8F0"/>
+    <text x="18" y="26" class="sans h2">2. 压花凸包斜坡高光与夹层丝网微折射</text>
+    <text x="18" y="45" class="sans note">前表面凹凸像千枚微镜；丝网埋在玻璃夹层中，须叠加前表面法线偏移</text>
+
+    <!-- Glass body with wavy pebbled top surface -->
+    <path d="M 32 170 Q 62 152, 92 170 T 152 170 T 212 170 T 272 170 T 332 170 T 392 170 L 392 224 L 32 224 Z" fill="#ECFDF5" stroke="#10B981" stroke-width="1.8"/>
+
+    <!-- Embedded wire mesh dots inside glass slab -->
+    <line x1="32" y1="198" x2="392" y2="198" stroke="#64748B" stroke-width="1.4" stroke-dasharray="6 4"/>
+    <circle cx="92" cy="198" r="4.5" fill="#475569"/>
+    <circle cx="172" cy="198" r="4.5" fill="#475569"/>
+    <circle cx="252" cy="198" r="4.5" fill="#475569"/>
+    <circle cx="332" cy="198" r="4.5" fill="#475569"/>
+    <text x="212" y="217" text-anchor="middle" class="sans note" fill="#334155">夹层金属丝网：wireSpace = glassCoord * 54 + refractN * 偏移</text>
+
+    <!-- Highlighted pebble slope around x=200 -->
+    <circle cx="198" cy="164" r="5" fill="#F59E0B"/>
+    <!-- Light L -->
+    <line x1="198" y1="164" x2="112" y2="86" stroke="#D97706" stroke-width="2.2" marker-end="url(#arr-a)"/>
+    <text x="86" y="84" class="mono lbl" fill="#B45309">L 光源</text>
+    <!-- View V -->
+    <line x1="198" y1="164" x2="296" y2="86" stroke="#0284C7" stroke-width="2.2" marker-end="url(#arr-b)"/>
+    <text x="302" y="86" class="mono lbl" fill="#0369A1">V 视线</text>
+    <!-- Half-vector H = aligned normal N -->
+    <line x1="198" y1="164" x2="204" y2="78" stroke="#059669" stroke-width="2.5" marker-end="url(#arr-g)"/>
+    <text x="212" y="86" class="mono lbl" fill="#047857">N ≈ H（点亮！）</text>
+
+    <!-- Bent refraction ray going from front surface to wire -->
+    <path d="M 332 140 L 332 168 L 323 194" fill="none" stroke="#6366F1" stroke-width="1.8" stroke-dasharray="3 2"/>
+    <text x="314" y="132" class="sans note" fill="#4338CA">经凹凸折射弯折</text>
+
+    <text x="220" y="254" text-anchor="middle" class="sans note">玻璃倾角摆动时，不同微凸包法线依次扫过 H，形成灵动的颗粒流光</text>
+  </g>
+</svg>

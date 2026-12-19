@@ -45,6 +45,6 @@
 | 和田三造 · 配色辞典 | 配色 | [配色辞典](dictionary-of-colour-combinations.md) |
 | MetBrewer · 大都会馆藏配色 | 配色 | [大都会馆藏配色](metbrewer.md) |
 | Kamon Crests · 日本家纹尺规矢量库 | 图标 | [尺规之间的日本家纹矢量图鉴](kamon-crests.md) |
-| Sand Glint · 微表面闪光与散景 WebGL2 着色器 | 动效与图形 | [微表面闪光与散景 WebGL2 着色器](sand-glint.md) |
+| Sand Glint · 微表面闪光与散景 WebGL2 着色器 | 动效与图形 | [微表面闪光与散景 WebGL2 着色器（图文拆解）](sand-glint.md) |
 | Logo Grid · 标志网格设计工具 | 动效与图形 | [标志网格设计工具](logo-grid.md) |
-| Wired Frosted Glass · 夹丝压花磨砂玻璃 WebGL2 着色器 | 动效与图形 | [夹丝压花磨砂玻璃 WebGL2 着色器](wired-frosted-glass.md) |
+| Wired Frosted Glass · 夹丝压花磨砂玻璃 WebGL2 着色器 | 动效与图形 | [夹丝压花磨砂玻璃 WebGL2 着色器（图文拆解）](wired-frosted-glass.md) |
