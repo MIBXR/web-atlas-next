@@ -270,7 +270,8 @@ async function movie(s, gif, progress) {
     };
   } else {
     const { Muxer, ArrayBufferTarget } = await import('../vendor/mp4-muxer@5.2.2/mp4-muxer.mjs');
-    if (!window.VideoEncoder) throw Error('此浏览器不支持视频编码，请在本机 Edge 或 HTTPS 下打开');
+    if (!window.VideoEncoder)
+      throw Error('当前浏览器不支持 MP4 编码，请换用支持 WebCodecs 的浏览器或在 HTTPS 下打开');
     const mux = new Muxer({
       target: new ArrayBufferTarget(),
       video: { codec: 'avc', width: size, height: size },

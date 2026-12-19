@@ -52,7 +52,7 @@ m.save = () => {
   try {
     localStorage.setItem(storage + 'draft', JSON.stringify(m.d));
   } catch {
-    notify('本地空间不足，请下载设计文件');
+    notify('浏览器存储空间不足，请下载设计文件');
   }
 };
 window.addEventListener('pagehide', m.save);
@@ -161,7 +161,7 @@ const tools = {
   select: ['选择', 'MousePointer2', 'V'],
   hand: ['平移', 'Hand', 'H'],
   sketch: ['移动底图', 'Move', 'K'],
-  fill: ['形状生成器', 'PaintBucket', 'M'],
+  fill: ['区域填色', 'PaintBucket', 'M'],
   erase: ['擦除', 'Eraser', 'E'],
   line: ['直线', 'Slash', 'L'],
   rect: ['矩形', 'Square', 'R'],
@@ -191,7 +191,7 @@ const labels = [
   '八边形数',
   '横向圆数',
   '横向格数',
-  '旋转圈数',
+  '螺旋段数',
   '三角形数',
   '六边形数',
   '射线数',
@@ -322,7 +322,8 @@ function shapes(d) {
       m.redraw();
     }),
     check('标志跟随形状变化', d.followShape, prop(d, 'followShape')),
-    !d.shapes.length && h('p', null, '在画布上拖出形状。按住 Shift 约束比例或角度，Alt 从中心画起。'),
+    !d.shapes.length &&
+      h('p', null, '在画布上单击或拖动即可创建形状。拖动时按住 Shift 锁定比例或角度，按住 Alt 从中心起画。'),
     ...d.shapes.map((sh, i) =>
       div(
         'entry',
@@ -371,7 +372,7 @@ function shapes(d) {
           ),
         s.type === 'circle' &&
           btn(
-            '正圆',
+            '设为正圆',
             () =>
               m.change('shape', () => {
                 s.h = s.w;
@@ -387,8 +388,8 @@ function sketch(d) {
   return div(
     'settings',
     heading('描摹底图'),
-    btn(p ? '更换底图' : '添加图片', () => setTool('image'), 'ImagePlus'),
-    h('p', null, '可直接拖入或粘贴图片。底图仅用于描摹，不进入标志导出。'),
+    btn(p ? '更换底图' : '添加底图', () => setTool('image'), 'ImagePlus'),
+    h('p', null, '可拖入或粘贴图片。底图只保存在设计文件中，不会出现在导出的标志里。'),
     p &&
       div(
         'stack',
@@ -397,7 +398,7 @@ function sketch(d) {
         range(p, 'opacity', '不透明度', 0, 100, 1, '%'),
         range(p, 'turn', '旋转', -180, 180, 1, '°'),
         btn(
-          '移除图片',
+          '移除底图',
           () =>
             m.change('style', () => {
               d.sketch = null;
@@ -473,9 +474,9 @@ function style(d) {
   return div(
     'settings',
     heading(
-      '填色 · ' + d.palette.length + ' / 10',
+      '色板 · ' + d.palette.length + ' / 10',
       ib(
-        '删除当前颜色及填色',
+        '删除当前颜色及对应填色',
         'Trash2',
         () =>
           m.change('style', () => {
@@ -491,14 +492,18 @@ function style(d) {
     swatches(d, true),
     h(ColorPicker, { label: '颜色 ' + m.color, value: d.palette[i], onValueChange: prop(d.palette, i) }),
     heading('绘制方式'),
-    tabs('绘制方式', { fill: '填充', outline: '轮廓' }, d.stroke ? 'outline' : 'fill', (v) =>
+    tabs('绘制方式', { fill: '填充', outline: '描边' }, d.stroke ? 'outline' : 'fill', (v) =>
       prop(d, 'stroke')(v === 'fill' ? 0 : 14)
     ),
-    !!d.stroke && range(d, 'stroke', '轮廓粗细', 2, 60, 1, ' px'),
+    !!d.stroke && range(d, 'stroke', '描边粗细', 2, 60, 1, ' px'),
     range(d, 'radius', '圆角半径', 0, 150, 1, ' px'),
-    check('同时处理内角', d.inner, prop(d, 'inner')),
+    check('同时倒圆内角', d.inner, prop(d, 'inner')),
     btn('重置局部圆角', () => prop(d, 'corners')({}), 'RotateCcw'),
-    h('p', null, '用选择工具拖动圆点，单独调整一个角。按住 Shift 同步调整，右键还原。')
+    h(
+      'p',
+      null,
+      '按 V，拖动拐角内侧的圆点调整圆角。按住 Shift 拖动可同时调整同色区域的各个角。两块同色区域只在一点相接时，拖动交点旁的菱形可让它们平滑相连。右键点击手柄可重置。'
+    )
   );
 }
 function logo(d) {
@@ -506,11 +511,11 @@ function logo(d) {
     'settings',
     heading('画板'),
     btn('扩展画板', expandBoard, 'Scan'),
-    h('p', null, '按住空格拖动平移，画到纸面外会自动扩展。按 0 查看全图。'),
-    heading('导出范围'),
+    h('p', null, '按住空格拖动平移，在纸面外落笔会自动扩展画板。按 0 查看全图。'),
+    heading('导出设置'),
     tabs('导出范围', { logo: '仅标志', board: '整画板', grid: '带网格' }, d.frame, prop(d, 'frame')),
     range(d, 'margin', '外围留白', 0, 40, 1, '%'),
-    check('背景色', d.bg, (v) => prop(d, 'bg')(v ? '#ffffff' : null)),
+    check('填充背景色', d.bg, (v) => prop(d, 'bg')(v ? '#ffffff' : null)),
     d.bg && h(ColorPicker, { value: d.bg, label: '背景', onValueChange: prop(d, 'bg') }),
     btn('导出文件', () => modal('export'), 'Download', true),
     btn(
@@ -522,7 +527,7 @@ function logo(d) {
       'Package'
     ),
     btn(
-      '存入本地设计库',
+      '存入设计库',
       () => {
         filename = d.name;
         modal('files');
@@ -558,7 +563,7 @@ function choose() {
     'stack',
     h(SearchField, {
       label: '搜索网格',
-      placeholder: '中文或英文名称',
+      placeholder: '输入中文或英文名称',
       value: query,
       onValueChange: (t) => {
         query = t;
@@ -582,7 +587,7 @@ function choose() {
             div('tile', thumb(i), presets[i][0])
           ),
           ib(
-            '收藏' + presets[i][0],
+            (starred.includes(i) ? '取消收藏' : '收藏') + presets[i][0],
             starred.includes(i) ? 'StarOff' : 'Star',
             () => star(i),
             starred.includes(i)
@@ -604,7 +609,7 @@ async function download() {
     saveFile(blob, m.d.name + '.' + format);
     modal(null);
   } catch (e) {
-    notify('导出失败 · ' + e.message);
+    notify('导出失败，' + e.message);
   } finally {
     progress = null;
     m.redraw();
@@ -618,11 +623,11 @@ function exportsPanel() {
       {
         svg: 'SVG · 矢量',
         pdf: 'PDF · 矢量',
-        png: 'PNG',
-        webp: 'WebP',
+        png: 'PNG · 位图',
+        webp: 'WebP · 位图',
         zip: 'ZIP · 标志与图标包',
         mp4: 'MP4 · 绘制动画',
-        gif: 'GIF · 循环绘制',
+        gif: 'GIF · 循环动画',
       },
       format,
       (v) => {
@@ -663,9 +668,9 @@ function exportsPanel() {
         m.redraw();
       }),
     format === 'zip' &&
-      h('p', null, '包含彩色、黑白 SVG 与 PNG，网页图标、应用图标、头像及 Web App 清单。'),
+      h('p', null, '含彩色、纯黑和纯白三版标志，每版均有透明底 SVG 和 PNG。另附网页图标、应用图标、头像和清单文件。'),
     ['gif', 'mp4'].includes(format) &&
-      h('p', null, format === 'gif' ? '600 × 600 · 4 秒循环' : '1080 × 1080 · 4 秒'),
+      h('p', null, format === 'gif' ? '600 × 600，4 秒循环绘制动画' : '1080 × 1080，4 秒描边填色动画'),
     btn(
       progress === null ? '下载 ' + format.toUpperCase() : '正在生成 ' + progress + '%',
       download,
@@ -722,7 +727,7 @@ function files() {
       },
     }),
     btn(
-      '保存到此浏览器',
+      '保存到当前浏览器',
       () => {
         const name = filename.trim() || '未命名设计';
         try {
@@ -730,9 +735,9 @@ function files() {
           localStorage.setItem(prefix + name, JSON.stringify(m.d));
           m.update();
           modal(null);
-          notify('已保存 ' + name);
+          notify('已保存「' + name + '」');
         } catch {
-          notify('本地空间不足，请下载设计文件');
+          notify('浏览器存储空间不足，请下载设计文件');
         }
       },
       'Save',
@@ -740,18 +745,18 @@ function files() {
     ),
     row(
       btn(
-        '下载设计文件',
+        '下载 JSON',
         () => saveFile(new Blob([JSON.stringify(m.d)], { type: 'application/json' }), m.d.name + '.json'),
         'FileDown'
       ),
-      btn('打开文件', () => document.getElementById('project').click(), 'FolderOpen')
+      btn('打开 JSON', () => document.getElementById('project').click(), 'FolderOpen')
     ),
     list.length > 0 && heading('本地设计库'),
     ...list.map((k) =>
       div(
         'entry',
         btn(k.slice(prefix.length), () => load(JSON.parse(localStorage.getItem(k))), 'File'),
-        ib('移出设计库', 'Trash2', () => {
+        ib('从设计库删除', 'Trash2', () => {
           localStorage.removeItem(k);
           m.redraw();
         })
@@ -785,7 +790,7 @@ function menu() {
       'Eraser'
     ),
     btn(
-      '吸取颜色',
+      '吸取此颜色',
       () => {
         m.color = color;
         setTool('fill');
@@ -806,7 +811,7 @@ function menu() {
           'Copy'
         ),
         btn(
-          '删除',
+          '删除形状',
           () => {
             m.remove();
             modal(null);
@@ -819,41 +824,40 @@ function menu() {
 function help() {
   return div(
     'stack',
+    heading('构图与填色'),
     h(
       'p',
       null,
-      '打开「随机设计」抽取卡片。可固定构图与色系，拖动规整度和动势预览变化。点击「应用到画板」后仍能逐格修改。'
+      '点「随机设计」抽卡，调好构图和配色后点「应用到画板」。也可以在「网格」中挑选或叠加预设。按 M，点击或拖过封闭区域填色。按住 Alt 临时擦除，右键点击已填色区域可吸色。'
     ),
     h(
       'p',
       null,
-      '平移后可以在画板外继续绘制，按 0 查看全图。旋转复制时，中心、角度和各落笔区域会随指针显示。'
+      '点「清屏」清空网格、形状、填色与底图并重置画板，保留名称与色板，可按 Ctrl + Z 撤销。只想重新上色时，选「标志」中的「清空填色」，网格、形状和底图都会保留。'
+    ),
+    heading('画板与旋转辅助线'),
+    h(
+      'p',
+      null,
+      '按住空格或鼠标中键拖动画布，在画板外填色或放置形状可自动扩展画板。滚轮或双指缩放，按 0 查看全图。旋转时，紫色虚线标出轴心和方向。开启「旋转复制」还能预览每一份的落点。'
+    ),
+    heading('形状旋转与区块圆角'),
+    h(
+      'p',
+      null,
+      '按 V 选中构造形状，拖动外侧小圆点旋转，按住 Shift 可每次转 15°。拖动方柄缩放，按住 Ctrl 拖动上下菱形柄可使形状倾斜。方向键微调位置，按住 Shift 大步移动，按住 Alt 精调。'
     ),
     h(
       'p',
       null,
-      '在「网格」中选择预设或添加网格，再用形状生成器点击或拖过封闭区域。按住 Alt 临时擦除。右键可吸色。'
+      '填色区块拐角内侧的圆点用来调圆角。按住圆点向内拖，圆角变大，往拐角拖则变小。按住 Shift 拖动可同步调整同色区域的各个角。右键点击圆点可重置该角。'
     ),
-    h(
-      'p',
-      null,
-      '点「清屏」移除所有网格、形状、填色和底图，可按 Ctrl + Z 撤销。只想重新上色时，选「标志」里的「清空填色」。'
-    ),
-    h(
-      'p',
-      null,
-      '形状和网格共同分割画板。用选择工具拖动方柄调整大小，圆柄旋转，Ctrl 拖动上下菱形柄倾斜。方向键微调，Shift 大步移动，Alt 精调。'
-    ),
-    h(
-      'p',
-      null,
-      '拖入图片即可描摹。测量时按住 Shift 锁定为 15° 的倍数。滚轮缩放，按住空格平移，0 复位，单引号切换网格。'
-    ),
+    heading('工具快捷键'),
     div('keys', ...Object.values(tools).map(([name, img, k]) => row(icon(img), name, h('kbd', null, k)))),
     h(
       'p',
       null,
-      'Ctrl + Z 撤销，Ctrl + Shift + Z 重做，Ctrl + C / X / V 复制、剪切、粘贴形状，Ctrl + D 复制，Ctrl + S 保存设计。'
+      '按单引号显示或隐藏网格，Esc 切回选择。Ctrl + Z 撤销，Ctrl + Shift + Z 或 Ctrl + Y 重做。Ctrl + C / X / V 复制、剪切或粘贴形状，Ctrl + D 在旁边创建副本，Delete 或 Backspace 删除选中形状。Ctrl + S 打开保存与文件选项。'
     )
   );
 }
@@ -864,7 +868,7 @@ function popup() {
       context: ['区域操作', menu],
       export: ['导出标志', exportsPanel],
       files: ['设计文件', files],
-      help: ['使用与快捷键', help],
+      help: ['使用说明与快捷键', help],
       deal: ['随机设计', () => h(Deck, { palette: m.d.palette, apply: load })],
     }[m.modal] || [];
   return (
@@ -889,14 +893,14 @@ function view(d) {
   return div(
     'bar',
     row(
-      ib('撤销 Ctrl+Z', 'Undo2', () => m.restore(m.undo, m.redo), false, !m.undo.length),
-      ib('重做 Ctrl+Shift+Z', 'Redo2', () => m.restore(m.redo, m.undo), false, !m.redo.length),
+      ib('撤销 (Ctrl+Z)', 'Undo2', () => m.restore(m.undo, m.redo), false, !m.undo.length),
+      ib('重做 (Ctrl+Shift+Z)', 'Redo2', () => m.restore(m.redo, m.undo), false, !m.redo.length),
       h(
         Button,
         {
           size: 'sm',
           variant: 'secondary',
-          title: '清空网格、形状、填色和底图，可撤销',
+          title: '清空网格、形状、填色与底图并重置画板，保留名称与色板，可撤销',
           onClick: clearCanvas,
           disabled:
             m.board[2] - m.board[0] === 1000 &&
@@ -912,7 +916,7 @@ function view(d) {
       )
     ),
     row(
-      ib("显示网格 (')", 'Grid3x3', () => toggle('show'), d.show),
+      ib("显示或隐藏网格 (')", 'Grid3x3', () => toggle('show'), d.show),
       ib('左右镜像', 'FlipHorizontal2', () => toggle('mirrorX'), d.mirrorX),
       ib('上下镜像', 'FlipVertical2', () => toggle('mirrorY'), d.mirrorY),
       ib('旋转复制', 'Orbit', () => prop(d, 'copies')(d.copies > 1 ? 1 : 6), d.copies > 1),
@@ -932,7 +936,7 @@ function view(d) {
         m.light = !light;
         m.redraw();
       }),
-      ib('使用与快捷键', 'CircleQuestionMark', () => modal('help'))
+      ib('使用说明与快捷键', 'CircleQuestionMark', () => modal('help'))
     )
   );
 }
@@ -945,7 +949,7 @@ function picture(file) {
     try {
       await img.decode();
     } catch {
-      return notify('图片无法读取');
+      return notify('无法读取该图片，请换一张重试');
     }
     let k = 800 / Math.max(img.width, img.height),
       c = document.createElement('canvas');
@@ -1040,7 +1044,7 @@ async function project(file) {
       throw Error();
     load(data);
   } catch {
-    notify('请打开由本网格工具保存的 JSON 设计文件');
+    notify('无法导入，请选择本工具保存的 JSON 设计文件');
   }
 }
 const mount = (el) => stage(m, el);
@@ -1081,7 +1085,7 @@ function Editor() {
         ),
         btn('导出', () => modal('export'), 'Download', true),
         ib(
-          m.hidden ? '显示面板' : '收起面板',
+          m.hidden ? '展开面板' : '收起面板',
           'PanelRight',
           () => {
             m.hidden = !m.hidden;
@@ -1117,7 +1121,7 @@ function Editor() {
           ...Object.entries(tools).map(([id, [name, img, k]]) =>
             ib(name + ' (' + k + ')', img, () => setTool(id), m.tools === id)
           ),
-          ib('工具栏位置', 'PanelLeft', () => {
+          ib('切换工具栏位置', 'PanelLeft', () => {
             m.dock = { left: 'right', right: 'top', top: 'bottom', bottom: 'left' }[m.dock];
             m.redraw();
           })

@@ -187,7 +187,7 @@ export function Deck({ palette, apply }) {
         'div',
         { className: 'pair' },
         select('色系', { ...tones, current: '当前色板' }, settings.tone, (v) => change('tone', v)),
-        select('图案密度', { 0: '疏朗', 1: '适中', 2: '紧密' }, settings.density, (v) =>
+        select('密度', { 0: '疏朗', 1: '适中', 2: '紧密' }, settings.density, (v) =>
           change('density', v)
         )
       ),
@@ -195,7 +195,7 @@ export function Deck({ palette, apply }) {
       slider('动势', 'motion', 0, 100),
       slider('用色上限', 'count', 1, 4),
       h(Checkbox, {
-        label: '预览构造网格',
+        label: '显示构造网格',
         checked: showLines,
         onCheckedChange: (v) => {
           showLines = v;
