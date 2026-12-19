@@ -1,0 +1,246 @@
+{
+  "schemaVersion": 1,
+  "id": "logo-grid",
+  "material": {
+    "id": "logo-grid",
+    "order": 43,
+    "title": "Logo Grid · 标志网格设计工具",
+    "type": "component-library",
+    "category": "动效与图形",
+    "summary": "用 27 种网格和自绘形状切出封闭区域，拖动填色，合并同色轮廓。可以叠加网格、导入底图、测量距离与角度，导出矢量标志、应用图标包或绘制动画。",
+    "tags": [
+      "Logo Grid",
+      "One Design",
+      "标志设计",
+      "图标设计",
+      "设计工具",
+      "几何构图",
+      "网格",
+      "Shape Builder",
+      "SVG",
+      "JavaScript"
+    ],
+    "upstream": {
+      "url": "https://one.design/logo-grid",
+      "verifiedAt": "2026-12-19"
+    },
+    "license": {
+      "name": "Web Atlas 独立实现，第三方依赖各自授权",
+      "scope": "One Design 的在线产品为功能参考。编辑器、网格算法和示例由本库实现，未引入原站的程序、商标或模板。",
+      "notes": "图标、界面与导出依赖见许可索引。用户提供的参考图由用户管理。"
+    },
+    "sources": [
+      {
+        "title": "Alex Marin · One Design Logo Grid",
+        "url": "https://one.design/logo-grid",
+        "note": "网格选择器、参数、形状生成器、描摹、样式、标志设置和导出选项。",
+        "evidence": "observed"
+      },
+      {
+        "title": "One Design · About",
+        "url": "https://one.design/about",
+        "note": "作者信息和 27 种构图网格的公开说明。",
+        "evidence": "source"
+      }
+    ],
+    "demo": "demos/materials/logo-grid/index.html",
+    "preview": "previews/materials/logo-grid.png",
+    "research": "docs/materials/logo-grid.md",
+    "demoNote": "点击花瓣试色，或新建设计后添加网格。M 拖动填色，Alt 擦除，I 测量。设计文件保留网格、底图和可编辑轮廓。",
+    "demos": [
+      {
+        "id": "studio",
+        "title": "标志网格编辑器",
+        "entrypoint": "demos/materials/logo-grid/index.html",
+        "summary": "用网格生成轮廓，在画板上编辑并导出标志。",
+        "parameters": [
+          {
+            "name": "构图",
+            "value": "27 种预设和空白画板",
+            "note": "每层分别调整密度、角度与位移，附加层可缩放、隐藏或吸附到首层。"
+          },
+          {
+            "name": "配色",
+            "value": "1–10 色",
+            "note": "同色相邻区域合并为轮廓，可选择填充或描边。"
+          },
+          {
+            "name": "导出",
+            "value": "SVG、PDF、PNG、WebP、ZIP、MP4、GIF",
+            "note": "设计文件用 JSON 另存。底图和测量线不进入成品。"
+          }
+        ]
+      }
+    ],
+    "useCases": [
+      "用直线和圆弧构造可编辑的品牌标志",
+      "根据草图描摹图标并验证留白和对称关系",
+      "交付网格构成图、应用图标包和绘制动画"
+    ],
+    "constraints": [
+      "画板为 1000 × 1000 个设计单位。高密度网格相交时计算量随交点增加。",
+      "草稿与设计库保存在当前浏览器。跨设备编辑请下载 JSON 设计文件。",
+      "MP4 需要浏览器在安全上下文中支持 WebCodecs 的 H.264 编码。"
+    ],
+    "prompt": "使用 Logo Grid 构造具有清晰负形的几何标志。先选基础网格，再用第二层的大小、角度和位置控制交点。沿封闭区域填色，合并同色外轮廓，保留孔洞。用测量工具查看间距和角度，隐藏网格检查小尺寸辨识度。分别输出透明 SVG 和带构造线的示意图。",
+    "sourceFiles": [
+      "demos/materials/logo-grid/index.html",
+      "demos/materials/logo-grid/demo/grids.js",
+      "demos/materials/logo-grid/demo/geometry.js",
+      "demos/materials/logo-grid/demo/model.js",
+      "demos/materials/logo-grid/demo/stage.js",
+      "demos/materials/logo-grid/demo/studio.js",
+      "demos/materials/logo-grid/demo/studio.css",
+      "demos/materials/logo-grid/demo/export.js",
+      "demos/materials/logo-grid/LICENSES.md"
+    ],
+    "relatedEntries": [
+      {
+        "kind": "material",
+        "id": "lucide",
+        "note": "绘图、文件和视图工具条使用 Lucide 图标。"
+      }
+    ]
+  },
+  "documents": [
+    {
+      "path": "docs/materials/logo-grid.md",
+      "role": "research",
+      "content": "# Logo Grid · 用网格画标志\n\n[打开编辑器](../../demos/materials/logo-grid/index.html) · [依赖与许可](../../demos/materials/logo-grid/LICENSES.md)\n\n从风轮示例开始，选一枚色块，沿花瓣拖动。点顶部的网格按钮隐藏辅助线，检查中心的负形。点击文件名可以重新打开示例，也可以保存当前设计。\n\n## 从草图构造标志\n\n1. 新建设计，在「底图」里选择本地图片，也可直接拖入或粘贴。按 K 移动，拖角点缩放。调整透明度，让网格能盖住草图。\n2. 在「网格」中选方中圆，把横向圆数调到 4。叠加方格与对角线，逐层检查大小和交点。星标可把常用网格排在前面。\n3. 按 L 画直线，R 画矩形，T 画三角形，O 画椭圆。按住 Shift 约束角度或比例，Alt 从中心起画。直线可在「形状」里延长到画板边缘。\n4. 按 M 点击或拖过封闭区域。按住 Alt 或按 E 擦除。镜像与旋转复制作用于落笔位置，选择前可先看画板中心和对称轴。\n5. 按 V 选中构造形状。拖动方柄缩放，拖动圆柄旋转，按住 Ctrl 拖动上下菱形柄倾斜。方向键微调，Shift 加大步幅，Alt 减小步幅。按 I 测量两点间距离、水平与垂直差值、角度。\n6. 在「样式」里修改色值、拖动色块排序、设置轮廓粗细及内外圆角。用选择工具拖动角点可局部修圆，右键还原。同色区域在一点相接时，可拖动连接柄把轮廓接起来。\n\n## 换网格与保留填色\n\n默认保留已经画好的矢量轮廓。在上面叠加另一层网格后，下一笔只覆盖新网格划出的区域。需要图案随构图一起变化时，打开「标志跟随网格变化」或「标志跟随形状变化」。改变交点数量会重新分区，细小区域可能合并，可用 Ctrl + Z 撤销。\n\n滚轮或双指缩放，空格拖动平移，0 恢复视图，单引号显示或隐藏辅助线。窄屏可以收起设置面板扩大画板。\n\n## 保存与交付\n\n- **继续编辑**　点击文件名或按 Ctrl + S，保存到本地设计库。下载的 JSON 可在其他设备打开，包含底图。浏览器存储空间有限，复杂设计宜另外保留文件。\n- **静态标志**　在「标志」里选仅标志、整画板或带网格，设定背景和留白。SVG 按颜色组织复合路径，PDF 保留矢量图形。PNG 和 WebP 可指定长边像素数。\n- **图标包**　ZIP 包含彩色与黑白两版单色标志、网页和应用图标、头像及应用清单。\n- **绘制动画**　MP4 和 GIF 沿最终路径描线再填色，共 4 秒。视频由当前浏览器编码。\n\n## 网格与轮廓\n\n预设根据密度、角度、缩放和位移生成线段及圆弧。每条线在交点处分段，沿相邻有向边追踪闭合区域。填色时去掉同色区域间的公共边，嵌套轮廓按奇偶规则留孔。正圆和圆弧保留弧段，倾斜或拉伸的椭圆用分段轮廓近似。测量线和底图只在编辑画布上显示。\n"
+    },
+    {
+      "path": "prompts/materials/logo-grid.md",
+      "role": "prompt",
+      "content": "# Logo Grid · 标志网格设计工具 · 复用 Prompt\n\n[结构化条目](../../entries/materials/logo-grid.json)\n\n使用 Logo Grid 构造具有清晰负形的几何标志。先选基础网格，再用第二层的大小、角度和位置控制交点。沿封闭区域填色，合并同色外轮廓，保留孔洞。用测量工具查看间距和角度，隐藏网格检查小尺寸辨识度。分别输出透明 SVG 和带构造线的示意图。\n\n## 制作约束\n\n- 画板为 1000 × 1000 个设计单位。高密度网格相交时计算量随交点增加。\n- 草稿与设计库保存在当前浏览器。跨设备编辑请下载 JSON 设计文件。\n- MP4 需要浏览器在安全上下文中支持 WebCodecs 的 H.264 编码。\n"
+    },
+    {
+      "path": "demos/materials/logo-grid/LICENSES.md",
+      "role": "license",
+      "content": "# Logo Grid 的依赖与许可\n\n网格算法、矢量编辑器和风轮示例由 Web Atlas 实现。[One Design](https://one.design/logo-grid) 提供产品功能参考。\n\n| 组件 | 用途 | 许可 |\n| --- | --- | --- |\n| Web Atlas material-shell | 按钮、滑块、颜色选择器和弹窗 | [界面依赖许可](../../../site/runtime/material-shell-LICENSE.txt) |\n| Lucide 1.70.0 | 工具栏图标 | [ISC 与 MIT](../lucide/vendor/lucide@1.70.0/LICENSE) |\n| [fflate 0.8.2](https://www.npmjs.com/package/fflate/v/0.8.2) | 打包图标文件 | [MIT](vendor/fflate@0.8.2/LICENSE) |\n| [gifenc 1.0.3](https://www.npmjs.com/package/gifenc/v/1.0.3) | GIF 调色和编码 | [MIT](vendor/gifenc@1.0.3/LICENSE.md) |\n| [mp4-muxer 5.2.2](https://www.npmjs.com/package/mp4-muxer/v/5.2.2) | 封装 WebCodecs 生成的视频帧 | [MIT](vendor/mp4-muxer@5.2.2/LICENSE) |\n\n导出依赖使用各自 npm 包的浏览器模块，按格式加载。设计文件可含使用者导入的底图，分享前请核对图像的使用权限。\n"
+    },
+    {
+      "path": "demos/materials/logo-grid/vendor/fflate@0.8.2/LICENSE",
+      "role": "license",
+      "content": "MIT License\n\nCopyright (c) 2023 Arjun Barrett\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE."
+    },
+    {
+      "path": "demos/materials/logo-grid/vendor/gifenc@1.0.3/LICENSE.md",
+      "role": "license",
+      "content": "The MIT License (MIT)\nCopyright (c) 2017 Matt DesLauriers\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND,\nEXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF\nMERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.\nIN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM,\nDAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR\nOTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE\nOR OTHER DEALINGS IN THE SOFTWARE.\n\n"
+    },
+    {
+      "path": "demos/materials/logo-grid/vendor/mp4-muxer@5.2.2/LICENSE",
+      "role": "license",
+      "content": "MIT License\n\nCopyright (c) 2023 Vanilagy\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n"
+    }
+  ],
+  "files": [
+    {
+      "path": "demos/materials/logo-grid/LICENSES.md",
+      "role": "license"
+    },
+    {
+      "path": "demos/materials/logo-grid/demo/export.js",
+      "role": "source"
+    },
+    {
+      "path": "demos/materials/logo-grid/demo/geometry.js",
+      "role": "source"
+    },
+    {
+      "path": "demos/materials/logo-grid/demo/grids.js",
+      "role": "source"
+    },
+    {
+      "path": "demos/materials/logo-grid/demo/model.js",
+      "role": "source"
+    },
+    {
+      "path": "demos/materials/logo-grid/demo/stage.js",
+      "role": "source"
+    },
+    {
+      "path": "demos/materials/logo-grid/demo/studio.css",
+      "role": "source"
+    },
+    {
+      "path": "demos/materials/logo-grid/demo/studio.js",
+      "role": "source"
+    },
+    {
+      "path": "demos/materials/logo-grid/index.html",
+      "role": "source"
+    },
+    {
+      "path": "demos/materials/logo-grid/vendor/fflate@0.8.2/LICENSE",
+      "role": "license"
+    },
+    {
+      "path": "demos/materials/logo-grid/vendor/fflate@0.8.2/browser.js",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/logo-grid/vendor/gifenc@1.0.3/LICENSE.md",
+      "role": "license"
+    },
+    {
+      "path": "demos/materials/logo-grid/vendor/gifenc@1.0.3/gifenc.esm.js",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/logo-grid/vendor/mp4-muxer@5.2.2/LICENSE",
+      "role": "license"
+    },
+    {
+      "path": "demos/materials/logo-grid/vendor/mp4-muxer@5.2.2/mp4-muxer.mjs",
+      "role": "vendor"
+    },
+    {
+      "path": "docs/materials/logo-grid.md",
+      "role": "context"
+    },
+    {
+      "path": "entries/materials/logo-grid.json",
+      "role": "context"
+    },
+    {
+      "path": "previews/materials/logo-grid.png",
+      "role": "preview"
+    },
+    {
+      "path": "prompts/materials/logo-grid.md",
+      "role": "context"
+    },
+    {
+      "path": "site/runtime/demo-scrollbars.css",
+      "role": "source"
+    },
+    {
+      "path": "site/runtime/embed-theme.js",
+      "role": "source"
+    },
+    {
+      "path": "site/runtime/material-shell-LICENSE.txt",
+      "role": "license"
+    },
+    {
+      "path": "site/runtime/material-shell.css",
+      "role": "source"
+    },
+    {
+      "path": "site/runtime/material-shell.js",
+      "role": "source"
+    }
+  ],
+  "sourceFiles": [
+    "demos/materials/logo-grid/index.html",
+    "demos/materials/logo-grid/demo/grids.js",
+    "demos/materials/logo-grid/demo/geometry.js",
+    "demos/materials/logo-grid/demo/model.js",
+    "demos/materials/logo-grid/demo/stage.js",
+    "demos/materials/logo-grid/demo/studio.js",
+    "demos/materials/logo-grid/demo/studio.css",
+    "demos/materials/logo-grid/demo/export.js",
+    "demos/materials/logo-grid/LICENSES.md"
+  ]
+}
