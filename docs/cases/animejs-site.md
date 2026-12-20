@@ -15,7 +15,7 @@
 | modules | 跨四屏的模块展开、体积缩减与组装 | `js/modules-scene.js` |
 | sponsors | 赞助名单与资金数据 | `js/sponsors.js`、`assets/sponsors/` |
 | get-started | 场景退出与十二个文档入口、SVG 箭头反馈 | `js/get-started.js`、`assets/css/core.css` |
-| 页脚与进度条 | 站点链接、订阅、复制代码、章节卡与可拖动进度 | `js/footer.js`、`js/copy-button.js`、`js/main.js` |
+| 页脚与进度条 | 站点链接、邮箱格式校验与官网订阅入口、复制代码、章节卡与可拖动进度 | `js/footer.js`、`js/copy-button.js`、`js/main.js` |
 
 ## 八节演示
 

@@ -864,7 +864,14 @@ export function createRibbonField(canvas, onReady) {
           if (visible) {
             video.play().catch(() => {
               if (disposed) return;
-              let e = () => void (visible && !disposed && video.play());
+              const e = () => {
+                if (!visible || disposed) return;
+                video.play().catch(error => {
+                  if (!disposed && visible && error.name !== 'AbortError') {
+                    console.warn('[HyperFrames] Ribbon video retry failed:', source, error);
+                  }
+                });
+              };
               playRetries.push(e);
               window.addEventListener('pointerdown', e, {
                 once: true,

@@ -4,11 +4,13 @@
 
 ## 范围
 
+带特性章节锚点的入口将滚动位置与演示时间线对齐。例如 `#draggable` 直接进入弹簧拖动演示，后续滚动保留画廊的 `sync: .9`。常规入口从首页开场。
+
 原始 HTML、两份 CSS、字体、SVG、模型、赞助标志与名单构成首页。站点代码按导航、仪表盘、八节 API 演示、模块场景、赞助与页脚分文件实现；数值定位见 [source/values.md](source/values.md)。赞助名单、资金数据与头像采用归档日快照。
 
 ## 已接受差异
 
-运行页移除 gtag 和 Carbon 脚本。页脚广告位为空，保留[原站容器尺寸](source/values.md#carbon-容器布局)。
+运行页不加载 gtag 和 Carbon 脚本。页脚广告位为空，保留[原站容器尺寸](source/values.md#carbon-容器布局)。订阅框沿用原生邮箱校验与反馈区，仅在本地显示未发送提示和[官网订阅入口](https://animejs.com/#site-footer)。邮箱内容不提交，原站表单及其提交逻辑保存在 source/upstream/。
 
 ## 对照条件
 

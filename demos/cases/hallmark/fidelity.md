@@ -20,9 +20,9 @@
 | 字体样式表中的字库 | Google 字库及 Fontshare，包括 `//cdn.fontshare.com/…` | `fonts/files/` | 原始响应字节，保留全部响应格式，仅把 url 改相对路径。 |
 | 字体 preconnect | Google Fonts、Gstatic、Fontshare API／CDN | 删除对应标签 | 字体从案例目录读取。 |
 | 19 个 Made 页的 Wikimedia 图片 | src／srcset 中 238 个不同 `upload.wikimedia.org` URL | 对应页面的 `photos/` | 逐 URL 保存原始响应字节；不同宽度分别保存；文件名采用 URL 末段，其中逗号和单引号换为下划线；429 退避重试；credit 的 Commons 外链保留。 |
-| 原有摄影、截图、图标、CSS 与 JavaScript | 固定提交 `site/` 文件 | 原目录与文件名 | git archive 保留原始字节；HTML 仅作上述资源本地化；不导入仅含 `.vercel` 的上游 `.gitignore`。 |
+| 原有摄影、截图、图标、CSS 与 JavaScript | 固定提交 `site/` 文件 | 原目录与文件名 | 摄影、截图和图标保留原始字节，HTML 和 CSS 使用本地资源，首页 js/core.js 读取本地星标快照；不导入仅含 `.vercel` 的上游 `.gitignore`。 |
 
-`fonts/` 共 9,046,106 字节（8.63 MiB，含许可原文）。Made 摄影完整保留。字体逐家族按原文记录，Ultra 为 Apache License 2.0，其余按 OFL 或 Fontshare 条款。源码中没有任务所列的统计／追踪标签。GitHub 星标请求、GitHub／X 外链、example.com 示例地址和官网 OG／canonical 信息保留。
+`fonts/` 共 9,046,106 字节（8.63 MiB，含许可原文）。Made 摄影完整保留。字体逐家族按原文记录，Ultra 为 Apache License 2.0，其余按 OFL 或 Fontshare 条款。源码中没有任务所列的统计／追踪标签。星标数字采用 [GitHub 仓库元数据](https://api.github.com/repos/Nutlope/hallmark) 的 2026-12-19 本地快照（71,397）。保留 GitHub／X 外链、example.com 示例地址和官网 OG／canonical 信息。
 
 ## 同视口并排结果
 
@@ -68,7 +68,7 @@
 | Made 闲置与键盘 | `[data-wheel]` | 未接触时等待；方向键切项；接触后等待 | 闲置自转，方向键选择，接触后停用闲置转动 | 原作轮与 17 张卡 | 两宽两侧均观察到自转、键盘切项、吸附后停止自转；`wheel-keyboard`、`idle-stopped-*`。 |
 | Made 点侧页 | `.wheel__card` | 点击可见的侧牌 | Edge 155 中当前项保持，侧页选择未生效 | 相同现象 | 两宽两侧 pointerdown 命中侧牌，pointer capture 后 click 目标为 wheel，卡片 click 分支未命中；`wheel-side-results.json`。此项未通过。 |
 | 安装标签与复制 | `[data-ag-tabs]`、`[data-copy]` | 选 Claude／Codex／OpenCode；复制命令 | 对应 panel 切换；按钮变勾并播报 Copied | 原作 tabs／copy | 三面板状态相同；两宽两侧 Clipboard 读回均为 `npx skills add nutlope/hallmark -g`，反馈均为 Copied；`feedback-results.json`。 |
-| 顶栏与 GitHub 数字 | `[data-nav]`、`[data-gh]` | 滚动、悬停、等待星标响应 | 顶栏纸面／暗面变化，悬停为背景和描边／阴影变化；数位滚到实时星标 | 原作 core.js／CSS | 两宽 class 与数位终点对应；当前源码没有指针跟随光斑，background-image 为 none；`nav-stuck`、`github-hover`。 |
+| 顶栏与 GitHub 数字 | `[data-nav]`、`[data-gh]` | 进入页面、滚动、悬停 | 顶栏纸面／暗面变化，悬停为背景和描边／阴影变化；数位滚到实时星标 | 本地快照逐位滚到 71k，保留原作 CSS 与位间延迟 | 两宽沿用相同数字格式；当前源码没有指针跟随光斑，background-image 为 none；`nav-stuck`、`github-hover`。 |
 | 减少动态 | `prefers-reduced-motion: reduce` | 携带偏好首入 | 直接给最终 The 和内容，How 三问题与四修复已呈现 | 原作偏好分支 | 两宽两侧无标题 ghost，标题 class 为 hl，问题 3、修复 4；`reduced-motion`。 |
 
 ## 冷缓存关键帧

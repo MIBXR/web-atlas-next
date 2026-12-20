@@ -269,7 +269,13 @@ function quality() {
     else node.hidden = true
   })
   if (state.lite) return display()
-  if (query.has('lowperf')) return setTimeout(display, 1500)
+  if (query.has('lowperf')) {
+    const invite = () => setTimeout(display, 1500)
+    if (window.frameElement?.hasAttribute('data-atlas-host')) {
+      document.addEventListener('case:ready', invite, { once: true })
+    } else invite()
+    return
+  }
   let start = 0,
     slow = 0,
     samples = []

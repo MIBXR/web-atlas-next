@@ -10,4 +10,6 @@
 
 `media.tsx` 通过上游 ArcProvider 接入本地图片；公开源码声明的头像 JPG 路径映射到官网实际提供的 SVG。`next-link.tsx` 与图片入口为区块中的 Next.js 标签提供本地锚点和图片，组件源码保持原样。
 
+首屏区块的居中仪表盘、分栏工作流和极简品牌栏都通过内联背景或蒙版显示标识。`build.mjs` 在打包预览时将区块内的 `/block-logos/` 转为相对入口的 `demo/block-logos/`，代码区仍展示上游路径。
+
 头像的生成依据在上游 `lib/media.ts` 和原站 `demo/media/CREDITS.md`。原站提到的生成脚本与移植引擎未随免费仓库提供；本素材保留已生成的 SVG 和公开输入，没有本地头像生成步骤。照片与品牌标识沿用原件，出处与署名见 [LICENSES.md](../LICENSES.md)。

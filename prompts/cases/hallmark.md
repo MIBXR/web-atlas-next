@@ -12,9 +12,9 @@
 
 ## 制作约束
 
-- 来源固定为 Nutlope/hallmark@4f6a46c6dc325d40ab268c93e25c7b96676ebccd 的 site/，保持原作布局、目录、脚本和示范内容。
+- 来源固定为 Nutlope/hallmark@4f6a46c6dc325d40ab268c93e25c7b96676ebccd 的 site/，保持原作布局、目录、交互和示范内容。
 - 字体、Wikimedia 地址与预连接的本地化范围及双宽对照结果见 demos/cases/hallmark/fidelity.md。
-- js/core.js 的 api.github.com 星标请求保留，数量按真实响应更新。
+- 顶栏采用 2026-12-19 的 GitHub 公开星标快照（71,397），离线显示为 71k，点击可进入仓库。
 - Edge 155 中侧页点击的 pointer capture 行为，以及当前版本没有入口的色条、网格悬停材料、指针光斑与 Ultraviolet 试听，均按原作记录于 fidelity.md。
 
 ## 检查方法

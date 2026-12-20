@@ -272,7 +272,9 @@ function PatternStage({ sources, locateRef }: { sources: { caseId: string; focus
       ]} />
       <StageNote title={sel.focus.label}>{sel.focus.instruction}</StageNote>
       <div className="stage-single"><div className="stage-demo">
-        <DemoFrame key={sel.caseId} src={src} viewport={viewport} reloadKey={reload} title={`${c?.title ?? ""} Demo`} box={box} onFrame={onFrame} loadingTarget={sel.focus.phase === "loading" ? sel.focus.target : undefined} desktopFallback={desktopFallback} />
+        <DemoFrame key={sel.caseId} src={src} viewport={viewport} reloadKey={reload} title={`${c?.title ?? ""} Demo`}
+          box={box} onFrame={onFrame} loadingTarget={sel.focus.phase === "loading" ? sel.focus.target : undefined}
+          landscape={sel.focus.viewport === "wide" && sel.focus.phase !== "loading"} desktopFallback={desktopFallback} />
       </div></div>
     </div>
   );

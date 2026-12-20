@@ -1138,6 +1138,16 @@ onScroll({
   enter: () => "top top-=1",
   leave: () => "bottom bottom+=100lvh"
 }).link(featuresTimeline);
+const initialFeature = featureSections.findIndex(section => location.hash === "#" + section.id);
+if (initialFeature >= 0) {
+  const openFeature = () => {
+    const section = featureSections[initialFeature];
+    section.scrollIntoView({ block: "start", behavior: "instant" });
+    featuresTimeline.seek(featuresTimeline.duration * (initialFeature + .5) / featureSections.length);
+  };
+  if (document.readyState === "complete") requestAnimationFrame(openFeature);
+  else window.addEventListener("load", openFeature, { once: true });
+}
 pinnedSections.forEach((element18, index28) => {
   let value138 = element18.classList.contains("section-light");
   let value139 = element18.getAttribute("data-enter-offset") || "";

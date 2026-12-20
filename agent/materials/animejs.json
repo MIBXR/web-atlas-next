@@ -33,10 +33,10 @@
       "verifiedAt": "2026-11-02"
     },
     "license": {
-      "name": "MIT（代码）；SIL OFL 1.1（字体）",
+      "name": "MIT（代码）、SIL OFL 1.1（字体）、Unsplash License（照片）",
       "url": "https://github.com/juliangarnier/anime/blob/2c9cf8ea00329f6768c7d7902252ed977d75ce42/LICENSE.md",
-      "scope": "Anime.js 发行库、源码与样例代码；Three.js 和 tweaks 的 MIT 原文随包提供，共享 IoskeleyMono 字体保留 OFL 1.1 元数据。",
-      "notes": "保留 Julian Garnier 与各依赖作者署名；Google Fonts 和 picsum.photos 来源见样例索引。"
+      "scope": "Anime.js 发行库、源码与样例代码；Three.js 和 tweaks 的 MIT 原文随包提供，IoskeleyMono、Noto Sans JP 字体保留 OFL 1.1 许可。可展开卡片使用 Lorem Picsum 提供的 Unsplash 照片。",
+      "notes": "保留 Julian Garnier 与各依赖作者署名；字体来源、照片署名及许可见素材许可索引。"
     },
     "useCases": [
       "网页中的独立变换与微交互",
@@ -51,7 +51,7 @@
     "constraints": [
       "Anime.js 固定 v4.5.0 与完整提交，样例保留原始目录层级。",
       "36 个样例共用完整 dist/，Three.js 固定 0.184.0，tweaks 固定 0.3.4。",
-      "远程字体、随机图片和两处源码适配见样例索引。"
+      "文字样例按字符加载本地字体分片，资料包保留完整 Noto Sans JP。可展开卡片随机排列 12 张 400×300 照片。"
     ],
     "relatedEntries": [
       {
@@ -396,17 +396,22 @@
     {
       "path": "docs/materials/animejs.md",
       "role": "research",
-      "content": "# Anime.js · JavaScript 动画引擎\n\n## 是什么\n\nAnime.js 为网页提供统一的动画、时间线、交错、滚动、拖拽、文本与布局 API。此素材保存 v4.5.0 的 36 个上游样例、完整发行库与制作源码。[打开样例](../../demos/materials/animejs/index.html)。\n\n## 安装与导入\n\n```js\nimport { animate, stagger, createTimeline, onScroll, createDraggable, svg }\n  from './vendor/animejs@4.5.0/dist/modules/index.js';\n\nanimate('.square', { rotate: 90, delay: stagger(60) });\ncreateTimeline().add('.square', { x: 100 }).add('.circle', { scale: 1.2 });\nanimate('.item', { y: [80, 0], autoplay: onScroll({ sync: true }) });\ncreateDraggable('.handle', { container: '.track' });\nanimate(svg.createDrawable('path'), { draw: '0 1' });\n```\n\n通过 HTTP 静态服务打开 `index.html?demo=<路径>`。构建时从[素材条目](../../entries/materials/animejs.json)生成 `demo/directory.js`，目录随演示一起分发。样例位于 `demo/examples/`，共享 CSS 与素材位于 `demo/examples/assets/`。库引用统一指向 `vendor/`，Three.js 样例的 importmap 使用 0.184.0，tweaks/gui 指向 npm 包内的 `gui.js`。\n\n## 样例索引\n\n36 项取自 [4.5.0 仓库示例目录](https://github.com/juliangarnier/anime/tree/2c9cf8ea00329f6768c7d7902252ed977d75ce42/examples)。官网 Examples 入口指向[作者的 CodePen 合集](https://codepen.io/collection/Poerqa)。\n\n| 样例 | API 与来源说明 |\n| --- | --- |\n| [指针引导的游动生物](../../demos/materials/animejs/index.html?demo=additive-creature) | animate、createTimeline、stagger |\n| [萤火虫轨迹叠加](../../demos/materials/animejs/index.html?demo=additive-fireflies) | animate、createTimer |\n| [从中心扩散的点阵](../../demos/materials/animejs/index.html?demo=advanced-grid-staggering) | createTimeline、stagger |\n| [平滑追随指针](../../demos/materials/animejs/index.html?demo=animatable-follow-cursor) | createAnimatable |\n| [标志描线](../../demos/materials/animejs/index.html?demo=animejs-v4-logo-animation) | createTimeline、svg、stagger |\n| [手风琴折叠](../../demos/materials/animejs/index.html?demo=auto-layout/accordion) | createLayout |\n| [可展开卡片](../../demos/materials/animejs/index.html?demo=auto-layout/cards) | createLayout。图片沿用 picsum.photos。 |\n| [代码块换行](../../demos/materials/animejs/index.html?demo=auto-layout/code) | createLayout |\n| [网格列切换](../../demos/materials/animejs/index.html?demo=auto-layout/grid-columns) | createLayout |\n| [导航选中态](../../demos/materials/animejs/index.html?demo=auto-layout/nav) | createLayout |\n| [滚动重排](../../demos/materials/animejs/index.html?demo=auto-layout/onscroll) | createLayout、onScroll |\n| [元素周期表](../../demos/materials/animejs/index.html?demo=auto-layout/periodic-table) | createLayout |\n| [行星卡片](../../demos/materials/animejs/index.html?demo=auto-layout/planets) | createLayout |\n| [待办清单](../../demos/materials/animejs/index.html?demo=auto-layout/todo-list) | createLayout |\n| [画布粒子](../../demos/materials/animejs/index.html?demo=canvas-2d) | animate、createTimer。省去上游失效的 assets/css/styles.css 链接。 |\n| [播放时钟](../../demos/materials/animejs/index.html?demo=clock-playback-controls) | animate、createTimeline |\n| [无限轮播](../../demos/materials/animejs/index.html?demo=draggable-infinite-auto-carousel) | createDraggable、createTimeline |\n| [滚动吸附轮播](../../demos/materials/animejs/index.html?demo=draggable-mouse-scroll-snap-carousel) | createDraggable |\n| [拖拽实验台](../../demos/materials/animejs/index.html?demo=draggable-playground) | createDraggable、createSpring |\n| [不等速打字](../../demos/materials/animejs/index.html?demo=irregular-playback-typewriter) | createTimeline、irregular |\n| [多层变换](../../demos/materials/animejs/index.html?demo=layered-css-transforms) | createTimeline、createSpring |\n| [响应式滚动区域](../../demos/materials/animejs/index.html?demo=onscroll-responsive-scope) | createScope、onScroll |\n| [粘性滚动](../../demos/materials/animejs/index.html?demo=onscroll-sticky) | onScroll、createTimeline |\n| [交错延迟](../../demos/materials/animejs/index.html?demo=stagger) | stagger、createTimeline |\n| [动态图表](../../demos/materials/animejs/index.html?demo=svg-graph) | svg、animate |\n| [路径描线](../../demos/materials/animejs/index.html?demo=svg-line-drawing) | svg.createDrawable、createTimeline |\n| [文字悬停](../../demos/materials/animejs/index.html?demo=text/hover-effects) | splitText、animate。保留 Google Fonts 外链。 |\n| [字符扰乱](../../demos/materials/animejs/index.html?demo=text/scramble) | scrambleText |\n| [文字扰乱时间线](../../demos/materials/animejs/index.html?demo=text/scramble-tl) | scrambleText、createTimeline。删除上游未公开的 animatorkit 导入及 showGUI() 调用。 |\n| [逐字拆分](../../demos/materials/animejs/index.html?demo=text/split-effects) | splitText、createTimeline。保留 Google Fonts 外链。 |\n| [拆字实验台](../../demos/materials/animejs/index.html?demo=text/split-playground) | splitText。保留 Google Fonts 外链。 |\n| [三维对象变换](../../demos/materials/animejs/index.html?demo=threejs/transforms) | animate、threeAdapter |\n| [五万颗星](../../demos/materials/animejs/index.html?demo=timeline-50K-stars) | createTimeline、animate |\n| [椋鸟群](../../demos/materials/animejs/index.html?demo=timeline-refresh-starlings) | createTimeline |\n| [无缝循环](../../demos/materials/animejs/index.html?demo=timeline-seamless-loop) | createTimeline、stagger |\n| [时间线压力演示](../../demos/materials/animejs/index.html?demo=timeline-stress-test) | createTimeline |\n\n## 官方文档\n\n[Anime.js documentation](https://animejs.com/documentation)。许可与署名见[LICENSES.md](../../demos/materials/animejs/LICENSES.md)。\n"
+      "content": "# Anime.js · JavaScript 动画引擎\n\n## 是什么\n\nAnime.js 为网页提供统一的动画、时间线、交错、滚动、拖拽、文本与布局 API。此素材保存 v4.5.0 的 36 个上游样例、完整发行库与制作源码。[打开样例](../../demos/materials/animejs/index.html)。\n\n## 安装与导入\n\n```js\nimport { animate, stagger, createTimeline, onScroll, createDraggable, svg }\n  from './vendor/animejs@4.5.0/dist/modules/index.js';\n\nanimate('.square', { rotate: 90, delay: stagger(60) });\ncreateTimeline().add('.square', { x: 100 }).add('.circle', { scale: 1.2 });\nanimate('.item', { y: [80, 0], autoplay: onScroll({ sync: true }) });\ncreateDraggable('.handle', { container: '.track' });\nanimate(svg.createDrawable('path'), { draw: '0 1' });\n```\n\n通过 HTTP 静态服务打开 `index.html?demo=<路径>`。构建时从[素材条目](../../entries/materials/animejs.json)生成 `demo/directory.js`，目录随演示一起分发。样例位于 `demo/examples/`，共享 CSS 与素材位于 `demo/examples/assets/`。库引用统一指向 `vendor/`，Three.js 样例的 importmap 使用 0.184.0，tweaks/gui 指向 npm 包内的 `gui.js`。\n\n## 样例索引\n\n36 项取自 [4.5.0 仓库示例目录](https://github.com/juliangarnier/anime/tree/2c9cf8ea00329f6768c7d7902252ed977d75ce42/examples)。官网 Examples 入口指向[作者的 CodePen 合集](https://codepen.io/collection/Poerqa)。\n\n| 样例 | API 与来源说明 |\n| --- | --- |\n| [指针引导的游动生物](../../demos/materials/animejs/index.html?demo=additive-creature) | animate、createTimeline、stagger |\n| [萤火虫轨迹叠加](../../demos/materials/animejs/index.html?demo=additive-fireflies) | animate、createTimer |\n| [从中心扩散的点阵](../../demos/materials/animejs/index.html?demo=advanced-grid-staggering) | createTimeline、stagger |\n| [平滑追随指针](../../demos/materials/animejs/index.html?demo=animatable-follow-cursor) | createAnimatable |\n| [标志描线](../../demos/materials/animejs/index.html?demo=animejs-v4-logo-animation) | createTimeline、svg、stagger |\n| [手风琴折叠](../../demos/materials/animejs/index.html?demo=auto-layout/accordion) | createLayout |\n| [可展开卡片](../../demos/materials/animejs/index.html?demo=auto-layout/cards) | createLayout。12 张本地照片随机排列，切换三种布局。 |\n| [代码块换行](../../demos/materials/animejs/index.html?demo=auto-layout/code) | createLayout |\n| [网格列切换](../../demos/materials/animejs/index.html?demo=auto-layout/grid-columns) | createLayout |\n| [导航选中态](../../demos/materials/animejs/index.html?demo=auto-layout/nav) | createLayout |\n| [滚动重排](../../demos/materials/animejs/index.html?demo=auto-layout/onscroll) | createLayout、onScroll |\n| [元素周期表](../../demos/materials/animejs/index.html?demo=auto-layout/periodic-table) | createLayout |\n| [行星卡片](../../demos/materials/animejs/index.html?demo=auto-layout/planets) | createLayout |\n| [待办清单](../../demos/materials/animejs/index.html?demo=auto-layout/todo-list) | createLayout |\n| [画布粒子](../../demos/materials/animejs/index.html?demo=canvas-2d) | animate、createTimer。省去上游失效的 assets/css/styles.css 链接。 |\n| [播放时钟](../../demos/materials/animejs/index.html?demo=clock-playback-controls) | animate、createTimeline |\n| [无限轮播](../../demos/materials/animejs/index.html?demo=draggable-infinite-auto-carousel) | createDraggable、createTimeline |\n| [滚动吸附轮播](../../demos/materials/animejs/index.html?demo=draggable-mouse-scroll-snap-carousel) | createDraggable |\n| [拖拽实验台](../../demos/materials/animejs/index.html?demo=draggable-playground) | createDraggable、createSpring |\n| [不等速打字](../../demos/materials/animejs/index.html?demo=irregular-playback-typewriter) | createTimeline、irregular |\n| [多层变换](../../demos/materials/animejs/index.html?demo=layered-css-transforms) | createTimeline、createSpring |\n| [响应式滚动区域](../../demos/materials/animejs/index.html?demo=onscroll-responsive-scope) | createScope、onScroll |\n| [粘性滚动](../../demos/materials/animejs/index.html?demo=onscroll-sticky) | onScroll、createTimeline |\n| [交错延迟](../../demos/materials/animejs/index.html?demo=stagger) | stagger、createTimeline |\n| [动态图表](../../demos/materials/animejs/index.html?demo=svg-graph) | svg、animate |\n| [路径描线](../../demos/materials/animejs/index.html?demo=svg-line-drawing) | svg.createDrawable、createTimeline |\n| [文字悬停](../../demos/materials/animejs/index.html?demo=text/hover-effects) | splitText、animate。本地 Noto Sans JP 可变字库。 |\n| [字符扰乱](../../demos/materials/animejs/index.html?demo=text/scramble) | scrambleText |\n| [文字扰乱时间线](../../demos/materials/animejs/index.html?demo=text/scramble-tl) | scrambleText、createTimeline。删除上游未公开的 animatorkit 导入及 showGUI() 调用。 |\n| [逐字拆分](../../demos/materials/animejs/index.html?demo=text/split-effects) | splitText、createTimeline。本地 Noto Sans JP 可变字库。 |\n| [拆字实验台](../../demos/materials/animejs/index.html?demo=text/split-playground) | splitText。本地 Noto Sans JP 可变字库。 |\n| [三维对象变换](../../demos/materials/animejs/index.html?demo=threejs/transforms) | animate、threeAdapter |\n| [五万颗星](../../demos/materials/animejs/index.html?demo=timeline-50K-stars) | createTimeline、animate |\n| [椋鸟群](../../demos/materials/animejs/index.html?demo=timeline-refresh-starlings) | createTimeline |\n| [无缝循环](../../demos/materials/animejs/index.html?demo=timeline-seamless-loop) | createTimeline、stagger |\n| [时间线压力演示](../../demos/materials/animejs/index.html?demo=timeline-stress-test) | createTimeline |\n\n## 官方文档\n\n[Anime.js documentation](https://animejs.com/documentation)。许可与署名见[LICENSES.md](../../demos/materials/animejs/LICENSES.md)。\n"
     },
     {
       "path": "prompts/materials/animejs.md",
       "role": "prompt",
-      "content": "# Anime.js · JavaScript 动画引擎 · 复用 Prompt\n\n[结构化条目](../../entries/materials/animejs.json)\n\n读取 animejs 素材的中文说明与相关上游样例，以 Anime.js 4.5.0 实现目标网页动效。按元素与属性选择 animate，用 stagger 组织分布，用 createTimeline 协调先后，用 onScroll 连接滚动，用 createDraggable 处理拖拽，用 svg 工具处理描线与路径。保持独立变换、作用域和销毁关系与所取样例一致。\n\n## 制作约束\n\n- Anime.js 固定 v4.5.0 与完整提交，样例保留原始目录层级。\n- 36 个样例共用完整 dist/，Three.js 固定 0.184.0，tweaks 固定 0.3.4。\n- 远程字体、随机图片和两处源码适配见样例索引。\n"
+      "content": "# Anime.js · JavaScript 动画引擎 · 复用 Prompt\n\n[结构化条目](../../entries/materials/animejs.json)\n\n读取 animejs 素材的中文说明与相关上游样例，以 Anime.js 4.5.0 实现目标网页动效。按元素与属性选择 animate，用 stagger 组织分布，用 createTimeline 协调先后，用 onScroll 连接滚动，用 createDraggable 处理拖拽，用 svg 工具处理描线与路径。保持独立变换、作用域和销毁关系与所取样例一致。\n\n## 制作约束\n\n- Anime.js 固定 v4.5.0 与完整提交，样例保留原始目录层级。\n- 36 个样例共用完整 dist/，Three.js 固定 0.184.0，tweaks 固定 0.3.4。\n- 文字样例按字符加载本地字体分片，资料包保留完整 Noto Sans JP。可展开卡片随机排列 12 张 400×300 照片。\n"
     },
     {
       "path": "demos/materials/animejs/LICENSES.md",
       "role": "license",
-      "content": "# 许可与署名\n\n| 内容 | 作者与来源 | 许可原文 |\n| --- | --- | --- |\n| Anime.js 4.5.0、36 个样例代码与源码 | Julian Garnier，juliangarnier/anime，2c9cf8ea00329f6768c7d7902252ed977d75ce42 | [MIT](vendor/animejs@4.5.0/LICENSE.md) |\n| IoskeleyMono Regular / Bold | Renzhi Li / Belleve Invis，字体内嵌署名；上游 `examples/assets/fonts/` | [SIL OFL 1.1](https://openfontlicense.org/)，保留字体内嵌许可 |\n| Three.js 0.184.0 | Three.js authors | [MIT](vendor/three@0.184.0/LICENSE) |\n| tweaks 0.3.4 | Julian Garnier | [MIT](vendor/tweaks@0.3.4/LICENSE) |\n\n样例中的远程字体与图片来源见[样例索引](../../../docs/materials/animejs.md)。\n"
+      "content": "# 许可与署名\n\n| 内容 | 作者与来源 | 许可原文 |\n| --- | --- | --- |\n| Anime.js 4.5.0、36 个样例代码与源码 | Julian Garnier，juliangarnier/anime，2c9cf8ea00329f6768c7d7902252ed977d75ce42 | [MIT](vendor/animejs@4.5.0/LICENSE.md) |\n| IoskeleyMono Regular / Bold | Renzhi Li / Belleve Invis，字体内嵌署名；上游 `examples/assets/fonts/` | [SIL OFL 1.1](https://openfontlicense.org/)，保留字体内嵌许可 |\n| Three.js 0.184.0 | Three.js authors | [MIT](vendor/three@0.184.0/LICENSE) |\n| tweaks 0.3.4 | Julian Garnier | [MIT](vendor/tweaks@0.3.4/LICENSE) |\n\n## 示例字库\n\n三个拆字示例使用 [Google Fonts 提供的 Noto Sans JP](https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@100..900&display=swap) v57，[SIL OFL 1.1 原文](fonts/noto-sans-jp/OFL.txt)。[本地样式](fonts/noto-sans-jp/fonts.css)按示例文字引用 100–900 可变字重的 WOFF2 分片。资料包另含 [Google Fonts 固定版本](https://github.com/google/fonts/tree/8c3ea249848f15b7ff6092b3e16d44ef91771cad/ofl/notosansjp)的完整可变字体和分片样式原文。\n\n## 卡片布局照片\n\n照片来自 [Lorem Picsum](https://picsum.photos/)，按示例请求的 400×300 像素保存 JPEG 原件。照片作者与来源见下表，适用 [Unsplash License](https://unsplash.com/license)。\n\n| 文件 | 摄影师与作品 | 图片来源 |\n| --- | --- | --- |\n| [图片 109](demo/examples/assets/images/picsum-109.jpg) | [Zwaddi](https://unsplash.com/photos/YvYBOSiBJE8) | [400×300](https://picsum.photos/id/109/400/300) |\n| [图片 220](demo/examples/assets/images/picsum-220.jpg) | [Robin Röcker](https://unsplash.com/photos/qUToqliACNA) | [400×300](https://picsum.photos/id/220/400/300) |\n| [图片 141](demo/examples/assets/images/picsum-141.jpg) | [Greg Shield](https://unsplash.com/photos/v9eNihIWh8k) | [400×300](https://picsum.photos/id/141/400/300) |\n| [图片 445](demo/examples/assets/images/picsum-445.jpg) | [Aleksi Tappura](https://unsplash.com/photos/mCg0ZgD7BgU) | [400×300](https://picsum.photos/id/445/400/300) |\n| [图片 497](demo/examples/assets/images/picsum-497.jpg) | [Volkan Olmez](https://unsplash.com/photos/wESKMSgZJDo) | [400×300](https://picsum.photos/id/497/400/300) |\n| [图片 585](demo/examples/assets/images/picsum-585.jpg) | [Abigail  Keenan](https://unsplash.com/photos/5Xs09ljJhlw) | [400×300](https://picsum.photos/id/585/400/300) |\n| [图片 1065](demo/examples/assets/images/picsum-1065.jpg) | [Bertrand Zuchuat](https://unsplash.com/photos/Uax2bg5EizU) | [400×300](https://picsum.photos/id/1065/400/300) |\n| [图片 261](demo/examples/assets/images/picsum-261.jpg) | [Fabio Rose](https://unsplash.com/photos/HJSIZsC4te8) | [400×300](https://picsum.photos/id/261/400/300) |\n| [图片 254](demo/examples/assets/images/picsum-254.jpg) | [Pavel Voinov](https://unsplash.com/photos/adG2dX-ruJ4) | [400×300](https://picsum.photos/id/254/400/300) |\n| [图片 243](demo/examples/assets/images/picsum-243.jpg) | [Orlova Maria](https://unsplash.com/photos/DYW1s0AfLwo) | [400×300](https://picsum.photos/id/243/400/300) |\n| [图片 525](demo/examples/assets/images/picsum-525.jpg) | [Luca Zanon](https://unsplash.com/photos/aViOQZzikVs) | [400×300](https://picsum.photos/id/525/400/300) |\n| [图片 826](demo/examples/assets/images/picsum-826.jpg) | [Nick Scheerbart](https://unsplash.com/photos/QmemudqzrXQ) | [400×300](https://picsum.photos/id/826/400/300) |\n"
+    },
+    {
+      "path": "demos/materials/animejs/fonts/noto-sans-jp/OFL.txt",
+      "role": "license",
+      "content": "Copyright 2014-2021 Adobe (http://www.adobe.com/), with Reserved Font Name 'Source'\n\nThis Font Software is licensed under the SIL Open Font License, Version 1.1.\nThis license is copied below, and is also available with a FAQ at:\nhttps://scripts.sil.org/OFL\n\n\n-----------------------------------------------------------\nSIL OPEN FONT LICENSE Version 1.1 - 26 February 2007\n-----------------------------------------------------------\n\nPREAMBLE\nThe goals of the Open Font License (OFL) are to stimulate worldwide\ndevelopment of collaborative font projects, to support the font creation\nefforts of academic and linguistic communities, and to provide a free and\nopen framework in which fonts may be shared and improved in partnership\nwith others.\n\nThe OFL allows the licensed fonts to be used, studied, modified and\nredistributed freely as long as they are not sold by themselves. The\nfonts, including any derivative works, can be bundled, embedded, \nredistributed and/or sold with any software provided that any reserved\nnames are not used by derivative works. The fonts and derivatives,\nhowever, cannot be released under any other type of license. The\nrequirement for fonts to remain under this license does not apply\nto any document created using the fonts or their derivatives.\n\nDEFINITIONS\n\"Font Software\" refers to the set of files released by the Copyright\nHolder(s) under this license and clearly marked as such. This may\ninclude source files, build scripts and documentation.\n\n\"Reserved Font Name\" refers to any names specified as such after the\ncopyright statement(s).\n\n\"Original Version\" refers to the collection of Font Software components as\ndistributed by the Copyright Holder(s).\n\n\"Modified Version\" refers to any derivative made by adding to, deleting,\nor substituting -- in part or in whole -- any of the components of the\nOriginal Version, by changing formats or by porting the Font Software to a\nnew environment.\n\n\"Author\" refers to any designer, engineer, programmer, technical\nwriter or other person who contributed to the Font Software.\n\nPERMISSION & CONDITIONS\nPermission is hereby granted, free of charge, to any person obtaining\na copy of the Font Software, to use, study, copy, merge, embed, modify,\nredistribute, and sell modified and unmodified copies of the Font\nSoftware, subject to the following conditions:\n\n1) Neither the Font Software nor any of its individual components,\nin Original or Modified Versions, may be sold by itself.\n\n2) Original or Modified Versions of the Font Software may be bundled,\nredistributed and/or sold with any software, provided that each copy\ncontains the above copyright notice and this license. These can be\nincluded either as stand-alone text files, human-readable headers or\nin the appropriate machine-readable metadata fields within text or\nbinary files as long as those fields can be easily viewed by the user.\n\n3) No Modified Version of the Font Software may use the Reserved Font\nName(s) unless explicit written permission is granted by the corresponding\nCopyright Holder. This restriction only applies to the primary font name as\npresented to the users.\n\n4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font\nSoftware shall not be used to promote, endorse or advertise any\nModified Version, except to acknowledge the contribution(s) of the\nCopyright Holder(s) and the Author(s) or with their explicit written\npermission.\n\n5) The Font Software, modified or unmodified, in part or in whole,\nmust be distributed entirely under this license, and must not be\ndistributed under any other license. The requirement for fonts to\nremain under this license does not apply to any document created\nusing the Font Software.\n\nTERMINATION\nThis license becomes null and void if any of the above conditions are\nnot met.\n\nDISCLAIMER\nTHE FONT SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND,\nEXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF\nMERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT\nOF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE\nCOPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,\nINCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL\nDAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING\nFROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM\nOTHER DEALINGS IN THE FONT SOFTWARE.\n"
     },
     {
       "path": "demos/materials/animejs/source/README.md",
@@ -497,6 +502,54 @@
     {
       "path": "demos/materials/animejs/demo/examples/assets/fonts/IoskeleyMono-Regular.woff2",
       "role": "font"
+    },
+    {
+      "path": "demos/materials/animejs/demo/examples/assets/images/picsum-1065.jpg",
+      "role": "asset"
+    },
+    {
+      "path": "demos/materials/animejs/demo/examples/assets/images/picsum-109.jpg",
+      "role": "asset"
+    },
+    {
+      "path": "demos/materials/animejs/demo/examples/assets/images/picsum-141.jpg",
+      "role": "asset"
+    },
+    {
+      "path": "demos/materials/animejs/demo/examples/assets/images/picsum-220.jpg",
+      "role": "asset"
+    },
+    {
+      "path": "demos/materials/animejs/demo/examples/assets/images/picsum-243.jpg",
+      "role": "asset"
+    },
+    {
+      "path": "demos/materials/animejs/demo/examples/assets/images/picsum-254.jpg",
+      "role": "asset"
+    },
+    {
+      "path": "demos/materials/animejs/demo/examples/assets/images/picsum-261.jpg",
+      "role": "asset"
+    },
+    {
+      "path": "demos/materials/animejs/demo/examples/assets/images/picsum-445.jpg",
+      "role": "asset"
+    },
+    {
+      "path": "demos/materials/animejs/demo/examples/assets/images/picsum-497.jpg",
+      "role": "asset"
+    },
+    {
+      "path": "demos/materials/animejs/demo/examples/assets/images/picsum-525.jpg",
+      "role": "asset"
+    },
+    {
+      "path": "demos/materials/animejs/demo/examples/assets/images/picsum-585.jpg",
+      "role": "asset"
+    },
+    {
+      "path": "demos/materials/animejs/demo/examples/assets/images/picsum-826.jpg",
+      "role": "asset"
     },
     {
       "path": "demos/materials/animejs/demo/examples/auto-layout/accordion/index.html",
@@ -771,11 +824,131 @@
       "role": "source"
     },
     {
+      "path": "demos/materials/animejs/fonts/noto-sans-jp/102.woff2",
+      "role": "font"
+    },
+    {
+      "path": "demos/materials/animejs/fonts/noto-sans-jp/105.woff2",
+      "role": "font"
+    },
+    {
+      "path": "demos/materials/animejs/fonts/noto-sans-jp/107.woff2",
+      "role": "font"
+    },
+    {
+      "path": "demos/materials/animejs/fonts/noto-sans-jp/110.woff2",
+      "role": "font"
+    },
+    {
+      "path": "demos/materials/animejs/fonts/noto-sans-jp/111.woff2",
+      "role": "font"
+    },
+    {
+      "path": "demos/materials/animejs/fonts/noto-sans-jp/112.woff2",
+      "role": "font"
+    },
+    {
+      "path": "demos/materials/animejs/fonts/noto-sans-jp/113.woff2",
+      "role": "font"
+    },
+    {
+      "path": "demos/materials/animejs/fonts/noto-sans-jp/114.woff2",
+      "role": "font"
+    },
+    {
+      "path": "demos/materials/animejs/fonts/noto-sans-jp/115.woff2",
+      "role": "font"
+    },
+    {
+      "path": "demos/materials/animejs/fonts/noto-sans-jp/116.woff2",
+      "role": "font"
+    },
+    {
+      "path": "demos/materials/animejs/fonts/noto-sans-jp/117.woff2",
+      "role": "font"
+    },
+    {
+      "path": "demos/materials/animejs/fonts/noto-sans-jp/118.woff2",
+      "role": "font"
+    },
+    {
+      "path": "demos/materials/animejs/fonts/noto-sans-jp/119.woff2",
+      "role": "font"
+    },
+    {
+      "path": "demos/materials/animejs/fonts/noto-sans-jp/120.woff2",
+      "role": "font"
+    },
+    {
+      "path": "demos/materials/animejs/fonts/noto-sans-jp/122.woff2",
+      "role": "font"
+    },
+    {
+      "path": "demos/materials/animejs/fonts/noto-sans-jp/123.woff2",
+      "role": "font"
+    },
+    {
+      "path": "demos/materials/animejs/fonts/noto-sans-jp/2.woff2",
+      "role": "font"
+    },
+    {
+      "path": "demos/materials/animejs/fonts/noto-sans-jp/58.woff2",
+      "role": "font"
+    },
+    {
+      "path": "demos/materials/animejs/fonts/noto-sans-jp/59.woff2",
+      "role": "font"
+    },
+    {
+      "path": "demos/materials/animejs/fonts/noto-sans-jp/86.woff2",
+      "role": "font"
+    },
+    {
+      "path": "demos/materials/animejs/fonts/noto-sans-jp/91.woff2",
+      "role": "font"
+    },
+    {
+      "path": "demos/materials/animejs/fonts/noto-sans-jp/97.woff2",
+      "role": "font"
+    },
+    {
+      "path": "demos/materials/animejs/fonts/noto-sans-jp/OFL.txt",
+      "role": "license"
+    },
+    {
+      "path": "demos/materials/animejs/fonts/noto-sans-jp/fonts.css",
+      "role": "font"
+    },
+    {
       "path": "demos/materials/animejs/index.html",
       "role": "source"
     },
     {
       "path": "demos/materials/animejs/source/README.md",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/animejs/source/demo/examples/auto-layout/cards/index.js",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/animejs/source/demo/examples/text/hover-effects/index.html",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/animejs/source/demo/examples/text/split-effects/index.html",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/animejs/source/demo/examples/text/split-playground/index.html",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/animejs/source/fonts/NotoSansJP[wght].ttf",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/animejs/source/fonts/noto-sans-jp.css",
       "role": "process"
     },
     {

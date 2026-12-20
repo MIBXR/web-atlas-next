@@ -4,7 +4,7 @@
 
 运行时使用本库可读 JavaScript 与 Three.js 0.185.0。原始打包代码保存在 source/upstream/，运行页面不加载 React、Next 或上游打包文件。142 个 Three.js shader chunk 与原站一致。HTML、CSS、SVG、GLSL、媒体与字体来源保留原值。
 
-字体保留原站 32 个 @font-face：Studio TT Norms 400–500 与 TT Norms Pro Mono 使用本地原文件；Studio TT Norms 300、700 和 TT Norms Pro 600 的字面 /fonts/tt-norms/*.woff2 保持原地址与加载失败回退。TT Norms Pro 600 由隐藏的 Skip to main content 入口触发，400 在 Film 的隐藏路由播报层重排时触发。
+上游 32 个 @font-face 保存在 source/upstream/ 的原始样式表中。运行页面使用本地 Studio TT Norms 400–500 与 TT Norms Pro Mono。字标、下载按钮、章节标题、统计数字和 Film 字卡的 300、700 字重直接使用原站回退栈 -apple-system、BlinkMacSystemFont、Segoe UI、sans-serif；Skip to main content 与路由播报层使用 Arial、Helvetica、sans-serif。
 
 顶栏采用 control 变体，signup 代码保存在 source/upstream/。GitHub stars、npm downloads last week、Forks 与 Contributors 冻结为取证当日值。Film 声轨与 Framey 跳动音效沿用原文件。
 
