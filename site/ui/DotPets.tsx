@@ -1,16 +1,25 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useLayoutEffect, useRef } from "react";
 import type { Kind } from "@/core/types";
-import { useEffectiveTheme } from "@/core/store";
+import { petPlayback } from "./petPlayback";
+import { effectiveTheme, useEffectiveTheme } from "@/core/store";
 import { animateMiniature } from "./miniature";
 import { drawKoi } from "./Koi";
 import { drawJellies, film } from "./Jelly";
 import { Pet } from "./petMarks";
 
+const scenes = [
+  { id: "koi", duration: 15.8, opening: [1.9, 12] },
+  { id: "jelly", duration: 8, opening: [1.6, 5.5] },
+] as const;
+
 export function DotPets({ kind }: { kind?: Kind }) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const theme = useEffectiveTheme();
+  const repaint = useRef<() => void>(null);
+  useLayoutEffect(() => repaint.current?.(), [theme]);
   useEffect(() => {
     const node = canvas.current!;
+    const play = petPlayback(scenes, kind ?? "home");
     const header = node.closest("header")!;
     const fish = [new Pet(), new Pet()];
     const jellies = Array.from({ length: 4 }, () => new Pet());
@@ -20,13 +29,11 @@ export function DotPets({ kind }: { kind?: Kind }) {
     const animation = animateMiniature(node, 60, (ctx, w, h, t) => {
       ctx.clearRect(0, 0, w, h);
       const pair = !kind && w >= 385;
-      const cycle = kind === "materials" ? 8 : kind === "cases" ? 15.8 : 23.8;
-      time = t + (kind === "patterns" ? 17 : 2.1);
-      const visit = Math.floor(time / cycle);
-      const age = time % cycle;
-      const light = theme === "light";
-      const group = kind === "materials" || age >= 15.8 ? jellies : fish;
-      if (visit !== lastVisit || active !== group) {
+      const { scene, visit, age } = play(t);
+      time = t;
+      const light = effectiveTheme() === "light";
+      const group = scene.id === "jelly" ? jellies : fish;
+      if (visit !== lastVisit) {
         cancel();
         active = group;
         for (const pet of active) pet.tapped = -Infinity;
@@ -34,12 +41,14 @@ export function DotPets({ kind }: { kind?: Kind }) {
       }
       for (const pet of active) pet.points.length = 0;
       if (active === jellies) {
-        drawJellies(ctx, w, h, kind === "materials" ? age : age - 15.8, visit, light, jellies, time);
+        drawJellies(ctx, w, h, age, visit, light, jellies, time);
       } else {
         drawKoi(ctx, w, h, age + visit * 15.8, false, light, pair, time, fish[0]);
         if (pair && age > 1 && age < 13.9) drawKoi(ctx, w, h, age - 1 + visit * 12.9, true, light, true, time, fish[1]);
       }
     });
+
+    repaint.current = animation.refresh;
 
     function pick(event: PointerEvent) {
       if (reduced.matches || (event.target as Element).closest("button, a, input")) return;
@@ -87,8 +96,9 @@ export function DotPets({ kind }: { kind?: Kind }) {
       header.removeEventListener("pointermove", hover);
       header.style.cursor = "";
       film.removeEventListener("load", animation.refresh);
+      repaint.current = null;
       animation.stop();
     };
-  }, [kind, theme]);
+  }, [kind]);
   return <span className="dot-pets" aria-hidden="true"><canvas ref={canvas} /></span>;
 }
