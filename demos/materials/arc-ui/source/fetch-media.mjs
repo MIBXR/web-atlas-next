@@ -1,6 +1,7 @@
 import fs from 'node:fs/promises';
 const source=new URL('./',import.meta.url);
-const {files:paths}=JSON.parse(await fs.readFile(new URL('media.json',source),'utf8'));
+const {files,heroLogos}=JSON.parse(await fs.readFile(new URL('media.json',source),'utf8'));
+const paths=[...files,...heroLogos.files];
 for(const file of paths){
   const response=await fetch(`https://uiarc.dev${file}`);
   if(!response.ok)throw Error(`${response.status}: ${file}`);

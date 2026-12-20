@@ -30,6 +30,7 @@ for (const [slug, theme, component] of samples) {
 import { ThemeProvider } from 'reacticle';
 import { ${component} as Report } from '${path(`apps/site/src/reports/${report}.tsx`)}';
 import '${path('apps/site/src/site.css')}';
+${slug === 'caffeine-half-life' ? `import '${path('../demo/caffeine-half-life/calculator.css')}';` : ''}
 createRoot(document.getElementById('root')!).render(<div className="gx-reader" data-theme="${theme}"><div className="gx-reader__stage"><div className="gx-reader__paper"><ThemeProvider theme="${theme}"><Report /></ThemeProvider></div></div></div>);
 `);
   await build({

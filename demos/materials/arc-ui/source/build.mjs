@@ -45,6 +45,19 @@ await build({
   jsx: 'automatic',
   minify: true,
   target: 'es2022',
+  plugins: [{
+    name: 'local-block-logos',
+    setup(builder) {
+      builder.onLoad({ filter: /[\\/]registry[\\/]blocks[\\/].*\.tsx?$/ }, async ({ path: file }) => {
+        const code = await fs.readFile(file, 'utf8');
+        if (!code.includes('/block-logos/')) return;
+        return {
+          contents: code.replaceAll('/block-logos/', 'demo/block-logos/'),
+          loader: path.extname(file).slice(1),
+        };
+      });
+    },
+  }],
   alias: { '@/lib/media':path.join(source,'media.tsx'), '@': path.join(source, 'upstream'), 'next/image':path.join(source,'media.tsx'), 'next/link':path.join(source,'next-link.tsx') },
   legalComments: 'linked'
 });
