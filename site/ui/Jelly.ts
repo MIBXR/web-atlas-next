@@ -6,6 +6,16 @@ film.src = medusa;
 const sample = document.createElement("canvas").getContext("2d", { willReadFrequently: true })!;
 sample.imageSmoothingQuality = "high";
 
+const aura = document.createElement("canvas");
+aura.width = aura.height = 40;
+const glow = aura.getContext("2d")!;
+const falloff = glow.createRadialGradient(20, 20, 0, 20, 20, 20);
+falloff.addColorStop(0, "rgba(192,255,245,.24)");
+falloff.addColorStop(.28, "rgba(120,235,225,.085)");
+falloff.addColorStop(1, "rgba(101,222,216,0)");
+glow.fillStyle = falloff;
+glow.fillRect(0, 0, 40, 40);
+
 // 伞体每次收拢后推进，舒展期间滑行。各脉冲对应帧表中伞缘最宽的位置。
 const pulses = [0, 8, 28, 48, 64, 84, 100, 120, 136, 156, 176, 192, 208, 232, 248, 264];
 
@@ -38,6 +48,11 @@ export function drawJelly(ctx: CanvasRenderingContext2D, w: number, h: number, p
       const tone = (a[index] + (b[index] - a[index]) * fraction) / 255;
       if (tone < .065) continue;
       const px = (x + .5 - cols / 2) * step, py = (y + .5 - cols / 2) * step;
+      if (!light && tone > .42) {
+        const spread = step * (1.5 + 1.45 * tone);
+        ctx.globalAlpha = opacity * (tone - .42) * 1.4;
+        ctx.drawImage(aura, px - spread, py - spread, 2 * spread, 2 * spread);
+      }
       ctx.fillStyle = tone > .73 ? pearl : ice;
       ctx.globalAlpha = opacity * (.21 + .79 * tone);
       const r = step * (.12 + .33 * tone);
