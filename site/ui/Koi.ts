@@ -14,14 +14,15 @@ function advance(p: Vec, v: Vec, d: number): Vec {
   return [p[0] + v[0] * d, p[1] + v[1] * d, p[2] + v[2] * d];
 }
 
-// 以半个点距为采样间隔，保留离观察者最近的表面及其光照、色斑。
+// 每个格点覆盖九次采样，薄鳍与鳞片按朝向写入深度和亮度。
+const samples = 3;
 function surface(cols: number, rows: number) {
-  const width = 2 * cols, height = 2 * rows;
+  const width = samples * cols, height = samples * rows;
   const depth = new Float32Array(width * height);
   const brightness = new Float32Array(width * height);
   const pigment = new Float32Array(width * height);
 
-  function triangle(a: Vertex, b: Vertex, c: Vertex) {
+  function triangle(a: Vertex, b: Vertex, c: Vertex, transmission: number) {
     const bx = b.x - a.x, by = b.y - a.y, cx = c.x - a.x, cy = c.y - a.y;
     const area = bx * cy - cx * by;
     if (abs(area) < .0001) return;
@@ -35,22 +36,23 @@ function surface(cols: number, rows: number) {
         const i = y * width + x, w = 1 - u - v;
         const z = w * a.z + u * b.z + v * c.z;
         if (z <= depth[i]) continue;
+        const through = brightness[i] > 0 ? transmission : 0;
         depth[i] = z;
-        brightness[i] = w * a.light + u * b.light + v * c.light;
-        pigment[i] = w * a.dye + u * b.dye + v * c.dye;
+        brightness[i] = through * brightness[i] + (1 - through) * (w * a.light + u * b.light + v * c.light);
+        pigment[i] = through * pigment[i] + (1 - through) * (w * a.dye + u * b.dye + v * c.dye);
       }
     }
   }
 
-  function mesh(nx: number, ny: number, vertex: (u: number, v: number) => Vertex) {
+  function mesh(nx: number, ny: number, vertex: (u: number, v: number) => Vertex, transmission = 0) {
     const row: Vertex[] = [];
     for (let i = 0; i <= nx; i++) {
       let prev: Vertex | undefined;
       for (let j = 0; j <= ny; j++) {
         const p = vertex(i / nx, j / ny);
         if (i && prev) {
-          triangle(prev, row[j], p);
-          triangle(prev, p, row[j - 1]);
+          triangle(prev, row[j], p, transmission);
+          triangle(prev, p, row[j - 1], transmission);
         }
         prev = row[j];
         row[j] = p;
@@ -65,7 +67,7 @@ const layers: ReturnType<typeof surface>[] = [];
 function beginLayer(small: boolean, cols: number, rows: number) {
   const i = small ? 1 : 0;
   let layer = layers[i];
-  if (!layer || layer.width !== 2 * cols || layer.height !== 2 * rows) {
+  if (!layer || layer.width !== samples * cols || layer.height !== samples * rows) {
     layer = layers[i] = surface(cols, rows);
   }
   layer.depth.fill(-Infinity);
@@ -77,63 +79,91 @@ const glow = document.createElement("canvas");
 glow.width = glow.height = 40;
 const brush = glow.getContext("2d")!;
 const halo = brush.createRadialGradient(20, 20, 0, 20, 20, 20);
-halo.addColorStop(0, "rgba(255,255,248,.48)");
-halo.addColorStop(.34, "rgba(250,247,232,.096)");
+halo.addColorStop(0, "rgba(255,255,250,.52)");
+halo.addColorStop(.34, "rgba(249,243,218,.073)");
 halo.addColorStop(1, "rgba(240,235,220,0)");
 brush.fillStyle = halo;
 brush.fillRect(0, 0, 40, 40);
 
+// 从暗部的细点过渡到交叉线、双环和实心高光，临界亮度同时绘制相邻两种形状。
+function mark(ctx: Pen, x: number, y: number, step: number, level: number, weight: number, light: boolean) {
+  if (level === 5) {
+    const side = step * (.595 + .146 * weight);
+    if (!light) ctx.drawImage(glow, x - step * 1.42, y - step * 1.42, step * 2.84, step * 2.84);
+    ctx.fillRect(x - side / 2, y - side / 2, side, side);
+    return;
+  }
+  if (!level) {
+    const r = step * .09;
+    ctx.fillRect(x - r, y - r, r * 2, r * 2);
+    return;
+  }
+  ctx.beginPath();
+  if (level === 4) {
+    const r = step * .15;
+    ctx.arc(x, y - r, r * .91, 0, tau);
+    ctx.moveTo(x + r, y + r);
+    ctx.arc(x, y + r, r, 0, tau);
+  } else {
+    const arms = level === 2 ? 3 : 2;
+    const a = level === 3 ? PI / 4 : arms === 3 ? PI / 2 : 0;
+    const radius = step * (level === 3 ? .39 : .26);
+    for (let j = 0; j < arms; j++) {
+      const dx = radius * cos(a + j * PI / arms), dy = radius * sin(a + j * PI / arms);
+      ctx.moveTo(x - dx, y - dy);
+      ctx.lineTo(x + dx, y + dy);
+    }
+  }
+  ctx.stroke();
+}
+
+function palette(stops: number[][]) {
+  return Array.from({ length: 32 }, (_, i) => {
+    const t = i / 31 * (stops.length - 1), k = min(floor(t), stops.length - 2);
+    const rgb = stops[k].map((v, j) => Math.round(v + (stops[k + 1][j] - v) * (t - k)));
+    return "rgb(" + rgb.join(",") + ")";
+  });
+}
+const pigments = {
+  crimson: palette([[255,255,255], [247,231,214], [249,120,38], [228,42,9], [172,18,10]]),
+  gold: palette([[255,255,255], [252,246,207], [255,246,145], [246,224,26], [231,177,25]]),
+  vermilion: palette([[25,28,32], [92,57,38], [165,47,23], [191,43,20]]),
+  ochre: palette([[25,27,32], [86,69,34], [148,99,12]]),
+};
+const thresholds = [.15, .29, .415, .594, .76];
+
 function stipple(ctx: Pen, field: ReturnType<typeof surface>, step: number, opacity: number, gold: boolean, light: boolean) {
-  const { width, brightness, pigment } = field;
-  const pale = light ? "#171a1d" : "#fffffc";
-  const red = light ? "#ac2517" : "#d62a0f";
-  const yellow = light ? "#85600d" : "#f6e45a";
-  const pigmentColor = gold ? yellow : red;
-  const midtone = gold ? "#cfb667" : "#e28751";
-  const offsets = [0, 1, width, width + 1];
+  const { width, height, brightness, pigment } = field;
+  const colors = light ? (gold ? pigments.ochre : pigments.vermilion) : (gold ? pigments.gold : pigments.crimson);
   ctx.lineWidth = max(.56, step * .105);
-  for (let row = 0; row < brightness.length / width; row += 2) {
-    for (let col = 0; col < width; col += 2) {
-      const i = row * width + col;
-      let l = 0, color = 0, hits = 0;
-      for (const d of offsets) {
-        if (brightness[i + d] > 0) {
-          l += brightness[i + d];
-          color += pigment[i + d];
+  for (let row = 0; row < height; row += samples) {
+    for (let col = 0; col < width; col += samples) {
+      let l = 0, dye = 0, hits = 0;
+      for (let j = 0; j < samples; j++) {
+        const k = (row + j) * width + col;
+        for (let i = k; i < k + samples; i++) {
+          if (!brightness[i]) continue;
+          l += brightness[i];
+          dye += pigment[i];
           hits++;
         }
       }
       if (!hits) continue;
-      color /= hits;
-      l = l / hits * (.57 + .1075 * hits);
-      const x = (col + 1) * step / 2, y = (row + 1) * step / 2;
-      const ink = color < .38 || l > .88 ? pale : color < .58 ? midtone : pigmentColor;
-      ctx.fillStyle = ctx.strokeStyle = ink;
-      ctx.globalAlpha = opacity * clamp(.18 + l * 1.12) * min(1, hits * .45);
-      if (l > .765) {
-        const side = step * (.61 + .115 * ease((l - .765) / .21));
-        if (!light) ctx.drawImage(glow, x - 1.27 * step, y - 1.27 * step, step * 2.54, step * 2.54);
-        ctx.fillRect(x - side / 2, y - side / 2, side, side);
-      } else if (l > .61) {
-        ctx.beginPath();
-        const r = step * .146;
-        ctx.arc(x, y - r, r, 0, tau);
-        ctx.moveTo(x + r, y + r);
-        ctx.arc(x, y + r, r, 0, tau);
-        ctx.stroke();
-      } else if (l > .18) {
-        const arms = l > .30 && l <= .42 ? 3 : 2;
-        const a = l > .42 ? PI / 4 : arms === 3 ? PI / 2 : 0;
-        const radius = step * (l > .42 ? .38 : .25);
-        ctx.beginPath();
-        for (let j = 0; j < arms; j++) {
-          const dx = radius * cos(a + j * PI / arms), dy = radius * sin(a + j * PI / arms);
-          ctx.moveTo(x - dx, y - dy);
-          ctx.lineTo(x + dx, y + dy);
-        }
-        ctx.stroke();
-      } else {
-        ctx.fillRect(x - .075 * step, y - .075 * step, .15 * step, .15 * step);
+      const coverage = hits / (samples * samples);
+      l = l / hits * (.62 + .38 * coverage);
+      const x = (col / samples + .5) * step, y = (row / samples + .5) * step;
+      const alpha = opacity * clamp(.25 + l * 1.15) * ease(coverage * 1.52);
+      const color = dye / hits * (1 - ease((l - .64) / .25));
+      ctx.fillStyle = ctx.strokeStyle = colors[Math.round(clamp(color) * 31)];
+      let level = 0;
+      while (level < thresholds.length && l >= thresholds[level] + .042) level++;
+      const blend = level === thresholds.length ? 0 : ease((l - thresholds[level] + .042) / .084);
+      const weight = ease((l - .74) / .24);
+      ctx.globalAlpha = alpha * (1 - blend);
+      mark(ctx, x, y, step, level, weight, light);
+      if (blend > 0) {
+        ctx.globalAlpha = alpha * blend;
+        mark(ctx, x, y, step, level + 1, weight, light);
       }
     }
   }
@@ -141,7 +171,7 @@ function stipple(ctx: Pen, field: ReturnType<typeof surface>, step: number, opac
 
 function swim(t: number, small: boolean, visit: number) {
   const seed = (small ? 3.1 : .72) + .54 * sin(visit * 1.75);
-  const mark = (small ? 9.75 : 6.92) + .48 * sin(visit * 2.3);
+  const mark = (small ? 9.75 : 6.92) + (small ? .83 : .44) * sin(visit * 2.3 + (small ? PI : 0));
   const turn = t - mark;
   const burst = (start: number, duration: number) => ease((t - start) / duration);
   const kick = (start: number) => burst(start, .28) - burst(start + .46, .92);
@@ -156,16 +186,17 @@ function swim(t: number, small: boolean, visit: number) {
     : .39 * burst(.1, 3.6) + .29 * burst(3.32, 2.52) + .32 * burst(mark - 1.9, 1.86);
   const exit = .42 * burst(mark, 1.7) + .58 * burst(mark + 1.05, small ? 2.23 : 6.8);
   const offset = cruise - exit;
-  const pitch = (small ? .185 : .284) - near * (small ? .149 : .159) + .071 * sin(.92 * t + seed) + .035 * sin(beat - .4);
-  const roll = .14 * sin(1.11 * t + seed) + .088 * cos(beat) - .56 * bank;
+  const pitch = (small ? .212 : .277) - near * (small ? .144 : .158) + .066 * sin(.92 * t + seed) + .035 * sin(beat - .4);
+  const roll = .187 * sin(1.11 * t + seed) + .11 * cos(beat) - .6 * bank;
   // 转向沿身体向后传递，正对视点时稍缓，出弯后展开。
-  const turnClock = turn * (1 - .43 / (1 + 9 * turn * turn));
+  const turnClock = turn * (1 - .49 / (1 + 9 * turn * turn));
+  const kickWave = .45 + .54 * effort;
   const pivot = (u: number) => {
     const turnAt = turnClock - (u - .4) * (small ? .88 : 1.08);
-    const stroke = sin(beat - u * 5.34) * (1 - .64 * bank);
-    const yaw = .51 + (PI - .62) * ease((turnAt + .186) / .372)
-      + .12 * sin(.73 * t - u + seed) + (.046 + u ** 2 * (.42 + .56 * effort)) * stroke;
-    const lift = pitch * (1 - .55 * u) - .075 * bank + (.12 + .13 * effort) * u * u * sin(beat - u * 5.34 - 1.36);
+    const stroke = sin(beat - u * 5.34) * (1 - .64 * bank) * kickWave;
+    const yaw = .5 + (PI - .615) * ease((turnAt + .166) / .332)
+      + .12 * sin(.73 * t - u + seed) + (.042 + u ** 2 * (.51 + .31 * effort)) * stroke;
+    const lift = pitch * (1 - .55 * u) - .075 * bank + (.11 + .12 * effort) * u * u * sin(beat - u * 5.34 - 1.36);
     const facing: Vec = [cos(yaw) * cos(lift), sin(lift), sin(yaw) * cos(lift)];
     const down: Vec = [-cos(yaw) * sin(lift), cos(lift), -sin(yaw) * sin(lift)];
     const side: Vec = [-sin(yaw), 0, cos(yaw)];
@@ -185,11 +216,41 @@ function swim(t: number, small: boolean, visit: number) {
 const heights = [.013, .057, .081, .097, .109, .117, .121, .119, .111, .10, .085, .072, .059, .045, .035, .03, .022];
 const widths = [.016, .051, .07, .083, .092, .099, .1, .098, .089, .077, .061, .048, .036, .027, .018, .012, .005];
 function profile(radii: number[], index: number) {
-  const lo = min(15, floor(index));
+  const lo = min(radii.length - 2, floor(index));
   return radii[lo] + (radii[lo + 1] - radii[lo]) * (index - lo);
 }
 
-export function drawKoi(ctx: Pen, w: number, h: number, time: number, small: boolean, light: boolean, paired: boolean) {
+const rings = 40, facets = 28;
+
+// 鳞片位置和朝向固定在鱼皮上，随脊线一起转动。
+function skin(gold: boolean) {
+  return Array.from({ length: rings + 1 }, (_, i) => {
+    const u = i / 50, section = u * 20, j = min(15, floor(section));
+    const ratio = gold ? .9 : 1;
+    const ry = profile(heights, section) * ratio;
+    const rz = profile(widths, section);
+    const dy = (heights[j + 1] - heights[j]) * 20 * ratio;
+    const dz = (widths[j + 1] - widths[j]) * 20;
+    const snout = 1 - i / rings;
+    return Array.from({ length: facets + 1 }, (_, k) => {
+      const angle = tau * k / facets;
+      const a = -cos(angle), b = sin(angle);
+      const scalePhase = 113 * u + 1.4 * cos(12 * angle);
+      const facet = .128 * sin(scalePhase) * sin(12 * angle + 15 * u);
+      const slope = (a * dy - .155 * snout ** 3) * a * rz / ry + b * b * dz;
+      const pigment = .53 * sin(47 * u + b * 5) + .57 * cos(12 * angle + 53 * u + .53 * b);
+      return {
+        u, angle, a, b, y: ry * a + .031 * snout ** 4, z: rz * b,
+        vertical: a * rz / ry + facet, tangent: .75 * (slope + .155 * cos(scalePhase)),
+        scales: sin(scalePhase * .93 - 3 * angle) * cos(9 * angle),
+        pattern: 30 * u + .6 * sin(8 * angle), pigment,
+      };
+    });
+  });
+}
+const redSkin = skin(false), goldSkin = skin(true);
+
+export function drawKoi(ctx: Pen, w: number, h: number, time: number, small: boolean, light: boolean, paired: boolean, waterTime: number) {
   const interval = small ? 12.9 : 15.8;
   const visit = floor(time / interval);
   const t = time % interval;
@@ -198,16 +259,19 @@ export function drawKoi(ctx: Pen, w: number, h: number, time: number, small: boo
 
   const { spine, offset, beat, bank, near, effort, seed } = swim(t, small, visit);
   const gold = small !== (visit % 2 === 1);
-  const length = min(h * (small ? 1.29 : 1.75), w * (paired ? small ? .26 : .355 : .67), 180);
+  const length = min(h * (small ? 1.29 : 1.72), w * (paired ? small ? .26 : .355 : .67), 180);
   const sign = gold ? -1 : 1;
   const spacing = min(5.24, h * .051, length / (small ? 25 : 32));
-  const step = max(min(2.2, length / 21), spacing);
-  const field = beginLayer(small, ceil(w / step), ceil(h / step));
-  const lane = paired ? w * (small ? .275 - .063 * offset : .216 - .155 * offset + .072 * near)
+  const rows = ceil(h / max(min(2.2, length / 21), spacing));
+  const step = h / rows;
+  const field = beginLayer(small, ceil(w / step), rows);
+  const lane = paired ? w * (small ? .278 - .083 * offset + .024 * near : .231 - .167 * offset + .062 * near)
     : (w - length) * (.32 - .62 * offset) + length * (.189 * near - .079);
   const centerX = w * .5 - sign * lane;
-  const centerY = h * (small ? .456 : .55 - .036 * near) + length * (.025 * sin(.84 * t + seed) + .015 * sin(beat * .45) - .037 * bank);
-  const camera = 3.19 - .39 * near + .06 * sin(.86 * t + seed);
+  const rise = small ? .035 * sin(.68 * t) : .009 * cos(.86 * t);
+  const centerY = h * (small ? .444 : .522 - .025 * near)
+    + length * (.022 * sin(.84 * t + seed) + .015 * sin(beat * .45) - .04 * bank + rise);
+  const camera = 3.19 - .39 * near - .09 * bank + .06 * sin(.86 * t + seed);
   const focalLength = 3.14 * length;
 
   function vertex(i: number, y: number, z: number, light: number, dye = 0): Vertex {
@@ -220,84 +284,130 @@ export function drawKoi(ctx: Pen, w: number, h: number, time: number, small: boo
     }
     const scale = focalLength / (camera - pos[2]);
     return {
-      x: (centerX + sign * pos[0] * scale) * 2 / step - .5,
-      y: (centerY + pos[1] * scale) * 2 / step - .5,
+      x: (centerX + sign * pos[0] * scale) * samples / step - .5,
+      y: (centerY + pos[1] * scale) * samples / step - .5,
       z: pos[2], light: max(.05, light), dye,
     };
   }
 
-  field.mesh(40, 24, (along, around) => {
-    const i = Math.round(along * 40);
-    const u = .8 * along, angle = tau * around;
-    const a = -cos(angle), b = sin(angle);
-    const y = profile(heights, 16 * along) * (gold ? .92 : 1) * a + .032 * (1 - along) ** 4;
-    const z = profile(widths, 16 * along) * b;
-    const joint = spine[i];
-    const normal = advance(advance([0, 0, 0], joint.vertical, a), joint.lateral, b);
-    const shade = clamp(.56 - .46 * normal[1] + .15 * normal[2]);
-    const scales = .065 * sin(132 * u + 3 * sin(8 * angle)) * cos(23 * angle);
-    const flicker = .105 * sin(2.3 * t + 24 * u + 2 * normal[0]) + .08 * cos(40 * u + 9 * y - beat);
-    const ink = cos(32 * u + seed + .9 * sin(7 * a)) + .55 * sin(57 * u + 4 * b) + .34 * sin(7 * angle + 11 * u);
-    const band = gold ? .81 + .15 * ink - .6 * abs(a + .16) : ease((ink + .315) * 1.55);
-    const dye = clamp(band) * ease((.52 - a) * 2.45) * ease((u - .06) * 22);
-    const reflection = clamp(1 - 3 * abs(normal[1] + .62 - .15 * sin(t + u * 23)));
-    let value = (.175 + shade * .78 + scales + flicker + reflection * .33) * (1 - dye * .65);
-    if (u < .074) value += .055 * cos(1.34 * t + seed) + .044;
-    if (gold) value += .35 * reflection - .075 * (1 - reflection);
-    if (abs(u - .10) < .012 && abs(a + .26) < .14) value = .05;
-    if (abs(u - .18 + a * .016) < .01) value *= .62;
+  // 花纹跟随鱼皮，水面折射的光带则穿过两条鱼共享的空间。
+  const wave = waterTime;
+  const lightX = .19 * sin(wave * .91) + .06;
+  const lightY = -.65 + .159 * cos(wave * 1.24);
+  const lightZ = sqrt(1 - lightX * lightX - lightY * lightY);
+
+  const coat = gold ? goldSkin : redSkin;
+  field.mesh(rings, facets, (along, around) => {
+    const i = Math.round(along * rings), joint = spine[i];
+    const cell = coat[i][Math.round(around * facets)];
+    const { u, a, b, angle, scales, y, z } = cell;
+    const radial = advance(advance([0, 0, 0], joint.vertical, cell.vertical), joint.lateral, b);
+    const n = advance(radial, joint.facing, cell.tangent);
+    const inv = 1 / sqrt(n[0] ** 2 + n[1] ** 2 + n[2] ** 2);
+    const facing = clamp(n[2] * inv);
+    const irradiance = clamp((-n[1] * .84 + n[2] * .36) * inv);
+    const px = (centerX + sign * (joint.point[0] + joint.vertical[0] * y + joint.lateral[0] * z) * length) / h;
+    const pz = joint.point[2] + joint.vertical[2] * y + joint.lateral[2] * z;
+    const beam = sin(px * 7.8 + pz * 4.3 - wave * 1.63 + .88 * sin(wave + pz * 8));
+    const ripple = cos(px * 12.7 - 9 * pz + wave * 1.5 + 6 * y);
+    const caustic = ease((beam + .55 * ripple - .16) / 1.06);
+    const mirror = clamp((n[0] * lightX * sign + n[1] * lightY + n[2] * lightZ) * inv);
+    const flash = mirror ** 16 * (.355 + .38 * caustic);
+    const gleam = ease((cos(40 * u + 7.4 * a + 2.8 * sin(t * 1.23)) - .13) / .87) * mirror ** 4;
+    const edge = (1 - facing) ** 3;
+
+    const pigment = cos(cell.pattern + seed) + cell.pigment;
+    const crimson = ease((pigment + .062) * 1.64) * ease((.59 - a) * 2.6);
+    const amber = clamp(.97 - .79 * abs(a + .18) + .16 * pigment);
+    const dye = (gold ? amber : crimson) * ease((u - .061) * 18);
+    const shade = .262 + .451 * irradiance + .11 * facing + .05 * ripple - .085 * edge;
+    const pearl = (shade + .12 * scales + caustic * (.09 + .14 * irradiance)) * (1 - dye * .57);
+    let value = pearl + flash * (1 - .6 * dye) + .23 * gleam;
+    const shoulder = ease((u - .14) / .09) * ease((.54 - u) / .13);
+    value += shoulder * (.19 * bank * facing + .13 * sin(47 * u + 3 * angle - wave * 3.2));
+    const shadow = sin(29 * u + 6 * a + 4 * sin(wave * .83));
+    value *= 1 - .31 * shoulder * (1 - .65 * bank) * ease(shadow + .15);
+    const ridge = ease(1 - 1.85 * abs(a + .48));
+    value += ridge * (.074 + .116 * ease(beam + .12)) * (1 - .6 * dye);
+    if (u < .085) value += .098 * (1 - a);
+    if (gold) value += .2 * mirror ** 8 + .1 * irradiance;
+    if (u > .42 && u < .7) value += (.054 + .134 * caustic) * irradiance ** 2;
+    const eye = ((u - .097) / .023) ** 2 + ((a + .23) / .24) ** 2;
+    if (eye < 1) value = .05 + .18 * eye;
+    else if (eye < 2.4) value += .23;
+    const gill = u - .184 + .042 * (a - .15) ** 2;
+    if (abs(gill) < .012) value *= .62;
+    if (u <= .04 && a > .26) value *= .63;
     return vertex(i, y, z, value, dye);
   });
 
-  // 上下尾叶沿不同的鳍条扇出，鳍梢落后于尾柄。
+  // 两侧尾叶错时张合，鳍缘比鳍根晚半拍翻转。
   field.mesh(14, 18, (s, v) => {
     const ray = 2 * v - 1;
-    const u = .74 + s * (.16 + .10 * abs(ray) ** 1.6);
-    const flutter = sin(beat - 5.84 - 1.2 * s + ray * .41);
-    const y = ray * (.022 + s ** 1.33 * (.118 + .023 * flutter - .007 * ray)) + s * flutter * .014;
-    const z = s * s * (.044 + .017 * effort) * flutter;
-    const l = .47 + .15 * cos(ray * 10 + s - beat) + .139 * flutter + .265 * abs(ray) ** 6;
-    return vertex(u * 50, y, z, l);
-  });
-  field.mesh(14, 3, (s, v) => {
-    const h = .092 - .045 * s + .078 * sin(PI * s) ** .48 * v;
-    return vertex(13 + Math.round(s * 14), -h, .022 * v * sin(beat - 2.4), .31 + .32 * (1 - s) + .11 * v);
-  });
+    const wave = beat - 5.45 - s * 1.38 + ray * .55;
+    const fan = .96 + .13 * sin(wave + .85) + .08 * bank - .105 * effort;
+    const u = .74 + s * (.162 + .098 * abs(ray) ** 1.8);
+    const y = ray * (.022 + s ** 1.34 * (.119 - .007 * ray) * fan) + .017 * s * sin(wave);
+    const z = s * s * (.049 + .012 * effort) * sin(wave);
+    const rays = .076 * cos(ray * 24 + s);
+    const edge = abs(ray) ** 5;
+    const sheen = ease((sin(wave + ray * 2.2) + .13) * .94);
+    return vertex(u * 50, y, z, .406 + rays + .235 * sheen + edge * (.34 + .32 * sheen));
+  }, .19);
+
+  field.mesh(14, 4, (s, v) => {
+    const curl = sin(beat - 1.5 - s * 2.7);
+    const crest = .085 - .045 * s + (.093 + .014 * curl) * sin(PI * s) ** .54 * v;
+    return vertex(13 + s * 14, -crest, .033 * v * curl, .34 + .28 * (1 - s) + .20 * v * curl + .1 * cos(s * 35));
+  }, .36);
+
+  // 胸鳍先向外划，再贴腹回收。腹鳍的动作幅度小，内侧鳍在转向时展开。
   for (const side of [-1, 1]) {
     for (const pelvic of [false, true]) {
-      const finBeat = beat * .68 - (pelvic ? 1.25 : 0) + side * .7;
-      const spread = .5 + .39 * sin(finBeat) + .11 * bank * side;
-      field.mesh(8, 6, (s, v) => {
-        const ray = (v - .5) * 2;
-        const reach = s * (1 - .28 * ray ** 2);
-        const len = pelvic ? .084 : .14;
-        const u = (pelvic ? .51 : .245) + len * (reach * (1.21 - .72 * spread) + ray * (.17 + .35 * s));
-        const y = (pelvic ? .05 : .055) + len * reach * (.51 + .43 * spread + .18 * ray);
-        const z = side * ((pelvic ? .025 : .062) + reach * len * (.19 + .59 * spread + .16 * cos(finBeat - s)));
-        const sheen = .5 + .5 * cos(3.4 * v - finBeat + 1.3 * s);
-        return vertex(u * 50, y, z, .33 + .45 * s + .27 * sheen - (pelvic ? .12 : 0));
-      });
+      const phase = beat * (pelvic ? .56 : .69) + side * .87 + (pelvic ? -.88 : .69) - .21 * effort;
+      const spread = clamp(.48 + .395 * sin(phase) + .24 * bank * side);
+      const len = pelvic ? .082 : .136;
+      const root = pelvic ? .52 : .226;
+      field.mesh(9, 7, (s, v) => {
+        const ray = v * 2 - 1;
+        const reach = s * (1 - .29 * ray * ray);
+        const flex = sin(phase - s * 1.35 + .36 * ray);
+        const sweep = .97 - .58 * spread + .17 * cos(phase - s);
+        const u = root + len * (reach * sweep + ray * (.16 + .36 * s));
+        const y = (pelvic ? .053 : .061) + len * reach * (.55 + .306 * spread + .14 * ray + .115 * flex);
+        const z = side * ((pelvic ? .029 : .068) + reach * len * (.23 + .69 * spread - .15 * flex));
+        const glint = ease(.55 + .56 * cos(phase - s * 1.79 + .85 * ray));
+        const edge = ease((s - .52) / .48);
+        const value = .38 + .1 * cos(19 * ray + 1.8 * s) + .29 * s + glint * edge * .51;
+        return vertex(u * 50, y, z, value - (pelvic ? .08 : 0));
+      }, .47);
     }
   }
 
+  // 横向水光沿尾柄和鳍尖展开，尾鳍收拢时水光也变窄。
+  const wake = ctx.createRadialGradient(0, 0, 0, 0, 0, 1);
+  const tint = gold ? "205,184,94" : "196,167,157";
+  wake.addColorStop(0, "rgba(" + tint + ",.105)");
+  wake.addColorStop(.52, "rgba(" + tint + ",.057)");
+  wake.addColorStop(1, "rgba(" + tint + ",0)");
   ctx.save();
   ctx.translate(centerX, centerY);
-  const haze = ctx.createRadialGradient(0, 0, 0, 0, 0, 1);
-  const tint = gold ? "191,178,89" : "177,146,138";
-  haze.addColorStop(0, "rgba(" + tint + ",.108)");
-  haze.addColorStop(.64, "rgba(" + tint + ",.046)");
-  haze.addColorStop(1, "rgba(" + tint + ",0)");
-  ctx.fillStyle = haze;
-  ctx.globalAlpha = alpha * (light ? .36 : 1);
   ctx.scale(length, length);
-  ctx.save();
-  ctx.scale(.74, .204);
-  ctx.fillRect(-1, -1, 2, 2);
-  ctx.restore();
-  ctx.translate(-sign * .48 * (1 - 2 * near), .044);
-  ctx.globalAlpha *= .58;
-  ctx.scale(.78, .067);
-  ctx.fillRect(-1, -1, 2, 2);
+  ctx.fillStyle = wake;
+  const wash = (x: number, y: number, width: number, height: number, strength: number) => {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.scale(width, height);
+    ctx.globalAlpha = alpha * strength * (light ? .32 : 1);
+    ctx.fillRect(-1, -1, 2, 2);
+    ctx.restore();
+  };
+  const tail = spine[40].point;
+  const drift = sign * (.74 * tail[0] - .21 + .42 * near);
+  const sway = .27 * tail[1];
+  wash(0, .005, .75, .179, .78);
+  wash(drift, sway + .078, .68, .047 + .022 * effort, .58);
+  wash(drift * .84, sway - .038, .61, .051 + .023 * effort, .42);
   ctx.restore();
   stipple(ctx, field, step, alpha, gold, light);
 }

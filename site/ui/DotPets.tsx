@@ -20,8 +20,8 @@ export function DotPets({ kind }: { kind?: Kind }) {
       if (kind === "materials" || age >= 15.8) {
         drawJelly(ctx, w, h, (kind === "materials" ? age : age - 15.8) / 8, visit, light);
       } else {
-        drawKoi(ctx, w, h, age + visit * 15.8, false, light, pair);
-        if (pair && age > 1 && age < 13.9) drawKoi(ctx, w, h, age - 1 + visit * 12.9, true, light, true);
+        drawKoi(ctx, w, h, age + visit * 15.8, false, light, pair, time);
+        if (pair && age > 1 && age < 13.9) drawKoi(ctx, w, h, age - 1 + visit * 12.9, true, light, true, time);
       }
     });
     film.addEventListener("load", animation.refresh);
