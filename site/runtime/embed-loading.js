@@ -24,19 +24,18 @@ export function watchLoadActivity(onState) {
   return { reset, progress, stop };
 }
 
-export function withDeadline(signal, ms, run) {
-  if (AbortSignal.any && AbortSignal.timeout) {
-    return run(AbortSignal.any([signal, AbortSignal.timeout(ms)]));
-  }
+export async function withDeadline(signal, ms, run) {
   const controller = new AbortController();
   const abort = () => controller.abort(signal.reason);
   if (signal.aborted) abort();
   else signal.addEventListener('abort', abort, { once: true });
   const timer = setTimeout(() => controller.abort(new DOMException('Timed out', 'TimeoutError')), ms);
-  return Promise.resolve().then(() => run(controller.signal)).finally(() => {
+  try {
+    return await run(controller.signal);
+  } finally {
     clearTimeout(timer);
     signal.removeEventListener('abort', abort);
-  });
+  }
 }
 
 export function isTrustedSameOrigin(candidate, expectedUrl) {

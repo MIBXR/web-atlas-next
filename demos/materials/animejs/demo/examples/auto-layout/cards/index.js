@@ -12,10 +12,12 @@ const lorem = [
   'Nemo enim ipsam voluptatem quia voluptas sit aspernatur aut.',
 ];
 
-for (let i = 1; i <= 12; i++) {
+const photos = utils.shuffle([109, 220, 141, 445, 497, 585, 1065, 261, 254, 243, 525, 826]);
+
+for (let i = 1; i <= photos.length; i++) {
   $cards.innerHTML += `
     <div class="card">
-      <img src="https://picsum.photos/400/300?random=${i}" alt="Photo ${i}">
+      <img src="../../assets/images/picsum-${photos[i - 1]}.jpg" alt="Photo ${i}">
       <div class="info">
         <h3>Card Title ${i}</h3>
         <p>${lorem[i % lorem.length]}</p>

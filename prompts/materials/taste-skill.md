@@ -9,4 +9,4 @@
 - 本条目固定归档 Leonxlnx/taste-skill v2.5.1 提交 f6b76575f949707b4e3c37cd86cb44b0b98643e8 的完整技能原文（SKILL.md）、22 篇参考文档（references/）、12 个 CLI 脚本（scripts/）、配色字体库（library/）与可运行资产套件（assets/）。
 - 运行 scripts/start.mjs、consistency.mjs、gate.mjs、photos.mjs、icons.mjs 需要 Node.js 22+ 及本地已安装的 Chrome、Edge 或 Chromium；可选依赖 ffmpeg 用于 WebP 转码与手机端首屏裁切。
 - WebGL 着色器背景（assets/effects/）、3D/印刷对象（assets/objects/）与大型滚动场景（assets/scenes/）仅限 software、tech、gaming 三类页面使用，且单页并发 WebGL 上下文不超过 4 个。
-- 原文快照按第三方资源规则保持原始字节与英文文本；套件样例页引用 Google Fonts 在线字体。
+- 39 个站内样例使用随包提供的字体和图片。资料包中的 source/assets/ 按原相对路径保留对应上游页面和代码，便于迁移与对照。

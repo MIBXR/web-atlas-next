@@ -57,14 +57,14 @@ function hideInvitation() {
   gsap.to(invite, { autoAlpha: 0, duration: 0.3, ease: 'power2.out', overwrite: true })
 }
 
-function launch() {
+function launch(advance) {
   const logo = $('#launch'),
     mark = $('.mark')
   gsap.to('.meter', { opacity: 0, ease: ease.out, duration: 0.4 })
   hideInvitation()
   const release = () => {
     moment('intro')
-    hero.release().then(() => {
+    hero.release(advance).then(() => {
       gate.dataset.launching = ''
       gsap.set(mark, { autoAlpha: 0 })
     })
@@ -177,7 +177,8 @@ export async function start({ advance, slow }) {
   await audio.wait()
   progress.setAttribute('aria-busy', 'false')
   $('#loading-status').textContent = 'Loading complete'
-  await launch()
+  advance()
+  await launch(advance)
   await gsap.to(gate, { opacity: 0, duration: 0.2, ease: ease.out })
   gate.remove()
   state.loaded = true

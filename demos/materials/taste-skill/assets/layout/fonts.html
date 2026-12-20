@@ -5,7 +5,6 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Type pairings: layout v4</title>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="../system.css">
 <link rel="stylesheet" href="layout.css">
 <style>
@@ -58,34 +57,9 @@
   const kindsOf = t => Object.entries(t.kinds || {}).filter(([, n]) => n > 0).sort((a, b) => b[1] - a[1]).map(([k]) => k);
   const topKind = t => want && (want === "place" ? !!t.place : (t.kinds || {})[want] > 0) ? want : (kindsOf(t)[0] || "place");
 
-  // the Google Fonts link, built the way start.mjs builds it
-  const axisVal = r => r[0] === r[1] ? String(r[0]) : r[0] + ".." + r[1];
-  const isLower = x => x[0] === x[0].toLowerCase();
-  const axisOrder = (a, b) => isLower(a) !== isLower(b) ? (isLower(a) ? -1 : 1) : (a < b ? -1 : a > b ? 1 : 0);
   function fontLink(t, kind) {
-    const place = kind === "place", tech = TECH.has(kind);
-    const fam = new Map();
-    const add = (f, isDisplay) => {
-      if (!f) return;
-      const e = fam.get(f.family) || { axes: {}, statics: new Set(), variable: false };
-      fam.set(f.family, e);
-      if (f.w) {
-        e.variable = true;
-        const w = isDisplay && !place && t.display.letters === "wght" ? [f.w[0], 700] : f.w;
-        const put = (k, r) => { const c = e.axes[k]; e.axes[k] = c ? [Math.min(c[0], r[0]), Math.max(c[1], r[1])] : r; };
-        put("wght", w);
-        for (const k of ["wdth", "opsz", "SOFT", "WONK"]) if (f[k]) put(k, f[k]);
-      } else if (f.s && f.s.length) f.s.forEach(x => e.statics.add(x));
-    };
-    add(t.display, true); add(t.text, false); if (tech) add(t.mono, false);
-    const parts = [];
-    for (const [name, e] of fam) {
-      const nm = name.replace(/ /g, "+");
-      if (e.variable) { const keys = Object.keys(e.axes).sort(axisOrder); parts.push(nm + ":" + keys.join(",") + "@" + keys.map(k => axisVal(e.axes[k])).join(",")); }
-      else if (e.statics.size) parts.push(nm + ":wght@" + [...e.statics].sort().join(";"));
-      else parts.push(nm);
-    }
-    return "https://fonts.googleapis.com/css2?" + parts.map(p => "family=" + p).join("&") + "&display=swap";
+    const variant = TECH.has(kind) ? "-tech" : kind === "place" ? "-place" : "";
+    return "../fonts/pairs/" + t.id + variant + ".css";
   }
 
   const nav = document.getElementById("kinds");

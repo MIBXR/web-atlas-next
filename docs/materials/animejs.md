@@ -31,7 +31,7 @@ animate(svg.createDrawable('path'), { draw: '0 1' });
 | [平滑追随指针](../../demos/materials/animejs/index.html?demo=animatable-follow-cursor) | createAnimatable |
 | [标志描线](../../demos/materials/animejs/index.html?demo=animejs-v4-logo-animation) | createTimeline、svg、stagger |
 | [手风琴折叠](../../demos/materials/animejs/index.html?demo=auto-layout/accordion) | createLayout |
-| [可展开卡片](../../demos/materials/animejs/index.html?demo=auto-layout/cards) | createLayout。图片沿用 picsum.photos。 |
+| [可展开卡片](../../demos/materials/animejs/index.html?demo=auto-layout/cards) | createLayout。12 张本地照片随机排列，切换三种布局。 |
 | [代码块换行](../../demos/materials/animejs/index.html?demo=auto-layout/code) | createLayout |
 | [网格列切换](../../demos/materials/animejs/index.html?demo=auto-layout/grid-columns) | createLayout |
 | [导航选中态](../../demos/materials/animejs/index.html?demo=auto-layout/nav) | createLayout |
@@ -51,11 +51,11 @@ animate(svg.createDrawable('path'), { draw: '0 1' });
 | [交错延迟](../../demos/materials/animejs/index.html?demo=stagger) | stagger、createTimeline |
 | [动态图表](../../demos/materials/animejs/index.html?demo=svg-graph) | svg、animate |
 | [路径描线](../../demos/materials/animejs/index.html?demo=svg-line-drawing) | svg.createDrawable、createTimeline |
-| [文字悬停](../../demos/materials/animejs/index.html?demo=text/hover-effects) | splitText、animate。保留 Google Fonts 外链。 |
+| [文字悬停](../../demos/materials/animejs/index.html?demo=text/hover-effects) | splitText、animate。本地 Noto Sans JP 可变字库。 |
 | [字符扰乱](../../demos/materials/animejs/index.html?demo=text/scramble) | scrambleText |
 | [文字扰乱时间线](../../demos/materials/animejs/index.html?demo=text/scramble-tl) | scrambleText、createTimeline。删除上游未公开的 animatorkit 导入及 showGUI() 调用。 |
-| [逐字拆分](../../demos/materials/animejs/index.html?demo=text/split-effects) | splitText、createTimeline。保留 Google Fonts 外链。 |
-| [拆字实验台](../../demos/materials/animejs/index.html?demo=text/split-playground) | splitText。保留 Google Fonts 外链。 |
+| [逐字拆分](../../demos/materials/animejs/index.html?demo=text/split-effects) | splitText、createTimeline。本地 Noto Sans JP 可变字库。 |
+| [拆字实验台](../../demos/materials/animejs/index.html?demo=text/split-playground) | splitText。本地 Noto Sans JP 可变字库。 |
 | [三维对象变换](../../demos/materials/animejs/index.html?demo=threejs/transforms) | animate、threeAdapter |
 | [五万颗星](../../demos/materials/animejs/index.html?demo=timeline-50K-stars) | createTimeline、animate |
 | [椋鸟群](../../demos/materials/animejs/index.html?demo=timeline-refresh-starlings) | createTimeline |

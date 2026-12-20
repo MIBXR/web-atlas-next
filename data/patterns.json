@@ -13417,7 +13417,7 @@
     ],
     "summary": "真实数据到达时，让各数位从同一竖列滚动到目标。",
     "mechanism": "为每个数位创建0–9的纵向列，用目标数字乘行高计算translateY，按数位顺序延迟滚入；非数字字符单独保留。",
-    "trigger": "星标API返回有效数字。",
+    "trigger": "页面载入时读取本地星标快照。",
     "effect": "数值到达有清楚的轻量反馈，最终文字与实际数据一致。",
     "useCases": [
       "实时计数",
@@ -13454,19 +13454,19 @@
         "note": "固定提交源码／线上实测：js/core.js txt格式化。"
       }
     ],
-    "prompt": "为目标页面实现「数字逐位滚入」：每位创建0–9的纵向列，用目标数字乘行高计算translateY，以位序延迟滚入；非数字字符单独保留。触发：星标API返回有效数字。结果：数值到达有清楚的轻量反馈，最终文字与实际数据一致。参数：列高=每位1.2em；交错=每位90ms；格式=千以上显示k，万以上取整数k。先读来源实际源码与 fidelity.md，以目标内容替换原作材料；以完整数值更新aria-label，装饰数位不代替名称。直接定位最终数位，跳过滚动。",
+    "prompt": "为目标页面实现「数字逐位滚入」：每位创建0–9的纵向列，用目标数字乘行高计算translateY，以位序延迟滚入；非数字字符单独保留。触发：页面载入时读取本地星标快照。结果：数值到达有清楚的轻量反馈，最终文字与实际数据一致。参数：列高=每位1.2em；交错=每位90ms；格式=千以上显示k，万以上取整数k。先读来源实际源码与 fidelity.md，以目标内容替换原作材料；以完整数值更新aria-label，装饰数位不代替名称。直接定位最终数位，跳过滚动。",
     "sources": [
       {
         "caseId": "hallmark",
         "locator": "entries/cases/hallmark.json#interaction/7",
-        "observation": "GitHub 星标请求完成后，每位数字以 0–9 的竖列滚到目标数位，位间延迟 90ms，千以上显示 k；减少动态直接定位到最终数字。",
+        "observation": "页面载入时读取 GitHub 星标快照，每位数字以 0–9 的竖列滚到目标数位，位间延迟 90ms，千以上显示 k；减少动态直接定位到最终数字。",
         "evidence": "observed",
         "referenceUrl": "https://www.usehallmark.com/",
         "capturedAt": "2026-11-01",
         "focus": {
           "target": "[data-gh]",
           "label": "GitHub 星标数字",
-          "instruction": "观察导航右侧星标数的逐位滚入；数字在星标请求完成后更新。"
+          "instruction": "观察顶栏右侧的星标快照逐位滚入，减少动态时直接显示最终值。"
         }
       }
     ],
@@ -15526,6 +15526,7 @@
         "referenceUrl": "https://animejs.com/",
         "capturedAt": "2026-11-02",
         "focus": {
+          "entrypoint": "demos/cases/animejs-site/index.html#draggable",
           "target": "#draggable.is-in-view",
           "label": "Springs and draggable 演示章节",
           "instruction": "拖动圆形后松手，观察弹簧回弹；继续上下滚动，查看固定演示层怎样交给相邻 API 章节。",

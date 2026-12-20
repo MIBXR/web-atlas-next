@@ -26,12 +26,13 @@ interface FrameProps {
   onFrame?: (iframe: HTMLIFrameElement) => void;
   loadingTarget?: string;
   desktopFallback?: boolean;
+  landscape?: boolean;
   expectsUi?: boolean;
   demoSync?: DemoSyncBridge;
 }
 
 /** 等比缩小到可用宽度；iframe 高度取可用高度除以缩放系数，保留子文档自己的滚动。 */
-export function DemoFrame({ src, viewport, reloadKey, mountNonce = 0, title, box, onFrame, loadingTarget, desktopFallback = false, expectsUi, demoSync }: FrameProps) {
+export function DemoFrame({ src, viewport, reloadKey, mountNonce = 0, title, box, onFrame, loadingTarget, desktopFallback = false, landscape, expectsUi, demoSync }: FrameProps) {
   const wrap = useRef<HTMLDivElement>(null);
   const frame = useRef<HTMLIFrameElement>(null);
   const [attempt, setAttempt] = useState(0);
@@ -62,7 +63,7 @@ export function DemoFrame({ src, viewport, reloadKey, mountNonce = 0, title, box
   const scale = size.w ? Math.min(1, size.w / target) : 1;
   const offsetX = Math.max(0, (size.w - target * scale) / 2);
   // 桌面定位保留横屏，避免按缩放比例拉高后触发 Demo 的竖屏布局。
-  const height = desktopFallback ? Math.min(size.h / scale, target - 1) : size.h / scale;
+  const height = desktopFallback || (landscape && viewport === "wide") ? Math.min(size.h / scale, target - 1) : size.h / scale;
   return (
     <div ref={wrap} className="demo-frame" data-viewport={viewport}>
       <StageCover />
@@ -405,6 +406,12 @@ function centerInView(win: Window, target: Element) {
   }
   if (fixed) return;
   const t = target.getBoundingClientRect();
+  // 负滚动边距将定位点设在分节动画内部，避开两节交接的边界。
+  const margin = parseFloat(win.getComputedStyle(target).scrollMarginTop);
+  if (margin < 0) {
+    win.scrollTo({ top: win.scrollY + t.top - margin, behavior: "instant" as ScrollBehavior });
+    return;
+  }
   win.scrollTo({ top: win.scrollY + t.top - (win.innerHeight - t.height) / 2, behavior: "instant" as ScrollBehavior });
   const header = win.document.querySelector("header");
   if (header) {

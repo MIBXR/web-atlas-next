@@ -220,8 +220,10 @@ export class Hero {
     this.onComplete()
   }
 
-  release() {
+  release(advance) {
     this.held = false
+    this.advanceIntro = advance
+    this.reportedIntro = 0
     if (this.loop && !this.unavailable) requestAnimationFrame(this.loop)
     return this.released
   }
@@ -358,7 +360,11 @@ export class Hero {
     }
     if (!motion.showIntro && !motion.passed) {
       motion.passed = true
+      this.advanceIntro = null
       this.onComplete()
+    } else if (motion.showIntro && motion.intro - this.reportedIntro >= 0.1) {
+      this.reportedIntro = motion.intro
+      this.advanceIntro?.()
     }
   }
 }

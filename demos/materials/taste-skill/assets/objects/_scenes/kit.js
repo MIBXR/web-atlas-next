@@ -108,8 +108,21 @@ export const MONO = 'var(--font-mono, var(--mono, ui-monospace, "SFMono-Regular"
 
 /* ------------------------------------------------------------------ photographs */
 
-const HERE = typeof document !== 'undefined' ? new URL('../photo-kit/', import.meta.url) : null;
+const HERE = new URL('../photo-kit/', import.meta.url);
 const baseURI = () => (typeof document !== 'undefined' ? document.baseURI : 'http://localhost/');
+const galleryWidths = new Map([
+  ['1081', [960, 1280, 1600, 1920]],
+  ['304', [1280]],
+  ['315', [1280]],
+  ['618', [960, 1280, 1600, 1920]],
+  ['679', [1280]],
+  ['893', [1280]],
+  ['942', [1280]],
+  ['949', [1280]],
+  ['951', [1280]],
+  ['commons-minimal-orange-dahlia', [960]],
+  ['commons-minimal-yellow-tulip', [960]],
+]);
 
 /** width / height of a photograph entry (ratio, size [w, h], or width and height), 1.5 if unknown */
 export function ratioOf(p, fallback = 1.5) {
@@ -134,6 +147,7 @@ export function photoURL(p, width = 1600) {
   if (typeof p === 'string') return new URL(p, baseURI()).href;
   if (p.src) return new URL(p.src, baseURI()).href;
   if (p.file) return new URL(p.file, p.base || (p.key != null || p.libraryId != null ? HERE : baseURI())).href;
+  if (galleryWidths.get(String(p.id))?.includes(width)) return new URL('scenes/' + p.id + '-' + width + '.jpg', HERE).href;
   if (p.url && /upload\.wikimedia\.org/.test(p.url)) {
     const m = p.url.split('?')[0].match(/\/commons\/(\w)\/(\w\w)\/([^/]+)$/);
     if (!m) return p.url;

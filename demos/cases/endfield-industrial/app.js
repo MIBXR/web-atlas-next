@@ -107,9 +107,10 @@ function album(section,items){let index=0,locked=false;const root=$('#'+section)
  async function change(direction){if(locked)return;locked=true;index=(index+direction+items.length)%items.length;const outgoing=document.createElement('div');outgoing.className='album-outgoing';outgoing.append(...top.childNodes);top.parentNode.prepend(outgoing);setMedia();const textExit=detail.animate([{opacity:1,transform:'translateX(0)'},{opacity:0,transform:'translateX(2rem)'}],{duration:reduced?1:500,easing:'ease-in',fill:'forwards'}).finished.catch(()=>{});const layers=Promise.all([reveal(black,direction,0),reveal(yellow,direction,250),reveal(top,direction,500)]);await textExit;setInfo();const textEntry=detail.animate([{opacity:0,transform:'translateX(-2rem)'},{opacity:1,transform:'translateX(0)'}],{duration:reduced?1:500,easing:'ease-out',fill:'forwards'}).finished.catch(()=>{});await Promise.all([layers,textEntry]);[top,yellow,black,detail].forEach(e=>e.getAnimations().forEach(a=>a.cancel()));$$('video',outgoing).forEach(v=>v.pause());outgoing.remove();locked=false;}
  $$('.pagination-pagination',root).forEach(p=>$$('.pagination-button',p).forEach((e,i)=>activate(e,()=>change(i===0?-1:1),i===0?'上一项'+section:'下一项'+section)));setInfo();setMedia();}
 album('gameplay',data.gameplay);album('aic',data.aic);
+const noticeTabs={news:'新闻',events:'活动',notices:'公告'};
 const noticeCards=$$('.notice-carousel-content-container .carousel-item');let noticeIndex=0;const bulletins=data.bulletins.slice(0,noticeCards.length);
-function showNotice(index){noticeIndex=Math.max(0,Math.min(index,noticeCards.length-1));noticeCards.forEach((e,i)=>{const d=i-noticeIndex,n=Math.abs(d);e.style.transform=n?`translateX(calc(${d*100}% ${d>0?'-':'+'} ${2.755+(n-1)*7.76}rem))`:'translateX(0%)';$('.notice-notice-item',e).classList.toggle('notice-active',i===noticeIndex);});const b=bulletins[noticeIndex];$('.notice-title-container .notice-title').textContent=b.title;$('.notice-time').textContent=new Date(b.displayTime*1000).toISOString().slice(0,10).replaceAll('-','.');const numbers=$$('.notice-carousel-pagination .pagination-pagination-number>span');if(numbers[0])numbers[0].textContent=noticeIndex+1;$$('.notice-carousel-pagination .pagination-button').forEach((button,i)=>{const disabled=i===0?noticeIndex===0:noticeIndex===noticeCards.length-1;button.classList.toggle('pagination-disabled',disabled);button.setAttribute('aria-disabled',String(disabled));button.tabIndex=disabled?-1:0;});}
-$$('.notice-carousel-pagination .pagination-button').forEach((e,i)=>activate(e,()=>{if(e.getAttribute('aria-disabled')!=='true')showNotice(noticeIndex+(i===0?-1:1));},i===0?'上一条公告':'下一条公告'));noticeCards.forEach((e,i)=>outgoing(e,'https://endfield.hypergryph.com/notice/'+bulletins[i].cid,bulletins[i].title));$$('.notice-detail-button').forEach(e=>outgoing(e,'https://endfield.hypergryph.com/notice','更多官方情报'));showNotice(0);
+function showNotice(index){noticeIndex=Math.max(0,Math.min(index,noticeCards.length-1));noticeCards.forEach((e,i)=>{const d=i-noticeIndex,n=Math.abs(d);e.style.transform=n?`translateX(calc(${d*100}% ${d>0?'-':'+'} ${2.755+(n-1)*7.76}rem))`:'translateX(0%)';$('.notice-notice-item',e).classList.toggle('notice-active',i===noticeIndex);});const b=bulletins[noticeIndex];$('.notice-title-container .notice-subtitle>span:first-child').textContent='// '+noticeTabs[b.tab];$('.notice-title-container .notice-title').textContent=b.title;$('.notice-time').textContent=new Date(b.displayTime*1000).toISOString().slice(0,10).replaceAll('-','.');const numbers=$$('.notice-carousel-pagination .pagination-pagination-number>span');if(numbers[0])numbers[0].textContent=noticeIndex+1;$$('.notice-carousel-pagination .pagination-button').forEach((button,i)=>{const disabled=i===0?noticeIndex===0:noticeIndex===noticeCards.length-1;button.classList.toggle('pagination-disabled',disabled);button.setAttribute('aria-disabled',String(disabled));button.tabIndex=disabled?-1:0;});}
+$$('.notice-carousel-pagination .pagination-button').forEach((e,i)=>activate(e,()=>{if(e.getAttribute('aria-disabled')!=='true')showNotice(noticeIndex+(i===0?-1:1));},i===0?'上一条公告':'下一条公告'));noticeCards.forEach((e,i)=>outgoing(e,'https://endfield.hypergryph.com/news/'+bulletins[i].cid,bulletins[i].title));$$('.notice-detail-button').forEach(e=>outgoing(e,'https://endfield.hypergryph.com/news','更多官方情报'));showNotice(0);
 
 const observer=new IntersectionObserver(rows=>{for(const row of rows){if(row.isIntersecting){const root=row.target.firstElementChild;root?.classList.add('entered');$$('.section-title-arrow-block,.operator-section-divider',row.target).forEach(e=>e.classList.add(e.classList.contains('operator-section-divider')?'operator-active':'section-title-active'));if(row.target.id==='lore')lore.setVisible(true);if(row.target.id==='operator'){entryReady.then(prepareEffects);if(mode==='3D')player.resume();}$$('video',row.target).filter(v=>v.muted&&sectionCanPlay(row.target)&&!v.closest('.operator-video')).forEach(v=>assets.play(v).catch(()=>{}));}else{if(row.target.id==='lore')lore.setVisible(false);$$('video',row.target).forEach(v=>assets.pause(v));}}},{threshold:.15});$$('main>.section-viewer-section').forEach(e=>observer.observe(e));
 const navObserver=new IntersectionObserver(rows=>{const row=rows.filter(r=>r.isIntersecting).sort((a,b)=>b.intersectionRatio-a.intersectionRatio)[0];if(!row)return;const active=routes.indexOf(row.target.id==='aic'?'gameplay':row.target.id);if(active>=0)$('.header-overlay').style.transform=`translateY(${12.625+active*5}rem)`;$$('.header-nav-item').forEach((e,i)=>{e.classList.toggle('header-active',routes[i]===row.target.id||routes[i]==='gameplay'&&row.target.id==='aic');});},{rootMargin:'-20% 0px -45% 0px',threshold:[0,.2,.5]});$$('main>.section-viewer-section').forEach(e=>navObserver.observe(e));
@@ -124,8 +125,40 @@ if(location.hash==='#operators'){entryReady.then(()=>{directory.hidden=false;doc
 // Dropdowns close on Escape and outside input, preserving the source visibility class.
 function closeFilters(){ $$('.dropdown-root',directory).forEach(root=>{const restore=$('.dropdown-panel',root).contains(document.activeElement);setFilterOpen(root,false);if(restore)$('.dropdown-trigger',root).focus();}); }
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeFilters();mobileMenu(false);}});document.addEventListener('pointerdown',e=>{if(!e.target.closest('.dropdown-root'))closeFilters();});
-const mobileNotices=$$('.notice-bulletin-item');let mobileNoticeIndex=0;function showMobileNotice(index){mobileNoticeIndex=Math.max(0,Math.min(index,Math.ceil(data.bulletins.length/2)-1));mobileNotices.forEach((el,i)=>{const b=data.bulletins[mobileNoticeIndex*2+i];el.hidden=!b;if(!b)return;assets.attach($('img',el),b.cover);$('img',el).alt=b.title;$('.notice-title',el).textContent=b.title;$('.notice-date',el).textContent=new Date(b.displayTime*1000).toISOString().slice(0,10).replaceAll('-','.');el.dataset.cid=b.cid;});const numbers=$$('.notice-h5-content-container .pagination-pagination-number>span');if(numbers[0])numbers[0].textContent=mobileNoticeIndex+1;}
-$$('.notice-h5-content-container .pagination-button').forEach((e,i)=>activate(e,()=>showMobileNotice(mobileNoticeIndex+(i===0?-1:1)),i===0?'上一页公告':'下一页公告'));mobileNotices.forEach(e=>activate(e,()=>window.open('https://endfield.hypergryph.com/notice/'+e.dataset.cid,'_blank','noopener,noreferrer'),'打开官方公告'));showMobileNotice(0);
+const mobileNotices = $$('.notice-bulletin-item');
+const noticeButtons = $$('.notice-h5-content-container .pagination-button');
+const pages = Math.ceil(bulletins.length / mobileNotices.length);
+let mobileNoticeIndex = 0;
+function showMobileNotice(index) {
+  mobileNoticeIndex = Math.max(0, Math.min(index, pages - 1));
+  mobileNotices.forEach((el, i) => {
+    const b = bulletins[mobileNoticeIndex * mobileNotices.length + i];
+    el.hidden = !b;
+    if (!b) return;
+    const image = $('img', el);
+    assets.attach(image, b.cover || 'assets/notices.2c21bbe2.jpg');
+    image.alt = b.title;
+    el.setAttribute('aria-label', '打开官方公告：' + b.title);
+    $('.notice-type', el).textContent = noticeTabs[b.tab];
+    $('.notice-title', el).textContent = b.title;
+    $('.notice-date', el).textContent = new Date(b.displayTime * 1000).toISOString().slice(0, 10).replaceAll('-', '.');
+    el.dataset.cid = b.cid;
+  });
+  const numbers = $$('.notice-h5-content-container .pagination-pagination-number > span');
+  numbers[0].textContent = mobileNoticeIndex + 1;
+  numbers[2].textContent = pages;
+  noticeButtons.forEach((button, i) => {
+    const disabled = i === 0 ? mobileNoticeIndex === 0 : mobileNoticeIndex === pages - 1;
+    button.classList.toggle('pagination-disabled', disabled);
+    button.setAttribute('aria-disabled', String(disabled));
+    button.tabIndex = disabled ? -1 : 0;
+  });
+}
+noticeButtons.forEach((button, i) => activate(button, () => {
+  if (button.getAttribute('aria-disabled') !== 'true') showMobileNotice(mobileNoticeIndex + (i === 0 ? -1 : 1));
+}, i === 0 ? '上一页公告' : '下一页公告'));
+mobileNotices.forEach(el => activate(el, () => window.open('https://endfield.hypergryph.com/news/' + el.dataset.cid, '_blank', 'noopener,noreferrer')));
+showMobileNotice(0);
 const bgm=new Audio();bgm.loop=true;bgm.preload='none';assets.attach(bgm,'assets/sound-bgm.3ce37f.mp3');const mobileSound=$('.header-icon-button',mobileHeader),soundButtons=[...$$('.header-button').filter(e=>e.textContent.includes('声音')),mobileSound];
 const soundIcon=$('svg',mobileSound),speakerPath=$('path',soundIcon).getAttribute('d'),mutePath='M30.466,24.955 L29.363,26.560 L24.987,23.505 L24.987,27.714 L13.611,20.665 L13.611,20.631 L6.356,20.631 L6.356,10.500 L0.639,6.513 L2.793,3.387 L2.859,3.434 L8.495,7.368 L10.209,8.564 L10.648,8.872 L24.987,18.879 L31.513,23.434 L30.466,24.955 ZM24.987,0.286 L24.987,15.704 L13.303,7.550 L24.987,0.286 Z';
 function paintSound(){soundButtons.forEach(e=>{const label=$('.header-text-wrapper',e);if(label)label.textContent='声音: '+(soundOn?'打开':'关闭');e.setAttribute('aria-pressed',String(soundOn));e.setAttribute('aria-label',soundOn?'关闭声音':'打开声音');e.classList.toggle('sound-off',!soundOn);});soundIcon.setAttribute('viewBox',soundOn?'0 0 20 28':'0 0 32 28');$('path',soundIcon).setAttribute('d',soundOn?speakerPath:mutePath);}

@@ -136,6 +136,11 @@ function filter() {
   drawPage();
 }
 
+async function loadFace(face) {
+  const fonts = await document.fonts.load('400 24px ' + face);
+  if (!fonts.length) throw new Error(face + ' 字体加载失败');
+}
+
 let pending;
 async function changeMode(id) {
   const face = modes[id];
@@ -143,14 +148,12 @@ async function changeMode(id) {
   if (mode) {
     $('#loading').hidden = false;
     $('#loading').textContent = '正在加载 ' + face + ' 可变字体…';
-  }
-  try {
-    const fonts = await document.fonts.load('400 24px ' + face);
-    if (!fonts.length) throw new Error('未能加载目标字体文件');
-  } catch (error) {
-    if (!mode) throw error;
-    if (id === pending) failure(face + ' 字体加载失败，请重试', () => changeMode(id));
-    return;
+    try {
+      await loadFace(face);
+    } catch {
+      if (id === pending) failure(face + ' 字体加载失败，请重试', () => changeMode(id));
+      return;
+    }
   }
   if (id !== pending) return;
   mode = id;
@@ -231,10 +234,19 @@ function fromUrl() {
   const id = new URLSearchParams(location.search).get('demo');
   return Object.hasOwn(modes,id) ? id : 'outlined';
 }
-async function init() {
-  const response = await window.AtlasMaterialLoading.track(fetch('fonts/codepoints.txt'));
+
+async function loadCodepoints() {
+  const response = await fetch('fonts/codepoints.txt');
   if (!response.ok) throw new Error('图标码位表加载失败');
-  const text = await response.text();
+  return response.text();
+}
+
+async function init() {
+  const { track } = window.AtlasMaterialLoading;
+  const [text] = await Promise.all([
+    track(loadCodepoints()),
+    ...Object.values(modes).map(face => track(loadFace(face))),
+  ]);
   for (const line of text.trim().split(/\r?\n/)) {
     const [name, point] = line.split(' ');
     points.set(name, point);
