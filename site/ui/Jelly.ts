@@ -1,3 +1,4 @@
+import { drawMark, ease, type Pet } from "./petMarks";
 import medusa from "./medusa.webp";
 
 const { min, max, floor, round, sin, cos, PI } = Math;
@@ -54,22 +55,64 @@ const tones = new Float32Array(maxCols * maxCols);
 // 伞体每次收拢后推进，舒展期间滑行。各脉冲对应帧表中伞缘最宽的位置。
 const pulses = [0, 8, 28, 48, 64, 84, 100, 120, 136, 156, 176, 192, 208, 232, 248, 264];
 
-export function drawJelly(ctx: CanvasRenderingContext2D, w: number, h: number, p: number, visit: number, light: boolean) {
-  if (!film.naturalWidth) return;
-  const frame = p * 263;
+const swimmers = [
+  { size: 1, enter: 0, leave: 8, from: 0, to: 263, dx: -.26, dy: .23, lift: -.013 },
+  { size: .76, enter: .95, leave: 7.43, from: 19, to: 248, dx: .43, dy: .21, lift: .086 },
+  { size: .69, enter: 1.85, leave: 7.94, from: 40, to: 236, dx: .12, dy: .32, lift: -.067 },
+  { size: .57, enter: .38, leave: 5.86, from: 62, to: 258, dx: -.33, dy: .24, lift: -.136 },
+];
+
+const positions = [[0], [-.46, .55], [.04, 1.03, -1.05], [-.36, .66, -1.54, 1.43]];
+
+function strokePhase(frame: number) {
   const i = pulses.findIndex(value => value > frame);
   const phase = (frame - pulses[i - 1]) / (pulses[i] - pulses[i - 1]);
   const contraction = .5 - .5 * cos(tau * phase);
-  const advance = (i - 1 + phase + .21 * contraction) / (pulses.length - 1);
-  const depth = visit % 3 === 1 ? 1 - advance : advance;
-  const span = min(w * .7, h * 1.15);
-  const width = span * (.71 + .29 * depth);
-  const deltaX = min(w * .24, h * [.21, .83, .39][visit % 3]) * (visit % 2 ? 1 : -1);
-  const deltaY = h * (.37 - .12 * depth);
-  // 同一趟游动保持点阵行列稳定，远近变化只缩放点距。
-  const cols = min(maxCols, max(30, round(span / 2.36)));
+  return { contraction, progress: i - 1 + phase + .21 * contraction };
+}
+
+export function drawJellies(ctx: CanvasRenderingContext2D, w: number, h: number, age: number, visit: number, light: boolean, pets: Pet[], time: number) {
+  if (!film.naturalWidth) return;
+  const count = min(h < 70 ? 3 : 4, max(1, floor(w / max(60, .7 * h))));
+  const span = min(w * .96, h * (.9 + .75 * (count - 1)));
+  const gap = span / count;
+  const direction = visit % 2 ? -1 : 1;
+  for (let j = count - 1; j >= 0; j--) {
+    const { size, enter, leave, from, to, dx, dy, lift } = swimmers[j];
+    const pet = pets[j], elapsed = pet.tapped < 0 ? 0 : time - pet.tapped;
+    const duration = leave - enter;
+    const t = age - enter;
+    if (t <= 0 || t >= duration) continue;
+    const rush = ease(elapsed / .62);
+    const opacity = min(1, t / .83, (duration - t) / 1.06) * (1 - ease((elapsed - .56) / .66));
+    if (opacity < .01) continue;
+    const p = min(1, (t + .38 * rush) / duration);
+    const frame = from + (to - from) * p;
+    const { contraction, progress } = strokePhase(frame);
+    const start = strokePhase(from).progress;
+    const advance = (progress - start) / (strokePhase(to).progress - start);
+    const depth = (visit + j) % 3 === 1 ? 1 - advance : advance;
+    const width = min(h * 1.09, gap * 1.38) * size;
+    const slot = positions[count - 1][j];
+    const shiftX = direction * gap * dx, shiftY = h * dy;
+    const turn = ease(elapsed / .34);
+    const flee = ease((elapsed - .12) / 1.15);
+    const angle = Math.atan2(shiftX, shiftY);
+    const y = h * (.5 + lift) - shiftY * (advance - .5);
+    const ascent = min(width * .31, max(h * .06, y - width * .37));
+    pet.angle = angle + (pet.side * Math.atan2(width * .72, ascent) - angle) * turn;
+    pet.x = w / 2 + direction * gap * slot + shiftX * (advance - .5) + pet.side * width * .77 * flee;
+    pet.y = y - ascent * flee;
+    const scale = (.71 + .29 * depth * (1 - flee)) * (1 - .28 * flee);
+    drawJelly(ctx, pet, frame, width, scale, opacity, contraction, light);
+  }
+}
+
+function drawJelly(ctx: CanvasRenderingContext2D, pet: Pet, frame: number, span: number, scale: number, opacity: number, contraction: number, light: boolean) {
+  const p = frame / 263;
+  const width = span * scale;
+  const cols = min(maxCols, max(27, round(span / 2.77)));
   const step = width / cols;
-  const opacity = min(1, p * 8, (1 - p) * 7);
   function read(index: number) {
     sample.drawImage(film, index % 12 * 92, floor(index / 12) * 92, 92, 92, 0, 0, cols, cols);
     return sample.getImageData(0, 0, cols, cols).data;
@@ -81,8 +124,22 @@ export function drawJelly(ctx: CanvasRenderingContext2D, w: number, h: number, p
   }
 
   ctx.save();
-  ctx.translate(w / 2 + deltaX * (advance - .5), h / 2 - deltaY * (advance - .5));
-  ctx.rotate(Math.atan2(deltaX, deltaY));
+  ctx.translate(pet.x, pet.y);
+  ctx.rotate(pet.angle);
+  ctx.lineWidth = light ? min(.209 * step, max(.5, step * .147)) : min(.189 * step, max(.43, step * .126));
+  function pearl(x: number, y: number, weight: number) {
+    const radius = step * (.357 + .099 * weight);
+    ctx.beginPath();
+    ctx.arc(x, y, radius, 0, tau);
+    ctx.fill();
+    if (weight > 0) {
+      ctx.globalAlpha *= weight;
+      ctx.fillStyle = light ? "#eefdfc" : "#fff";
+      ctx.beginPath();
+      ctx.arc(x - .035 * step, y - .045 * step, radius * (light ? .42 : .72), 0, tau);
+      ctx.fill();
+    }
+  }
   const colors = light ? shallow : deep;
   for (let y = 1; y < cols - 1; y++) {
     const v = (y + .5) / cols;
@@ -111,19 +168,10 @@ export function drawJelly(ctx: CanvasRenderingContext2D, w: number, h: number, p
         ctx.globalAlpha = opacity * ((value - .53) * 1.96) ** 2 * (light ? .25 : 1);
         ctx.drawImage(aura, layer * tile, 0, tile, tile, px - spread, py - spread, 2 * spread, 2 * spread);
       }
-      ctx.fillStyle = colors[layer][round(value * (shades - 1))];
-      ctx.globalAlpha = opacity * clamp((light ? .56 : .26) + value * .87) * clamp((tone - .065) * 3.8);
-      const radius = step * (light ? .174 + .303 * value : .126 + .33 * value);
-      ctx.beginPath();
-      ctx.arc(px, py, radius, 0, tau);
-      ctx.fill();
-      if (value > .78) {
-        ctx.globalAlpha *= clamp((value - .78) * 4.2);
-        ctx.fillStyle = light ? "#eefdfc" : "#fff";
-        ctx.beginPath();
-        ctx.arc(px - .035 * step, py - .045 * step, radius * (light ? .42 : .72), 0, tau);
-        ctx.fill();
-      }
+      ctx.fillStyle = ctx.strokeStyle = colors[layer][round(value * (shades - 1))];
+      const alpha = opacity * clamp((light ? .54 : .33) + value * .83) * clamp((tone - .065) * 3.8);
+      if (alpha > .13) pet.points.push(px, py);
+      drawMark(ctx, px, py, step * 1.1, value, alpha, pearl);
     }
   }
   ctx.restore();

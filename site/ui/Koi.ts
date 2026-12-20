@@ -1,3 +1,5 @@
+import { drawMark, ease, type Pet } from "./petMarks";
+
 type Pen = CanvasRenderingContext2D;
 type Vec = [number, number, number];
 type Vertex = { x: number; y: number; z: number; light: number; dye: number };
@@ -5,10 +7,6 @@ type Vertex = { x: number; y: number; z: number; light: number; dye: number };
 const { PI, sin, cos, abs, min, max, floor, ceil, sqrt } = Math;
 const tau = 2 * PI;
 const clamp = (x: number) => max(0, min(1, x));
-function ease(x: number) {
-  const v = clamp(x);
-  return v * v * (3 - 2 * v);
-}
 
 function advance(p: Vec, v: Vec, d: number): Vec {
   return [p[0] + v[0] * d, p[1] + v[1] * d, p[2] + v[2] * d];
@@ -85,44 +83,6 @@ halo.addColorStop(1, "rgba(240,235,220,0)");
 brush.fillStyle = halo;
 brush.fillRect(0, 0, 40, 40);
 
-// 从暗部的细点过渡到交叉线、双环和实心高光，临界亮度同时绘制相邻两种形状。
-function mark(ctx: Pen, x: number, y: number, step: number, level: number, weight: number, reflection?: string[]) {
-  if (level === 5) {
-    const side = step * (.595 + .146 * weight);
-    if (reflection) ctx.fillStyle = reflection[Math.round(weight * (reflection.length - 1))];
-    else ctx.drawImage(glow, x - step * 1.42, y - step * 1.42, step * 2.84, step * 2.84);
-    ctx.fillRect(x - side / 2, y - side / 2, side, side);
-    if (reflection && weight > 0) {
-      const glint = side * .36 * weight;
-      ctx.fillStyle = "#fff9e9";
-      ctx.fillRect(x - side * .29, y - side * .29, glint, glint);
-    }
-    return;
-  }
-  if (!level) {
-    const r = step * .09;
-    ctx.fillRect(x - r, y - r, r * 2, r * 2);
-    return;
-  }
-  ctx.beginPath();
-  if (level === 4) {
-    const r = step * .15;
-    ctx.arc(x, y - r, r * .91, 0, tau);
-    ctx.moveTo(x + r, y + r);
-    ctx.arc(x, y + r, r, 0, tau);
-  } else {
-    const arms = level === 2 ? 3 : 2;
-    const a = level === 3 ? PI / 4 : arms === 3 ? PI / 2 : 0;
-    const radius = step * (level === 3 ? .39 : .26);
-    for (let j = 0; j < arms; j++) {
-      const dx = radius * cos(a + j * PI / arms), dy = radius * sin(a + j * PI / arms);
-      ctx.moveTo(x - dx, y - dy);
-      ctx.lineTo(x + dx, y + dy);
-    }
-  }
-  ctx.stroke();
-}
-
 function palette(stops: number[][]) {
   return Array.from({ length: 32 }, (_, i) => {
     const t = i / 31 * (stops.length - 1), k = min(floor(t), stops.length - 2);
@@ -138,13 +98,23 @@ const pigments = {
   coral: palette([[151,93,79], [192,99,71], [208,117,77]]),
   honey: palette([[149,111,45], [184,129,30], [204,146,36]]),
 };
-const thresholds = [.15, .29, .415, .594, .76];
 
-function stipple(ctx: Pen, field: ReturnType<typeof surface>, step: number, opacity: number, gold: boolean, light: boolean) {
+function stipple(ctx: Pen, field: ReturnType<typeof surface>, step: number, opacity: number, gold: boolean, light: boolean, pet: Pet) {
   const { width, height, brightness, pigment } = field;
   const colors = light ? (gold ? pigments.ochre : pigments.vermilion) : (gold ? pigments.gold : pigments.crimson);
   const reflection = light ? (gold ? pigments.honey : pigments.coral) : undefined;
   ctx.lineWidth = light ? max(.68, step * .139) : max(.56, step * .105);
+  function highlight(x: number, y: number, weight: number) {
+    const side = step * (.595 + .146 * weight);
+    if (reflection) ctx.fillStyle = reflection[Math.round(weight * (reflection.length - 1))];
+    else ctx.drawImage(glow, x - step * 1.42, y - step * 1.42, step * 2.84, step * 2.84);
+    ctx.fillRect(x - side / 2, y - side / 2, side, side);
+    if (reflection && weight > 0) {
+      const glint = side * .36 * weight;
+      ctx.fillStyle = "#fff9e9";
+      ctx.fillRect(x - side * .29, y - side * .29, glint, glint);
+    }
+  }
   for (let row = 0; row < height; row += samples) {
     for (let col = 0; col < width; col += samples) {
       let l = 0, dye = 0, hits = 0;
@@ -165,21 +135,13 @@ function stipple(ctx: Pen, field: ReturnType<typeof surface>, step: number, opac
       const alpha = opacity * clamp(density) * ease(coverage * 1.52);
       const color = dye / hits * (light ? 1 : 1 - ease((l - .64) / .25));
       ctx.fillStyle = ctx.strokeStyle = colors[Math.round(clamp(color) * 31)];
-      let level = 0;
-      while (level < thresholds.length && l >= thresholds[level] + .042) level++;
-      const blend = level === thresholds.length ? 0 : ease((l - thresholds[level] + .042) / .084);
-      const weight = ease((l - .74) / .24);
-      ctx.globalAlpha = alpha * (1 - blend);
-      mark(ctx, x, y, step, level, weight, reflection);
-      if (blend > 0) {
-        ctx.globalAlpha = alpha * blend;
-        mark(ctx, x, y, step, level + 1, weight, reflection);
-      }
+      if (alpha > .13) pet.points.push(x, y);
+      drawMark(ctx, x, y, step, l, alpha, highlight);
     }
   }
 }
 
-function swim(t: number, small: boolean, visit: number) {
+function swim(t: number, small: boolean, visit: number, reaction: number) {
   const seed = (small ? 3.1 : .72) + .54 * sin(visit * 1.75);
   const mark = (small ? 9.75 : 6.92) + (small ? .83 : .44) * sin(visit * 2.3 + (small ? PI : 0));
   const turn = t - mark;
@@ -188,9 +150,11 @@ function swim(t: number, small: boolean, visit: number) {
   const effort = small
     ? kick(1.8) + .58 * kick(5.5) + kick(mark - .56)
     : .74 * kick(.7) + kick(3.2) + kick(mark - .56) + .71 * kick(10.5);
-  const beat = t * (small ? 3.76 : 3.18) + seed + .45 * sin(1.52 * t + visit) + 2.8 * burst(mark - .7, 1.34);
+  const dart = ease(reaction / .35) - ease((reaction - 1.15) / 1.04);
+  const beat = 1.4 * dart + t * (small ? 3.76 : 3.18) + seed + .45 * sin(1.52 * t + visit) + 2.8 * burst(mark - .7, 1.34);
   const near = ease((turn + 1.28) / 1.84);
-  const bank = sin(PI * ease((turn + .7) / 1.46));
+  const recoil = sin(PI * ease((reaction - .06) / .96)) + sin(PI * ease((reaction - 1.06) / 1.05));
+  const bank = max(sin(PI * ease((turn + .7) / 1.46)), .76 * recoil);
   const cruise = small
     ? .27 * burst(.2, 3.9) + .24 * burst(2.2, 5) + .28 * burst(5.8, 3.4) + .21 * burst(mark - 1.45, 1.41)
     : .39 * burst(.1, 3.6) + .29 * burst(3.32, 2.52) + .32 * burst(mark - 1.9, 1.86);
@@ -200,11 +164,14 @@ function swim(t: number, small: boolean, visit: number) {
   const roll = .187 * sin(1.11 * t + seed) + .11 * cos(beat) - .6 * bank;
   // 转向沿身体向后传递，正对视点时稍缓，出弯后展开。
   const turnClock = turn * (1 - .57 / (1 + 7 * turn * turn));
-  const kickWave = .45 + .54 * effort;
+  const kickWave = .45 + .54 * effort + .42 * dart;
   const pivot = (u: number) => {
     const turnAt = turnClock - (u - .4) * (small ? .88 : 1.08);
     const stroke = sin(beat - u * 5.34) * (1 - .64 * bank) * kickWave;
-    const yaw = .5 + (PI - .615) * ease((turnAt + .166) / .332)
+    const heading = .5 + (PI - .615) * ease((turnAt + .166) / .332);
+    const delay = reaction - u * (small ? .81 : .96);
+    const bend = ease(delay / .39) - ease((delay - 1.04) / .47);
+    const yaw = heading + (PI - 2 * heading) * bend
       + .12 * sin(.73 * t - u + seed) + (.042 + u ** 2 * (.51 + .31 * effort)) * stroke;
     const lift = pitch * (1 - .55 * u) - .075 * bank + (.11 + .12 * effort) * u * u * sin(beat - u * 5.34 - 1.36);
     const facing: Vec = [cos(yaw) * cos(lift), sin(lift), sin(yaw) * cos(lift)];
@@ -260,14 +227,15 @@ function skin(gold: boolean) {
 }
 const redSkin = skin(false), goldSkin = skin(true);
 
-export function drawKoi(ctx: Pen, w: number, h: number, time: number, small: boolean, light: boolean, paired: boolean, waterTime: number) {
+export function drawKoi(ctx: Pen, w: number, h: number, time: number, small: boolean, light: boolean, paired: boolean, waterTime: number, pet: Pet) {
   const interval = small ? 12.9 : 15.8;
   const visit = floor(time / interval);
   const t = time % interval;
   const alpha = ease(t / 1.28) * ease((interval - t) / 1.46);
   if (alpha < .01) return;
 
-  const { spine, offset, beat, bank, near, effort, seed } = swim(t, small, visit);
+  const reaction = waterTime - pet.tapped;
+  const { spine, offset, beat, bank, near, effort, seed } = swim(t, small, visit, reaction);
   const gold = small !== (visit % 2 === 1);
   const length = min(h * (small ? 1.29 : 1.72), w * (paired ? small ? .26 : .355 : .67), 180);
   const sign = gold ? -1 : 1;
@@ -277,7 +245,8 @@ export function drawKoi(ctx: Pen, w: number, h: number, time: number, small: boo
   const field = beginLayer(small, ceil(w / step), rows);
   const lane = paired ? w * (small ? .278 - .083 * offset + .024 * near : .231 - .167 * offset + .062 * near)
     : (w - length) * (.32 - .62 * offset) + length * (.189 * near - .079);
-  const centerX = w * .5 - sign * lane;
+  const swerve = ease(reaction / .48) - 2 * ease((reaction - .48) / .98) + ease((reaction - 1.46) / .78);
+  const centerX = w * .5 - sign * lane + sign * (.5 - near) * length * .28 * swerve;
   const rise = small ? .035 * sin(.68 * t) : .009 * cos(.86 * t);
   const centerY = h * (small ? .444 : .522 - .036 * near)
     + length * (.022 * sin(.84 * t + seed) + .015 * sin(beat * .45) - .04 * bank + rise);
@@ -394,30 +363,5 @@ export function drawKoi(ctx: Pen, w: number, h: number, time: number, small: boo
     }
   }
 
-  // 横向水光沿尾柄和鳍尖展开，尾鳍收拢时水光也变窄。
-  const wake = ctx.createRadialGradient(0, 0, 0, 0, 0, 1);
-  const tint = light ? (gold ? "197,144,53" : "190,109,82") : (gold ? "205,184,94" : "196,167,157");
-  wake.addColorStop(0, "rgba(" + tint + ",.105)");
-  wake.addColorStop(.52, "rgba(" + tint + ",.057)");
-  wake.addColorStop(1, "rgba(" + tint + ",0)");
-  ctx.save();
-  ctx.translate(centerX, centerY);
-  ctx.scale(length, length);
-  ctx.fillStyle = wake;
-  const wash = (x: number, y: number, width: number, height: number, strength: number) => {
-    ctx.save();
-    ctx.translate(x, y);
-    ctx.scale(width, height);
-    ctx.globalAlpha = alpha * strength * (light ? .48 : 1);
-    ctx.fillRect(-1, -1, 2, 2);
-    ctx.restore();
-  };
-  const tail = spine[40].point;
-  const drift = sign * (.74 * tail[0] - .21 + .42 * near);
-  const sway = .27 * tail[1];
-  wash(0, .005, .75, .179, .78);
-  wash(drift, sway + .078, .68, .047 + .022 * effort, .58);
-  wash(drift * .84, sway - .038, .61, .051 + .023 * effort, .42);
-  ctx.restore();
-  stipple(ctx, field, step, alpha, gold, light);
+  stipple(ctx, field, step, alpha, gold, light, pet);
 }
