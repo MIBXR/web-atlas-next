@@ -189,7 +189,7 @@ function swim(t: number, small: boolean, visit: number) {
   const pitch = (small ? .212 : .277) - near * (small ? .144 : .158) + .066 * sin(.92 * t + seed) + .035 * sin(beat - .4);
   const roll = .187 * sin(1.11 * t + seed) + .11 * cos(beat) - .6 * bank;
   // 转向沿身体向后传递，正对视点时稍缓，出弯后展开。
-  const turnClock = turn * (1 - .49 / (1 + 9 * turn * turn));
+  const turnClock = turn * (1 - .57 / (1 + 7 * turn * turn));
   const kickWave = .45 + .54 * effort;
   const pivot = (u: number) => {
     const turnAt = turnClock - (u - .4) * (small ? .88 : 1.08);
@@ -269,9 +269,9 @@ export function drawKoi(ctx: Pen, w: number, h: number, time: number, small: boo
     : (w - length) * (.32 - .62 * offset) + length * (.189 * near - .079);
   const centerX = w * .5 - sign * lane;
   const rise = small ? .035 * sin(.68 * t) : .009 * cos(.86 * t);
-  const centerY = h * (small ? .444 : .522 - .025 * near)
+  const centerY = h * (small ? .444 : .522 - .036 * near)
     + length * (.022 * sin(.84 * t + seed) + .015 * sin(beat * .45) - .04 * bank + rise);
-  const camera = 3.19 - .39 * near - .09 * bank + .06 * sin(.86 * t + seed);
+  const camera = 3.19 - .442 * near - .246 * bank + .06 * sin(.86 * t + seed);
   const focalLength = 3.14 * length;
 
   function vertex(i: number, y: number, z: number, light: number, dye = 0): Vertex {
@@ -291,9 +291,8 @@ export function drawKoi(ctx: Pen, w: number, h: number, time: number, small: boo
   }
 
   // 花纹跟随鱼皮，水面折射的光带则穿过两条鱼共享的空间。
-  const wave = waterTime;
-  const lightX = .19 * sin(wave * .91) + .06;
-  const lightY = -.65 + .159 * cos(wave * 1.24);
+  const lightX = .19 * sin(waterTime * .91) + .06;
+  const lightY = -.65 + .159 * cos(waterTime * 1.24);
   const lightZ = sqrt(1 - lightX * lightX - lightY * lightY);
 
   const coat = gold ? goldSkin : redSkin;
@@ -308,11 +307,12 @@ export function drawKoi(ctx: Pen, w: number, h: number, time: number, small: boo
     const irradiance = clamp((-n[1] * .84 + n[2] * .36) * inv);
     const px = (centerX + sign * (joint.point[0] + joint.vertical[0] * y + joint.lateral[0] * z) * length) / h;
     const pz = joint.point[2] + joint.vertical[2] * y + joint.lateral[2] * z;
-    const beam = sin(px * 7.8 + pz * 4.3 - wave * 1.63 + .88 * sin(wave + pz * 8));
-    const ripple = cos(px * 12.7 - 9 * pz + wave * 1.5 + 6 * y);
+    const beam = sin(px * 7.8 + pz * 4.3 - waterTime * 1.63 + .88 * sin(waterTime + pz * 8));
+    const ripple = cos(px * 12.7 - 9 * pz + waterTime * 1.5 + 6 * y);
     const caustic = ease((beam + .55 * ripple - .16) / 1.06);
     const mirror = clamp((n[0] * lightX * sign + n[1] * lightY + n[2] * lightZ) * inv);
     const flash = mirror ** 16 * (.355 + .38 * caustic);
+    const grazing = ease((facing - .55) / .4) * ease(1 - 3.7 * abs(a + .28));
     const gleam = ease((cos(40 * u + 7.4 * a + 2.8 * sin(t * 1.23)) - .13) / .87) * mirror ** 4;
     const edge = (1 - facing) ** 3;
 
@@ -324,9 +324,9 @@ export function drawKoi(ctx: Pen, w: number, h: number, time: number, small: boo
     const pearl = (shade + .12 * scales + caustic * (.09 + .14 * irradiance)) * (1 - dye * .57);
     let value = pearl + flash * (1 - .6 * dye) + .23 * gleam;
     const shoulder = ease((u - .14) / .09) * ease((.54 - u) / .13);
-    value += shoulder * (.19 * bank * facing + .13 * sin(47 * u + 3 * angle - wave * 3.2));
-    const shadow = sin(29 * u + 6 * a + 4 * sin(wave * .83));
-    value *= 1 - .31 * shoulder * (1 - .65 * bank) * ease(shadow + .15);
+    value += .42 * bank * grazing + shoulder * (.085 * bank * facing + .13 * sin(47 * u + 3 * angle - waterTime * 3.2));
+    const shadow = sin(29 * u + 6 * a + 4 * sin(waterTime * .83));
+    value *= 1 - .31 * shoulder * (1 - .41 * bank) * ease(shadow + .15);
     const ridge = ease(1 - 1.85 * abs(a + .48));
     value += ridge * (.074 + .116 * ease(beam + .12)) * (1 - .6 * dye);
     if (u < .085) value += .098 * (1 - a);
@@ -352,7 +352,7 @@ export function drawKoi(ctx: Pen, w: number, h: number, time: number, small: boo
     const rays = .076 * cos(ray * 24 + s);
     const edge = abs(ray) ** 5;
     const sheen = ease((sin(wave + ray * 2.2) + .13) * .94);
-    return vertex(u * 50, y, z, .406 + rays + .235 * sheen + edge * (.34 + .32 * sheen));
+    return vertex(u * 50, y, z, .406 + rays + .235 * sheen + edge * (.34 + .32 * sheen) + bank * s * .22);
   }, .19);
 
   field.mesh(14, 4, (s, v) => {
