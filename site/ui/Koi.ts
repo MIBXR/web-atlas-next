@@ -86,11 +86,17 @@ brush.fillStyle = halo;
 brush.fillRect(0, 0, 40, 40);
 
 // 从暗部的细点过渡到交叉线、双环和实心高光，临界亮度同时绘制相邻两种形状。
-function mark(ctx: Pen, x: number, y: number, step: number, level: number, weight: number, light: boolean) {
+function mark(ctx: Pen, x: number, y: number, step: number, level: number, weight: number, reflection?: string[]) {
   if (level === 5) {
     const side = step * (.595 + .146 * weight);
-    if (!light) ctx.drawImage(glow, x - step * 1.42, y - step * 1.42, step * 2.84, step * 2.84);
+    if (reflection) ctx.fillStyle = reflection[Math.round(weight * (reflection.length - 1))];
+    else ctx.drawImage(glow, x - step * 1.42, y - step * 1.42, step * 2.84, step * 2.84);
     ctx.fillRect(x - side / 2, y - side / 2, side, side);
+    if (reflection && weight > 0) {
+      const glint = side * .36 * weight;
+      ctx.fillStyle = "#fff9e9";
+      ctx.fillRect(x - side * .29, y - side * .29, glint, glint);
+    }
     return;
   }
   if (!level) {
@@ -127,15 +133,18 @@ function palette(stops: number[][]) {
 const pigments = {
   crimson: palette([[255,255,255], [247,231,214], [249,120,38], [228,42,9], [172,18,10]]),
   gold: palette([[255,255,255], [252,246,207], [255,246,145], [246,224,26], [231,177,25]]),
-  vermilion: palette([[25,28,32], [92,57,38], [165,47,23], [191,43,20]]),
-  ochre: palette([[25,27,32], [86,69,34], [148,99,12]]),
+  vermilion: palette([[65,78,84], [127,88,72], [197,75,44], [196,46,25]]),
+  ochre: palette([[65,78,84], [118,91,48], [187,123,25], [180,112,10]]),
+  coral: palette([[151,93,79], [192,99,71], [208,117,77]]),
+  honey: palette([[149,111,45], [184,129,30], [204,146,36]]),
 };
 const thresholds = [.15, .29, .415, .594, .76];
 
 function stipple(ctx: Pen, field: ReturnType<typeof surface>, step: number, opacity: number, gold: boolean, light: boolean) {
   const { width, height, brightness, pigment } = field;
   const colors = light ? (gold ? pigments.ochre : pigments.vermilion) : (gold ? pigments.gold : pigments.crimson);
-  ctx.lineWidth = max(.56, step * .105);
+  const reflection = light ? (gold ? pigments.honey : pigments.coral) : undefined;
+  ctx.lineWidth = light ? max(.68, step * .139) : max(.56, step * .105);
   for (let row = 0; row < height; row += samples) {
     for (let col = 0; col < width; col += samples) {
       let l = 0, dye = 0, hits = 0;
@@ -152,18 +161,19 @@ function stipple(ctx: Pen, field: ReturnType<typeof surface>, step: number, opac
       const coverage = hits / (samples * samples);
       l = l / hits * (.62 + .38 * coverage);
       const x = (col / samples + .5) * step, y = (row / samples + .5) * step;
-      const alpha = opacity * clamp(.25 + l * 1.15) * ease(coverage * 1.52);
-      const color = dye / hits * (1 - ease((l - .64) / .25));
+      const density = light ? .625 + l * .78 : .25 + l * 1.15;
+      const alpha = opacity * clamp(density) * ease(coverage * 1.52);
+      const color = dye / hits * (light ? 1 : 1 - ease((l - .64) / .25));
       ctx.fillStyle = ctx.strokeStyle = colors[Math.round(clamp(color) * 31)];
       let level = 0;
       while (level < thresholds.length && l >= thresholds[level] + .042) level++;
       const blend = level === thresholds.length ? 0 : ease((l - thresholds[level] + .042) / .084);
       const weight = ease((l - .74) / .24);
       ctx.globalAlpha = alpha * (1 - blend);
-      mark(ctx, x, y, step, level, weight, light);
+      mark(ctx, x, y, step, level, weight, reflection);
       if (blend > 0) {
         ctx.globalAlpha = alpha * blend;
-        mark(ctx, x, y, step, level + 1, weight, light);
+        mark(ctx, x, y, step, level + 1, weight, reflection);
       }
     }
   }
@@ -386,7 +396,7 @@ export function drawKoi(ctx: Pen, w: number, h: number, time: number, small: boo
 
   // 横向水光沿尾柄和鳍尖展开，尾鳍收拢时水光也变窄。
   const wake = ctx.createRadialGradient(0, 0, 0, 0, 0, 1);
-  const tint = gold ? "205,184,94" : "196,167,157";
+  const tint = light ? (gold ? "197,144,53" : "190,109,82") : (gold ? "205,184,94" : "196,167,157");
   wake.addColorStop(0, "rgba(" + tint + ",.105)");
   wake.addColorStop(.52, "rgba(" + tint + ",.057)");
   wake.addColorStop(1, "rgba(" + tint + ",0)");
@@ -398,7 +408,7 @@ export function drawKoi(ctx: Pen, w: number, h: number, time: number, small: boo
     ctx.save();
     ctx.translate(x, y);
     ctx.scale(width, height);
-    ctx.globalAlpha = alpha * strength * (light ? .32 : 1);
+    ctx.globalAlpha = alpha * strength * (light ? .48 : 1);
     ctx.fillRect(-1, -1, 2, 2);
     ctx.restore();
   };
