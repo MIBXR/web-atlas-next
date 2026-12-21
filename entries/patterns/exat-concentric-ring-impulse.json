@@ -1,0 +1,75 @@
+{
+  "id": "exat-concentric-ring-impulse",
+  "order": 228,
+  "title": "穿过视口中线瞬时提速的八层同心圆环",
+  "category": "滚动叙事",
+  "experienceTypes": [
+    "page-motion",
+    "visual"
+  ],
+  "summary": "让八层同心字符圆环按不同周期常速自转，并在滚过视口中线时瞬间提速至十倍、再用十秒缓缓回落。",
+  "trigger": "模块进入视口开始自转，圆环中心上下穿过视口 50% 中线时触发一次十倍速加速。",
+  "mechanism": "右栏黑底画框内叠放 8 层同心圆环图像，逐层赋予递减周期 32 - 4 * i 秒（32 s 至 4 s）与 0.1 * i 秒错峰延迟的无限线性旋转。桌面左侧说明栏通过 position: sticky 钉在视口中线随右侧轨道伴行；每当圆环中心上下穿过视口 50% 中线时，将八层圆环的播放速率瞬时抬至 10 倍，再在 10 秒内按指数曲线回落至常速 1（原站由 GSAP timeScale 驱动，本地用纯原生 Web Animations API 的 updatePlaybackRate 配合 IntersectionObserver 离屏暂停实现）。",
+  "effect": "停留阅读时呈多速同心自转，滚过视口中央时全体圆环骤然提速再平稳滑回常速，为滚动动作提供明确的节奏反馈。",
+  "useCases": [
+    "字符环、徽章或几何图案的滚动交互视觉模块",
+    "希望给循环旋转动效叠加短暂加速反馈、而不把旋转角度死绑在滚动条上的展区"
+  ],
+  "avoid": [
+    "需要用户逐字精读环形内细小文字的信息图表"
+  ],
+  "constraints": [
+    "必须通过调整已有动画的播放速率（playbackRate / timeScale）提速，避免重建动画导致角度跳变。",
+    "离开视口时暂停动画，减少动态模式下保持静态构图。"
+  ],
+  "composition": {
+    "role": "support",
+    "pairsWellWith": [
+      "exat-snap-angle-compass",
+      "exat-scroll-curtain-compare"
+    ],
+    "conflicts": []
+  },
+  "parameters": [
+    {
+      "name": "八层基础周期",
+      "value": "32 s 递减至 4 s（步长 -4 s，错峰 +0.1 s）",
+      "note": "对应 .circle-animation .circles 内八层圆环的 duration 与 delay。"
+    },
+    {
+      "name": "中线提速与回落曲线",
+      "value": "速率 10× → 1×，时长 10 s，指数缓出",
+      "note": "圆环中心上下穿过视口 50% 均触发；本地用 1 + 9 * 2^(-10t) 驱动 updatePlaybackRate。"
+    }
+  ],
+  "prompt": "为多层同心图形模块实现「穿过视口中线瞬时提速的八层同心圆环」：叠放 8 层同心圆环，按 32 - 4*i 秒周期与 0.1*i 秒延迟做无限线性自转，离开视口暂停。每当圆环中心上下穿过视口 50% 中线时，通过 10 秒指数缓出曲线把全体圆环的播放速率从 10 倍平稳回落至 1 倍；桌面左侧图注用 sticky 随右侧轨道伴行。",
+  "sources": [
+    {
+      "caseId": "exat",
+      "locator": "entries/cases/exat.json#interaction/7",
+      "observation": "八层同心字符圆环以 32 秒至 4 秒递减周期持续自转并错峰 0.1 秒；桌面左侧图注随右侧轨道吸顶伴随，每当圆环中心上下穿过视口中线时，全体圆环瞬间提速至 10 倍并在 10 秒内按指数曲线回落至常速。",
+      "evidence": "observed",
+      "referenceUrl": "https://exat.hottype.co/",
+      "capturedAt": "2026-12-21",
+      "focus": {
+        "target": ".circle-animation .circles",
+        "label": "过中线提速同心圆环",
+        "instruction": "将黑底八层同心圆环滚过视口正中，观察全体圆环瞬间加速至十倍并在十秒内平缓回落到常速。",
+        "prepare": [
+          {
+            "waitFor": ".circle-animation .circles"
+          }
+        ]
+      }
+    }
+  ],
+  "sourceFiles": [
+    "entries/cases/exat.json",
+    "docs/cases/exat.md",
+    "demos/cases/exat/fidelity.md",
+    "demos/cases/exat/index.html",
+    "demos/cases/exat/style.css",
+    "demos/cases/exat/main.js"
+  ],
+  "preview": "previews/patterns/exat-concentric-ring-impulse.jpg"
+}

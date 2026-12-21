@@ -1,0 +1,604 @@
+{
+  "schemaVersion": 1,
+  "id": "exat-proximity-heat-grid",
+  "pattern": {
+    "id": "exat-proximity-heat-grid",
+    "order": 230,
+    "title": "七档距离热力色阶与可变字重矩阵",
+    "category": "交互反馈",
+    "experienceTypes": [
+      "micro-motion",
+      "visual"
+    ],
+    "summary": "指针划过 240 枚小写可变字母 a 时，以 6rem 为半径按距离同步插值字重与七色热力色阶。",
+    "trigger": "桌面视口（> 768 px）指针移入、移动或移出矩阵，以及页面滚动时按当前指针坐标重算。",
+    "mechanism": "在 20×12 共 240 枚小写可变字母 a 组成的黑底矩阵中，以 6rem 为最大有效半径，划分七档距离分段表（1.0 / 0.75 / 0.55 / 0.45 / 0.35 / 0.25 / 0.125 倍半径），根据每格中心到指针的欧氏距离做分段线性插值，同步更新 CSS 变量 --fw、--color（#0000cb → #2546ff → #5c92ff → #ffce2e → #ffae00 → #ff6200 → #ff0b00）与 --opacity。移入时在 400 ms 内展开有效半径并淡化远场，移出时平滑收回。演示直连原站 CDN 的 Exat Variable（wght 42/70/110/138/160/200/228，wdth 固定 50），本地以纯原生 JS + CSS color-mix 实现。390×844 手机端黑底字符集与热力墙整段隐藏，仅保留约 70px 黑色间距（无替代视频，aaaa-web-black 视频位于后方的设计空间章节）。",
+    "effect": "指针掠过之处字重与颜色同步向暖色变粗，外围柔和落回深蓝暗底，直观展示可变字体的连续字重变化。",
+    "useCases": [
+      "可变字体连续字重轴演示墙与品牌互动区块",
+      "需要把二维指针距离映射为多属性样式的桌面画布"
+    ],
+    "avoid": [
+      "缺少可变字体支持或移动端未做隐藏与降级处理的页面"
+    ],
+    "constraints": [
+      "矩阵仅在视口内（onScreen）参与 rAF 重绘，离开视口立即停止更新。",
+      "Exat Variable 直连原站 CDN 加载，不打包字体文件，运行时依赖网络，仅作个人非商用学习；热力墙固定 wdth 50、仅插值 wght 42–228。"
+    ],
+    "composition": {
+      "role": "accent",
+      "pairsWellWith": [
+        "exat-glyph-metric-loupe",
+        "exat-pointer-rotator-matrix"
+      ],
+      "conflicts": []
+    },
+    "parameters": [
+      {
+        "name": "矩阵规模与有效半径",
+        "value": "20 × 12 = 240 格 / 有效半径 6 rem",
+        "note": "原站与本地均以 6rem 作为最大影响半径，离屏自动暂停。"
+      },
+      {
+        "name": "七档距离—字重—色阶表",
+        "value": "1.0×(#0000cb) 到 0.125×(#ff0b00)；Exat Variable wght 42/70/110/138/160/200/228（wdth 固定 50）",
+        "note": "色阶依次经过 #0000cb / #2546ff / #5c92ff / #ffce2e / #ffae00 / #ff6200 / #ff0b00。"
+      },
+      {
+        "name": "展开与收回时长",
+        "value": "400 ms",
+        "note": "移入移出时通过四次方缓出缩放半径，避免光标进出瞬间生硬跳变。"
+      }
+    ],
+    "prompt": "为桌面可变字体展示墙实现「七档距离热力色阶与可变字重矩阵」：建立 20×12 共 240 枚小写可变字母矩阵（Exat Variable，wdth 固定 50），以 6rem 为半径设七档距离分段表（1.0 到 0.125 倍半径），线性插值可变字重（wght 42/70/110/138/160/200/228）与七色热力色阶（深蓝 #0000cb 经浅蓝、明黄、橙色过渡至炽红 #ff0b00）。光标进出时以 400 ms 缩放影响半径并淡化远场，离开视口停止更新；手机窄屏隐藏该模块。",
+    "sources": [
+      {
+        "caseId": "exat",
+        "locator": "entries/cases/exat.json#interaction/9",
+        "observation": "黑底 20×12 共 240 枚小写可变字母 a 组成近场热力矩阵，桌面在 6rem 半径内按指针欧氏距离分七档线性插值字重与颜色（深蓝经浅蓝、明黄、橙色过渡至炽红），移入 400 ms 展开影响半径并淡化远场，移出平滑收回；390×844 手机端黑底字符集与热力墙整段隐藏，仅保留约 70px 黑色间距（无替代视频，aaaa-web-black 视频位于后方的设计空间章节）。",
+        "evidence": "observed",
+        "referenceUrl": "https://exat.hottype.co/",
+        "capturedAt": "2026-12-21",
+        "focus": {
+          "target": ".proximity-letters",
+          "label": "240 格热力字重矩阵",
+          "instruction": "将指针移入黑底 240 枚小写 a 矩阵并来回扫动，观察光标周围 6rem 半径内字重变粗、颜色由深蓝过渡至炽红，移出后平滑收回。",
+          "viewport": "wide",
+          "prepare": [
+            {
+              "waitFor": ".proximity-letters"
+            }
+          ]
+        }
+      }
+    ],
+    "sourceFiles": [
+      "entries/cases/exat.json",
+      "docs/cases/exat.md",
+      "demos/cases/exat/fidelity.md",
+      "demos/cases/exat/index.html",
+      "demos/cases/exat/style.css",
+      "demos/cases/exat/main.js"
+    ],
+    "preview": "previews/patterns/exat-proximity-heat-grid.jpg"
+  },
+  "sourceCases": [
+    {
+      "id": "exat",
+      "title": "Exat · 致敬 EXAT 51 的现代主义可变字体微站",
+      "paths": {
+        "bundle": "agent/cases/exat.json",
+        "demo": "demos/cases/exat/index.html"
+      }
+    }
+  ],
+  "documents": [
+    {
+      "path": "prompts/patterns/exat-proximity-heat-grid.md",
+      "role": "prompt",
+      "content": "# 七档距离热力色阶与可变字重矩阵 · 复用 Prompt\n\n[结构化条目](../../entries/patterns/exat-proximity-heat-grid.json)\n\n为桌面可变字体展示墙实现「七档距离热力色阶与可变字重矩阵」：建立 20×12 共 240 枚小写可变字母矩阵（Exat Variable，wdth 固定 50），以 6rem 为半径设七档距离分段表（1.0 到 0.125 倍半径），线性插值可变字重（wght 42/70/110/138/160/200/228）与七色热力色阶（深蓝 #0000cb 经浅蓝、明黄、橙色过渡至炽红 #ff0b00）。光标进出时以 400 ms 缩放影响半径并淡化远场，离开视口停止更新；手机窄屏隐藏该模块。\n\n## 制作约束\n\n- 矩阵仅在视口内（onScreen）参与 rAF 重绘，离开视口立即停止更新。\n- Exat Variable 直连原站 CDN 加载，不打包字体文件，运行时依赖网络，仅作个人非商用学习；热力墙固定 wdth 50、仅插值 wght 42–228。\n"
+    }
+  ],
+  "files": [
+    {
+      "path": "asset-cache-worker.js",
+      "role": "source"
+    },
+    {
+      "path": "data/asset-sources.js",
+      "role": "source"
+    },
+    {
+      "path": "demos/cases/exat/assets-manifest.json",
+      "role": "context"
+    },
+    {
+      "path": "demos/cases/exat/assets/aaaa-web-black.mp4",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/exat/assets/aasccc.mp4",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/exat/assets/arrow.svg",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/exat/assets/author.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/exat/assets/blue-s.svg",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/exat/assets/circle-a-mobile.svg",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/exat/assets/circle-letters/1.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/exat/assets/circle-letters/2.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/exat/assets/circle-letters/3.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/exat/assets/circle-letters/4.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/exat/assets/circle-letters/5.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/exat/assets/circle-letters/6.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/exat/assets/circle-letters/7.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/exat/assets/circle-letters/8.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/exat/assets/eu-dijakritike-a.mp4",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/exat/assets/example-20.svg",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/exat/assets/example-4.svg",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/exat/assets/example-a-alternate.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/exat/assets/example-a-small.svg",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/exat/assets/example-cilir.svg",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/exat/assets/font-spec-black-desktop.mp4",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/exat/assets/forma-oblik-e-white.mp4",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/exat/assets/grid-svgs/example-1-hover.svg",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/exat/assets/grid-svgs/example-1.svg",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/exat/assets/grid-svgs/example-10-hover.svg",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/exat/assets/grid-svgs/example-10.svg",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/exat/assets/grid-svgs/example-11-hover.svg",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/exat/assets/grid-svgs/example-11.svg",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/exat/assets/grid-svgs/example-12-hover.svg",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/exat/assets/grid-svgs/example-12.svg",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/exat/assets/grid-svgs/example-13-hover.svg",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/exat/assets/grid-svgs/example-13.svg",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/exat/assets/grid-svgs/example-2-hover.svg",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/exat/assets/grid-svgs/example-2.svg",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/exat/assets/grid-svgs/example-3-hover.svg",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/exat/assets/grid-svgs/example-3.svg",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/exat/assets/grid-svgs/example-4-hover.svg",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/exat/assets/grid-svgs/example-4.svg",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/exat/assets/grid-svgs/example-5-hover.svg",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/exat/assets/grid-svgs/example-5.svg",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/exat/assets/grid-svgs/example-6-hover.svg",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/exat/assets/grid-svgs/example-6.svg",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/exat/assets/grid-svgs/example-7-hover.svg",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/exat/assets/grid-svgs/example-7.svg",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/exat/assets/grid-svgs/example-8-hover.svg",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/exat/assets/grid-svgs/example-8.svg",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/exat/assets/grid-svgs/example-9-hover.svg",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/exat/assets/grid-svgs/example-9.svg",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/exat/assets/h-red-green.mp4",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/exat/assets/icons/big-a.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/exat/assets/icons/circle-a.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/exat/assets/icons/S.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/exat/assets/intro-1.svg",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/exat/assets/intro-2.svg",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/exat/assets/intro-3.svg",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/exat/assets/intro-4.svg",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/exat/assets/intro-5.svg",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/exat/assets/intro-6.svg",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/exat/assets/jsons/glyphset.json",
+      "role": "context"
+    },
+    {
+      "path": "demos/cases/exat/assets/logo.svg",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/exat/assets/M.svg",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/exat/assets/marquee/bot_1.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/exat/assets/marquee/bot_11.svg",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/exat/assets/marquee/bot_12.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/exat/assets/marquee/bot_13.svg",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/exat/assets/marquee/bot_14.svg",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/exat/assets/marquee/bot_15.svg",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/exat/assets/marquee/bot_16.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/exat/assets/marquee/bot_17.svg",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/exat/assets/marquee/bot_2.svg",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/exat/assets/marquee/bot_3.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/exat/assets/marquee/bot_4.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/exat/assets/marquee/bot_5.svg",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/exat/assets/marquee/bot_6.svg",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/exat/assets/marquee/bot_7.svg",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/exat/assets/marquee/bot_8.svg",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/exat/assets/marquee/bot_9.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/exat/assets/marquee/top_1.svg",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/exat/assets/marquee/top_10.svg",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/exat/assets/marquee/top_11.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/exat/assets/marquee/top_12.svg",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/exat/assets/marquee/top_13.svg",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/exat/assets/marquee/top_14.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/exat/assets/marquee/top_15.svg",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/exat/assets/marquee/top_16.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/exat/assets/marquee/top_2.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/exat/assets/marquee/top_3.svg",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/exat/assets/marquee/top_4.svg",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/exat/assets/marquee/top_5.svg",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/exat/assets/marquee/top_6.svg",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/exat/assets/marquee/top_7.svg",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/exat/assets/marquee/top_8.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/exat/assets/marquee/top_9.svg",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/exat/assets/size-pink.svg",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/exat/assets/triptih-a.mp4",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/exat/assets/triptih-b.mp4",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/exat/assets/triptih-c.mp4",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/exat/assets/visual-13.svg",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/exat/assets/webp/example-15.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/exat/assets/webp/example-16.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/exat/assets/webp/example-7.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/exat/fidelity.md",
+      "role": "context"
+    },
+    {
+      "path": "demos/cases/exat/index.html",
+      "role": "source"
+    },
+    {
+      "path": "demos/cases/exat/LICENSES.md",
+      "role": "license"
+    },
+    {
+      "path": "demos/cases/exat/main.js",
+      "role": "source"
+    },
+    {
+      "path": "demos/cases/exat/style.css",
+      "role": "source"
+    },
+    {
+      "path": "docs/cases/exat.md",
+      "role": "context"
+    },
+    {
+      "path": "entries/cases/exat.json",
+      "role": "context"
+    },
+    {
+      "path": "entries/patterns/exat-proximity-heat-grid.json",
+      "role": "context"
+    },
+    {
+      "path": "previews/cases/exat-mobile.jpg",
+      "role": "preview"
+    },
+    {
+      "path": "previews/cases/exat-reference.jpg",
+      "role": "preview"
+    },
+    {
+      "path": "previews/cases/exat.jpg",
+      "role": "preview"
+    },
+    {
+      "path": "previews/patterns/exat-proximity-heat-grid.jpg",
+      "role": "preview"
+    },
+    {
+      "path": "prompts/cases/exat.md",
+      "role": "context"
+    },
+    {
+      "path": "prompts/patterns/exat-proximity-heat-grid.md",
+      "role": "context"
+    },
+    {
+      "path": "site/icons/favicon.svg",
+      "role": "asset"
+    },
+    {
+      "path": "site/runtime/asset-cache.js",
+      "role": "source"
+    },
+    {
+      "path": "site/runtime/asset-runtime.js",
+      "role": "source"
+    },
+    {
+      "path": "site/runtime/case-loading.css",
+      "role": "source"
+    },
+    {
+      "path": "site/runtime/case-loading.js",
+      "role": "source"
+    },
+    {
+      "path": "site/runtime/demo-scrollbars.css",
+      "role": "source"
+    },
+    {
+      "path": "site/runtime/embed-loading.js",
+      "role": "source"
+    }
+  ]
+}

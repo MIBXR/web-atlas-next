@@ -1,0 +1,76 @@
+{
+  "id": "exat-stacked-color-curtains",
+  "order": 232,
+  "title": "黄橙蓝三色全屏宽窄叠页与顶栏退避",
+  "category": "滚动叙事",
+  "experienceTypes": [
+    "page-motion",
+    "visual"
+  ],
+  "summary": "在 300vh 滚动轨道中固定 100vh 舞台，让黄、橙、蓝三屏宽窄字重样张自底向上依次叠盖，并在区间内暂时隐藏顶栏。",
+  "trigger": "桌面视口（> 768 px）滚动进入 .sticky-block 的 300vh 轨道区间。",
+  "mechanism": "桌面在 300vh 轨道内用 position: sticky 将 100vh 舞台钉在视口顶部，滚动进入该区间时给顶栏加上隐藏类暂时收起导航，离开上下边界后恢复。第一屏黄底红字（Condensed）打底，第二屏橙底深蓝字（Standard）与第三屏深蓝底粉字（Wide）随滚动进度依次从 translateY(100%) 推至 0% 完整覆盖前一层，每屏七行同句不同字重的文字在推进到位时按 100 ms 错峰显现。原站由 ScrollTrigger 驱动，本地以纯原生 JS 滚动监听 + CSS sticky 实现；手机端（<= 768 px）解除吸顶，改为三屏自然纵排。",
+  "effect": "同一句话在黄、橙、蓝三幅满屏样张间原地叠加对比，顶栏退避则把整块视口完整留给排版展示。",
+  "useCases": [
+    "字体宽窄子族对照、产品三版本对比或章节式全屏色卡展示",
+    "需要短时间收起顶栏干扰、营造全屏翻页对比的长页中段"
+  ],
+  "avoid": [
+    "每屏内容超过一屏高度、需要内部再滚动阅读的长文卡片"
+  ],
+  "constraints": [
+    "顶栏退避仅在吸顶轨道区间内生效，滚出上下边界必须可靠恢复顶栏。",
+    "窄屏必须解除固定轨道改为自然纵排，避免触屏滑动被长时间锁在吸顶区。"
+  ],
+  "composition": {
+    "role": "foundation",
+    "pairsWellWith": [
+      "exat-design-space-preview",
+      "exat-scroll-curtain-compare"
+    ],
+    "conflicts": []
+  },
+  "parameters": [
+    {
+      "name": "滚动轨道与舞台高度",
+      "value": "轨道 300vh / 固定舞台 100vh（三层叠页）",
+      "note": "桌面通过 position: sticky 固定舞台并按滚动进度位移后两屏。"
+    },
+    {
+      "name": "黄橙蓝三层配色与错峰",
+      "value": "黄底红字 / 橙底深蓝字 / 深蓝底粉字；行间显现错峰 100 ms",
+      "note": "三色分别为 #ffce2e+#ff0b00、#ff6200+#0000cb、#0000cb+#ff98fb。"
+    }
+  ],
+  "prompt": "为桌面长页制作「黄橙蓝三色全屏宽窄叠页与顶栏退避」：建立 300vh 滚动轨道与 100vh sticky 固定舞台，进入轨道时暂时隐藏顶栏，离开时恢复。三张满屏撞色样张（黄底红字、橙底深蓝字、深蓝底粉字，各含七档字重同句对比）随滚动进度依次从 translateY(100%) 上推至 0% 覆盖前一层，到位时逐行错峰 100 ms 显现文字。<=768 px 视口解除吸顶，改为三屏自然纵排。",
+  "sources": [
+    {
+      "caseId": "exat",
+      "locator": "entries/cases/exat.json#interaction/11",
+      "observation": "三色全屏宽窄样张在桌面占据 300vh 滚动轨道，固定 100vh 舞台并临时隐藏顶栏；黄（黄底红字 Condensed）、橙（橙底深蓝字 Standard）、蓝（深蓝底粉字 Wide）三屏随滚动依次自底向上叠盖，到位时逐行错峰 100 ms 显现文字；手机端改为三屏自然纵排。",
+      "evidence": "observed",
+      "referenceUrl": "https://exat.hottype.co/",
+      "capturedAt": "2026-12-21",
+      "focus": {
+        "target": ".sticky-block",
+        "label": "黄橙蓝三色全屏叠页",
+        "instruction": "向下连续滚动穿过 300vh 轨道，观察顶栏自动收起，黄、橙、蓝三幅全屏宽窄样张依次自底向上叠盖。",
+        "viewport": "wide",
+        "prepare": [
+          {
+            "waitFor": ".sticky-block"
+          }
+        ]
+      }
+    }
+  ],
+  "sourceFiles": [
+    "entries/cases/exat.json",
+    "docs/cases/exat.md",
+    "demos/cases/exat/fidelity.md",
+    "demos/cases/exat/index.html",
+    "demos/cases/exat/style.css",
+    "demos/cases/exat/main.js"
+  ],
+  "preview": "previews/patterns/exat-stacked-color-curtains.jpg"
+}

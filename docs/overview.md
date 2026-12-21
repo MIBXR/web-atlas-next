@@ -34,7 +34,7 @@
 
 <!-- CASES-GALLERY:START -->
 
-### 产品与平台 · 17
+### 产品与平台 · 18
 
 从产品卖点到可观察的工作结果，版式与交互各自承担说明任务。
 
@@ -67,7 +67,7 @@
 <tr>
 <td width="33%" valign="top"><a href="https://web-atlas-library.mibxranime.chatgpt.site/#/cases/allo-site"><img src="../previews/cases/allo-site.jpg" alt="Allo · 可变字体交互样张 实际代码预览" width="100%"></a><br><strong>Allo · 可变字体交互样张</strong><br><sub>从一堵会呼吸的问候墙，到可以拆开笔画的字体工作台</sub><br><br><a href="../prompts/cases/allo-site.md">Prompt</a> · <a href="cases/allo-site.md">研究</a> · <a href="../demos/cases/allo-site/index.html">代码</a> · <a href="../previews/cases/allo-site-mobile.jpg">手机预览</a></td>
 <td width="33%" valign="top"><a href="https://web-atlas-library.mibxranime.chatgpt.site/#/cases/allo-configure"><img src="../previews/cases/allo-configure.jpg" alt="Allo Configure · 分步字集定制器 实际代码预览" width="100%"></a><br><strong>Allo Configure · 分步字集定制器</strong><br><sub>Make your own Allo. Just the parts you’ll use, in a much smaller file.</sub><br><br><a href="../prompts/cases/allo-configure.md">Prompt</a> · <a href="cases/allo-configure.md">研究</a> · <a href="../demos/cases/allo-configure/index.html">代码</a> · <a href="../previews/cases/allo-configure-mobile.jpg">手机预览</a></td>
-<td></td>
+<td width="33%" valign="top"><a href="https://web-atlas-library.mibxranime.chatgpt.site/#/cases/exat"><img src="../previews/cases/exat.jpg" alt="Exat · 致敬 EXAT 51 的现代主义可变字体微站 实际代码预览" width="100%"></a><br><strong>Exat · 致敬 EXAT 51 的现代主义可变字体微站</strong><br><sub>橙黑高对比色块、指针旋转阵列与 240 格距离热力字重墙，完整呈现 Exat 可变字体的结构与参数</sub><br><br><a href="../prompts/cases/exat.md">Prompt</a> · <a href="cases/exat.md">研究</a> · <a href="../demos/cases/exat/index.html">代码</a> · <a href="../previews/cases/exat-mobile.jpg">手机预览</a></td>
 </tr>
 </table>
 
