@@ -1,0 +1,126 @@
+import { paper, slab, wingLabel } from './draw.js';
+import { chartPaper, animateCharts } from './charts.js';
+import { pose, rig } from './figure.js';
+import { web, sky, windows } from './web.js';
+
+const layers = [
+  { id: 'typography', title: 'L8 · 前景主标题、微注与底栏公式', desc: '左缘竖排镂空大字、右下衬线标题与底部磨砂公式条' },
+  { id: 'woodcut', title: 'L7-反白 · 发间深底反白版画窗', desc: '贴合人物发丝局部的深底反白线稿贴图（静态位图）' },
+  { id: 'silverpoint', title: 'L7-银针 · 发间浅底银针版画窗', desc: '贴合人物发丝局部的浅底银针线稿贴图（静态位图）' },
+  {
+    id: 'charts',
+    title: 'L7-图表 · 跨界数理图版与曲线（FIG. 01–03）',
+    desc: '左上椭圆曲线与旋转格架、左下逐点流程与曲线、右方六瓣鞍点',
+  },
+  { id: 'tensorWeb', title: 'L6 · 双手指间青白张量光网', desc: '自指间展开并汇向暗板左缘的青白张量连线与光点' },
+  { id: 'lighting', title: 'L5 · 单侧奇点主光源与背光阴影', desc: '指间冷青光网照亮近侧轮廓并与暗侧形成明暗过渡' },
+  { id: 'character', title: 'L4 · 透明人物立绘（GPT 娘）', desc: '从原作视频分离的静态透明人物主体位图' },
+  { id: 'slab', title: 'L2/3 · 倾斜撕边暗板与天球星盘', desc: '深墨撕边暗板、暗底水印、右上圆盘与居中分度大环' },
+  { id: 'paper', title: 'L1 · 浅色美术纸底与工程网格', desc: '冷雪白纸纹、细密工程网格与左上金属色标条' },
+];
+
+const assetNote =
+  '按 8 层拆为 9 个独立开关，含 3 张由原作视频分离的静态局部位图（人物与明暗双版画），其余 6 项均由 Canvas、SVG 与 HTML 实时绘制。';
+
+const duration = 6;
+const ground = document.querySelector('#paper').getContext('2d');
+const motion = document.querySelector('#motion').getContext('2d');
+const figure = document.querySelector('#figure');
+const type = document.querySelector('#type');
+const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+const fixed = new URLSearchParams(location.search).get('t');
+const callbacks = new Set();
+const state = { checker: false };
+for (const layer of layers) {
+  layer.kind = ['character', 'silverpoint', 'woodcut'].includes(layer.id) ? 'bitmap' : 'code';
+  state[layer.id] = true;
+}
+
+let drawFigure, silver, wood;
+let playing = fixed === null && !reduced.matches;
+let time = Math.min(duration, Math.max(0, Number(fixed) || 0));
+let frame, start;
+
+function print() {
+  document.documentElement.classList.toggle('checker', state.checker && !state.paper);
+  type.style.display = state.typography ? '' : 'none';
+  ground.clearRect(0, 0, 2816, 1024);
+  if (state.paper) paper(ground);
+  if (state.slab) slab(ground);
+  if (state.charts) chartPaper(ground);
+}
+
+function render() {
+  if (!drawFigure) return;
+  const t = time % duration,
+    move = pose(t);
+  motion.clearRect(0, 0, 2816, 1024);
+  drawFigure(t, move, state);
+  if (state.slab) {
+    wingLabel(motion);
+    sky(motion, t);
+  }
+  if (state.charts) animateCharts(motion, t);
+  if (state.tensorWeb) web(motion, t, move);
+  windows(motion, t, state, silver, wood);
+}
+
+function tick(now) {
+  start ??= now - time * 1000;
+  time = ((now - start) / 1000) % duration;
+  render();
+  frame = requestAnimationFrame(tick);
+  for (const callback of callbacks) callback(time);
+}
+
+function setPlaying(value) {
+  playing = value;
+  cancelAnimationFrame(frame);
+  start = null;
+  if (playing && drawFigure) frame = requestAnimationFrame(tick);
+}
+
+window.__atlasInspector = {
+  layers,
+  assetNote,
+  duration,
+  aspect: '2816 / 1024',
+  getState: () => ({ ...state }),
+  setState(patch) {
+    const redrawPaper = ['checker', 'typography', 'slab', 'charts', 'paper'].some(
+      (key) => key in patch && patch[key] !== state[key],
+    );
+    Object.assign(state, patch);
+    if (redrawPaper) print();
+    render();
+  },
+  getTime: () => time,
+  setTime(seconds) {
+    time = Math.max(0, Math.min(duration, seconds));
+    start = null;
+    render();
+  },
+  isPlaying: () => playing,
+  setPlaying,
+  onTick(fn) {
+    callbacks.add(fn);
+    return () => callbacks.delete(fn);
+  },
+};
+
+reduced.addEventListener('change', () => {
+  if (fixed === null) setPlaying(!reduced.matches);
+});
+const files = ['character', 'silverpoint', 'woodcut'];
+AtlasMaterialLoading.run(
+  Promise.all(files.map((name) => AtlasMaterialLoading.image('assets/' + name + '.png'))),
+  (images) => {
+    const [character, silverpoint, woodcut] = images;
+    drawFigure = rig(figure, character);
+    silver = silverpoint;
+    wood = woodcut;
+    print();
+    render();
+    setPlaying(playing);
+  },
+);
