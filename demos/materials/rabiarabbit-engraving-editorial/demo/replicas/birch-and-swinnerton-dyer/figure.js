@@ -1,4 +1,5 @@
 import { tau, clamp, glow } from './draw.js';
+import { prepare, plates, crop } from './engraving.js';
 
 // 关节的周期位移同时驱动人物网格和指尖光网。
 export function pose(t) {
@@ -45,9 +46,10 @@ function program(gl) {
     gl.VERTEX_SHADER,
     `
     attribute vec2 position, texel;
-    varying vec2 uv;
+    varying vec2 uv, screen;
     void main() {
       uv=texel;
+      screen=position;
       gl_Position=vec4((position-vec2(1512.,512.))/vec2(648.,-512.),0.,1.);
     }`,
   );
@@ -55,21 +57,33 @@ function program(gl) {
     gl.FRAGMENT_SHADER,
     `
     precision highp float;
-    varying vec2 uv;
-    uniform sampler2D atlas;
+    varying vec2 uv, screen;
+    uniform sampler2D character, prints, lids;
     uniform float blink, light, visible;
+    uniform vec4 silverpoint, woodcut, region;
+
+    bool inside(vec4 rect) {
+      vec2 p=screen-rect.xy;
+      return p.x>=0. && p.x<rect.z && p.y>=0. && p.y<rect.w;
+    }
+
     void main() {
-      vec2 size=vec2(1296.,1024.);
-      vec4 color=texture2D(atlas,uv/size);
-      if (uv.x<193. && uv.y<81.) discard;
-      vec2 eye=uv-vec2(464.,300.);
-      if (eye.x>0. && eye.x<192. && eye.y>0. && eye.y<80.) {
-        vec2 mask=smoothstep(vec2(0.),vec2(17.),min(eye,vec2(192.,80.)-eye));
-        color=mix(color,texture2D(atlas,eye/size),mask.x*mask.y*blink);
+      if (inside(silverpoint) || inside(woodcut)) {
+        vec2 printUV=(uv-region.xy)/region.zw;
+        printUV.y=(printUV.y+float(inside(woodcut)))*.5;
+        gl_FragColor=texture2D(prints,printUV);
+        return;
+      }
+      vec4 color=texture2D(character,uv/vec2(1296.,1024.));
+      vec2 eye=(uv-vec2(480.,298.))/vec2(180.,80.);
+      if (blink>0. && eye.x>0. && eye.x<1. && eye.y>0. && eye.y<1.) {
+        vec4 lid=texture2D(lids,eye);
+        color.rgb=mix(color.rgb,lid.rgb,lid.a*blink);
       }
       float falloff=1.-smoothstep(15.,570.,distance(uv,vec2(182.,518.)));
       vec3 rim=vec3(.5,.94,1.)*light*falloff;
-      gl_FragColor=vec4((color.rgb*visible+rim)*color.a,color.a*max(visible,light*falloff));
+      vec3 pigment=color.rgb*mix(vec3(1.),vec3(.88,.88,.94),step(.001,light));
+      gl_FragColor=vec4((pigment*visible+rim)*color.a,color.a*max(visible,light*falloff));
     }`,
   );
   gl.linkProgram(p);
@@ -79,13 +93,21 @@ function program(gl) {
 }
 
 export function rig(canvas, image) {
-  const gl = canvas.getContext('webgl', { antialias: false, preserveDrawingBuffer: true });
-  if (!gl) return fallback(canvas.getContext('2d'), image);
+  const art = prepare(image);
+  const gl = canvas.getContext('webgl', { antialias: false });
+  if (!gl) return fallback(canvas.getContext('2d'), art);
   const p = program(gl);
-  gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
-  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, image);
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
-  for (const axis of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T]) gl.texParameteri(gl.TEXTURE_2D, axis, gl.CLAMP_TO_EDGE);
+  const uniform = (name) => gl.getUniformLocation(p, name);
+  Object.entries(art).forEach(([name, source], i) => {
+    gl.activeTexture(gl.TEXTURE0 + i);
+    gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, source);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+    for (const axis of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T]) gl.texParameteri(gl.TEXTURE_2D, axis, gl.CLAMP_TO_EDGE);
+    gl.uniform1i(uniform(name), i);
+  });
+  gl.uniform4fv(uniform('region'), crop);
+  const windows = Object.entries(plates).map(([id, box]) => ({ id, box, location: uniform(id) }));
   const cols = 54,
     rows = 48,
     stride = cols + 1;
@@ -109,13 +131,17 @@ export function rig(canvas, image) {
     gl.enableVertexAttribArray(attr);
     gl.vertexAttribPointer(attr, 2, gl.FLOAT, false, 16, offset);
   }
-  const uniform = (name) => gl.getUniformLocation(p, name);
   const blink = uniform('blink'),
     light = uniform('light'),
     visible = uniform('visible');
   return (t, move, state) => {
+    gl.viewport(0, 0, canvas.width, canvas.height);
     gl.clear(gl.COLOR_BUFFER_BIT);
-    if (!state.character && !state.lighting) return;
+    for (const { id, box, location } of windows) {
+      if (state[id]) gl.uniform4fv(location, box);
+      else gl.uniform4f(location, 0, 0, 0, 0);
+    }
+    if (!state.character && !state.lighting && !state.woodcut && !state.silverpoint) return;
     for (let i = 0; i < vertices.length; i += 4) {
       const [x, y] = move(vertices[i + 2] + 864, vertices[i + 3]);
       vertices[i] = x;
@@ -129,32 +155,62 @@ export function rig(canvas, image) {
   };
 }
 
-function fallback(c, image) {
-  const dx = 48,
-    dy = 64;
+function fallback(c, { character, prints, lids }) {
   const source = document.createElement('canvas');
   source.width = 1296;
   source.height = 1024;
   const art = source.getContext('2d');
-  art.drawImage(image, 0, 0);
-  art.clearRect(0, 0, 192, 80);
+  art.drawImage(character, 0, 0, 1296, 1024);
+  const [left, top, w, h] = crop;
+
+  const eyes = art.getImageData(480, 298, lids.width, lids.height);
+  function drawTiles(move, image, x0, y0, width, height, offset = 0) {
+    const dx = 32,
+      dy = 32;
+    c.save();
+    c.scale(c.canvas.width / 1296, c.canvas.height / 1024);
+    for (let y = 0; y < height; y += dy)
+      for (let x = 0; x < width; x += dx) {
+        const px = x + x0 + 864,
+          py = y + y0;
+        const [u, v] = move(px, py);
+        const [r, b] = move(px + dx, py);
+        const [l, end] = move(px, py + dy);
+        c.save();
+        c.transform((r - u) / dx, (b - v) / dx, (l - u) / dy, (end - v) / dy, u - 864, v);
+        c.drawImage(image, x, y + offset, dx, dy, 0, 0, dx + 0.65, dy + 0.65);
+        c.restore();
+      }
+    c.restore();
+  }
   return (t, move, state) => {
-    c.clearRect(0, 0, 1296, 1024);
+    c.clearRect(0, 0, c.canvas.width, c.canvas.height);
     if (state.character) {
-      art.drawImage(image, 464, 300, 192, 80, 464, 300, 192, 80);
+      art.putImageData(eyes, 480, 298);
       art.globalAlpha = blinkAt(t);
-      art.drawImage(image, 0, 0, 192, 80, 464, 300, 192, 80);
+      art.drawImage(lids, 480, 298);
       art.globalAlpha = 1;
-      for (let y = 0; y < 1024; y += dy)
-        for (let x = 0; x < 1296; x += dx) {
-          const [u, v] = move(x + 864, y);
-          const [r, b] = move(x + 864 + dx, y);
-          const [l, h] = move(x + 864, y + dy);
-          c.setTransform((r - u) / dx, (b - v) / dx, (l - u) / dy, (h - v) / dy, u - 864, v);
-          c.drawImage(source, x, y, dx, dy, 0, 0, dx + 1, dy + 1);
-        }
-      c.resetTransform();
+      drawTiles(move, source, 0, 0, 1296, 1024);
     }
-    if (state.lighting) glow(c, 185, 528, 400, '#aaffff28');
+    if (state.lighting) {
+      c.save();
+      c.scale(c.canvas.width / 1296, c.canvas.height / 1024);
+      glow(c, 185, 528, 400, '#aaffff28');
+      c.restore();
+    }
+    for (const [id, [x, y, width, height]] of Object.entries(plates)) {
+      if (!state[id]) continue;
+      c.save();
+      c.beginPath();
+      c.rect(
+        ((x - 864) * c.canvas.width) / 1296,
+        (y * c.canvas.height) / 1024,
+        (width * c.canvas.width) / 1296,
+        (height * c.canvas.height) / 1024,
+      );
+      c.clip();
+      drawTiles(move, prints, left, top, w, h, id === 'woodcut' ? h : 0);
+      c.restore();
+    }
   };
 }

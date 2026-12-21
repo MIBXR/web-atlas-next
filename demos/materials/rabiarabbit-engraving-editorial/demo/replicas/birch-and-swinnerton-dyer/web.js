@@ -6,12 +6,13 @@ function beam(c, a, b, t, color, w) {
   line(c, x, y, u, v, color + 'c0', w * 0.75);
   const at = (k) => [x + (u - x) * k, y + (v - y) * k];
   const f = t % 1;
-  c.save();
-  c.shadowColor = color;
-  c.shadowBlur = 7;
-  line(c, ...at(Math.max(0, f - 0.42)), ...at(f), color, w);
-  circle(c, ...at(f), w * 0.85, '#ffffff', 0);
-  c.restore();
+  const tail = at(Math.max(0, f - 0.42)),
+    tip = at(f);
+  line(c, ...tail, ...tip, color + '19', w + 8);
+  line(c, ...tail, ...tip, color + '45', w + 3);
+  line(c, ...tail, ...tip, color, w);
+  glow(c, ...tip, w * 3, color + 'ad');
+  circle(c, ...tip, w * 0.85, '#ffffff', 0);
 }
 
 export function web(c, t, move) {
@@ -19,16 +20,16 @@ export function web(c, t, move) {
   const source = [878, 546];
   const core = [1014 + Math.cos(a) + 1.7 * Math.sin(a), 529 - Math.cos(a) - 1.4 * Math.sin(a)];
   const top = [
-    [1058, 382],
-    [1042, 415],
-    [1061, 454],
-    [1082, 413],
+    [1051, 377],
+    [1037, 419],
+    [1051, 447],
+    [1073, 456],
   ].map((p) => move(...p));
   const bottom = [
-    [1158, 630],
-    [1113, 674],
-    [1125, 714],
-    [1150, 732],
+    [1129, 630],
+    [1111, 676],
+    [1124, 714],
+    [1148, 741],
   ].map((p) => move(...p));
   const joints = [
     [989, 491],
@@ -117,26 +118,10 @@ export function sky(c, t) {
   c.stroke();
 }
 
-function texture(c, image, x, y, w, h, d) {
-  c.save();
-  c.shadowBlur = 14;
-  c.shadowOffsetY = 7;
-  c.shadowColor = '#03091f61';
-  c.fillStyle = '#808094';
-  c.fillRect(x, y, w, h);
-  c.restore();
-  c.save();
-  c.beginPath();
-  c.rect(x, y, w, h);
-  c.clip();
-  c.drawImage(image, x - 7, y - 12 + d, w + 14, h + 24);
-  c.restore();
-}
-
-export function windows(c, t, state, silver, wood) {
+export function windows(c, t, state) {
   const a = (t * tau) / 6;
+  c.lineWidth = 1;
   if (state.silverpoint) {
-    texture(c, silver, 1687, 328, 265, 228, 8 * Math.sin(a * 2));
     c.strokeStyle = '#33346a';
     c.strokeRect(1687, 328, 265, 228);
     gridWindow(c);
@@ -155,7 +140,6 @@ export function windows(c, t, state, silver, wood) {
     label(c, 1696, 341, 'FIG. 04 // SILVERPOINT · WITT', ink);
   }
   if (state.woodcut) {
-    texture(c, wood, 1727, 574, 359, 262, 10 * Math.sin(a * 2));
     c.lineWidth = 1;
     c.strokeStyle = mint;
     c.strokeRect(1727, 574, 359, 262);

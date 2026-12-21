@@ -203,20 +203,22 @@ function scan(c, t) {
   c.save();
   for (const i of [k, (k + 5) % 6]) {
     const [x, y, w] = steps[i];
-    c.shadowBlur = i === k ? 9 : 4;
-    c.shadowColor = i < 3 ? lilac : mint;
+    c.lineWidth = i === k ? 9 : 6;
+    c.strokeStyle = (i < 3 ? lilac : mint) + '29';
+    c.strokeRect(x, y, w, 38);
     c.lineWidth = i === k ? 2.6 : 1.5;
     c.strokeStyle = i === k ? '#eef5ff' : mint;
     c.strokeRect(x, y, w, 38);
   }
   const x = 174 + t * 86;
   line(c, x, 749, x, 918, mint + '73');
-  c.shadowColor = white;
-  c.shadowBlur = 7;
   for (const points of series) {
     const start = Math.floor(234 * (1 - (1 - t / 6) ** 3));
     c.beginPath();
     for (let i = start; i < Math.min(235, start + 18); i++) c.lineTo(...points[i]);
+    c.strokeStyle = '#d8deff33';
+    c.lineWidth = 7;
+    c.stroke();
     c.strokeStyle = '#e8fbff';
     c.lineWidth = 2;
     c.stroke();
@@ -296,7 +298,6 @@ function rays(c, t) {
   c.save();
   c.translate(2394, 304);
   glow(c, 0, 0, 41, '#52fff58f');
-  c.shadowBlur = 5;
   for (let i = 0; i < 6; i++) {
     c.rotate(tau / 6);
     for (let j = 0; j < 3; j++) {
@@ -308,7 +309,7 @@ function rays(c, t) {
           -131 * q ** 3 - 129 * q * q * v - 72 * q * v * v - 68 * v ** 3,
         ];
       };
-      c.shadowColor = j ? lilac : mint;
+      glow(c, ...point(u), 8, (j ? lilac : mint) + '94');
       line(c, ...point(u), ...point(Math.min(u + 0.075, 1)), j ? '#e5e6ff' : '#aaffff', 3);
       circle(c, ...point(u), 2, white, 0);
     }

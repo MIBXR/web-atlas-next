@@ -20,13 +20,9 @@
 
 `birch-and-swinnerton-dyer` 原始视频直链为 [g4ipqserTg-96KVL.mp4](https://video.twimg.com/amplify_video/2134655553196707840/vid/avc1/2816x1024/g4ipqserTg-96KVL.mp4?tag=29)。
 
-## 局部位图分离脚本
+## 第三作人物位图生成
 
-`source/extract.mjs` 使用 Node 与 ffmpeg，从 `demo/media/birch-and-swinnerton-dyer.mp4` 分离人物主体（含闭眼局部）与发间明暗双版画 3 张局部位图。在素材目录 `demos/materials/rabiarabbit-engraving-editorial/` 下运行以下命令执行提取。
-
-```sh
-node source/extract.mjs
-```
+`demo/replicas/birch-and-swinnerton-dyer/assets/character.png` 为第三作使用的单张独立透明全彩人物位图。以原作 `2816 × 1024` 视频首帧中左上角 `(864, 0)`、宽 `1296`、高 `1024` 的角色区域作为输入，通过内置 ImageGen 补绘被遮挡的发丝、翼尖、手指与衣料，同时去除图窗、标题、光网与底部阴影，保留透明底全彩人物。
 
 ## 跨角色盲测迁移样本
 

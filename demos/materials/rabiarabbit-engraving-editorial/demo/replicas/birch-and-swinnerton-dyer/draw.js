@@ -27,7 +27,19 @@ export function circle(c, x, y, r, color, w = 1) {
   }
 }
 
+const halos = new Map();
+
 export function glow(c, x, y, r, color) {
+  if (r <= 20) {
+    if (!halos.has(color)) {
+      const tile = document.createElement('canvas');
+      tile.width = tile.height = 48;
+      glow(tile.getContext('2d'), 24, 24, 24, color);
+      halos.set(color, tile);
+    }
+    c.drawImage(halos.get(color), x - r, y - r, r * 2, r * 2);
+    return;
+  }
   const g = c.createRadialGradient(x, y, 0, x, y, r);
   g.addColorStop(0, color);
   g.addColorStop(1, color.slice(0, 7) + '00');
