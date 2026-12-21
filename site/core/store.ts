@@ -9,13 +9,13 @@ window.addEventListener("storage", ({ key }) => {
   else memory.delete(key);
 });
 
-function safeStorageGet(key: string): string | null {
+export function safeStorageGet(key: string): string | null {
   const value = memory.get(key);
   if (value !== undefined) return value;
   try { return localStorage.getItem(key); } catch { return null; }
 }
 
-function safeStorageSet(key: string, value: string) {
+export function safeStorageSet(key: string, value: string) {
   memory.set(key, value);
   try { localStorage.setItem(key, value); } catch { /* 偏好在本页继续生效。 */ }
 }
