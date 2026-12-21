@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "repository": "https://github.com/MIBXR/web-atlas-next",
-  "materialCount": 46,
+  "materialCount": 47,
   "materials": [
     {
       "id": "shaders",
@@ -1891,6 +1891,50 @@
         "demo": "demos/materials/waterlight-footer/index.html",
         "entry": "entries/materials/waterlight-footer.json",
         "preview": "previews/materials/waterlight-footer.jpg"
+      }
+    },
+    {
+      "id": "reyk",
+      "title": "Reyk 可变无衬线字体",
+      "type": "font",
+      "category": "字体与排版",
+      "summary": "Noah Burney 设计的无衬线可变字体，小写字身偏高，小字号阅读清晰舒展，同时支持字重与倾斜连续调节。",
+      "tags": [
+        "字体",
+        "可变字体",
+        "无衬线",
+        "Reyk",
+        "Noah Burney",
+        "导视",
+        "多语拉丁",
+        "Typography",
+        "WOFF2",
+        "OFL"
+      ],
+      "useCases": [
+        "需要大小字号同屏对照的城市标牌与标题层级",
+        "紧凑界面标签、楼层导视与高辨识度数字排版",
+        "包含加泰罗尼亚语 l·l、L·L 及欧洲重音字母的多语拉丁文本",
+        "通过单一可变字体文件连续调节字重与倾斜的网页排版"
+      ],
+      "avoid": [
+        "将其当作包含中文字形的跨语种字体使用",
+        "在窄屏容器中对展示标题使用过大固定字号而不做宽度限制",
+        "只拷贝演示源码而遗漏字体文件与 OFL 许可原文"
+      ],
+      "constraints": [
+        "固定使用上游完整 WOFF2 文件 Reyk[slnt,wght].woff2（72,336 字节），保持原样未修改、未子集化、未转码。",
+        "提供 wght 100–900 与 slnt −9–0 双轴，加载失败时回退至系统无衬线字体。",
+        "不包含中文字形，中文内容由系统无衬线字体回退显示，不响应 Reyk 的字重与倾斜轴。",
+        "首组样例仅城市主标题响应字号滑块，辅助步行导引文字保持独立固定字号，移动端按容器宽度限制最大显示字号。",
+        "所有界面文字至少 12px，无额外依赖，无自动动画和声音，不产生持续后台绘制。",
+        "再分发须保留完整版权声明与 SIL OFL 1.1 原文，不得单独出售字体文件。"
+      ],
+      "paths": {
+        "bundle": "agent/materials/reyk.json",
+        "demo": "demos/materials/reyk/index.html",
+        "entry": "entries/materials/reyk.json",
+        "preview": "previews/materials/reyk.png"
       }
     }
   ]
