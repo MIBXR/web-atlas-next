@@ -46,8 +46,8 @@ function generatePrints(image) {
       pixels[j + 2] = 255 - 224 * ink;
       pixels[j + 3] = 255;
 
-      const cut = clamp(edge * 6 + ridge * 1.2 - 0.4);
-      const lines = hatch * 0.09 + cross * 0.17;
+      const cut = clamp(edge * 7.5 + ridge * 1.3 - 0.31);
+      const lines = hatch * 0.13 + cross * 0.23;
       pixels[k] = 12 + 218 * cut + 85 * lines;
       pixels[k + 1] = 24 + 216 * cut + 108 * lines;
       pixels[k + 2] = 52 + 201 * cut + 130 * lines;
@@ -63,8 +63,8 @@ function eyelids() {
   tile.height = 80;
   const c = tile.getContext('2d');
   for (const [x, y, angle, w] of [
-    [43, 39, 0.32, 44],
-    [126, 54, 0.15, 54],
+    [40, 40, 0.32, 46],
+    [124, 56, 0.15, 56],
   ]) {
     c.save();
     c.translate(x, y);

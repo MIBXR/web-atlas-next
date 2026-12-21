@@ -22,7 +22,16 @@
 
 ## 第三作人物位图生成
 
-`demo/replicas/birch-and-swinnerton-dyer/assets/character.png` 为第三作使用的单张独立透明全彩人物位图。以原作 `2816 × 1024` 视频首帧中左上角 `(864, 0)`、宽 `1296`、高 `1024` 的角色区域作为输入，通过内置 ImageGen 补绘被遮挡的发丝、翼尖、手指与衣料，同时去除图窗、标题、光网与底部阴影，保留透明底全彩人物。
+`demo/replicas/birch-and-swinnerton-dyer/assets/character.png` 为第三作使用的单张独立透明全彩人物位图。制作时以原作 `2816 × 1024` 视频首帧中 `(864, 0)` 处 `1296 × 1024` 的 `target.png` 为参考，以手工逐段描画的 `source/contours.svg` 轮廓稿渲染成的 `guide.png` 为底稿，通过内置 ImageGen 补绘遮挡区域并修复翼后裙料，同时去除图窗、标题、光网与底部阴影，保留透明底全彩人物。轮廓稿中发束主要沿右上侧横向回卷，画面右侧翅膀由腰侧沿右下斜落，翼膜下保留衣料。
+
+在本条目目录运行两步命令生成输入。
+
+```bash
+ffmpeg -i demo/media/birch-and-swinnerton-dyer.mp4 -vf crop=1296:1024:864:0 -frames:v 1 source/target.png
+magick -background none source/contours.svg source/guide.png
+```
+
+`source/contours.svg` 在同目录引用 `target.png`，两张临时 PNG 不入库。
 
 ## 跨角色盲测迁移样本
 

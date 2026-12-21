@@ -1,7 +1,8 @@
 import { paper, slab, wingLabel } from './draw.js';
 import { chartPaper, animateCharts } from './charts.js';
-import { pose, rig } from './figure.js';
+import { drapery, pose, rig } from './figure.js';
 import { web, sky, windows } from './web.js';
+import { plates } from './engraving.js';
 
 const layers = [
   {
@@ -64,6 +65,7 @@ function print() {
   if (state.paper) paper(ground);
   if (state.slab) slab(ground);
   if (state.charts) chartPaper(ground);
+  if (state.character && state.lighting) drapery(ground);
 }
 
 function render() {
@@ -78,6 +80,8 @@ function render() {
   }
   if (state.charts) animateCharts(motion, t);
   if (state.tensorWeb) web(motion, t, move);
+  if (state.silverpoint) motion.clearRect(...plates.silverpoint);
+  if (state.woodcut) motion.clearRect(...plates.woodcut);
   windows(motion, t, state);
 }
 
@@ -103,7 +107,7 @@ window.__atlasInspector = {
   aspect: '2816 / 1024',
   getState: () => ({ ...state }),
   setState(patch) {
-    const redrawPaper = ['checker', 'typography', 'slab', 'charts', 'paper'].some(
+    const redrawPaper = ['checker', 'typography', 'slab', 'charts', 'paper', 'character', 'lighting'].some(
       (key) => key in patch && patch[key] !== state[key],
     );
     Object.assign(state, patch);
@@ -135,7 +139,7 @@ function resize() {
   motion.canvas.width = pixelWidth;
   motion.canvas.height = Math.round(1024 * scale);
   motion.setTransform(pixelWidth / 2816, 0, 0, motion.canvas.height / 1024, 0, 0);
-  figure.width = Math.round(1296 * scale);
+  figure.width = Math.round(1360 * scale);
   figure.height = motion.canvas.height;
   render();
 }
