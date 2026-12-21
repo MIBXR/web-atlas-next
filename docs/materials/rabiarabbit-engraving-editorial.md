@@ -1,13 +1,14 @@
 # sleepy rabbit · 八层学术版画数理横幅
 
-[结构化条目](../../entries/materials/rabiarabbit-engraving-editorial.json) 提供来源、许可、复用 Prompt、两件原作的代码复刻对照，以及 Gemini 娘与 DeepSeek 娘的四样本跨角色迁移验收。
+[结构化条目](../../entries/materials/rabiarabbit-engraving-editorial.json) 提供来源、许可、复用 Prompt、三件原作的代码复刻对照，以及 Gemini 娘与 DeepSeek 娘的六件跨角色风格样张与三模型迁移对照。
 
 ## 这是什么
 
-本条目收录创作者 sleepy rabbit（[@rabiarabbit](https://x.com/rabiarabbit)）发布于 2026-11-23 的一对超宽幅（`2816 × 1024`，6 秒 30 fps 无声无缝循环）数理学术版画动态横幅，并配套完整的纯代码 1:1 复刻与跨角色盲测验证：
+本条目收录创作者 sleepy rabbit（[@RabiaRabbitt](https://x.com/RabiaRabbitt)）的三幅超宽幅（`2816 × 1024`，6 秒无声无缝循环）数理学术版画动态横幅，并配套前端代码复刻与跨角色迁移验收。
 
-- **《THE CRITICAL LINE》（`Re(s) = ½`）**：以暖铜羊皮纸、焦墨撕边暗板与铜版线稿讲述 Claude 娘证明黎曼猜想临界线零点的故事；
-- **《FINITE-TIME BLOWUP》（`SINGULARITY AT T*`）**：以互为镜像的冷雪白纸、午夜靛暗板与银针线稿讲述 GPT 娘求解三维 Navier–Stokes 有限时间爆破的故事。
+- **《THE CRITICAL LINE》（`Re(s) = ½`）**：2026-11-23 发布（30 fps），以暖铜羊皮纸、焦墨撕边暗板与铜版线稿讲述 Claude 娘证明黎曼猜想临界线零点的故事；
+- **《FINITE-TIME BLOWUP》（`SINGULARITY AT T*`）**：2026-11-23 发布（30 fps），以互为镜像的冷雪白纸、午夜靛暗板与银针线稿讲述 GPT 娘求解三维 Navier–Stokes 有限时间爆破的故事；
+- **《BIRCH & SWINNERTON-DYER》**（`ord_{s=1} L(E, s) = rank E(ℚ)`，2026-12-20，60 fps 360 帧），引用同作者静图《谱平秩等》，以 GPT 娘与 Birch–Swinnerton-Dyer 猜想为主题。画面左上排布椭圆曲线与旋转高度格架（`FIG. 01`），左下为逐个点亮的下降流程节点与曲线（`FIG. 02`），中央双手指间展开青白张量光网汇向暗板左缘，右侧绘出六瓣鞍点与泰勒阶曲线（`FIG. 03`），发间叠放浅底银针窗（`FIG. 04`）与深底反白窗，底栏压出核心公式。
 
 > 作者的另一类张扬大动态科幻档案海报（《TIMELESS NASCENCE ∞》）拥有截然不同的六层视觉与微 Live2D 动态语法，单独收录于 [六层科幻档案张扬动态海报](rabiarabbit-kinetic-poster.md)。
 
@@ -30,11 +31,13 @@
 7. **透视镜版画覆层与跨界学术图版层**：1:1 贴身透视版画窗（`FIG. 02`＋暗侧反白窗）＋跨出暗板边缘的深浅学术图版（`FIG. 01`、`FIG. 03`、里程碑索引卡、拉丝金属色标卡），并在移走 `FIG. 02` 后重新平衡画幅四周视觉重量；
 8. **前景三类字体与准星层**：边缘巨型镂空描边无衬线大字、暗板下角高反差古典衬线主标题、等宽微字技术参数行与底部磨砂暗条核心公式。
 
-## 原作 1:1 代码复刻与跨角色迁移验收
+## 原作代码复刻与跨角色迁移验收
 
-### 1. 两件原作的纯代码 1:1 复刻
+### 1. 三件原作的代码复刻
 
-`demo/replicas/the-critical-line/` 与 `demo/replicas/finite-time-blowup/` 由 Codex `gpt-6.2-astra` (`ultra`) 按 `2816 × 1024` 原画幅纯代码实现，在左侧舞台「原作 vs. 代码复刻对照」中可随时在**对照**与**单幅**模式间切换核验。
+`demo/replicas/the-critical-line/` 与 `demo/replicas/finite-time-blowup/` 由 Codex `gpt-6.2-astra` (`ultra`) 按 `2816 × 1024` 原画幅实现，在左侧舞台「原作 vs. 代码复刻对照」中可随时在**对照**与**单幅**模式间切换核验。
+
+`demo/replicas/birch-and-swinnerton-dyer/` 在舞台底栏提供对照与单幅切换及独立时间轴，「图层」抽屉按八层拆为 9 个开关，包含 1 张位图与 8 项代码绘制。人物主体使用单张透明全彩 `character.png`，发间银针与反白两图窗直接从同一人物纹理的轮廓、明度、透明度与排线生成并共用网格坐标，底纸、暗板星盘、单侧光照、指间张量光网、数理图表以及独立于人物的标题、公式与前景阴影均由代码实时绘制。
 
 ### 2. 跨角色三模型盲测迁移对照（Gemini 娘 × DeepSeek 娘 · 3×2）
 
@@ -49,4 +52,4 @@
   - **Astra 6.2**：`FIG. 01` 用 3D 漏斗状高维向低秩压缩投影表现 MLA −93.3% KV 且上部四成探出暗板外，`FIG. 03` 还原 R1-Zero `AHA` 拐点跃升与 1–256 双行专家均衡频谱，右缘竖排 `OPEN SOURCE WEEK` 均衡收稳全幅；
   - **SOL 6.2**（`demo/sol-deepseek/`）：同提示词独立盲测实现指尖锁定推理分叉回溯流、跨界 MLA 压缩投影、双 1:1 透视窗与 256 专家均衡条。
 
-原始帖子与对应关系见[来源表](../../demos/materials/rabiarabbit-engraving-editorial/source/README.md)，权利归属见[许可索引](../../demos/materials/rabiarabbit-engraving-editorial/LICENSES.md)。
+原始帖子与对应关系见[来源表](../../demos/materials/rabiarabbit-engraving-editorial/source/README.md)，可见差异见[复现对照](../../demos/materials/rabiarabbit-engraving-editorial/fidelity.md)，权利归属见[许可索引](../../demos/materials/rabiarabbit-engraving-editorial/LICENSES.md)。
