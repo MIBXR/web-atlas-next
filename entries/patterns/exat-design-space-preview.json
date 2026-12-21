@@ -9,7 +9,7 @@
   ],
   "summary": "悬停或点击 21 档宽重清单时，右侧巨字同步过渡字重、字宽与按档标定的水平左偏补偿，避免左缘晃动。",
   "trigger": "指针移入、键盘聚焦或点击左侧 21 档样式清单中的任意一项（默认激活首项 Extra Light Condensed）。",
-  "mechanism": "左侧以 Condensed / Normal / Wide 三组各七字重列出 21 项样式，未激活项降低透明度，激活项高亮并从左侧滑出实心圆点 ●。切换条目时，同步更新右侧 6.5417rem 巨字 Rẽ 的三个变量：字重 --weight、字宽 --width 以及每项单独标定的水平微调 --x（范围 -0.28rem 至 0.05rem）。演示直连原站 CDN 的 Exat Variable（wght 42/70/110/138/160/200/228、wdth 10/50/100），本地以纯原生 JS + CSS 0.5s ease-out 过渡 font-variation-settings 与 transform 实现。",
+  "mechanism": "左侧以 Condensed / Normal / Wide 三组各七字重列出 21 项样式，未激活项降低透明度，激活项高亮并从左侧滑出实心圆点 ●。切换条目时，同步更新右侧 6.5417rem 巨字 Rẽ 的三个变量：字重 --weight、字宽 --width 以及每项单独标定的水平微调 --x（范围 -0.28rem 至 0.05rem）。演示引用本地按需裁切的 Exat Variable 子集（仅收页面实际使用的 a、R、ẽ，保留原始 wght 42/70/110/138/160/200/228 与 wdth 10/50/100 双轴），本地以纯原生 JS + CSS 0.5s ease-out 过渡 font-variation-settings 与 transform 实现。",
   "effect": "读者沿清单上下扫过，既能直观比较极细窄体到极粗宽体的连续变化，又不会因为不同宽重下的左侧字谷差异而产生视觉抖动。",
   "useCases": [
     "多轴可变字体（wght + wdth）的样式目录与巨字实时预演",
@@ -21,7 +21,7 @@
   "constraints": [
     "快速跨行扫过清单时依赖 CSS 过渡或取消旧补间，避免多个动画互相冲突。",
     "同时绑定 mouseenter、focus 与 click，保证触屏与键盘用户均可切换。",
-    "Exat Variable 直连原站 CDN 加载，不打包字体文件，运行时依赖网络，仅作个人非商用学习。"
+    "使用本地按需裁切的 Exat Variable 子集（fonts/*.subset.woff2，仅含 a、R、ẽ，保留原始 wght/wdth 双轴），本地 HTTP 预览可离线运行，不存完整字体；Exat 为 Hot Type 商业字体，仅作个人学习参考。"
   ],
   "composition": {
     "role": "foundation",
@@ -35,7 +35,7 @@
     {
       "name": "双轴设计空间",
       "value": "Exat Variable：wght 42/70/110/138/160/200/228、wdth 10/50/100",
-      "note": "直连原站 CDN 加载，本地通过 CSS 0.5s ease-out 过渡 font-variation-settings 与 transform。"
+      "note": "引用本地按需裁切子集（仅含 a、R、ẽ，保留原始双轴），本地通过 CSS 0.5s ease-out 过渡 font-variation-settings 与 transform。"
     },
     {
       "name": "光学左偏补偿与展示字号",

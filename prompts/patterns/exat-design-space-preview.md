@@ -8,4 +8,4 @@
 
 - 快速跨行扫过清单时依赖 CSS 过渡或取消旧补间，避免多个动画互相冲突。
 - 同时绑定 mouseenter、focus 与 click，保证触屏与键盘用户均可切换。
-- Exat Variable 直连原站 CDN 加载，不打包字体文件，运行时依赖网络，仅作个人非商用学习。
+- 使用本地按需裁切的 Exat Variable 子集（fonts/*.subset.woff2，仅含 a、R、ẽ，保留原始 wght/wdth 双轴），本地 HTTP 预览可离线运行，不存完整字体；Exat 为 Hot Type 商业字体，仅作个人学习参考。

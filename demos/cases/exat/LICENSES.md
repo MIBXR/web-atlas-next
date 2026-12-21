@@ -4,11 +4,11 @@
 
 ## 网页字体来源与权属
 
-原微站使用的 **Exat** 字体家族为 **Hot Type**（Marko Hrastovec）商业收费字体，按 [Exat 官方产品页](https://hottype.co/fonts/exat) 标价单款 €70、全套 €2940，全部版权与许可权利归 Hot Type 所有。
+原微站使用的 **Exat** 字体家族为 **Hot Type**（Marko Hrastovec）的第三方商业字体，全部版权与相关权利归 Hot Type 所有（产品页：[https://hottype.co/fonts/exat](https://hottype.co/fonts/exat)）。本仓库仅作个人学习与视觉对照参考，不代表、亦不暗示已取得任何分发或商业授权。
 
-本地演示 `demos/cases/exat/style.css` 通过原微站实际发布的 RocketCDN URL 直连加载 22 款网页字体——包括 Exat CYR 3 族（Condensed / Normal / Wide）× 7 档静态 WOFF2 与 `Exat Variable` 可变字体，逐项来源地址记录在 `assets-manifest.json` 的 `webFonts` 字段中。本案例不打包、不分发任何字体文件，也不单设字体素材条目，页面不加载其他字体。
+演示通过 `demos/cases/exat/style.css` 引用 `fonts/*.subset.woff2` 共 22 份按需裁切的网页字体子集：21 份静态子集（`Exat`、`Exat Condensed`、`Exat Wide` 三族 × 7 字重）共用页面实际文本与 CSS 标记字符以便试字台切换，普通宽度 Medium 500 增补 `assets/jsons/glyphset.json`（979 格，811 个不同字符）与所需 `ss05`–`ss12`；`Exat Variable` 子集仅收页面实际使用的 `a`、`R`、`ẽ`，保留原始 `wght` 与 `wdth` 双轴。22 份子集的路径与原始来源记录在 `assets-manifest.json` 的 `assets` 字段中（原始 URL 仅作溯源）。
 
-该直连仅用于个人非商用学习与原效果对照，运行时依赖外网访问原站 RocketCDN；任何商业使用或二次分发须直接向 Hot Type 购买授权。
+本案例本地 HTTP 预览可离线运行，输入子集外的字符由系统字体回退；不存完整字体，不独立收录为素材条目。重建子集的制作脚本与输入说明见 [source/README.md](source/README.md)（纯制作依赖）。迁移至其他项目或商业使用时，须替换为自有字体或自行向 Hot Type 取得相应授权。
 
 ## 原站图形、影像与文案
 

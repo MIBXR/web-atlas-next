@@ -53,7 +53,7 @@ Exat 是克罗地亚字体厂牌 Hot Type（Marko Hrastovec 创立）推出的�
 
 ## 网页字体加载与本地实现边界
 
-本地演示直连原站 RocketCDN 加载 22 个 Exat WOFF2（Edge 实测完整加载）：其中 21 个静态字体（`Exat Condensed` / `Exat` / `Exat Wide` 三族 × 七字重 `200/300/400/500/700/800/900`）用于页面排版与试排器，`Exat Variable` 用于 240 格热力墙与 `Rẽ` 双轴预演，沿用原始轴值 `wght` `42/70/110/138/160/200/228`、`wdth` `10/50/100`（热力墙固定 `wdth` `50`）。本案例不打包字体文件，不独立设素材条目，运行时依赖网络，仅作个人非商用学习，商业使用须向 Hot Type 购置授权。交互层面，原站使用 Lenis 与 GSAP/ScrollTrigger，本地改用纯原生 JS + CSS（Web Animations API、IntersectionObserver、CSS 过渡与 `position: sticky`）复现全部机制。原站 SVG 矢量标题、海报图像与视频素材予以保留。具体视口对照见[对照记录](../../demos/cases/exat/fidelity.md)，素材许可见[许可索引](../../demos/cases/exat/LICENSES.md)。
+演示通过 `demos/cases/exat/style.css` 引用 `fonts/*.subset.woff2` 共 22 份按需裁切的 Exat 网页字体子集，本地 HTTP 预览可离线运行：其中 21 份静态子集（`Exat` / `Exat Condensed` / `Exat Wide` 三族 × 七字重 `200/300/400/500/700/800/900`）共用页面实际文本与 CSS 标记字符以便试排器切换，普通宽度 Medium `500` 另增补 `assets/jsons/glyphset.json`（979 格，811 个不同字符）与所需 `ss05`–`ss12`；`Exat Variable` 子集仅收页面实际使用的 `a`、`R`、`ẽ`，保留原始 `wght`（`42/70/110/138/160/200/228`）与 `wdth`（`10/50/100`，热力墙固定 `50`）双轴，交互不变。试排器输入子集外的字符时由系统字体回退。22 份子集的路径与来源记录在 `assets-manifest.json` 的 `assets`（原始 URL 仅作溯源）。本案例不存完整字体，不独立收录素材；Exat 为 Hot Type 商业字体，此处仅作个人学习参考。交互层面，原站使用 Lenis 与 GSAP/ScrollTrigger，本地改用纯原生 JS + CSS（Web Animations API、IntersectionObserver、CSS 过渡与 `position: sticky`）复现全部机制。原站 SVG 矢量标题、海报图像与视频素材予以保留。具体视口对照见[对照记录](../../demos/cases/exat/fidelity.md)，素材许可见[许可索引](../../demos/cases/exat/LICENSES.md)，子集重建指引见[制作说明](../../demos/cases/exat/source/README.md)。
 
 ## 取材位置
 
@@ -64,3 +64,4 @@ Exat 是克罗地亚字体厂牌 Hot Type（Marko Hrastovec 创立）推出的�
 | 预载、旋转阵列、套印、热力矩阵与全屏叠页逻辑（纯原生 JS） | [main.js](../../demos/cases/exat/main.js) |
 | 素材清单与来源用途 | [assets-manifest.json](../../demos/cases/exat/assets-manifest.json) |
 | 复刻范围与视口对照 | [fidelity.md](../../demos/cases/exat/fidelity.md) |
+| 字体子集重建脚本与复现指引 | [source/README.md](../../demos/cases/exat/source/README.md) |

@@ -7,4 +7,4 @@
 ## 制作约束
 
 - 矩阵仅在视口内（onScreen）参与 rAF 重绘，离开视口立即停止更新。
-- Exat Variable 直连原站 CDN 加载，不打包字体文件，运行时依赖网络，仅作个人非商用学习；热力墙固定 wdth 50、仅插值 wght 42–228。
+- 使用本地按需裁切的 Exat Variable 子集（fonts/*.subset.woff2，仅含 a、R、ẽ，保留原始 wght/wdth 双轴，热力墙固定 wdth 50、仅插值 wght 42–228），本地 HTTP 预览可离线运行，不存完整字体；Exat 为 Hot Type 商业字体，仅作个人学习参考。
