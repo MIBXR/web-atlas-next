@@ -1,0 +1,110 @@
+{
+  "id": "reyk",
+  "order": 47,
+  "title": "Reyk 可变无衬线字体",
+  "type": "font",
+  "category": "字体与排版",
+  "summary": "Noah Burney 设计的无衬线可变字体，小写字身偏高，小字号阅读清晰舒展，同时支持字重与倾斜连续调节。",
+  "install": "本地 @font-face 加载 Reyk[slnt,wght].woff2，随字体保留 OFL.txt 许可。",
+  "demoNote": "点击画布文字可直接改写，拖动下方滑块实时调节粗细、倾斜与字号，切换三组试排场景对照细节，还可一键复制样式代码或展开字符表查看字形。",
+  "tags": ["字体", "可变字体", "无衬线", "Reyk", "Noah Burney", "导视", "多语拉丁", "Typography", "WOFF2", "OFL"],
+  "useCases": [
+    "需要大小字号同屏对照的城市标牌与标题层级",
+    "紧凑界面标签、楼层导视与高辨识度数字排版",
+    "包含加泰罗尼亚语 l·l、L·L 及欧洲重音字母的多语拉丁文本",
+    "通过单一可变字体文件连续调节字重与倾斜的网页排版"
+  ],
+  "avoid": [
+    "将其当作包含中文字形的跨语种字体使用",
+    "在窄屏容器中对展示标题使用过大固定字号而不做宽度限制",
+    "只拷贝演示源码而遗漏字体文件与 OFL 许可原文"
+  ],
+  "constraints": [
+    "固定使用上游完整 WOFF2 文件 Reyk[slnt,wght].woff2（72,336 字节），保持原样未修改、未子集化、未转码。",
+    "提供 wght 100–900 与 slnt −9–0 双轴，加载失败时回退至系统无衬线字体。",
+    "不包含中文字形，中文内容由系统无衬线字体回退显示，不响应 Reyk 的字重与倾斜轴。",
+    "首组样例仅城市主标题响应字号滑块，辅助步行导引文字保持独立固定字号，移动端按容器宽度限制最大显示字号。",
+    "所有界面文字至少 12px，无额外依赖，无自动动画和声音，不产生持续后台绘制。",
+    "再分发须保留完整版权声明与 SIL OFL 1.1 原文，不得单独出售字体文件。"
+  ],
+  "upstream": {
+    "repository": "nwah/Reyk",
+    "url": "https://github.com/nwah/Reyk",
+    "commit": "a515c412cb86fc5ba0f924ed69aeec65b7b2f5bd",
+    "version": "1.001",
+    "verifiedAt": "2026-12-21"
+  },
+  "license": {
+    "name": "SIL OFL 1.1",
+    "url": "https://github.com/nwah/Reyk/blob/a515c412cb86fc5ba0f924ed69aeec65b7b2f5bd/OFL.txt",
+    "scope": "Reyk 字体软件及本地保留的原始 WOFF2 文件。",
+    "notes": "Copyright 2026 The Reyk Project Authors (https://github.com/nwah/Reyk)。字体再分发须保留完整版权和许可文本且不得单独出售，本地演示排版与代码为自有实现。"
+  },
+  "sources": [
+    {
+      "title": "Reyk 固定提交 README",
+      "url": "https://github.com/nwah/Reyk/blob/a515c412cb86fc5ba0f924ed69aeec65b7b2f5bd/README.md",
+      "note": "说明高 x-height 适配小字号与展示用途。",
+      "evidence": "source"
+    },
+    {
+      "title": "Reyk 官方 minisite 源码",
+      "url": "https://github.com/nwah/Reyk/blob/a515c412cb86fc5ba0f924ed69aeec65b7b2f5bd/minisite/index.html",
+      "note": "提供可编辑城市名、多语段落、字符表以及 Thin 到 Black 九档字重与正斜体示例。",
+      "evidence": "source"
+    },
+    {
+      "title": "完整 WOFF2 原始字体文件",
+      "url": "https://github.com/nwah/Reyk/blob/a515c412cb86fc5ba0f924ed69aeec65b7b2f5bd/fonts/woff2/Reyk%5Bslnt,wght%5D.woff2",
+      "note": "上游双轴可变 WOFF2 字体原文件，共 72,336 字节，支持加泰罗尼亚语 l·l 与 L·L。",
+      "evidence": "source"
+    },
+    {
+      "title": "官方九字重城市名样张图",
+      "url": "https://github.com/nwah/Reyk/blob/a515c412cb86fc5ba0f924ed69aeec65b7b2f5bd/documentation/specimen.png",
+      "note": "展示字体名与城市名在九档字重下的排布效果。",
+      "evidence": "source"
+    }
+  ],
+  "demos": [
+    {
+      "id": "city",
+      "title": "城市标牌对照",
+      "summary": "同屏呈现大字号城市名与小字号步行导引，观察笔画转折在大字下的收束与小字下的字腔清晰度。",
+      "entrypoint": "demos/materials/reyk/index.html?preset=city",
+      "parameters": [
+        {"name": "wght / slnt", "value": "100–900 / −9–0", "note": "默认字重 800、倾斜 0，可连续调节。"},
+        {"name": "font-size", "value": "96px", "note": "仅作用于城市大标题，辅助步行导引文字保持独立固定字号，移动端按宽度限制显示字号。"}
+      ]
+    },
+    {
+      "id": "signage",
+      "title": "紧凑导视数字",
+      "summary": "以楼层分区、距离与编号构成紧凑导视，检视全大写字母间距、数字辨识度及斜线与连字符对齐。",
+      "entrypoint": "demos/materials/reyk/index.html?preset=signage",
+      "parameters": [
+        {"name": "wght / slnt", "value": "100–900 / −9–0", "note": "默认字重 600、倾斜 0，覆盖 Thin 到 Black 九档正斜体。"},
+        {"name": "font-size", "value": "28px", "note": "紧凑导视基准字号，移动端按容器宽度限制最大显示字号。"}
+      ]
+    },
+    {
+      "id": "languages",
+      "title": "多语重音短句",
+      "summary": "汇集加泰罗尼亚语、法语与德语短句，重点查看 l·l 居中点间距、变音符号高度及小写字身齐整度。",
+      "entrypoint": "demos/materials/reyk/index.html?preset=languages",
+      "parameters": [
+        {"name": "wght / slnt", "value": "100–900 / −9–0", "note": "默认字重 400、倾斜 0，便于检查正文节奏与倾斜表现。"},
+        {"name": "font-size", "value": "30px", "note": "多语短句默认字号，移动端按容器宽度限制最大显示字号。"}
+      ]
+    }
+  ],
+  "prompt": "为现有页面选用 Reyk 无衬线可变字体，用于城市标牌对照、紧凑导视数字或多语拉丁正文。先读取本地字体试排源码与 OFL.txt 许可原文，原样保留 Reyk[slnt,wght].woff2 并通过本地 @font-face 声明 100–900 字重范围与 −9–0 倾斜轴。使用真实 DOM 文字排布，保留中文系统无衬线回退并核对混排行高与换行，不将系统字体伪装为 Reyk。区分展示标题与小字号辅助信息层级，移动端限制最大显示字号，所有界面文字至少 12px。字体加载失败时保证内容可读并提供重试，完整导出时携带字体文件、许可原文与来源信息。",
+  "demo": "demos/materials/reyk/index.html",
+  "preview": "previews/materials/reyk.png",
+  "research": "docs/materials/reyk.md",
+  "sourceFiles": [
+    "demos/materials/reyk/index.html",
+    "demos/materials/reyk/demo/demo.css",
+    "demos/materials/reyk/demo/demo.js"
+  ]
+}
