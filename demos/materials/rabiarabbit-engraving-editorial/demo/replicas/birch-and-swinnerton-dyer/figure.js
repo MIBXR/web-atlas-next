@@ -114,6 +114,7 @@ function program(gl) {
     varying vec2 uv, screen;
     uniform sampler2D character, prints, lids;
     uniform float blink, light, visible;
+    uniform bool wireframe;
     uniform vec4 silverpoint, woodcut, region;
 
     bool inside(vec4 rect) {
@@ -123,12 +124,17 @@ function program(gl) {
 
     void main() {
       if (inside(silverpoint) || inside(woodcut)) {
+        if (wireframe) discard;
         vec2 printUV=(uv-region.xy)/region.zw;
         printUV.y=(printUV.y+float(inside(woodcut)))*.5;
         gl_FragColor=texture2D(prints,printUV);
         return;
       }
       vec4 color=texture2D(character,uv/vec2(1296.,1024.));
+      if (wireframe) {
+        gl_FragColor=vec4(.06,.68,.92,1.)*(.86*color.a);
+        return;
+      }
       vec2 eye=(uv-vec2(480.,298.))/vec2(180.,80.);
       if (blink>0. && eye.x>0. && eye.x<1. && eye.y>0. && eye.y<1.) {
         vec4 lid=texture2D(lids,eye);
@@ -166,16 +172,24 @@ export function rig(canvas, image) {
     rows = 48,
     stride = cols + 1;
   const vertices = new Float32Array(stride * (rows + 1) * 4),
-    triangles = [];
+    triangles = [],
+    edges = [];
   for (let j = 0; j <= rows; j++)
     for (let i = 0; i <= cols; i++) {
       const n = j * stride + i;
       vertices[4 * n + 2] = (1296 * i) / cols;
       vertices[4 * n + 3] = (1024 * j) / rows;
-      if (i < cols && j < rows) triangles.push(n, n + 1, n + stride, n + stride, n + 1, n + stride + 1);
+      if (i < cols && j < rows) {
+        triangles.push(n, n + 1, n + stride, n + stride, n + 1, n + stride + 1);
+        edges.push(n, n + 1, n, n + stride, n + 1, n + stride);
+        if (j === rows - 1) edges.push(n + stride, n + stride + 1);
+        if (i === cols - 1) edges.push(n + 1, n + stride + 1);
+      }
     }
+  const wireframe = uniform('wireframe');
+  const edgeOffset = triangles.length * Uint16Array.BYTES_PER_ELEMENT;
   gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer());
-  gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(triangles), gl.STATIC_DRAW);
+  gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(triangles.concat(edges)), gl.STATIC_DRAW);
   gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
   for (const [name, offset] of [
     ['position', 0],
@@ -206,6 +220,14 @@ export function rig(canvas, image) {
     gl.uniform1f(light, state.lighting ? 0.075 + 0.035 * Math.sin((t * tau) / 3) : 0);
     gl.uniform1f(visible, Number(state.character));
     gl.drawElements(gl.TRIANGLES, triangles.length, gl.UNSIGNED_SHORT, 0);
+    if (state.showMesh && state.character) {
+      gl.enable(gl.BLEND);
+      gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+      gl.uniform1i(wireframe, 1);
+      gl.drawElements(gl.LINES, edges.length, gl.UNSIGNED_SHORT, edgeOffset);
+      gl.uniform1i(wireframe, 0);
+      gl.disable(gl.BLEND);
+    }
   };
 }
 
@@ -218,11 +240,12 @@ function fallback(c, { character, prints, lids }) {
   const [left, top, w, h] = crop;
 
   const eyes = art.getImageData(480, 298, lids.width, lids.height);
-  function drawTiles(move, image, x0, y0, width, height, offset = 0) {
+  function drawTiles(move, image, x0, y0, width, height, offset = 0, mesh = false) {
     const dx = 32,
       dy = 32;
     c.save();
     c.scale(c.canvas.width / 1360, c.canvas.height / 1024);
+    if (mesh) c.beginPath();
     for (let y = 0; y < height; y += dy)
       for (let x = 0; x < width; x += dx) {
         const px = x + x0 + 864,
@@ -234,7 +257,18 @@ function fallback(c, { character, prints, lids }) {
         c.transform((r - u) / dx, (b - v) / dx, (l - u) / dy, (end - v) / dy, u - 800, v);
         c.drawImage(image, x, y + offset, dx, dy, 0, 0, dx + 0.65, dy + 0.65);
         c.restore();
+        if (mesh) {
+          c.moveTo(u - 800, v);
+          c.lineTo(r - 800, b);
+          c.lineTo(l - 800, end);
+          c.closePath();
+        }
       }
+    if (mesh) {
+      c.globalCompositeOperation = 'source-atop';
+      c.strokeStyle = '#19b6f4db';
+      c.stroke();
+    }
     c.restore();
   }
   return (t, move, state) => {
@@ -244,7 +278,7 @@ function fallback(c, { character, prints, lids }) {
       art.globalAlpha = blinkAt(t);
       art.drawImage(lids, 480, 298);
       art.globalAlpha = 1;
-      drawTiles(move, source, 0, 0, 1296, 1024);
+      drawTiles(move, source, 0, 0, 1296, 1024, 0, state.showMesh);
     }
     if (state.lighting) {
       c.save();

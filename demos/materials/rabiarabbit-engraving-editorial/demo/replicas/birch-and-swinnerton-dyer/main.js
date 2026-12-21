@@ -47,7 +47,7 @@ const type = document.querySelector('#type');
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 const fixed = new URLSearchParams(location.search).get('t');
 const callbacks = new Set();
-const state = { checker: false };
+const state = { checker: false, showMesh: false };
 for (const layer of layers) {
   layer.kind = layer.id === 'character' ? 'bitmap' : 'code';
   state[layer.id] = true;
@@ -101,6 +101,7 @@ function setPlaying(value) {
 }
 
 window.__atlasInspector = {
+  hasMesh: true,
   layers,
   assetNote,
   duration,
