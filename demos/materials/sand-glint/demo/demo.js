@@ -716,6 +716,7 @@ function renderParams() {
 }
 
 function showFallback(message) {
+  if (initialQuery.has('atlasQuality')) window.AtlasMaterialLoading?.fail('着色器初始化失败');
   ready = false;
   stopLoop();
   stageEl.dataset.mode = 'fallback';
@@ -757,7 +758,7 @@ function bindCanvasPointer() {
 function resizeCanvas() {
   if (!renderer) return;
   const rect = stageEl.getBoundingClientRect();
-  const dpr = Math.min(window.devicePixelRatio || 1, 1);
+  const dpr = Math.min(window.devicePixelRatio || 1, 1) * (initialQuery.get('atlasQuality') === 'light' ? 0.65 : 1);
   const w = Math.max(2, Math.floor(rect.width * dpr));
   const h = Math.max(2, Math.floor(rect.height * dpr));
   renderer.resize(w, h);

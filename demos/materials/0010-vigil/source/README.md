@@ -21,7 +21,7 @@
 | 本地文件 | 官方来源与用途 |
 | --- | --- |
 | `upstream/space/index.htm` | [Space 原页](https://0010.art/space/)。包含星团布局和飞行、WebGL2 绘制、侧栏、星系筛选及远端服务的原始逻辑。 |
-| `../demo/space/data/piece.js` | [独立生成器脚本](https://0010.art/space/piece.js)。它设置的 `window.PIECE_HTML` 与展厅快照 `#payload.piece` 的 HTML 字符串相同，绘制过程没有网络请求。 |
+| `../demo/space/data/piece.js` | [独立生成器脚本](https://0010.art/space/piece.js)。展厅快照 `#payload.piece` 保存原始生成器。运行副本的 `window.PIECE_HTML` 使用 WebGL2 统一缓冲区传递球体参数，绘制过程没有网络请求。 |
 | `../demo/space/data/clusters.json` | [星团目录](https://vigil-constellations.vigil-constellations.workers.dev/clusters)。300 个星团中有 213 个留有星座。 |
 | `../demo/space/data/clusters/<编号>.json` | 213 份非空星团的原始响应，保留 1,618 个星座的投稿名、成员种子与公开署名。见[石冢星团响应](https://vigil-constellations.vigil-constellations.workers.dev/clusters/0)。其余星团按同一套种子算法生成，星座列表为空。 |
 

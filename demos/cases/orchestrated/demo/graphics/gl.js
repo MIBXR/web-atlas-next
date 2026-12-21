@@ -17,7 +17,7 @@ export function program(gl, vertex, fragment) {
     [gl.FRAGMENT_SHADER, fragment],
   ]) {
     const shader = gl.createShader(type)
-    gl.shaderSource(shader, '#version 300 es\nprecision highp float;\nprecision highp sampler2D;\n' + code)
+    gl.shaderSource(shader, '#version 300 es\nprecision highp float;\nprecision highp int;\nprecision highp sampler2D;\n' + code)
     gl.compileShader(shader)
     if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(shader))
     gl.attachShader(pipeline, shader)

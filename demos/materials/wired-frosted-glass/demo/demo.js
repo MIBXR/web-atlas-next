@@ -688,6 +688,7 @@ function renderParams() {
 }
 
 function showFallback(message) {
+  if (initialQuery.has('atlasQuality')) window.AtlasMaterialLoading?.fail('着色器初始化失败');
   ready = false;
   stopLoop();
   stageEl.dataset.mode = 'fallback';

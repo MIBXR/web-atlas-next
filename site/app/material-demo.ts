@@ -47,7 +47,7 @@ export interface MaterialDemoController {
   demoSync: DemoSyncBridge;
   selectDemo: (demo?: MaterialDemoEntry) => void;
   replay: () => void;
-  openInNewTab: () => void;
+  openInNewTab: (url: (src: string) => string) => void;
 }
 
 interface DisplayedState {
@@ -331,6 +331,10 @@ export function useMaterialDemoController(e: Entry): MaterialDemoController {
     },
     onStatus(status) {
       statusRef.current = status;
+      if (status === "failed" && e.renderLoad?.heavy) {
+        const { href } = displayedRef.current;
+        setLoadRequest(prev => ({ ...prev, src: href }));
+      }
     },
     onDocumentChange() {
       clearPending();
@@ -401,7 +405,7 @@ export function useMaterialDemoController(e: Entry): MaterialDemoController {
         }
       }
     },
-  }), [applyReportedState, clearPending, coldLoad, commitDisplayed, e.id, syncParentRoute]);
+  }), [applyReportedState, clearPending, coldLoad, commitDisplayed, e.id, e.renderLoad, syncParentRoute]);
 
   const selectDemo = useCallback((demo?: MaterialDemoEntry) => {
     if (!demo) return;
@@ -437,9 +441,9 @@ export function useMaterialDemoController(e: Entry): MaterialDemoController {
     setReloadKey(n => n + 1);
   }, [coldLoad, demos, resolveLiveHref]);
 
-  const openInNewTab = useCallback(() => {
+  const openInNewTab = useCallback((url: (src: string) => string) => {
     const targetHref = resolveLiveHref();
-    if (targetHref) window.open(targetHref, "_blank", "noopener");
+    if (targetHref) window.open(url(targetHref), "_blank", "noopener");
   }, [resolveLiveHref]);
 
   const visibleDemoId = pendingDemoId ?? displayed.demoId;
