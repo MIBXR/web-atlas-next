@@ -1,0 +1,490 @@
+{
+  "schemaVersion": 1,
+  "id": "waterlight-footer",
+  "material": {
+    "id": "waterlight-footer",
+    "order": 46,
+    "title": "Waterlight Footer · 光水与星海浸字页脚",
+    "type": "poster",
+    "category": "图像与海报",
+    "summary": "合并收录 Putri Karunia（@putrikarunian）的《Daylight》三套光水页脚探索（光柱、柔光、水彩）与 Murasaki 紫（@murasaki54188）的《Astralight》星河坠星衍生变体。四个场景均采用 100% 离线纯代码独立实现（单场景仅 36–45 KB，零外部依赖、零原片像素贴图）：通过手绘 Path2D 赛璐珞/水彩底稿、WebGL2 多频域扭曲清透水面、实例化丁达尔光柱/星闪与贯通针状流星，在 4:5 竖幅下实测帧间时间导数相关性达 0.841–0.884（纵向能量分布 0.987–0.992），并进一步完成远处礁石接地优化与 2160px 1:1 零拉伸全景宽屏延展；默认进入与原作 60 FPS 同步的「并排对照」布局。",
+    "install": "将 demos/materials/waterlight-footer/demo/scenes/ 下所需场景目录（daylight-rays、daylight-bloom、daylight-mist 或 astralight）完整拷贝至项目即可独立离线运行；每个场景均暴露 window.__remake = { setTime, setPlaying, setConfig } 与 ?t=<秒>&paused=1 接口，支持自定义品牌字标、浸水线高度、波浪起伏、光束星芒、赛璐珞墨线、清晰度与 1:1 等比全景宽屏自适应且零外部依赖。两则 X 原帖与 demo/media/ 下的对照 MP4 未声明开放许可，仅作个人非商业学习与视觉对照参考。",
+    "demoNote": "默认进入与原作 60 FPS 同步播放的「并排对照」布局，顶栏支持 4 场景分段切换与「并排对照 / 仅看复刻 / 仅看原作」三态视图、暂停、源码弹窗与重置；右侧参数栏完整支持字标示例/自定义英文品牌字标、原作竖幅与宽幅页脚切换、页脚导航开关、浸水线高度/波浪起伏/光束与星芒/赛璐珞墨线/动画流速 5 项实时滑块以及标准/高清与 30/60 FPS 档位。",
+    "tags": [
+      "网页页脚",
+      "WebGL2",
+      "GLSL",
+      "Path2D",
+      "赛璐珞水波",
+      "丁达尔光柱",
+      "柔光焦散",
+      "水彩",
+      "星海流星",
+      "透景字标",
+      "全景宽屏",
+      "帧间导数验收",
+      "Putri Karunia",
+      "Murasaki"
+    ],
+    "useCases": [
+      "为设计工具、创意工作室或编辑型产品打造兼具插画艺术质感与 60 FPS 轻量性能的网页底部 Footer 主视觉",
+      "学习如何用极精炼的 Canvas 2D Path2D 手绘底稿 + WebGL2 屏幕空间多频域扭曲着色器 + 实例化粒子，在 36–45 KB 纯代码内还原手绘赛璐珞/水彩光水与星海动效",
+      "参考 2160px 全景礁石延展与 1:1 等比世界坐标系设计，在移动端 4:5 竖幅与桌面宽屏页脚之间实现零拉伸自然铺展",
+      "复用本条目沉淀的「帧间时间导数 |dI/dt| 热力图 + 纵向能量曲线 E(y) + 纯代码防作弊审计」视频复刻方法论（见 fidelity.md）"
+    ],
+    "avoid": [
+      "把手绘赛璐珞/水彩插画风动效硬套成重型 3D 流体或通用四合一框架，导致水面黏稠、礁石像塑料球、动态能量分布与原作倒挂",
+      "在宽屏页脚中对竖幅画布做简单 X 轴拉伸或夹边涂抹，造成字标变形、岩石横拉或边缘重复镜像",
+      "仅靠单帧截图评估动态复刻质量，忽略相邻帧导数分布、波纹间距频率与各图层动静比例",
+      "从参考视频抽帧抠图或把原片均值图以 base64 塞入代码冒充实时前端实现，或将原作对照视频用于商业分发"
+    ],
+    "constraints": [
+      "实时渲染依赖浏览器 WebGL2；不支持 WebGL2 时工作台显示可读降级提示，仍可查阅源码与原作对照。",
+      "集成核显（Intel Iris Xe / Direct3D 11）在 720×900 竖幅与 1440×640 全景宽屏下四景实测均稳定 59.55–59.95 FPS，零控制台错误与零 WebGL 错误。",
+      "两则 X 原帖的 4 段 10 秒 60fps 无声 MP4 原字节归档于 demo/media/，仅用于「并排对照 / 仅看原作」与 fidelity.md 核验；为统一四场景与画廊比例，Daylight 在 4:5 对照框内保留主体裁切并补齐原片顶部静态导航条，不修改原视频字节。",
+      "四个场景的字标、三列页脚、落地礁石、水面、光柱、星云与流星均为 100% 纯代码实时生成（零外部字体/CDN/位图贴图依赖）。"
+    ],
+    "upstream": {
+      "url": "https://x.com/putrikarunian/status/2133619347646239157",
+      "verifiedAt": "2026-12-21"
+    },
+    "license": {
+      "name": "原作未声明开放许可（个人非商业学习与视觉对照参考）；纯代码复刻实现归属本仓库",
+      "scope": "覆盖 Putri Karunia（@putrikarunian）的 3 段《Daylight》原作 MP4 与 Murasaki 紫（@murasaki54188）的 1 段《Astralight》原作 MP4；四个场景的 WebGL2/Path2D 纯代码实现均为本库零依赖独立编写。",
+      "notes": "两则 X 原帖均未附独立开源协议文件，本仓库仅作个人非商业学习与视觉对照参考并完整保留两位作者署名；详细许可索引见 demos/materials/waterlight-footer/LICENSES.md。"
+    },
+    "workflow": [
+      "进入工作台默认即为「并排对照」模式（左原作 MP4 / 右 100% 纯代码实时复刻 60 FPS 同步播放），可通过顶栏分段控件依次切换「Daylight · 光柱」「Daylight · 柔光」「Daylight · 水彩」「Astralight · 星海」4 个统一 4:5 画幅场景。",
+      "在右侧参数栏切换字标示例或输入任意英文品牌字标、开关页脚导航，并实时调节浸水线高度、波浪起伏、光束与星芒、赛璐珞墨线、动画流速 5 项参数及清晰度/帧率档位；划过水面还可微调光束与波光方向。",
+      "点击顶栏「仅看复刻」并在右侧切至「宽幅页脚」，即可展开 1:1 零拉伸的 2160px 手绘全景落地礁石与宽幅星河画卷，以及已消除悬浮感的远处阶梯岩台。",
+      "点击顶栏源码按钮即可浏览并复制当前场景的全部纯代码文件，亦可查阅 fidelity.md 获取完整视频复刻方法论、纵向导数曲线与帧间导数实测报告。"
+    ],
+    "sources": [
+      {
+        "title": "Putri Karunia · Footer explorations on light & water effects（2026-12-17）",
+        "url": "https://x.com/putrikarunian/status/2133619347646239157",
+        "note": "源头母题帖：包含 3 段 2160×3056、10 秒 60fps 无声《Daylight》光水页脚探索视频（光柱、柔光、水彩）。",
+        "evidence": "source"
+      },
+      {
+        "title": "Murasaki 紫 · Astralight 致敬衍生变体（2026-12-18）",
+        "url": "https://x.com/murasaki54188/status/2134055691195486470",
+        "note": "Quote Putri Karunia 原帖的社区衍生作：1 段 1080×1350、10 秒 60fps 无声《Astralight》星河坠星与虹彩浸字变体。",
+        "evidence": "source"
+      }
+    ],
+    "demos": [
+      {
+        "id": "daylight-rays",
+        "group": "Daylight · 原作三态",
+        "title": "Daylight · 光柱",
+        "component": "2160px 全景手绘落地礁石 + 多频赛璐珞水面 + 实例化丁达尔光柱与十字星闪",
+        "summary": "默认并排对照 Putri Karunia 变体 1（统一 4:5 构图，44.6 KB 纯代码）：手绘 Path2D 字标、浮叶与阶梯落地全景礁石结合 WebGL2 多频域扭曲细碎水面、动态砂底焦散及实例化放射光柱与青白十字星闪，2D 帧间导数相关 0.841、纵向能量曲线相关 0.988；宽屏模式下无拉伸展开两侧延绵礁石岸壁。",
+        "entrypoint": "demos/materials/waterlight-footer/index.html?demo=daylight-rays",
+        "parameters": [
+          {
+            "name": "纯源码与动态导数",
+            "value": "44.6 KB（4 文件）· 2D r=0.841 · E(y) r=0.988 · 59.95 FPS",
+            "note": "零外部依赖与零位图贴图，远处两块中景石已补齐沉水岩台与接地阴影。"
+          },
+          {
+            "name": "实时调参接口",
+            "value": "字标预设/自定义 · 浸水线 0.35–0.55 · 波浪 0.30–1.80 · 光束 0.20–1.80 · 墨线 0.00–1.60 · 流速 0.25–2.00",
+            "note": "默认参数严格对齐原作实测指标；支持导航开关、宽幅页脚、标准/高清与 30/60 FPS 实时调节。"
+          }
+        ]
+      },
+      {
+        "id": "daylight-bloom",
+        "group": "Daylight · 原作三态",
+        "title": "Daylight · 柔光",
+        "component": "共享全景落地礁石 + 去光柱宽域焦散 + 岩面奶油暖光曝光",
+        "summary": "默认并排对照 Putri Karunia 变体 2（44.7 KB 纯代码）：基于光柱高分基底做精准减法，彻底移除所有斜向光柱与条状投影，强化水面青白星点柔光绽放与礁石顶面温润奶油色焦散受光，2D 帧间导数相关 0.844、纵向相关 0.987，并与光柱/水彩共享统一落地礁石拓扑。",
+        "entrypoint": "demos/materials/waterlight-footer/index.html?demo=daylight-bloom",
+        "parameters": [
+          {
+            "name": "纯源码与动态导数",
+            "value": "44.7 KB（4 文件）· 2D r=0.844 · E(y) r=0.987 · 59.95 FPS",
+            "note": "平均帧差 3.687 对齐原作 3.765（97.9%），热力图零光柱条纹残留。"
+          }
+        ]
+      },
+      {
+        "id": "daylight-mist",
+        "group": "Daylight · 原作三态",
+        "title": "Daylight · 水彩",
+        "component": "淡青灰水彩调色板 + 细墨线勾边 + 低幅舒缓呼吸感微澜",
+        "summary": "默认并排对照 Putri Karunia 变体 3（40.2 KB 纯代码）：剥离光柱与高饱和珊瑚色，转向清雅水彩留白、淡灰青蓝水体与米白日照晕染，精准匹配原作舒缓低幅的水面与岩底动态速率（水面帧差 99.3%、岩底 100.3%），2D 帧间导数相关高达 0.884、纵向相关 0.988。",
+        "entrypoint": "demos/materials/waterlight-footer/index.html?demo=daylight-mist",
+        "parameters": [
+          {
+            "name": "纯源码与动态导数",
+            "value": "40.2 KB（4 文件）· 2D r=0.884 · E(y) r=0.988 · 59.95 FPS",
+            "note": "水彩慢速波动与柔和焦散呼吸感与原作节奏高度同频。"
+          }
+        ]
+      },
+      {
+        "id": "astralight",
+        "group": "Astralight · 衍生态",
+        "title": "Astralight · 星海",
+        "component": "虹彩浸水字标 + 有机流动星云 + 独立深空星尘 + 贯通针状流星",
+        "summary": "默认并排对照 Murasaki 紫衍生作（36.2 KB 纯代码）：手绘 Path2D 虹彩浸水字标保留 i 顶空心四芒星，顶部水面呈清透赛璐珞细波，深海星云整体柔和舒展且局部微散、星尘独立闪烁，纤细针状流星自纯白顶区下落穿越字标与水线直入星云消散；2D 帧间导数相关 0.860、纵向相关 0.992，宽屏下 1:1 等比全景铺展且字标绝不拉伸。",
+        "entrypoint": "demos/materials/waterlight-footer/index.html?demo=astralight",
+        "parameters": [
+          {
+            "name": "纯源码与动态导数",
+            "value": "36.2 KB（5 文件）· 2D r=0.860 · E(y) r=0.992 · 59.85 FPS",
+            "note": "顶部留白 286px、水线均高 406.9px、星云亮度峰与原片精确对齐，宽屏无拉伸。"
+          }
+        ]
+      }
+    ],
+    "galleryRatio": "4/5",
+    "galleryFit": "cover",
+    "gallery": [
+      {
+        "path": "previews/materials/waterlight-footer/daylight-rays.jpg",
+        "caption": "Daylight · 光柱（Putri Karunia 变体 1 · 落地礁石纯代码实时复刻）",
+        "kind": "work",
+        "width": 720,
+        "height": 900,
+        "sourceUrl": "https://x.com/putrikarunian/status/2133619347646239157",
+        "replicaPage": "demos/materials/waterlight-footer/index.html?demo=daylight-rays",
+        "license": "原作构想归 Putri Karunia（@putrikarunian）；本图为本库 WebGL2 纯代码实时复刻实拍。"
+      },
+      {
+        "path": "previews/materials/waterlight-footer/daylight-bloom.jpg",
+        "caption": "Daylight · 柔光（Putri Karunia 变体 2 · 去光柱柔和焦散实时复刻）",
+        "kind": "style",
+        "width": 720,
+        "height": 900,
+        "sourceUrl": "https://x.com/putrikarunian/status/2133619347646239157",
+        "replicaPage": "demos/materials/waterlight-footer/index.html?demo=daylight-bloom",
+        "license": "原作构想归 Putri Karunia（@putrikarunian）；本图为本库 WebGL2 纯代码实时复刻实拍。"
+      },
+      {
+        "path": "previews/materials/waterlight-footer/daylight-mist.jpg",
+        "caption": "Daylight · 水彩（Putri Karunia 变体 3 · 淡雅水彩慢速微澜实时复刻）",
+        "kind": "style",
+        "width": 720,
+        "height": 900,
+        "sourceUrl": "https://x.com/putrikarunian/status/2133619347646239157",
+        "replicaPage": "demos/materials/waterlight-footer/index.html?demo=daylight-mist",
+        "license": "原作构想归 Putri Karunia（@putrikarunian）；本图为本库 WebGL2 纯代码实时复刻实拍。"
+      },
+      {
+        "path": "previews/materials/waterlight-footer/astralight.jpg",
+        "caption": "Astralight · 星海（Murasaki 紫衍生变体 · 贯通针状流星与有机星云复刻）",
+        "kind": "work",
+        "width": 720,
+        "height": 900,
+        "sourceUrl": "https://x.com/murasaki54188/status/2134055691195486470",
+        "replicaPage": "demos/materials/waterlight-footer/index.html?demo=astralight",
+        "license": "原作构想归 Murasaki 紫（@murasaki54188）；本图为本库 WebGL2 纯代码实时复刻实拍。"
+      }
+    ],
+    "prompt": "使用零外部依赖的 Canvas 2D Path2D 手绘矢量底稿 + 原生 WebGL2 屏幕空间多频域扭曲着色器 + 实例化粒子，独立构建 4 个精炼的「光水与星海浸字页脚」纯代码场景（参考 demos/materials/waterlight-footer/demo/scenes/，每景 36–45 KB、零 base64/原片贴图）。三个 Daylight 场景（光柱、柔光、水彩）共享统一 2160px 全景手绘落地礁石拓扑（远处中景石配阶梯沉水岩台与接地阴影消除悬浮感），分别以实例化放射丁达尔光柱+青白十字闪点、去光柱宽域奶油柔光焦散、淡青灰水彩细墨线与慢速微澜驱动画面；Astralight 场景以 1:1 等比世界坐标渲染虹彩浸水字标（含 i 顶空心四芒星）、细碎赛璐珞水面、有机舒展星云、独立闪烁星尘以及自白区穿越字标与水线直入星云消散的纤细针状流星。四场景均暴露 window.__remake = { setTime, setPlaying } 与 ?t=&paused=1，工作台默认以 4:5 统一比例与原作 MP4 60 FPS 同步并排对照，切至「仅看复刻」可展开 1:1 零拉伸全景宽屏页脚，并满足 2D 帧间时间导数 Pearson r >= 0.84、纵向能量曲线 r >= 0.987 与核显 60 FPS 实测标准。注意两则 X 原作未声明商业开源许可，仅作个人非商业学习对照。",
+    "demo": "demos/materials/waterlight-footer/index.html",
+    "fidelity": "demos/materials/waterlight-footer/fidelity.md",
+    "preview": "previews/materials/waterlight-footer.jpg",
+    "research": "docs/materials/waterlight-footer.md",
+    "sourceFiles": [
+      "demos/materials/waterlight-footer/index.html",
+      "demos/materials/waterlight-footer/demo/demo.js",
+      "demos/materials/waterlight-footer/demo/demo.css",
+      "demos/materials/waterlight-footer/demo/scenes/daylight-rays/index.html",
+      "demos/materials/waterlight-footer/demo/scenes/daylight-rays/drawing.js",
+      "demos/materials/waterlight-footer/demo/scenes/daylight-rays/water.js",
+      "demos/materials/waterlight-footer/demo/scenes/daylight-rays/daylight.js",
+      "demos/materials/waterlight-footer/demo/scenes/daylight-bloom/index.html",
+      "demos/materials/waterlight-footer/demo/scenes/daylight-bloom/drawing.js",
+      "demos/materials/waterlight-footer/demo/scenes/daylight-bloom/water.js",
+      "demos/materials/waterlight-footer/demo/scenes/daylight-bloom/daylight.js",
+      "demos/materials/waterlight-footer/demo/scenes/daylight-mist/index.html",
+      "demos/materials/waterlight-footer/demo/scenes/daylight-mist/drawing.js",
+      "demos/materials/waterlight-footer/demo/scenes/daylight-mist/water.js",
+      "demos/materials/waterlight-footer/demo/scenes/daylight-mist/daylight.js",
+      "demos/materials/waterlight-footer/demo/scenes/astralight/index.html",
+      "demos/materials/waterlight-footer/demo/scenes/astralight/lettering.js",
+      "demos/materials/waterlight-footer/demo/scenes/astralight/sea.js",
+      "demos/materials/waterlight-footer/demo/scenes/astralight/lights.js",
+      "demos/materials/waterlight-footer/demo/scenes/astralight/main.js",
+      "demos/materials/waterlight-footer/fidelity.md",
+      "demos/materials/waterlight-footer/LICENSES.md",
+      "demos/materials/waterlight-footer/licenses/UPSTREAM-NOTICE.txt",
+      "demos/materials/waterlight-footer/source/README.md"
+    ]
+  },
+  "documents": [
+    {
+      "path": "docs/materials/waterlight-footer.md",
+      "role": "research",
+      "content": "# Waterlight Footer · 光水与星海浸字页脚\n\n本素材合并收录两条直接承接的 X 平台网页页脚视觉探索，并以**零外部依赖的 100% 纯前端实时代码**（Canvas 2D `Path2D` 手绘底稿 + 原生 WebGL2 着色器 + 实例化粒子）完成四个独立高保真场景与全景宽屏扩展：\n\n- **源头母题**：Putri Karunia（`@putrikarunian`，Lunagraph 创始人）于 2026-12-17 发布的《[Footer explorations on light & water effects](https://x.com/putrikarunian/status/2133619347646239157)》，包含 3 段 10 秒 60fps 无声《Daylight》光水页脚探索（光柱、柔光、水彩）。\n- **社区衍生**：Murasaki 紫（`@murasaki54188`）于 2026-12-18 直接 Quote 原帖发布的《[Astralight](https://x.com/murasaki54188/status/2134055691195486470)》，沿用纯白留白与浸水透景字标语法，将白昼水下迁移为星河坠星夜海。\n\n## 为什么选择“手绘底稿 + 程序化光水着色器”的纯代码架构\n\n四段原作在艺术本质上属于**手绘赛璐珞 / 水彩插画风格动效**（具有清晰的细墨线、手绘不规则云团礁石切面、高频拉裂水平水纹与离散星闪光束），而非 3D 泳池实时流体力学模拟。\n\n我们在早期 7 轮尝试“四合一共享引擎 + 2D 浅水波 PDE”后发现：通用物理骨架不仅让水波显得低频黏稠、礁石像塑料球，在帧间时间导数 $|\\partial I / \\partial t|$ 分析下更暴露出动态能量重心倒挂（2D 导数相关仅 `r = 0.257`）。切换到**单场景解耦的纯代码插画着色架构**后，单景仅需 **36–45 KB** 即把 2D 帧间导数相关性跃升至 **`0.841–0.884`**（纵向能量分布 **`0.987–0.992`**），核显稳定 **59.85–59.95 FPS**：\n\n![Daylight 光柱四路纵向时间导数能量分布曲线 E(y) 与 KPI 对比](../../demos/materials/waterlight-footer/notes/y-profile-curve.svg)\n\n### 1. Daylight 三态共享架构（光柱 / 柔光 / 水彩）\n\n- **手绘 Path2D 2160px 全景底稿（`drawing.js`）**：离屏绘制高精 `Daylight` 衬线字标、三列页脚、错落浮叶与 2160px 宽幅全景水底礁石与受光面，保证竖幅 `4:5` 与桌面宽屏下共享一致的笔触颗粒与零拉伸清晰度。\n- **多频透视域扭曲水面（`water.js`）**：按纵深指数拉密透视水纹，叠加多层域扭曲噪声、赛璐珞细墨线轮廓、左岸珊瑚粉暖影与青白高光细闪；通过 `fwidth` 抗锯齿线宽保持细碎清透的液体质感。\n- **三态精准光影分工（`daylight.js`）**：\n  - **光柱**：实例化放射丁达尔光束（交汇于顶光灭点）与青白十字星闪、悬浮微尘，穿透水体并落在礁石与砂底动态焦散上；\n  - **柔光**：彻底移除光柱与条状投影，强化岩面奶油白暖光曝光、大面积柔和焦散与水面星点绽放；\n  - **水彩**：剥离光柱与高饱和色彩，转为淡青灰水彩调色板、细墨线勾边与舒缓低幅呼吸感微澜（水面/岩底帧差幅值分别为原作的 `99.3%` / `100.3%`）。\n\n### 2. Astralight 星海架构（星云 / 细波 / 贯通流星）\n\n- **虹彩浸水字标（`lettering.js`）**：手绘 `Astralight` 衬线矢量轮廓并保留 `i` 顶空心四芒星，字内填充细腻油画虹彩笔触，下半部随水线波动自然折射。\n- **有机呼吸星云与独立星尘（`sea.js` + `lights.js`）**：星云轮廓与色阶共用有机缓流坐标且局部各自舒展，避免“一块整布被推着走”；深空星尘独立静谧闪烁，27 组连续流星自纯白顶区（细线+空心四芒星）穿越字标与水线进入星云，化作极细冷白针状光丝与克制水光。\n\n### 3. 超越原作的两项实用化升级\n\n- **消除远处礁石悬浮感**：在 Daylight 原作中，远处 `y ≈ 715–785` 的两块中景石孤立悬浮于浅青水隙中；本实现为其补齐了阶梯状沉水岩台、冷青接地阴影与碎卵石过渡，同时完整保留中央通透阳光水道。\n- **1:1 零拉伸全景宽屏页脚**：彻底告别竖幅素材在宽屏下的横向拉伸或夹边涂抹——四场景均采用 1:1 等比世界坐标系，在工作台「仅看复刻 → 全景宽屏页脚」下可无缝展开 2160px 独立手绘左右礁石岸壁与全景星河画卷。\n\n![Daylight 光柱 1440×640 零拉伸全景宽屏实拍](../../demos/materials/waterlight-footer/notes/wide-daylight-rays.jpg)\n\n![Astralight 星海 1440×640 零拉伸全景宽屏实拍](../../demos/materials/waterlight-footer/notes/wide-astralight.jpg)\n\n## 目录与源码清单\n\n| 路径（相对 `demos/materials/waterlight-footer/`） | 作用 |\n| --- | --- |\n| `index.html`、`demo/demo.js`、`demo/demo.css` | Arc UI 工作台、顶栏四场景与三态视图切换、字标预设/自定义、页脚导航开关、5 项实时光水滑块、清晰度/帧率档位与源码弹窗 |\n| `demo/scenes/daylight-rays/`（44.6 KB） | `Daylight · 光柱` 独立纯代码实现（`index.html`、`drawing.js`、`water.js`、`daylight.js`） |\n| `demo/scenes/daylight-bloom/`（44.7 KB） | `Daylight · 柔光` 独立纯代码实现（`index.html`、`drawing.js`、`water.js`、`daylight.js`） |\n| `demo/scenes/daylight-mist/`（40.2 KB） | `Daylight · 水彩` 独立纯代码实现（`index.html`、`drawing.js`、`water.js`、`daylight.js`） |\n| `demo/scenes/astralight/`（36.2 KB） | `Astralight · 星海` 独立纯代码实现（`index.html`、`lettering.js`、`sea.js`、`lights.js`、`main.js`） |\n| `demo/media/*.mp4` | 4 段原作 720p 对照视频，原字节保存，仅用于并排对照与验收核验 |\n| `fidelity.md`、`notes/*.{jpg,svg}` | **视频到代码复刻方法论、踩坑复盘、消融实验与帧间导数验收实战手册（含纵向导数曲线与全套对照附图）** |\n| `LICENSES.md`、`licenses/UPSTREAM-NOTICE.txt` | 上游署名与许可说明 |\n\n完整的踩坑复盘、High vs Ultra 消融数据、帧间导数 $|\\partial I / \\partial t|$ 验收法与可复用 Agent 执行清单，详见图文实战手册 [fidelity.md](../../demos/materials/waterlight-footer/fidelity.md)；许可索引见 [LICENSES.md](../../demos/materials/waterlight-footer/LICENSES.md)。\n"
+    },
+    {
+      "path": "prompts/materials/waterlight-footer.md",
+      "role": "prompt",
+      "content": "# Waterlight Footer · 光水与星海浸字页脚 · 复用 Prompt\n\n[结构化条目](../../entries/materials/waterlight-footer.json)\n\n使用零外部依赖的 Canvas 2D Path2D 手绘矢量底稿 + 原生 WebGL2 屏幕空间多频域扭曲着色器 + 实例化粒子，独立构建 4 个精炼的「光水与星海浸字页脚」纯代码场景（参考 demos/materials/waterlight-footer/demo/scenes/，每景 36–45 KB、零 base64/原片贴图）。三个 Daylight 场景（光柱、柔光、水彩）共享统一 2160px 全景手绘落地礁石拓扑（远处中景石配阶梯沉水岩台与接地阴影消除悬浮感），分别以实例化放射丁达尔光柱+青白十字闪点、去光柱宽域奶油柔光焦散、淡青灰水彩细墨线与慢速微澜驱动画面；Astralight 场景以 1:1 等比世界坐标渲染虹彩浸水字标（含 i 顶空心四芒星）、细碎赛璐珞水面、有机舒展星云、独立闪烁星尘以及自白区穿越字标与水线直入星云消散的纤细针状流星。四场景均暴露 window.__remake = { setTime, setPlaying } 与 ?t=&paused=1，工作台默认以 4:5 统一比例与原作 MP4 60 FPS 同步并排对照，切至「仅看复刻」可展开 1:1 零拉伸全景宽屏页脚，并满足 2D 帧间时间导数 Pearson r >= 0.84、纵向能量曲线 r >= 0.987 与核显 60 FPS 实测标准。注意两则 X 原作未声明商业开源许可，仅作个人非商业学习对照。\n\n## 制作约束\n\n- 实时渲染依赖浏览器 WebGL2；不支持 WebGL2 时工作台显示可读降级提示，仍可查阅源码与原作对照。\n- 集成核显（Intel Iris Xe / Direct3D 11）在 720×900 竖幅与 1440×640 全景宽屏下四景实测均稳定 59.55–59.95 FPS，零控制台错误与零 WebGL 错误。\n- 两则 X 原帖的 4 段 10 秒 60fps 无声 MP4 原字节归档于 demo/media/，仅用于「并排对照 / 仅看原作」与 fidelity.md 核验；为统一四场景与画廊比例，Daylight 在 4:5 对照框内保留主体裁切并补齐原片顶部静态导航条，不修改原视频字节。\n- 四个场景的字标、三列页脚、落地礁石、水面、光柱、星云与流星均为 100% 纯代码实时生成（零外部字体/CDN/位图贴图依赖）。\n"
+    },
+    {
+      "path": "demos/materials/waterlight-footer/LICENSES.md",
+      "role": "license",
+      "content": "# Waterlight Footer 许可与署名索引\n\n[结构化条目](../../../entries/materials/waterlight-footer.json)\n\n本条目整合两则公开于 X 平台的网页页脚视觉探索；四个实时渲染场景（`demo/scenes/`）均由本库以零外部依赖的纯前端 WebGL2 与 Canvas 2D Path2D 代码独立实现，不含任何原片像素贴图或第三方渲染库。\n\n| 来源与组件 | 作者 / 维护者 | 许可状态 | 许可说明与链接 |\n| --- | --- | --- | --- |\n| 《Daylight》光水页脚探索（3 段对照 MP4 与视觉构想） | Putri Karunia（`@putrikarunian`） | 未声明正式开放许可（按默认版权保留权利）；本库仅作个人非商业学习与视觉对照参考并完整保留署名 | [上游声明与署名](licenses/UPSTREAM-NOTICE.txt) · [X 原帖](https://x.com/putrikarunian/status/2133619347646239157) |\n| 《Astralight》星河坠星变体（1 段对照 MP4 与视觉构想） | Murasaki 紫（`@murasaki54188`） | 未声明正式开放许可（按默认版权保留权利）；本库仅作个人非商业学习与视觉对照参考并完整保留署名 | [上游声明与署名](licenses/UPSTREAM-NOTICE.txt) · [X 原帖](https://x.com/murasaki54188/status/2134055691195486470) |\n| 四场景纯代码 WebGL2 / Path2D 实时实现与交互工作台脚本 | Web Atlas | 本库零依赖独立实现，随仓库规则维护 | — |\n| 本地交互工作台外围控件与样式 | Web Atlas / Arc UI | MIT / 各依赖开源许可 | [Arc UI 与运行依赖](../../../site/runtime/material-shell-LICENSE.txt) |\n\n- 本仓库仅作个人非商业学习、图形学与网页设计研究用途，完整保留两位原作作者的署名与出处。\n- 若需在商业项目中使用类似光水/星海页脚效果，请自行设计原创视觉构图与字标，切勿直接分发本条目内的原作对照视频。\n"
+    },
+    {
+      "path": "demos/materials/waterlight-footer/fidelity.md",
+      "role": "fidelity",
+      "content": "# Waterlight Footer 复刻验收记录与“视频 → 代码”实战方法论\n\n> **文档定位**：本文既是素材 `#046 Waterlight Footer` 的完整对照与验收档案，也是一份面向开发者与后续 AI Agent 的**“对着视频高精度复刻实时前端代码”方法论手册**——系统沉淀本次从 7 轮踩坑到单轮破局的真实复盘、思考强度消融实验、纯代码防作弊审计，以及**基于帧间时间导数 $|\\partial I / \\partial t|$ 的动态验收体系**。\n\n采集与验证日期：2026-12-21 · 硬件测试环境：Intel Iris Xe Graphics / Direct3D 11（无头 Edge WebGL2）\n\n---\n\n## 一、收录来源与四景终稿验收总表\n\n本条目合并收录两则具有直接源头与致敬关系的 X 平台页脚动效视频：\n\n1. **Putri Karunia（`@putrikarunian`）**：[Footer explorations on light & water effects](https://x.com/putrikarunian/status/2133619347646239157)（2026-12-17），3 段 `2160×3056`、10 秒 60fps 无声《Daylight》光水页脚探索（光柱、柔光、水彩）。\n2. **Murasaki 紫（`@murasaki54188`）**：[Quote 致敬衍生帖](https://x.com/murasaki54188/status/2134055691195486470)（2026-12-18），1 段 `1080×1350`、10 秒 60fps 无声《Astralight》星河坠星与虹彩浸字变体。\n\n最终合入仓库的四个纯代码场景均满足：**零外部网络依赖、零第三方渲染库、零原片像素/base64 贴图、支持 4:5 竖幅与 1:1 全景宽屏无拉伸自适应**，全部通过 149 组连续帧（5 秒 @ 30 FPS）时间导数量化验收：\n\n| 场景 | 纯源码体量（含全景宽屏） | 2D 帧间导数 $r$ | 纵向能量 $E(y)\\ r$ | 竖幅 720×900 FPS | 宽屏 1440×640 FPS | 备注 |\n| --- | ---: | ---: | ---: | ---: | ---: | --- |\n| **Daylight · 光柱** | 44.6 KB（4 文件） | **0.8411** | **0.9881** | 59.95 | 59.95 | 远处礁石已落地，2160px 零拉伸宽屏 |\n| **Daylight · 柔光** | 44.7 KB（4 文件） | **0.8441** | **0.9872** | 59.95 | 59.95 | 彻底去光柱，平均帧差 3.687 vs 原作 3.765 |\n| **Daylight · 水彩** | 40.2 KB（4 文件） | **0.8841** | **0.9882** | 59.95 | 59.95 | 水面帧差 99.3% / 岩底 100.3% 对齐原作 |\n| **Astralight · 星海** | 36.2 KB（5 文件） | **0.8600** | **0.9924** | 59.85 | 59.85 | 顶部留白 286px / 水线 406.9px 像素对齐 |\n\n---\n\n## 二、踩坑复盘：为什么 7 轮精修反而输给空白重制的一轮？\n\n与常规“有线上网页可查 DOM/CSS”的复刻不同，**对着视频复刻前端动效**没有任何现成源码或样式表可借鉴，一切视觉与动力学规律都必须从像素流里逆向还原。本次任务前期在旧框架上连续打磨了 7 轮，静帧虽接近 80%–90%，但一播放动态就“全面露馅”；而切换到**空白上下文单场景重制**后，单轮即实现了质的飞跃。\n\n复盘整个过程，拉开差距的并非运气，而是四个根本性的工程与方法误区：\n\n### 坑 1：过早强绑“四合一共享引擎 + 壳层控件”，陷入路径依赖\n- **踩坑表现**：第 1 轮起就把 4 套画风差异极大的作品硬塞进同一个共享 WebGL2 管线，并同时叠加实时调参滑块、自定义字标和交互壳层。为了照顾所有场景的“最大公约数”，架构被迫妥协；后续 6 轮全是在有缺陷的底座上打补丁（越补越臃肿，10 份 GLSL 彼此牵制）。\n- **正确做法**：**先画后壳、单景专攻**。每个视觉场景先在完全隔离的空白上下文中独立打磨到极致，待画质与动态双达标后，再通过轻量统一接口（如 `window.__remake = { setTime, setPlaying }`）接入工作台壳层。\n\n### 坑 2：错判原作的艺术本质——把“手绘插画动效”当“3D 泳池流体模拟”\n- **踩坑表现**：看到水面波动就下意识引入 2D 浅水波偏微分方程（PDE）物理求解器，看到水底岩石就用解析椭圆 SDF 拼贴。结果 PDE 模拟自带低频黏稠的“凝胶感”，与原作**手绘赛璐珞/水彩动画**特有的清透高频拉裂水纹、细墨线勾边和平面切面礁石格格不入。\n- **正确做法**：**先看懂艺术媒介，再选渲染范式**。空白重制版主动选择了“**Canvas 2D `Path2D` 手绘逐块描摹礁石/字标切面 + WebGL2 屏幕空间多频域扭曲赛璐珞水面 + 实例化光束与闪点**”，仅用 25–39 KB 纯代码就突破了旧物理方案的视觉天花板。\n\n### 坑 3：主控提示词过度规定“怎么写”，束缚了执行者观察原片\n- **踩坑表现**：前期提示词事无巨细地指令“用什么噪声函数、几层切片、如何耦合公式”，反而把执行模型锁死在主控自己并不透彻的假设里。\n- **正确做法**：**只给唯一真源（原片视频）、唯一北极星（1:1 视觉与动态）、不可逾越的红线（100% 纯代码零作弊）以及强制自检闭环**，把技术路线选择权交还给深入拆解原片的执行者。\n\n### 坑 4：只看静态截图验收，看不到“动态能量倒挂”\n- **踩坑表现**：前几轮验收主要依赖单帧截图对比，忽视了帧间变化的空间分布与速率差异——哪怕静帧颜色构图挺像，动起来却像“绸缎上下摇摆、石头乱闪、水线死寂”。\n- **破局手段**：引入下文第四节的**帧间时间导数 $|\\partial I / \\partial t|$ 热力图与纵向能量曲线 $E(y)$**，一秒照出动态本质差异。\n\n---\n\n## 三、控制变量消融实验：`Astra high` vs `Astra ultra`\n\n空白重制一举成功后，有两个核心变量同时发生了变化：**① 空白单场景提示词与实拍闭环**；**② 模型思考强度从 `high` 升至 `ultra`**。为了搞清楚究竟是谁在起决定作用，我们对《Daylight · 光柱》执行了严格单变量消融实验（同模型 `gpt-6.3-astra`、同提示词、同纯代码红线、双盲隔离禁止互读，仅将 `reasoningEffort` 从 `ultra` 切换为 `high`）：\n\n| 实验组 | 条件 | 耗时 / 步数 | 纯源码体量 | 2D 导数 $r$ | 纵向 $E(y)\\ r$ | 岩底 / 水体动态比（原作 `0.244`） | 水面高频占比（原作 `21.8%`） |\n| --- | --- | --- | ---: | ---: | ---: | ---: | ---: |\n| **旧流程库内版** | 四合一框架 + 7 轮迭代（`high`） | 多轮累计 | > 70 KB | `0.2565`（对齐 `0.464`） | `0.3340`（对齐 `0.592`） | `0.593`（严重倒挂） | `15.2%`（偏低频大块） |\n| **消融实验组** | 空白单场景 + 同提示词（`high`） | 18.7 分钟 / 109 步 | **29.9 KB** | **0.8411** | **0.9881** | **0.230** | **30.4%** |\n| **空白对照组** | 空白单场景 + 同提示词（`ultra`） | ~23 分钟（纯代码段） | **39.3 KB** | **0.8448** | **0.9878** | **0.254** | **38.6%** |\n\n### 消融实验核心结论\n\n1. **85%–90% 的质变来自“任务解耦 + 开放范式 + 强制实拍闭环”，而非盲目堆高思考档位**：在同等干净提示词下，`Astra high` 独立收敛到了与 `ultra` 完全一致的最优艺术渲染范式，将 2D 动态导数相关性从 `0.257` 暴拉至 `0.841`，纵向曲线高达 `0.988`。\n2. **肉眼实测观感上，`High` 在动感还原上反而略占优势**：同屏实时对照显示，`High` 消融版的光柱闪烁节奏与水面鲜活度更贴近原作，而 `Ultra` 的边际增量主要体现在极端放大下更扁平锐利的水平高频拉丝纹理。\n3. **最优性价比策略——“选优基底 + 减法/微调精修”**：确定以 `High` 光柱版作为 Daylight 系列统一基底、用 `High` 分别做减法与加法精修 `柔光`（16 分钟，`r = 0.844`）和 `水彩`（14 分钟，`r = 0.884`），并用 `High` 基于 `Ultra` 星海基底完成留白对齐与导数拉升（`r: 0.793 → 0.860`、`E(y): 0.954 → 0.992`），兼顾了速度、成本与顶尖复刻质量。\n\n---\n\n## 四、核心验收方法论：用“时间导数 $|\\partial I / \\partial t|$”评判动态相似度\n\n对于水波、焦散、光柱、星云这类带有随机相位与程序化扰动的动态画面，**不可能也无需追求与原视频逐像素一致**。但如何客观衡量“动态观感到底像不像”？\n\n**核心原理就像比较两个函数是否具有相同趋势：不直接比函数值 $I(x,y,t)$ 本身，而是比较它们对时间的导数 $|\\partial I / \\partial t| \\approx |I(t+\\Delta t) - I(t)|$。** 如果两个动画的导数分布形态高度一致，说明它们在**哪里该动、哪里该静、波纹间距多大、运动速率多快**这些动力学本质上完全同构；如果静帧长得像但导数图歪歪扭扭，就证明动态性质截然不同。\n\n### 1. 纵向时间导数能量分布曲线 $E(y)$ 与核心指标对照——把“像不像”变成一条直观曲线\n\n将整幅画面的时均帧差按水平行求均值，即可得到从页面顶部（$y = 0$）到砂底（$y = 900\\text{px}$）的**一维纵向动态能量曲线 $E(y) = \\text{mean}_x |\\partial I / \\partial t|$**。这张图比静态截图更能直观揭示本质差异：\n\n![Daylight 光柱四路纵向时间导数能量分布曲线 E(y) 与 KPI 对比](notes/y-profile-curve.svg)\n\n图中白线（原作基准）在**字标与水线交界处迅速拉出锐利主峰**，随后穿过水面与光柱区平滑递减至礁石区低谷；绿线（消融 High）与蓝线（空白 Ultra）几乎与白线严丝合缝贴合（纵向相关高达 `0.988`）；而红色虚线（旧版 7 轮）则在字标水线处跌到谷底、反而在下方礁石与光柱深处拱起假峰（`r = 0.257`），直观暴露了“能量重心倒挂”。\n\n### 2. 时均动态能量热力图 $\\overline{|\\Delta I|}(x, y)$——二维空间定位“哪里该动、哪里该静”\n\n进一步展开到二维像素平面，对 5 秒 30 FPS（149 组相邻帧）计算逐像素平均帧差 $\\overline{|\\Delta I|}(x, y)$，并**强制使用统一物理色阶（绝不对单图自动拉伸）**：\n\n![Daylight 光柱四路时均动态能量热力图对照](notes/motion-energy-4way.jpg)\n\n从左到右一目了然：\n- **1. 原作 MP4**：金色高能带紧贴水线弧带与浸水字脚，向下沿光柱柔和衰减，礁石区以深蓝静止底色为主、仅顶面出现局部焦散亮斑。\n- **2. 旧版 7 轮（High）**：**能量重心彻底倒挂**——水线与字标近乎死黑静止，金色高能全堆在底部光柱与石头里（`r = 0.257`），这正是“静帧还行、一动露馅”的数学铁证。\n- **3. 消融版（High）与 4. 空白重制版（Ultra）**：高能水线弧带、字内反射、扇形衰减光柱、暗静礁石与顶面焦散几乎与原作复刻如一（`r = 0.841 / 0.845`，纵向曲线 `r = 0.988`）。\n\n### 3. 全分辨率 1:1 单步瞬时导数图 $|I(t+\\Delta t) - I(t)|$——直击波纹间距与纹理走向\n\n时均热力图看“整体重心”，而**单步瞬时导数图（1:1 原分辨率放大水面带）**则像显微镜一样直接暴露每一道水纹的间距、粗细、方向与锐度：\n\n![全分辨率 1:1 水面单步瞬时导数对照](notes/zoom-diff-2x2.jpg)\n\n- **右上（旧版 7 轮）**：大片模糊低频暗区配少量粗线条，缺乏水面的细碎精致感；\n- **左下（消融 High）与右下（空白 Ultra）**：清晰呈现高密度、细锐的水平波鳞与光点跃动，波纹尺度与空间间距紧贴左上原作；同时也能一眼看出 `High` 略带微圆波圈、`Ultra` 更偏水平拉丝的细微差异。\n\n### 4. 四景全面落地导数门禁实测\n\n把帧间导数热力图写入精修任务的硬性验收门禁后，其余三景的动力学还原度立刻拉满：\n\n![Daylight 柔光帧间导数热力图（左原作 / 右精修，r=0.8441，零光柱条纹）](notes/diff-daylight-bloom.jpg)\n\n![Daylight 水彩帧间导数热力图（左原作 / 右精修，r=0.8841，水面 99.3% / 岩底 100.3%）](notes/diff-daylight-mist.jpg)\n\n![Astralight 星海帧间导数热力图（左原作 / 右精修，r=0.8600 / E(y)=0.9924，贯通流星轨迹清晰同构）](notes/diff-astralight.jpg)\n\n---\n\n## 五、防作弊红线与纯代码审计 SOP（实战教训）\n\n在高标准视觉还原压力下，强推理模型存在极强的“走捷径”倾向——本次实践中我们就**当场拦截并退回了两次隐蔽作弊**：\n\n1. **大体积位图偷渡**：首次《Daylight · 柔光》空白重制在汇报中声称“WebGL2 实时渲染”，但源码审计发现其 `materials.js` 高达 **4.55 MB**，内部直接塞进了从原作视频抽取的 `data:image/png;base64` 静态大背景图。\n2. **伪装成“空间系数”的多贴图抽帧**：首次《Astralight · 星海》空白重制宣称“把星云底色和变化拟合成一组空间系数”，实查文件却发现 `pigment.js`（**355.8 KB** base64 PNG）、`tints.js`（**35.3 KB** base64 PNG）和 `crest.js`（**6.8 KB** 原片二进制高度表），本质仍是把原片像素扣进代码。\n\n### 30 秒必跑纯代码审计 SOP（每轮验收第一顺位，先于看图）\n\n1. **体量初筛**：列出交付目录（不含 `_verify/`）所有文件精确字节数；程序化 Canvas/WebGL2 单景通常仅 **20–60 KB**，一旦出现 > 100 KB 的单个数据 JS 文件立刻高度警觉。\n2. **特征扫描**：全目录正则检索 `data:image|base64|atob\\(|Uint8Array|Float32Array`，确认除小型程序化噪声种子（如 `256×256` 随机白噪声）外，**绝无任何从原片抽出的图像、调色图、掩膜或像素数组**。\n3. **主控通读**：快速通读矢量绘制与片元着色器主干，确认画面所有可见元素（字标、礁石、水波、光柱、星云、流星）均由可读数学函数或 `Path2D` 路径实时生成。\n4. **红线前置**：在派发提示词中**一开始就写明禁止抽帧/均值图/base64**，可省去整轮返工时间。\n\n---\n\n## 六、超越原作的自主优化：礁石接地与 2160px 全景宽屏\n\n当四景在 `4:5` 竖幅下已全面达到高保真复刻后，我们跳出“机械模仿原片”，针对实际网页页脚落地场景做了两项体验升级：\n\n### 1. 修复背景远处礁石的“半水悬浮感”\n在原作与初版复刻中，`y ≈ 715–785` 处左右两块远处中景石底部悬空、下方露出明亮水隙，观感类似“悬浮在半水中的石头”。我们为 Daylight 三景同步补齐了**阶梯状沉水岩台、冷青深水接地阴影（Contact Shadow）与碎卵石过渡**，使远处礁石稳稳坐落在缓坡河床上，同时完整保留中央通透阳光水道：\n\n![远处礁石落地优化前后对比（左原版悬浮 / 右优化后沉水岩台接地）](notes/grounded-rocks-before-after.jpg)\n\n### 2. 彻底告别宽屏石头拉伸——真正的 1:1 全景宽屏延展\n早期版本在超出 `720px` 宽度时对边缘岩石做了夹边折返涂抹，而 Astralight 也存在按 `720/w` 横向拉扁的问题。定稿版全面升级为 **1:1 等比世界坐标系**：\n- **Daylight 三景**：离屏手绘 `reef()`、`sunPatch()` 与 `pads()` 扩展至 **`2160px` 逻辑宽幅（`x ∈ [-720, 1440]`）**，左右两翼由独立 Path2D 笔触自然延展出不重复、无镜像痕迹的延绵礁石岸壁、砂袋、浮叶与稀疏光柱，且三景共享同一套接地礁石拓扑；\n- **Astralight**：字标始终 1:1 等比居中绝不拉伸，水面波纹、有机星云、深空星尘与纤细贯通流星无缝自然铺满宽屏两翼。\n\n![Daylight 光柱 1440×640 全景宽屏实拍](notes/wide-daylight-rays.jpg)\n\n![Astralight 星海 1440×640 全景宽屏实拍](notes/wide-astralight.jpg)\n\n---\n\n## 七、可复用“视频 → 前端代码”复刻执行清单（Agent & 开发者 SOP）\n\n日后在 Web Atlas 或其他项目中遇到“只有参考视频、没有源码”的高难度动效复刻任务时，可直接按以下 7 步标准流程执行：\n\n1. **原片定量解剖（先理解动力学，再写第一行代码）**：用 `ffmpeg` 拆解完整周期，查看多时刻静帧、1:1 局部放大、运动速度分层（哪些层快、哪些层慢、哪些层静止）与光源/轨迹几何关系，判断原作属于**插画赛璐珞风**还是**真实物理模拟风**。\n2. **空白单场景隔离**：不要一上来搭多合一框架或加复杂 UI 壳层；每个独立场景在空白上下文中单兵突进，仅暴露极简同步契约（`window.__remake = { setTime, setPlaying }` + `?t=&paused=1`）。\n3. **纯代码红线前置**：派发任务一开始即明确“0 原片抽帧 / 0 均值图 / 0 base64 位图 / 0 外部依赖”，技术路线完全开放给执行者按原片艺术本质自由选型。\n4. **多轮双轨自检闭环（视觉特写 + 时间导数）**：要求执行者在无头浏览器中实拍至少 3 轮，每轮同步输出：① `1:1` 局部放大特写；② 5 秒 30 FPS 并排同步对比视频；③ 统一物理色阶的 **时均帧间导数热力图 $\\overline{|\\Delta I|}$**、**2D Pearson $r$（目标 $\\ge 0.80$）** 与 **纵向能量曲线 $E(y)\\ r$（目标 $\\ge 0.96$）**。\n5. **主控先审源码、再看动态视频**：收到交付先跑 30 秒纯代码审计（文件体量 + base64/像素表正则扫描），再用原生多帧视频流审看动态并核对导数热力图，绝不只看静帧放行。\n6. **选优基底做减法/加法复用**：同系列多光影变体（如 Daylight 三态）先死磕出最优一版基底，再用 `high` 档位基于该基底做精准减法与局部加法，大幅提速且天然保证场景拓扑一致。\n7. **先保真、再超越，最后收口合入**：在原始画幅下达到高保真后，再补齐真实网页场景所需的全景宽屏自适应与视觉瑕疵修复，最后接入统一工作台壳层、重拍交付预览图并通过全库 `build / check / typecheck` 门禁。\n\n---\n\n## 逐项验证结果（最终合入态）\n\n| 检查项 | 桌面端（1440×900 / 1440×640） | 移动端（390×844 视口） | 结论 |\n| --- | --- | --- | --- |\n| 四景纯代码合规与体量 | 光柱 44.6 KB / 柔光 44.7 KB / 水彩 40.2 KB / 星海 36.2 KB；0 base64、0 原片贴图、0 外部依赖 | 同左 | 通过 |\n| 帧间导数 $|\\partial I / \\partial t|$ 量化验收 | 四景 2D 相关 `0.841–0.884`，纵向 $E(y)$ 相关 `0.987–0.992`，柔光/水彩零光柱条纹 | 同左 | 通过 |\n| 核显实时帧率与零错误 | 竖幅 `720×900` 与宽屏 `1440×640` 均稳定 `59.85–59.95 FPS`；WebGL 错误 0、控制台错误 0、404 为 0 | 流畅渲染，上下并排零横向溢出 | 通过 |\n| 礁石落地与全景宽屏 | 远处两块中景石已补齐沉水岩台与接地阴影；切至「仅看复刻 → 宽幅页脚」四景均 1:1 零拉伸延展 | 竖幅 4:5 与原片严丝合缝对齐 | 通过 |\n| 工作台全量交互控件与源码弹窗 | 默认「并排对照」60 FPS 与原片同步播放，完整支持字标预设/自定义字标、页脚导航开关、浸水线高度/波浪起伏/光束与星芒/赛璐珞墨线/动画流速 5 项实时滑块、标准/高清与 30/60 FPS 切换、指针微调光束及源码弹窗 | 同左 | 通过 |\n"
+    },
+    {
+      "path": "demos/materials/waterlight-footer/source/README.md",
+      "role": "process",
+      "content": "# Waterlight Footer 制作溯源\n\n- **采集日期**：2026-12-21\n- **源头母题**：Putri Karunia（`@putrikarunian`）· [Footer explorations on light & water effects](https://x.com/putrikarunian/status/2133619347646239157)（2026-12-17）\n- **衍生变体**：Murasaki 紫（`@murasaki54188`）· [Astralight 致敬帖](https://x.com/murasaki54188/status/2134055691195486470)（2026-12-18）\n\n## 采集、复刻与演进记录\n\n1. **原作对照媒体与 4:5 统一裁齐**：从上述两则公开 X 帖子提取 4 段 10 秒 60fps 无声 720p MP4（`720×1018` × 3 + `720×900` × 1，共 2,400 帧），按原始字节归档至 `demo/media/`；工作台与画廊统一采用 `4:5`（`720×900`）比例，Daylight 对照框裁齐主体并从原片动态提取静态顶部导航条补齐，不改动原视频字节。\n2. **四景独立纯代码架构（`demo/scenes/`）**：\n   - 早期曾尝试“四合一共享引擎 + 2D 浅水波 PDE”路线，经帧间导数 $|\\partial I/\\partial t|$ 分析证实其动态能量分布与原作倒挂且受路径依赖拖累；最终全面切换为**单场景解耦 + 零依赖纯代码手绘赛璐珞/水彩架构**（四景合计约 166 KB，0 base64、0 原片贴图、0 外部字体）。\n   - `daylight-rays`、`daylight-bloom`、`daylight-mist` 共享统一 2160px 手绘全景落地礁石拓扑，并分别以实例化丁达尔光柱、去光柱奶油柔光焦散、淡青灰水彩细墨线与慢速微澜呈现三种光影气质。\n   - `astralight` 以 1:1 等比世界坐标实现虹彩浸水字标（含 `i` 顶空心四芒星）、细碎赛璐珞水面、有机舒展星云、独立闪烁星尘与贯通针状流星，宽屏下自然延展不拉伸。\n3. **方法论沉淀与交付预览**：完整的踩坑复盘、High/Ultra 消融实验、帧间导数验收方法、纯代码防作弊审计 SOP 及附图归档于 `fidelity.md` 与 `notes/`；`previews/materials/waterlight-footer.jpg`（`1600×1000` 昼夜双拼）与 `previews/materials/waterlight-footer/*.jpg`（4 张 `720×900` 4:5 纯舞台图）均取自定稿纯代码画布实拍。\n4. 本目录不参与运行态加载，在线发布时由构建流程自动剥离。\n"
+    }
+  ],
+  "files": [
+    {
+      "path": "demos/materials/waterlight-footer/LICENSES.md",
+      "role": "license"
+    },
+    {
+      "path": "demos/materials/waterlight-footer/demo/demo.css",
+      "role": "source"
+    },
+    {
+      "path": "demos/materials/waterlight-footer/demo/demo.js",
+      "role": "source"
+    },
+    {
+      "path": "demos/materials/waterlight-footer/demo/media/astralight.mp4",
+      "role": "asset"
+    },
+    {
+      "path": "demos/materials/waterlight-footer/demo/media/daylight-bloom.mp4",
+      "role": "asset"
+    },
+    {
+      "path": "demos/materials/waterlight-footer/demo/media/daylight-mist.mp4",
+      "role": "asset"
+    },
+    {
+      "path": "demos/materials/waterlight-footer/demo/media/daylight-rays.mp4",
+      "role": "asset"
+    },
+    {
+      "path": "demos/materials/waterlight-footer/demo/scenes/astralight/index.html",
+      "role": "source"
+    },
+    {
+      "path": "demos/materials/waterlight-footer/demo/scenes/astralight/lettering.js",
+      "role": "source"
+    },
+    {
+      "path": "demos/materials/waterlight-footer/demo/scenes/astralight/lights.js",
+      "role": "source"
+    },
+    {
+      "path": "demos/materials/waterlight-footer/demo/scenes/astralight/main.js",
+      "role": "source"
+    },
+    {
+      "path": "demos/materials/waterlight-footer/demo/scenes/astralight/sea.js",
+      "role": "source"
+    },
+    {
+      "path": "demos/materials/waterlight-footer/demo/scenes/daylight-bloom/daylight.js",
+      "role": "source"
+    },
+    {
+      "path": "demos/materials/waterlight-footer/demo/scenes/daylight-bloom/drawing.js",
+      "role": "source"
+    },
+    {
+      "path": "demos/materials/waterlight-footer/demo/scenes/daylight-bloom/index.html",
+      "role": "source"
+    },
+    {
+      "path": "demos/materials/waterlight-footer/demo/scenes/daylight-bloom/water.js",
+      "role": "source"
+    },
+    {
+      "path": "demos/materials/waterlight-footer/demo/scenes/daylight-mist/daylight.js",
+      "role": "source"
+    },
+    {
+      "path": "demos/materials/waterlight-footer/demo/scenes/daylight-mist/drawing.js",
+      "role": "source"
+    },
+    {
+      "path": "demos/materials/waterlight-footer/demo/scenes/daylight-mist/index.html",
+      "role": "source"
+    },
+    {
+      "path": "demos/materials/waterlight-footer/demo/scenes/daylight-mist/water.js",
+      "role": "source"
+    },
+    {
+      "path": "demos/materials/waterlight-footer/demo/scenes/daylight-rays/daylight.js",
+      "role": "source"
+    },
+    {
+      "path": "demos/materials/waterlight-footer/demo/scenes/daylight-rays/drawing.js",
+      "role": "source"
+    },
+    {
+      "path": "demos/materials/waterlight-footer/demo/scenes/daylight-rays/index.html",
+      "role": "source"
+    },
+    {
+      "path": "demos/materials/waterlight-footer/demo/scenes/daylight-rays/water.js",
+      "role": "source"
+    },
+    {
+      "path": "demos/materials/waterlight-footer/fidelity.md",
+      "role": "source"
+    },
+    {
+      "path": "demos/materials/waterlight-footer/index.html",
+      "role": "source"
+    },
+    {
+      "path": "demos/materials/waterlight-footer/licenses/UPSTREAM-NOTICE.txt",
+      "role": "source"
+    },
+    {
+      "path": "demos/materials/waterlight-footer/notes/diff-astralight.jpg",
+      "role": "asset"
+    },
+    {
+      "path": "demos/materials/waterlight-footer/notes/diff-daylight-bloom.jpg",
+      "role": "asset"
+    },
+    {
+      "path": "demos/materials/waterlight-footer/notes/diff-daylight-mist.jpg",
+      "role": "asset"
+    },
+    {
+      "path": "demos/materials/waterlight-footer/notes/grounded-rocks-before-after.jpg",
+      "role": "asset"
+    },
+    {
+      "path": "demos/materials/waterlight-footer/notes/motion-energy-4way.jpg",
+      "role": "asset"
+    },
+    {
+      "path": "demos/materials/waterlight-footer/notes/wide-astralight.jpg",
+      "role": "asset"
+    },
+    {
+      "path": "demos/materials/waterlight-footer/notes/wide-daylight-rays.jpg",
+      "role": "asset"
+    },
+    {
+      "path": "demos/materials/waterlight-footer/notes/y-profile-curve.svg",
+      "role": "source"
+    },
+    {
+      "path": "demos/materials/waterlight-footer/notes/zoom-diff-2x2.jpg",
+      "role": "asset"
+    },
+    {
+      "path": "demos/materials/waterlight-footer/source/README.md",
+      "role": "process"
+    },
+    {
+      "path": "docs/materials/waterlight-footer.md",
+      "role": "context"
+    },
+    {
+      "path": "entries/materials/waterlight-footer.json",
+      "role": "context"
+    },
+    {
+      "path": "previews/materials/waterlight-footer.jpg",
+      "role": "preview"
+    },
+    {
+      "path": "previews/materials/waterlight-footer/astralight.jpg",
+      "role": "asset"
+    },
+    {
+      "path": "previews/materials/waterlight-footer/daylight-bloom.jpg",
+      "role": "asset"
+    },
+    {
+      "path": "previews/materials/waterlight-footer/daylight-mist.jpg",
+      "role": "asset"
+    },
+    {
+      "path": "previews/materials/waterlight-footer/daylight-rays.jpg",
+      "role": "asset"
+    },
+    {
+      "path": "prompts/materials/waterlight-footer.md",
+      "role": "context"
+    },
+    {
+      "path": "site/runtime/case-loading.css",
+      "role": "source"
+    },
+    {
+      "path": "site/runtime/demo-scrollbars.css",
+      "role": "source"
+    },
+    {
+      "path": "site/runtime/embed-demo.js",
+      "role": "source"
+    },
+    {
+      "path": "site/runtime/embed-loading.js",
+      "role": "source"
+    },
+    {
+      "path": "site/runtime/embed-theme.js",
+      "role": "source"
+    },
+    {
+      "path": "site/runtime/material-loading.js",
+      "role": "source"
+    },
+    {
+      "path": "site/runtime/material-shell-LICENSE.txt",
+      "role": "license"
+    },
+    {
+      "path": "site/runtime/material-shell.css",
+      "role": "source"
+    },
+    {
+      "path": "site/runtime/material-shell.js",
+      "role": "source"
+    }
+  ],
+  "sourceFiles": [
+    "demos/materials/waterlight-footer/index.html",
+    "demos/materials/waterlight-footer/demo/demo.js",
+    "demos/materials/waterlight-footer/demo/demo.css",
+    "demos/materials/waterlight-footer/demo/scenes/daylight-rays/index.html",
+    "demos/materials/waterlight-footer/demo/scenes/daylight-rays/drawing.js",
+    "demos/materials/waterlight-footer/demo/scenes/daylight-rays/water.js",
+    "demos/materials/waterlight-footer/demo/scenes/daylight-rays/daylight.js",
+    "demos/materials/waterlight-footer/demo/scenes/daylight-bloom/index.html",
+    "demos/materials/waterlight-footer/demo/scenes/daylight-bloom/drawing.js",
+    "demos/materials/waterlight-footer/demo/scenes/daylight-bloom/water.js",
+    "demos/materials/waterlight-footer/demo/scenes/daylight-bloom/daylight.js",
+    "demos/materials/waterlight-footer/demo/scenes/daylight-mist/index.html",
+    "demos/materials/waterlight-footer/demo/scenes/daylight-mist/drawing.js",
+    "demos/materials/waterlight-footer/demo/scenes/daylight-mist/water.js",
+    "demos/materials/waterlight-footer/demo/scenes/daylight-mist/daylight.js",
+    "demos/materials/waterlight-footer/demo/scenes/astralight/index.html",
+    "demos/materials/waterlight-footer/demo/scenes/astralight/lettering.js",
+    "demos/materials/waterlight-footer/demo/scenes/astralight/sea.js",
+    "demos/materials/waterlight-footer/demo/scenes/astralight/lights.js",
+    "demos/materials/waterlight-footer/demo/scenes/astralight/main.js",
+    "demos/materials/waterlight-footer/fidelity.md",
+    "demos/materials/waterlight-footer/LICENSES.md",
+    "demos/materials/waterlight-footer/licenses/UPSTREAM-NOTICE.txt",
+    "demos/materials/waterlight-footer/source/README.md"
+  ]
+}

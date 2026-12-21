@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "repository": "https://github.com/MIBXR/web-atlas-next",
-  "materialCount": 45,
+  "materialCount": 46,
   "materials": [
     {
       "id": "shaders",
@@ -1844,6 +1844,53 @@
         "demo": "demos/materials/neon-gi/index.html",
         "entry": "entries/materials/neon-gi.json",
         "preview": "previews/materials/neon-gi.jpg"
+      }
+    },
+    {
+      "id": "waterlight-footer",
+      "title": "Waterlight Footer · 光水与星海浸字页脚",
+      "type": "poster",
+      "category": "图像与海报",
+      "summary": "合并收录 Putri Karunia（@putrikarunian）的《Daylight》三套光水页脚探索（光柱、柔光、水彩）与 Murasaki 紫（@murasaki54188）的《Astralight》星河坠星衍生变体。四个场景均采用 100% 离线纯代码独立实现（单场景仅 36–45 KB，零外部依赖、零原片像素贴图）：通过手绘 Path2D 赛璐珞/水彩底稿、WebGL2 多频域扭曲清透水面、实例化丁达尔光柱/星闪与贯通针状流星，在 4:5 竖幅下实测帧间时间导数相关性达 0.841–0.884（纵向能量分布 0.987–0.992），并进一步完成远处礁石接地优化与 2160px 1:1 零拉伸全景宽屏延展；默认进入与原作 60 FPS 同步的「并排对照」布局。",
+      "tags": [
+        "网页页脚",
+        "WebGL2",
+        "GLSL",
+        "Path2D",
+        "赛璐珞水波",
+        "丁达尔光柱",
+        "柔光焦散",
+        "水彩",
+        "星海流星",
+        "透景字标",
+        "全景宽屏",
+        "帧间导数验收",
+        "Putri Karunia",
+        "Murasaki"
+      ],
+      "useCases": [
+        "为设计工具、创意工作室或编辑型产品打造兼具插画艺术质感与 60 FPS 轻量性能的网页底部 Footer 主视觉",
+        "学习如何用极精炼的 Canvas 2D Path2D 手绘底稿 + WebGL2 屏幕空间多频域扭曲着色器 + 实例化粒子，在 36–45 KB 纯代码内还原手绘赛璐珞/水彩光水与星海动效",
+        "参考 2160px 全景礁石延展与 1:1 等比世界坐标系设计，在移动端 4:5 竖幅与桌面宽屏页脚之间实现零拉伸自然铺展",
+        "复用本条目沉淀的「帧间时间导数 |dI/dt| 热力图 + 纵向能量曲线 E(y) + 纯代码防作弊审计」视频复刻方法论（见 fidelity.md）"
+      ],
+      "avoid": [
+        "把手绘赛璐珞/水彩插画风动效硬套成重型 3D 流体或通用四合一框架，导致水面黏稠、礁石像塑料球、动态能量分布与原作倒挂",
+        "在宽屏页脚中对竖幅画布做简单 X 轴拉伸或夹边涂抹，造成字标变形、岩石横拉或边缘重复镜像",
+        "仅靠单帧截图评估动态复刻质量，忽略相邻帧导数分布、波纹间距频率与各图层动静比例",
+        "从参考视频抽帧抠图或把原片均值图以 base64 塞入代码冒充实时前端实现，或将原作对照视频用于商业分发"
+      ],
+      "constraints": [
+        "实时渲染依赖浏览器 WebGL2；不支持 WebGL2 时工作台显示可读降级提示，仍可查阅源码与原作对照。",
+        "集成核显（Intel Iris Xe / Direct3D 11）在 720×900 竖幅与 1440×640 全景宽屏下四景实测均稳定 59.55–59.95 FPS，零控制台错误与零 WebGL 错误。",
+        "两则 X 原帖的 4 段 10 秒 60fps 无声 MP4 原字节归档于 demo/media/，仅用于「并排对照 / 仅看原作」与 fidelity.md 核验；为统一四场景与画廊比例，Daylight 在 4:5 对照框内保留主体裁切并补齐原片顶部静态导航条，不修改原视频字节。",
+        "四个场景的字标、三列页脚、落地礁石、水面、光柱、星云与流星均为 100% 纯代码实时生成（零外部字体/CDN/位图贴图依赖）。"
+      ],
+      "paths": {
+        "bundle": "agent/materials/waterlight-footer.json",
+        "demo": "demos/materials/waterlight-footer/index.html",
+        "entry": "entries/materials/waterlight-footer.json",
+        "preview": "previews/materials/waterlight-footer.jpg"
       }
     }
   ]

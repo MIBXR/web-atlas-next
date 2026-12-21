@@ -49,3 +49,4 @@
 | Logo Grid · 标志网格设计工具 | 动效与图形 | [标志网格设计工具](logo-grid.md) |
 | Wired Frosted Glass · 夹丝压花磨砂玻璃 WebGL2 着色器 | 动效与图形 | [夹丝压花磨砂玻璃 WebGL2 着色器（图文拆解）](wired-frosted-glass.md) |
 | Neon GI · 2D 霓虹多光源全局光照 WebGL2 着色器 | 动效与图形 | [2D 霓虹多光源全局光照 WebGL2 着色器（图文拆解）](neon-gi.md) |
+| Waterlight Footer · 光水与星海浸字页脚 | 图像与海报 | [光水与星海浸字页脚](waterlight-footer.md) |
