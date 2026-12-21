@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "patternCount": 216,
+  "patternCount": 228,
   "repository": "https://github.com/MIBXR/web-atlas-next",
   "patterns": [
     {
@@ -18135,6 +18135,968 @@
       "preview": "previews/patterns/orchestrated-quality-choice.jpg",
       "paths": {
         "bundle": "agent/patterns/orchestrated-quality-choice.json"
+      }
+    },
+    {
+      "id": "exat-preloader-curtain",
+      "order": 221,
+      "title": "六帧图形预载与首屏字母从左向右错峰升起",
+      "category": "加载与媒体",
+      "experienceTypes": [
+        "page-motion",
+        "visual"
+      ],
+      "summary": "用六枚递增尺寸的几何图形快闪替代进度数字，就绪后整屏上滑退场，并带动首屏四个字母从左向右错峰升起。",
+      "trigger": "首次进入页面或重载时自动启动，支持 ?no-preload 跳过预载直接显示首屏。",
+      "mechanism": "深炭黑全屏预载层居中叠放六枚宽高递增的 SVG 图形（0.79rem 至 4.62rem），容器施加 15 秒线性 scale(0.65→1) 缓慢放大，脚本每 200 ms 切换一帧。待字体与核心资源就绪后播完剩余帧，预载层以 800 ms cubic-bezier(0.84, 0.01, 0.18, 1) 整屏上滑 -100% 退场；同时首屏巨型 Exat 字标触发升起动画——SVG 中四个字母路径按 t、a、x、E 反向排列，CSS 对前三条路径分别设 300/200/100 ms 延迟、第四条（E）为 0 ms，从而让 E→x→a→t 从左向右逐个错峰 100 ms 从下方升入。本地以纯原生 JS + CSS 实现。",
+      "effect": "等待加载期间呈现清晰的几何节拍，预载退场与首屏字母入场共用同一条缓动曲线，衔接自然。",
+      "useCases": [
+        "品牌发布页、字体专题站或展览型首屏",
+        "需要遮挡初始字体与资源加载、并用统一几何动效衔接首屏的页面"
+      ],
+      "avoid": [
+        "要求零等待直达正文的新闻、文档或工具型页面"
+      ],
+      "constraints": [
+        "保留 ?no-preload 之类的直达跳过机制，并在退场结束后移除或隐藏遮罩以免阻塞交互。",
+        "系统开启减少动态时直接呈现首屏终态。"
+      ],
+      "composition": {
+        "role": "foundation",
+        "pairsWellWith": [
+          "exat-scroll-curtain-compare",
+          "exat-stacked-color-curtains"
+        ],
+        "conflicts": []
+      },
+      "parameters": [
+        {
+          "name": "图形快闪节拍",
+          "value": "200 ms / 帧，共 6 帧",
+          "note": "原站与本地一致，六枚 SVG 宽度依次为 0.79 / 1.94 / 2.32 / 2.32 / 3.36 / 4.62 rem。"
+        },
+        {
+          "name": "退场与字母入场曲线",
+          "value": "800 ms，cubic-bezier(0.84, 0.01, 0.18, 1)",
+          "note": "预载层上滑退场与首屏 .main-hero path 共用时序。"
+        },
+        {
+          "name": "四个字母错峰延迟",
+          "value": "E: 0 ms / x: 100 ms / a: 200 ms / t: 300 ms（从左向右）",
+          "note": "SVG 路径 DOM 顺序反向为 t→a→x→E，CSS 对 nth-child(1..3) 设 0.3s/0.2s/0.1s，视觉上为 E→x→a→t 从左向右上升。"
+        }
+      ],
+      "prompt": "为品牌或字体专题首屏实现「六帧图形预载与首屏字母从左向右错峰升起」：深炭黑全屏预载层居中叠放六枚递增尺寸 SVG，伴随 15 秒线性 scale(0.65→1) 每 200 ms 切换一帧。待资源就绪播完剩余帧后，以 800 ms cubic-bezier(0.84, 0.01, 0.18, 1) 整屏上滑 -100% 并在结束后移除遮罩，同时驱动首屏字标四个字母 E→x→a→t 从左向右错峰 100 ms 从下方升入（若 SVG 路径反向排列则按倒序分配延迟）。支持 ?no-preload 跳过与减少动态直达终态。",
+      "sources": [
+        {
+          "caseId": "exat",
+          "locator": "entries/cases/exat.json#interaction/0",
+          "observation": "冷启动时，深炭黑全屏预载层以每 200 ms 切换一帧的节奏依次快闪六枚递增尺寸的几何图形并缓慢放大；就绪后播完剩余帧并整屏上滑退场，同步触发首屏 Exat 四个字母（E→x→a→t）从左向右错峰 100 ms 升起（SVG 内四条路径按反向顺序排列以倒序延迟实现）。手机竖屏将字标逆时针旋转 90° 贴右缘竖排。",
+          "evidence": "observed",
+          "referenceUrl": "https://exat.hottype.co/",
+          "capturedAt": "2026-12-21",
+          "focus": {
+            "target": ".preloader",
+            "label": "六帧预载与首屏字母升起",
+            "instruction": "点击“重播”观察黑底六枚几何图形每 200 ms 递增快闪，随后整屏上滑并带动明橙首屏 Exat 四个字母从左向右错峰升起。",
+            "phase": "loading"
+          }
+        }
+      ],
+      "sourceFiles": [
+        "entries/cases/exat.json",
+        "docs/cases/exat.md",
+        "demos/cases/exat/fidelity.md",
+        "demos/cases/exat/index.html",
+        "demos/cases/exat/style.css",
+        "demos/cases/exat/main.js"
+      ],
+      "preview": "previews/patterns/exat-preloader-curtain.jpg",
+      "paths": {
+        "bundle": "agent/patterns/exat-preloader-curtain.json"
+      }
+    },
+    {
+      "id": "exat-scroll-curtain-compare",
+      "order": 222,
+      "title": "滚动驱动的纵向裁切字形对照",
+      "category": "滚动叙事",
+      "experienceTypes": [
+        "page-motion",
+        "visual"
+      ],
+      "summary": "无需手动拖动对比条，读者在自然上下滚动时就能沿视口中线逐步揭开同一字形的两种形态。",
+      "trigger": "画框顶部经过视口中线至底边离开视口中线的连续滚动区间。",
+      "mechanism": "在 About 区两栏说明文字右侧的正方形画框内，以绝对定位叠放两张同构的单字 a 解剖图（标准形态与替代形态）。随页面滚动经过视口 50% 中线，脚本将顶层元素的 clip-path 裁切边界自顶向下从 0% 线性推至 100%（原站通过 ScrollTrigger 驱动 polygon，本地以纯原生 scroll 监听计算进度并写入 inset(offset% 0 0)），上下往返滚动即可自由回看对照。",
+      "effect": "读者不必停下寻找滑杆，视线留在屏幕中央就能把两套字形的轮廓、弧度与比例直接对齐比较。",
+      "useCases": [
+        "字体标准态与替代态、设计改版前后或线稿与成品的同构对照",
+        "希望保持画框简洁、不叠加额外拖动控件的叙事长页"
+      ],
+      "avoid": [
+        "两张对照图构图尺寸不一致，或用户需要长时间停留在某一精确比例的场景"
+      ],
+      "constraints": [
+        "两层图像必须严格同构、同宽高比并共用同一溢出裁切容器。",
+        "减少动态或静态截图时应注意保留辨识两层差异的时机。"
+      ],
+      "composition": {
+        "role": "support",
+        "pairsWellWith": [
+          "exat-preloader-curtain",
+          "exat-stacked-color-curtains"
+        ],
+        "conflicts": []
+      },
+      "parameters": [
+        {
+          "name": "触发区间",
+          "value": "画框顶部到达视口 50% 至底部到达视口 50%",
+          "note": "线性映射 0%→100%；原站用 ScrollTrigger scrub，本地用原生 scroll 监听写入 clip-path: inset()。"
+        },
+        {
+          "name": "画框尺寸与位置",
+          "value": "桌面 6.9rem 正方形（位于两栏文字右侧）/ 手机 3.5rem 正方形",
+          "note": "对应 .about-section .type-demo-block .playground .media-frame。"
+        }
+      ],
+      "prompt": "为设计或字体前后对照区块实现「滚动驱动的纵向裁切字形对照」：在说明文字右侧的 1:1 裁切画框内绝对定位叠放两张完全同构的对照图，用原生滚动进度（画框顶部经过视口 50% 至底部经过视口 50%，线性映射）将上层 clip-path 从全显推至底部收合（inset(0% 0 0) 到 inset(100% 0 0)），支持上下往返平滑对照。",
+      "sources": [
+        {
+          "caseId": "exat",
+          "locator": "entries/cases/exat.json#interaction/1",
+          "observation": "在 About 区两栏文字右侧的正方形画框内，标准与替代两张同构单字 a 解剖图叠放于同一位置；随页面滚动经过视口中线，上层裁切边界自顶向下线性收起，上下往返滚动即可直接对比两套字形差异。",
+          "evidence": "observed",
+          "referenceUrl": "https://exat.hottype.co/",
+          "capturedAt": "2026-12-21",
+          "focus": {
+            "target": ".type-demo-block .media-frame",
+            "label": "滚动纵向裁切对照",
+            "instruction": "围绕文字右侧的正方形单字 a 画框上下轻缓滚动，观察标准形态与替代形态沿视口中线自顶向下线性揭开对照。",
+            "prepare": [
+              {
+                "waitFor": ".type-demo-block .media-frame"
+              }
+            ]
+          }
+        }
+      ],
+      "sourceFiles": [
+        "entries/cases/exat.json",
+        "docs/cases/exat.md",
+        "demos/cases/exat/fidelity.md",
+        "demos/cases/exat/index.html",
+        "demos/cases/exat/style.css",
+        "demos/cases/exat/main.js"
+      ],
+      "preview": "previews/patterns/exat-scroll-curtain-compare.jpg",
+      "paths": {
+        "bundle": "agent/patterns/exat-scroll-curtain-compare.json"
+      }
+    },
+    {
+      "id": "exat-type-tester-palette",
+      "order": 223,
+      "title": "五色纸面与下拉选项同步换色的字样试排栏",
+      "category": "内容组织",
+      "experienceTypes": [
+        "structure",
+        "visual"
+      ],
+      "summary": "把字族、字重、三轨滑杆、对齐与五色板收进单行细栏，切换纸面颜色时下拉选项底色同步跟随。",
+      "trigger": "切换字族或字重下拉、拖动三轨圆点滑杆、点击对齐图标或五枚纸面色点，以及在正文区直接编辑文字。",
+      "mechanism": "桌面顶栏在 0.28rem 高度内依次排列字族（Standard / Condensed / Wide）与七档字重下拉、字号（10–200 px，默认 110）/行高（0–200%，默认 87%）/字距（-100–100%，默认 0%）三轨原生 range 输入驱动的圆点滑杆、四向对齐与五枚圆点色板（#ffce2e、#5c92ff、#ff6200、#ff98fb、#1c7511）。点击色点时更新区块 --background，下拉选项底色一并引用 --background 与纸面保持同色；输入或调参时按 scrollHeight 自动撑开 textarea 高度。本地以纯原生 JS + CSS 实现，引用本地 21 份按需裁切的 Exat 静态 WOFF2 子集（Exat / Exat Condensed / Exat Wide 三族 × 七字重 200/300/400/500/700/800/900，共用页面实际文本与 CSS 标记字符以支持试排切换，输入子集外字符由系统字体回退）；手机竖屏隐藏下拉与滑杆，仅保留对齐与五色板。",
+      "effect": "控制栏占高极小，换色后下拉选项仍与纸面融为一体，输入多行大字时编辑区自动增高不裁切。",
+      "useCases": [
+        "字体样张试排器与多参数排版演示区",
+        "带有多色背景切换的嵌入编辑区"
+      ],
+      "avoid": [
+        "背景色明度跨度极大却未同步调整前景文字对比度的多主题面板"
+      ],
+      "constraints": [
+        "自定义滑杆与下拉须保留键盘焦点与原生数值提示（title/aria-label）。",
+        "若下游存在依赖文档高度的滚动计算，编辑区增高后须同步重算位置。",
+        "使用本地 21 份按需裁切静态子集（fonts/*.subset.woff2），本地 HTTP 预览可离线运行；不存完整字体，输入子集外字符由系统字体回退。Exat 为 Hot Type 商业字体，仅作个人学习参考。"
+      ],
+      "composition": {
+        "role": "foundation",
+        "pairsWellWith": [
+          "exat-design-space-preview",
+          "exat-glyph-metric-loupe"
+        ],
+        "conflicts": []
+      },
+      "parameters": [
+        {
+          "name": "三轨滑杆量程",
+          "value": "Size 10–200 px (110) / Line Height 0–200% (87) / Letter Spacing -100–100% (0)",
+          "note": "对应 #typeTester .range-slider 原生 input 属性与默认值。"
+        },
+        {
+          "name": "五色纸面色票",
+          "value": "#ffce2e / #5c92ff / #ff6200 / #ff98fb / #1c7511",
+          "note": "点击 .colors .c 更新 --background，同步驱动纸面与下拉选项底色。"
+        },
+        {
+          "name": "试排字体与手机策略",
+          "value": "Exat 21 份本地静态 WOFF2 子集（三族 × 七字重 200/300/400/500/700/800/900）；手机默认 47 px / 字重 700",
+          "note": "共用页面文本与 CSS 标记字符以便试排切换，子集外输入由系统字体回退；<=768px 竖屏隐藏下拉与滑杆，仅保留对齐与五色板。"
+        }
+      ],
+      "prompt": "为字体样张制作「五色纸面与下拉选项同步换色的字样试排栏」：桌面将字族/字重双下拉、字号(10–200px)/行高(0–200%)/字距(-100–100%)三轨圆点滑杆、四向对齐与五枚圆点色板收进单行细栏；切换纸面色时更新 --background 并让下拉选项底色同步跟随；编辑 textarea 或调参后按 scrollHeight 自动调整高度。窄屏收起下拉与滑杆，只留对齐与色板。",
+      "sources": [
+        {
+          "caseId": "exat",
+          "locator": "entries/cases/exat.json#interaction/2",
+          "observation": "试排区顶栏集成字族、字重双下拉，字号、行高、字距三轨圆点滑杆，四向对齐与五色纸面色板；切换纸面颜色时下拉选项底色同步跟随，输入或调整字号后编辑区按内容高度自动撑开。手机竖屏隐藏下拉与滑杆，仅保留对齐与五色板。",
+          "evidence": "observed",
+          "referenceUrl": "https://exat.hottype.co/",
+          "capturedAt": "2026-12-21",
+          "focus": {
+            "target": "#typeTester",
+            "label": "五色联动试排栏",
+            "instruction": "点击右侧五枚圆点切换纸面色，再打开左侧下拉菜单核对选项底色同步变化；拖动滑杆或直接改写大字观察自动增高。",
+            "prepare": [
+              {
+                "waitFor": "#typeTester"
+              }
+            ],
+            "viewport": "wide"
+          }
+        }
+      ],
+      "sourceFiles": [
+        "entries/cases/exat.json",
+        "docs/cases/exat.md",
+        "demos/cases/exat/fidelity.md",
+        "demos/cases/exat/index.html",
+        "demos/cases/exat/style.css",
+        "demos/cases/exat/main.js"
+      ],
+      "preview": "previews/patterns/exat-type-tester-palette.jpg",
+      "paths": {
+        "bundle": "agent/patterns/exat-type-tester-palette.json"
+      }
+    },
+    {
+      "id": "exat-pointer-rotator-matrix",
+      "order": 224,
+      "title": "指针与滚动双驱动的最短角差旋转阵列",
+      "category": "交互反馈",
+      "experienceTypes": [
+        "micro-motion",
+        "visual"
+      ],
+      "summary": "让整面网格中的字母或几何图形同时朝向指针，停手滚动或触屏浏览时也会随相对位置继续平滑偏转。",
+      "trigger": "指针移动、页面滚动（桌面沿用最近指针位置，手机端取视口中心）时触发转向计算。",
+      "mechanism": "遍历阵列内全部 .rotator 元素，计算每个元素中心到目标坐标的 atan2(dy, dx) + 90°，先做 ±180° 最短角差展开避免跨零点倒转一整圈，再按 0.1 阻尼系数在 requestAnimationFrame 中平滑逼近并写入 rotate()。原站通过 ScrollTrigger 管控离屏暂停并在指针静止 500 ms 后由滚动接管；本地以纯原生 JS 实现，结合视口可见检测（onScreen）与 scroll 事件，在元素位于视口内时更新转向，静止收敛或离开视口后自动停止循环。",
+      "effect": "数十至上百枚字符或眼球统一响应指针方向，即使不移动鼠标、只滚动页面也能看到朝向平滑变化，且离开视口不消耗性能。",
+      "useCases": [
+        "品牌几何图案墙、字体字符展示带与互动插页模块",
+        "需要同时兼顾桌面鼠标跟随与手机滚动动态反馈的网格视觉"
+      ],
+      "avoid": [
+        "需要用户精确点击或阅读细节文字的密集功能图标栏"
+      ],
+      "constraints": [
+        "必须做 ±180° 最短角差展开，否则指针越过临界线时图形会反向猛甩一整圈。",
+        "离开视口或角度差收敛后必须停止 rAF 循环。"
+      ],
+      "composition": {
+        "role": "accent",
+        "pairsWellWith": [
+          "exat-snap-angle-compass",
+          "exat-proximity-heat-grid"
+        ],
+        "conflicts": []
+      },
+      "parameters": [
+        {
+          "name": "阻尼系数与收敛阈值",
+          "value": "lerp 0.1 / 角差 < 0.1° 停止更新",
+          "note": "原生 rAF 循环内按最短角差展开后阻尼逼近。"
+        },
+        {
+          "name": "滚动与移动端参考点",
+          "value": "桌面沿用最近指针坐标；手机端取视口中心（innerWidth/2, innerHeight/2）",
+          "note": "原站桌面在指针静止 500 ms 后由滚动重算，本地在滚动时统一触发重算。"
+        },
+        {
+          "name": "页面复用规模",
+          "value": "7×5 字母 S / 5×5 眼球 / 10×10 圆形 a / 5×3 大字 A",
+          "note": "同一套旋转逻辑复用页面四处阵列。"
+        }
+      ],
+      "prompt": "为几何视觉阵列实现「指针与滚动双驱动的最短角差旋转阵列」：对网格内全部 .rotator 计算自身中心至指针的 atan2(dy, dx) + 90°，先展开至 ±180° 最短角差避免跨零跳变，再按 0.1 阻尼系数在 rAF 中更新 rotate()。滚动时沿用最近指针坐标（移动端用视口中心）重算朝向；结合视口可见检测，离开视口或角度收敛时自动停止循环。",
+      "sources": [
+        {
+          "caseId": "exat",
+          "locator": "entries/cases/exat.json#interaction/3",
+          "observation": "页面四处分布指针旋转阵列（7×5 字母 S、5×5 黑橙眼球、10×10 圆形 a 与 5×3 大字 A），每个元件计算自身中心到指针的最短角差并阻尼转向；指针停止移动后，继续滚动也会按最近坐标（手机端按视口中心）重新定向，离开视口时自动暂停。",
+          "evidence": "observed",
+          "referenceUrl": "https://exat.hottype.co/",
+          "capturedAt": "2026-12-21",
+          "focus": {
+            "target": ".eyes-grid",
+            "label": "指针与滚动旋转阵列",
+            "instruction": "在橙底 5×5 眼球网格附近移动指针，观察全体眼球阻尼转向；停手后上下微滚，观察眼球仍随视口相对位置平滑偏转。",
+            "prepare": [
+              {
+                "waitFor": ".eyes-grid"
+              }
+            ],
+            "viewport": "wide"
+          }
+        }
+      ],
+      "sourceFiles": [
+        "entries/cases/exat.json",
+        "docs/cases/exat.md",
+        "demos/cases/exat/fidelity.md",
+        "demos/cases/exat/index.html",
+        "demos/cases/exat/style.css",
+        "demos/cases/exat/main.js"
+      ],
+      "preview": "previews/patterns/exat-pointer-rotator-matrix.jpg",
+      "paths": {
+        "bundle": "agent/patterns/exat-pointer-rotator-matrix.json"
+      }
+    },
+    {
+      "id": "exat-stepped-color-relay",
+      "order": 225,
+      "title": "悬停触发的四拍离散蓝白套印色阶轮换",
+      "category": "交互反馈",
+      "experienceTypes": [
+        "micro-motion",
+        "visual"
+      ],
+      "summary": "不用平滑渐变，而是以短促硬切的四拍色版轮转在 SVG 笔画上做出丝网套印闪动。",
+      "trigger": "指针移入单个叠排 SVG 字标时触发一次完整轮转；动画播放中忽略重复移入。",
+      "mechanism": "在橙底海报框内错位叠排五组 EXAT SVG，每组 16 条路径按顺序均分为四段（1–4、5–8、9–12、13–16）。pointerenter 时先检查当前字标是否存在运行中的动画，若空闲则触发四拍离散轮换：以 75 ms 一拍硬切将四段路径的 fill 在深蓝 #0000cb、钴蓝 #2546ff、浅蓝 #5c92ff、冰蓝 #c9edfd 之间顺次轮换一整圈并归位（本地使用原生 Web Animations API 的 steps(3, end) 实现离散阶跃，无需动画库）。",
+      "effect": "快速扫过五组字标时，每组都会利落闪出一道蓝白套印色阶波纹，既不拖泥带水，也不会因光标反复抖动而卡在半途变色。",
+      "useCases": [
+        "多路径矢量字标、印刷海报风装饰块与强节奏悬停反馈",
+        "需要用离散节拍强调现代主义或套印印刷气质的图形模块"
+      ],
+      "avoid": [
+        "需要承载清晰选中/未选中状态语义的表单控件"
+      ],
+      "constraints": [
+        "必须加入播放中防重入保护（如检查 getAnimations()），并在最后一拍还原初始色阶分布。",
+        "SVG 路径顺序须与视觉分段一致，便于按索引切片着色。"
+      ],
+      "composition": {
+        "role": "accent",
+        "pairsWellWith": [
+          "exat-accordion-strip-numbers",
+          "exat-pointer-rotator-matrix"
+        ],
+        "conflicts": []
+      },
+      "parameters": [
+        {
+          "name": "单拍时长与拍数",
+          "value": "75 ms / 拍，4 阶色版轮转一圈归位",
+          "note": "原站每拍 0.075 s 硬切；本地用 Web Animations API duration 225 ms + steps(3, end) 复现四态离散切换。"
+        },
+        {
+          "name": "四阶套印色票",
+          "value": "#0000cb → #2546ff → #5c92ff → #c9edfd",
+          "note": "每组 SVG 16 条 path 均分为 4 段，每拍整体移位一格。"
+        }
+      ],
+      "prompt": "为多路径矢量字标实现「悬停触发的四拍离散蓝白套印色阶轮换」：将每组 SVG 的 16 条路径均分为 4 段，pointerenter 时先检查防重入守卫，再用原生 Web Animations API（每拍 75 ms、离散 steps 硬切无色彩过渡）把四阶蓝白色票（#0000cb / #2546ff / #5c92ff / #c9edfd）沿四段路径轮转一整圈并归位。",
+      "sources": [
+        {
+          "caseId": "exat",
+          "locator": "entries/cases/exat.json#interaction/4",
+          "observation": "橙底区域内错位叠排五组 EXAT 矢量字标，每组 16 条路径均分为四段；悬停某组时触发四拍离散蓝白套印色阶轮换，每拍 75 ms 硬切且播放中忽略重复移入。",
+          "evidence": "observed",
+          "referenceUrl": "https://exat.hottype.co/",
+          "capturedAt": "2026-12-21",
+          "focus": {
+            "target": ".exat-animation",
+            "label": "四拍离散套印色阶",
+            "instruction": "将指针快速扫过橙底内的五组错位 EXAT 字标，观察每组笔画以 75 ms 硬切轮转一圈蓝白套印色阶并利落归位。",
+            "prepare": [
+              {
+                "waitFor": ".exat-animation"
+              }
+            ],
+            "viewport": "wide"
+          }
+        }
+      ],
+      "sourceFiles": [
+        "entries/cases/exat.json",
+        "docs/cases/exat.md",
+        "demos/cases/exat/fidelity.md",
+        "demos/cases/exat/index.html",
+        "demos/cases/exat/style.css",
+        "demos/cases/exat/main.js"
+      ],
+      "preview": "previews/patterns/exat-stepped-color-relay.jpg",
+      "paths": {
+        "bundle": "agent/patterns/exat-stepped-color-relay.json"
+      }
+    },
+    {
+      "id": "exat-accordion-strip-numbers",
+      "order": 226,
+      "title": "悬停展宽与邻栏收窄的五栏巨字条",
+      "category": "交互反馈",
+      "experienceTypes": [
+        "micro-motion",
+        "visual"
+      ],
+      "summary": "保持横幅总宽不变，悬停任一栏时将它展宽至 40% 并点亮专属色标，同时把其余四栏同步收窄至 15%。",
+      "trigger": "桌面视口（> 768 px）指针移入五栏中的任意一栏，或移出整条横幅容器。",
+      "mechanism": "五栏默认各占 20% 宽度，每栏内嵌局部裁切的巨型数字 SVG（默认米白 #eeefeb）。悬停任一栏时，该栏在 750 ms 内展宽至 40%，其余四栏同步收窄至 15%（40% + 4×15% = 100%），同时栏内 SVG 向左移出更多笔画，path 在 400 ms 内点亮该栏专属色标（黄 #ffce2e、蓝 #5c92ff、粉 #ff98fb、橙 #ff6200、红 #ff0b00）。移出容器后五栏恢复 20% 等分。本地以纯 CSS 过渡实现（宽度与位移 750 ms cubic-bezier(0.22, 1, 0.36, 1)，着色 400 ms ease-out）；手机端隐藏该条改用独立静态海报。",
+      "effect": "横幅左右边界始终齐平，焦点栏在展开字形的同时亮起高饱和色标，清晰突出当前悬停项。",
+      "useCases": [
+        "章节分隔横幅、关键年份或编号展示带与多产品横向入口",
+        "希望在固定满宽横幅内突出当前悬停项的桌面展示区"
+      ],
+      "avoid": [
+        "窄屏触控端直接照搬五栏细条（会导致每栏过窄难以点按）"
+      ],
+      "constraints": [
+        "展宽与邻栏收窄的总宽度之和必须严格等于 100%，避免末栏换行或横幅抖动。",
+        "移动端应主动改为独立海报或纵向排布，不硬塞悬停展宽逻辑。"
+      ],
+      "composition": {
+        "role": "support",
+        "pairsWellWith": [
+          "exat-stepped-color-relay",
+          "exat-stacked-color-curtains"
+        ],
+        "conflicts": []
+      },
+      "parameters": [
+        {
+          "name": "宽度分配比例",
+          "value": "默认 20% × 5；悬停 40% + 15% × 4",
+          "note": "750 ms cubic-bezier(0.22, 1, 0.36, 1) 过渡，总宽恒定 100%。"
+        },
+        {
+          "name": "字形位移与着色",
+          "value": "SVG 左移露出笔画（750 ms）/ fill 变色 400 ms",
+          "note": "默认 #eeefeb，五栏色票依次为 #ffce2e / #5c92ff / #ff98fb / #ff6200 / #ff0b00。"
+        }
+      ],
+      "prompt": "为桌面横贯分隔带实现「悬停展宽与邻栏收窄的五栏巨字条」：黑底五栏默认各占 20% 宽度并裁切显示米白 #eeefeb 巨型数字；悬停任一栏时，750 ms 内该栏展宽至 40%、其余四栏收窄至 15%，同时字形左移并在 400 ms 内点亮该栏专属主题色；移出容器恢复 20% 等分。<=768 px 视口隐藏此条并切换移动端静态视觉。",
+      "sources": [
+        {
+          "caseId": "exat",
+          "locator": "entries/cases/exat.json#interaction/5",
+          "observation": "黑底满宽五栏巨型数字默认各占 20% 且统一米白；桌面悬停任一栏时，该栏在 750 ms 内展宽至 40%、字形左移露出笔画并点亮专属色标，其余四栏同步收窄至 15%，移出后恢复等分；手机端隐藏该条，改用独立静态海报。",
+          "evidence": "observed",
+          "referenceUrl": "https://exat.hottype.co/",
+          "capturedAt": "2026-12-21",
+          "focus": {
+            "target": ".animated-numbers",
+            "label": "五栏悬停展宽巨字条",
+            "instruction": "依次将指针滑过黑底五栏巨型数字，观察当前栏展宽至 40% 并点亮黄/蓝/粉/橙/红五色，移出横幅后恢复五等分。",
+            "viewport": "wide",
+            "prepare": [
+              {
+                "waitFor": ".animated-numbers"
+              }
+            ]
+          }
+        }
+      ],
+      "sourceFiles": [
+        "entries/cases/exat.json",
+        "docs/cases/exat.md",
+        "demos/cases/exat/fidelity.md",
+        "demos/cases/exat/index.html",
+        "demos/cases/exat/style.css",
+        "demos/cases/exat/main.js"
+      ],
+      "preview": "previews/patterns/exat-accordion-strip-numbers.jpg",
+      "paths": {
+        "bundle": "agent/patterns/exat-accordion-strip-numbers.json"
+      }
+    },
+    {
+      "id": "exat-snap-angle-compass",
+      "order": 227,
+      "title": "吸附到 45° 八方位的步进指针箭头",
+      "category": "交互反馈",
+      "experienceTypes": [
+        "micro-motion"
+      ],
+      "summary": "舍弃连续平滑跟随，将指针方位角量化吸附到 45° 的整数倍，做出干脆的八方位步进转向。",
+      "trigger": "元件位于视口内时，鼠标在页面任意位置移动实时计算相对方位角。",
+      "mechanism": "在字形简介区的建筑拼贴左下绿色格（.arhitekt-block .rotation-frame，底色 #1c7511）内放置一枚巨型箭头。监听全局 mousemove，当元件位于视口内时计算指针到画框中心的方位角 atan2(dy, dx)，按 45° 步长取整量化并直接写入 rotate()（本地纯原生 JS 实现：45 * Math.round((angle * 4) / Math.PI - 2)），不加平滑阻尼拖尾，离开视口时跳过计算。",
+      "effect": "指针绕拼贴区域移动时，左下绿色格内的箭头以清晰的八方位步进切换，与同页其他区域的平滑阻尼旋转形成明显反差。",
+      "useCases": [
+        "现代主义、建筑或平面构成风格的图形指示与交互箭头",
+        "希望在平滑跟随之外引入离散刻度转向的品牌互动模块"
+      ],
+      "avoid": [
+        "需要连续精确指向任意角度的仪表盘或地图指南针"
+      ],
+      "constraints": [
+        "若叠加过渡动画，量化前须先做 ±180° 最短角差展开，避免临界角度回甩。",
+        "离开视口时应跳过方位计算。"
+      ],
+      "composition": {
+        "role": "accent",
+        "pairsWellWith": [
+          "exat-pointer-rotator-matrix",
+          "exat-concentric-ring-impulse"
+        ],
+        "conflicts": []
+      },
+      "parameters": [
+        {
+          "name": "量化步进角",
+          "value": "45°（8 个离散方位）",
+          "note": "按 45° 整数倍取整吸附，无缓动拖尾。"
+        },
+        {
+          "name": "拼贴位置与底色",
+          "value": "拼贴左下绿色格（#1c7511），桌面宽 3.35rem 正方形",
+          "note": "对应 .arhitekt-block .rotation-frame .media。"
+        }
+      ],
+      "prompt": "为现代主义拼贴图形实现「吸附到 45° 八方位的步进指针箭头」：在拼贴左下绿色格内放置箭头，监听指针移动并计算指针到画框中心的相对方位角，量化到 45° 整数倍后直接应用 rotate() 形成八方位步进转向；元件离开视口时停止计算。",
+      "sources": [
+        {
+          "caseId": "exat",
+          "locator": "entries/cases/exat.json#interaction/6",
+          "observation": "字形简介区的拼贴左下绿色格内放置一枚巨型箭头，实时计算指针相对方位并量化吸附到 45° 的整数倍，以八方位步进转向响应指针移动。",
+          "evidence": "observed",
+          "referenceUrl": "https://exat.hottype.co/",
+          "capturedAt": "2026-12-21",
+          "focus": {
+            "target": ".arhitekt-block .rotation-frame",
+            "label": "45° 八方位步进箭头",
+            "instruction": "围绕拼贴左下绿色格内的箭头画圈移动指针，观察箭头每隔 45° 干脆卡位的八方位步进转向。",
+            "prepare": [
+              {
+                "waitFor": ".arhitekt-block .rotation-frame"
+              }
+            ],
+            "viewport": "wide"
+          }
+        }
+      ],
+      "sourceFiles": [
+        "entries/cases/exat.json",
+        "docs/cases/exat.md",
+        "demos/cases/exat/fidelity.md",
+        "demos/cases/exat/index.html",
+        "demos/cases/exat/style.css",
+        "demos/cases/exat/main.js"
+      ],
+      "preview": "previews/patterns/exat-snap-angle-compass.jpg",
+      "paths": {
+        "bundle": "agent/patterns/exat-snap-angle-compass.json"
+      }
+    },
+    {
+      "id": "exat-concentric-ring-impulse",
+      "order": 228,
+      "title": "穿过视口中线瞬时提速的八层同心圆环",
+      "category": "滚动叙事",
+      "experienceTypes": [
+        "page-motion",
+        "visual"
+      ],
+      "summary": "让八层同心字符圆环按不同周期常速自转，并在滚过视口中线时瞬间提速至十倍、再用十秒缓缓回落。",
+      "trigger": "模块进入视口开始自转，圆环中心上下穿过视口 50% 中线时触发一次十倍速加速。",
+      "mechanism": "右栏黑底画框内叠放 8 层同心圆环图像，逐层赋予递减周期 32 - 4 * i 秒（32 s 至 4 s）与 0.1 * i 秒错峰延迟的无限线性旋转。桌面左侧说明栏通过 position: sticky 钉在视口中线随右侧轨道伴行；每当圆环中心上下穿过视口 50% 中线时，将八层圆环的播放速率瞬时抬至 10 倍，再在 10 秒内按指数曲线回落至常速 1（原站由 GSAP timeScale 驱动，本地用纯原生 Web Animations API 的 updatePlaybackRate 配合 IntersectionObserver 离屏暂停实现）。",
+      "effect": "停留阅读时呈多速同心自转，滚过视口中央时全体圆环骤然提速再平稳滑回常速，为滚动动作提供明确的节奏反馈。",
+      "useCases": [
+        "字符环、徽章或几何图案的滚动交互视觉模块",
+        "希望给循环旋转动效叠加短暂加速反馈、而不把旋转角度死绑在滚动条上的展区"
+      ],
+      "avoid": [
+        "需要用户逐字精读环形内细小文字的信息图表"
+      ],
+      "constraints": [
+        "必须通过调整已有动画的播放速率（playbackRate / timeScale）提速，避免重建动画导致角度跳变。",
+        "离开视口时暂停动画，减少动态模式下保持静态构图。"
+      ],
+      "composition": {
+        "role": "support",
+        "pairsWellWith": [
+          "exat-snap-angle-compass",
+          "exat-scroll-curtain-compare"
+        ],
+        "conflicts": []
+      },
+      "parameters": [
+        {
+          "name": "八层基础周期",
+          "value": "32 s 递减至 4 s（步长 -4 s，错峰 +0.1 s）",
+          "note": "对应 .circle-animation .circles 内八层圆环的 duration 与 delay。"
+        },
+        {
+          "name": "中线提速与回落曲线",
+          "value": "速率 10× → 1×，时长 10 s，指数缓出",
+          "note": "圆环中心上下穿过视口 50% 均触发；本地用 1 + 9 * 2^(-10t) 驱动 updatePlaybackRate。"
+        }
+      ],
+      "prompt": "为多层同心图形模块实现「穿过视口中线瞬时提速的八层同心圆环」：叠放 8 层同心圆环，按 32 - 4*i 秒周期与 0.1*i 秒延迟做无限线性自转，离开视口暂停。每当圆环中心上下穿过视口 50% 中线时，通过 10 秒指数缓出曲线把全体圆环的播放速率从 10 倍平稳回落至 1 倍；桌面左侧图注用 sticky 随右侧轨道伴行。",
+      "sources": [
+        {
+          "caseId": "exat",
+          "locator": "entries/cases/exat.json#interaction/7",
+          "observation": "八层同心字符圆环以 32 秒至 4 秒递减周期持续自转并错峰 0.1 秒；桌面左侧图注随右侧轨道吸顶伴随，每当圆环中心上下穿过视口中线时，全体圆环瞬间提速至 10 倍并在 10 秒内按指数曲线回落至常速。",
+          "evidence": "observed",
+          "referenceUrl": "https://exat.hottype.co/",
+          "capturedAt": "2026-12-21",
+          "focus": {
+            "target": ".circle-animation .circles",
+            "label": "过中线提速同心圆环",
+            "instruction": "将黑底八层同心圆环滚过视口正中，观察全体圆环瞬间加速至十倍并在十秒内平缓回落到常速。",
+            "prepare": [
+              {
+                "waitFor": ".circle-animation .circles"
+              }
+            ]
+          }
+        }
+      ],
+      "sourceFiles": [
+        "entries/cases/exat.json",
+        "docs/cases/exat.md",
+        "demos/cases/exat/fidelity.md",
+        "demos/cases/exat/index.html",
+        "demos/cases/exat/style.css",
+        "demos/cases/exat/main.js"
+      ],
+      "preview": "previews/patterns/exat-concentric-ring-impulse.jpg",
+      "paths": {
+        "bundle": "agent/patterns/exat-concentric-ring-impulse.json"
+      }
+    },
+    {
+      "id": "exat-glyph-metric-loupe",
+      "order": 229,
+      "title": "带四线量度与边缘翻折的折叠字符放大卡",
+      "category": "内容组织",
+      "experienceTypes": [
+        "structure",
+        "visual"
+      ],
+      "summary": "用三组 40 列折叠网格收纳千余字形，悬停单格即在旁边弹出带四条排版量度线、靠边自动翻折的放大卡。",
+      "trigger": "桌面点击三组字符集标题展开或收起网格，并在已完全展开的网格内将指针移入任意单格。",
+      "mechanism": "将拉丁（默认展开）、西里尔与数字符号分为三组折叠面板，以 750 ms 过渡高度，仅在完全展开后挂上 fully-open 切为 overflow: visible 允许浮窗越界。面板内为 40 列深灰细线网格，指针移入单格时把 2.5×3.13 rem 白底放大卡定位到该格右下角，展示 Cap height、X height、Baseline 与 Descender 四条橙色虚线量度，并继承 circled / black-circled / squared / black-squared 变体；若浮窗靠右或靠底超出容器，则自动翻折到该格左侧或上方。本地以纯原生 JS + CSS 实现，由普通宽度 Medium 500 本地静态子集（增补 assets/jsons/glyphset.json 的 979 格/811 个不同字符及 ss05–ss12）渲染字符表；390×844 手机端黑底字符集与热力墙整段隐藏，只剩约 70px 黑色间距。",
+      "effect": "上千个字符既不拉长默认页面高度，又能在网格任意角落无裁切地核对单个字形与基线、x 高关系。",
+      "useCases": [
+        "字体完整字符集总览、符号库索引与图标检视表",
+        "需要在密集等距网格内提供原位放大浮窗的数据面板"
+      ],
+      "avoid": [
+        "手机窄屏强行平铺 40 列微小网格导致无法精准点选"
+      ],
+      "constraints": [
+        "折叠动画进行期间必须保持 overflow: hidden，待过渡结束后挂上 fully-open 才允许浮窗显露，避免收起过程中残留悬停卡。",
+        "若下游存在依赖文档高度的滚动位置计算，展开或收起后须同步更新。"
+      ],
+      "composition": {
+        "role": "foundation",
+        "pairsWellWith": [
+          "exat-type-tester-palette",
+          "exat-proximity-heat-grid"
+        ],
+        "conflicts": []
+      },
+      "parameters": [
+        {
+          "name": "网格密度与折叠时长",
+          "value": "40 列等距细线格 / 展开 750 ms cubic-bezier(0.65, 0, 0.35, 1)",
+          "note": "三组分别承接 latin / cyrillic / figures，桌面默认展开拉丁组。"
+        },
+        {
+          "name": "放大卡尺寸与量度线",
+          "value": "2.5 × 3.13 rem（字号 2.0479 rem），四条虚线量度",
+          "note": "含 Cap height / X height / Baseline / Descender，继承圆框与方框变体并做右底边界翻折。"
+        }
+      ],
+      "prompt": "为桌面字符集展示区实现「带四线量度与边缘翻折的折叠字符放大卡」：将拉丁、西里尔与数字符号分三组放入 40 列细线网格，首组默认展开；折叠面板以 750 ms 过渡高度，仅在完全展开后置为 overflow: visible。悬停单格时，在格旁浮现 2.5×3.13 rem 白底放大卡，内含 Cap height / X height / Baseline / Descender 四条虚线量度，继承该格变体，靠右或靠底时自动向左上翻折。",
+      "sources": [
+        {
+          "caseId": "exat",
+          "locator": "entries/cases/exat.json#interaction/8",
+          "observation": "黑底字符集区在桌面将拉丁、西里尔与数字符号分为三组 40 列可折叠细线网格（默认展开首组）；悬停任意单格弹出带 Cap height、X height、Baseline 与 Descender 四条虚线量度的白底放大卡，继承圆框/方框变体并在靠右或靠底时自动翻折避让。",
+          "evidence": "observed",
+          "referenceUrl": "https://exat.hottype.co/",
+          "capturedAt": "2026-12-21",
+          "focus": {
+            "target": ".expander:first-child .letter-grid",
+            "label": "折叠字符网格与四线放大卡",
+            "instruction": "将指针划过默认展开的 40 列拉丁字符格，留意靠右边缘时放大卡自动翻折；点击 Cyrillic 或 Figures & Symbols 标题测试折叠展开。",
+            "viewport": "wide",
+            "prepare": [
+              {
+                "waitFor": ".letter-grid .frame"
+              }
+            ]
+          }
+        }
+      ],
+      "sourceFiles": [
+        "entries/cases/exat.json",
+        "docs/cases/exat.md",
+        "demos/cases/exat/fidelity.md",
+        "demos/cases/exat/index.html",
+        "demos/cases/exat/style.css",
+        "demos/cases/exat/main.js"
+      ],
+      "preview": "previews/patterns/exat-glyph-metric-loupe.jpg",
+      "paths": {
+        "bundle": "agent/patterns/exat-glyph-metric-loupe.json"
+      }
+    },
+    {
+      "id": "exat-proximity-heat-grid",
+      "order": 230,
+      "title": "七档距离热力色阶与可变字重矩阵",
+      "category": "交互反馈",
+      "experienceTypes": [
+        "micro-motion",
+        "visual"
+      ],
+      "summary": "指针划过 240 枚小写可变字母 a 时，以 6rem 为半径按距离同步插值字重与七色热力色阶。",
+      "trigger": "桌面视口（> 768 px）指针移入、移动或移出矩阵，以及页面滚动时按当前指针坐标重算。",
+      "mechanism": "在 20×12 共 240 枚小写可变字母 a 组成的黑底矩阵中，以 6rem 为最大有效半径，划分七档距离分段表（1.0 / 0.75 / 0.55 / 0.45 / 0.35 / 0.25 / 0.125 倍半径），根据每格中心到指针的欧氏距离做分段线性插值，同步更新 CSS 变量 --fw、--color（#0000cb → #2546ff → #5c92ff → #ffce2e → #ffae00 → #ff6200 → #ff0b00）与 --opacity。移入时在 400 ms 内展开有效半径并淡化远场，移出时平滑收回。演示引用本地按需裁切的 Exat Variable 子集（仅收页面实际使用的 a、R、ẽ，保留原始 wght 42/70/110/138/160/200/228 与 wdth 双轴，热力墙固定 wdth 50），本地以纯原生 JS + CSS color-mix 实现。390×844 手机端黑底字符集与热力墙整段隐藏，仅保留约 70px 黑色间距（无替代视频，aaaa-web-black 视频位于后方的设计空间章节）。",
+      "effect": "指针掠过之处字重与颜色同步向暖色变粗，外围柔和落回深蓝暗底，直观展示可变字体的连续字重变化。",
+      "useCases": [
+        "可变字体连续字重轴演示墙与品牌互动区块",
+        "需要把二维指针距离映射为多属性样式的桌面画布"
+      ],
+      "avoid": [
+        "缺少可变字体支持或移动端未做隐藏与降级处理的页面"
+      ],
+      "constraints": [
+        "矩阵仅在视口内（onScreen）参与 rAF 重绘，离开视口立即停止更新。",
+        "使用本地按需裁切的 Exat Variable 子集（fonts/*.subset.woff2，仅含 a、R、ẽ，保留原始 wght/wdth 双轴，热力墙固定 wdth 50、仅插值 wght 42–228），本地 HTTP 预览可离线运行，不存完整字体；Exat 为 Hot Type 商业字体，仅作个人学习参考。"
+      ],
+      "composition": {
+        "role": "accent",
+        "pairsWellWith": [
+          "exat-glyph-metric-loupe",
+          "exat-pointer-rotator-matrix"
+        ],
+        "conflicts": []
+      },
+      "parameters": [
+        {
+          "name": "矩阵规模与有效半径",
+          "value": "20 × 12 = 240 格 / 有效半径 6 rem",
+          "note": "原站与本地均以 6rem 作为最大影响半径，离屏自动暂停。"
+        },
+        {
+          "name": "七档距离—字重—色阶表",
+          "value": "1.0×(#0000cb) 到 0.125×(#ff0b00)；Exat Variable wght 42/70/110/138/160/200/228（wdth 固定 50）",
+          "note": "色阶依次经过 #0000cb / #2546ff / #5c92ff / #ffce2e / #ffae00 / #ff6200 / #ff0b00。"
+        },
+        {
+          "name": "展开与收回时长",
+          "value": "400 ms",
+          "note": "移入移出时通过四次方缓出缩放半径，避免光标进出瞬间生硬跳变。"
+        }
+      ],
+      "prompt": "为桌面可变字体展示墙实现「七档距离热力色阶与可变字重矩阵」：建立 20×12 共 240 枚小写可变字母矩阵（Exat Variable，wdth 固定 50），以 6rem 为半径设七档距离分段表（1.0 到 0.125 倍半径），线性插值可变字重（wght 42/70/110/138/160/200/228）与七色热力色阶（深蓝 #0000cb 经浅蓝、明黄、橙色过渡至炽红 #ff0b00）。光标进出时以 400 ms 缩放影响半径并淡化远场，离开视口停止更新；手机窄屏隐藏该模块。",
+      "sources": [
+        {
+          "caseId": "exat",
+          "locator": "entries/cases/exat.json#interaction/9",
+          "observation": "黑底 20×12 共 240 枚小写可变字母 a 组成近场热力矩阵，桌面在 6rem 半径内按指针欧氏距离分七档线性插值字重与颜色（深蓝经浅蓝、明黄、橙色过渡至炽红），移入 400 ms 展开影响半径并淡化远场，移出平滑收回；390×844 手机端黑底字符集与热力墙整段隐藏，仅保留约 70px 黑色间距（无替代视频，aaaa-web-black 视频位于后方的设计空间章节）。",
+          "evidence": "observed",
+          "referenceUrl": "https://exat.hottype.co/",
+          "capturedAt": "2026-12-21",
+          "focus": {
+            "target": ".proximity-letters",
+            "label": "240 格热力字重矩阵",
+            "instruction": "将指针移入黑底 240 枚小写 a 矩阵并来回扫动，观察光标周围 6rem 半径内字重变粗、颜色由深蓝过渡至炽红，移出后平滑收回。",
+            "viewport": "wide",
+            "prepare": [
+              {
+                "waitFor": ".proximity-letters"
+              }
+            ]
+          }
+        }
+      ],
+      "sourceFiles": [
+        "entries/cases/exat.json",
+        "docs/cases/exat.md",
+        "demos/cases/exat/fidelity.md",
+        "demos/cases/exat/index.html",
+        "demos/cases/exat/style.css",
+        "demos/cases/exat/main.js"
+      ],
+      "preview": "previews/patterns/exat-proximity-heat-grid.jpg",
+      "paths": {
+        "bundle": "agent/patterns/exat-proximity-heat-grid.json"
+      }
+    },
+    {
+      "id": "exat-design-space-preview",
+      "order": 231,
+      "title": "二十一档宽重清单驱动双轴预演与左偏补偿",
+      "category": "交互反馈",
+      "experienceTypes": [
+        "micro-motion",
+        "structure"
+      ],
+      "summary": "悬停或点击 21 档宽重清单时，右侧巨字同步过渡字重、字宽与按档标定的水平左偏补偿，避免左缘晃动。",
+      "trigger": "指针移入、键盘聚焦或点击左侧 21 档样式清单中的任意一项（默认激活首项 Extra Light Condensed）。",
+      "mechanism": "左侧以 Condensed / Normal / Wide 三组各七字重列出 21 项样式，未激活项降低透明度，激活项高亮并从左侧滑出实心圆点 ●。切换条目时，同步更新右侧 6.5417rem 巨字 Rẽ 的三个变量：字重 --weight、字宽 --width 以及每项单独标定的水平微调 --x（范围 -0.28rem 至 0.05rem）。演示引用本地按需裁切的 Exat Variable 子集（仅收页面实际使用的 a、R、ẽ，保留原始 wght 42/70/110/138/160/200/228 与 wdth 10/50/100 双轴），本地以纯原生 JS + CSS 0.5s ease-out 过渡 font-variation-settings 与 transform 实现。",
+      "effect": "读者沿清单上下扫过，既能直观比较极细窄体到极粗宽体的连续变化，又不会因为不同宽重下的左侧字谷差异而产生视觉抖动。",
+      "useCases": [
+        "多轴可变字体（wght + wdth）的样式目录与巨字实时预演",
+        "超大展示字在不同字重与字宽间切换时需要光学左对齐补偿的排版舞台"
+      ],
+      "avoid": [
+        "只有单一静态字重、切换仅是瞬时换图而无双轴插值的普通列表"
+      ],
+      "constraints": [
+        "快速跨行扫过清单时依赖 CSS 过渡或取消旧补间，避免多个动画互相冲突。",
+        "同时绑定 mouseenter、focus 与 click，保证触屏与键盘用户均可切换。",
+        "使用本地按需裁切的 Exat Variable 子集（fonts/*.subset.woff2，仅含 a、R、ẽ，保留原始 wght/wdth 双轴），本地 HTTP 预览可离线运行，不存完整字体；Exat 为 Hot Type 商业字体，仅作个人学习参考。"
+      ],
+      "composition": {
+        "role": "foundation",
+        "pairsWellWith": [
+          "exat-type-tester-palette",
+          "exat-stacked-color-curtains"
+        ],
+        "conflicts": []
+      },
+      "parameters": [
+        {
+          "name": "双轴设计空间",
+          "value": "Exat Variable：wght 42/70/110/138/160/200/228、wdth 10/50/100",
+          "note": "引用本地按需裁切子集（仅含 a、R、ẽ，保留原始双轴），本地通过 CSS 0.5s ease-out 过渡 font-variation-settings 与 transform。"
+        },
+        {
+          "name": "光学左偏补偿与展示字号",
+          "value": "data-x 范围 -0.28rem 至 0.05rem / 桌面字号 6.5417rem（手机 2.2rem）",
+          "note": "为 21 档分别标定 --x 水平偏移，抵消宽窄变化引起的左侧空隙差异。"
+        }
+      ],
+      "prompt": "为多轴可变字体目录实现「二十一档宽重清单驱动双轴预演与左偏补偿」：左列分 Condensed / Normal / Wide 三组列出 21 档样式（激活项高亮并滑出实心圆点 ●），右列放置 6.54rem 巨型可变字样（Exat Variable）。悬停、聚焦或点击任一项时，以 0.5s ease-out 同时过渡 wght（42/70/110/138/160/200/228）、wdth（10/50/100）与该档预设的水平光学补偿 --x（-0.28rem 至 0.05rem），使宽窄变化时左缘视觉齐平。",
+      "sources": [
+        {
+          "caseId": "exat",
+          "locator": "entries/cases/exat.json#interaction/10",
+          "observation": "设计空间区左列列出 Condensed、Normal、Wide 三子族共 21 档字重清单，悬停或点击任一项滑出实心圆点并令右侧 6.54rem 巨字 Rẽ 连续补间字重、字宽双轴与水平左偏补偿（--x 范围 -0.28rem 至 0.05rem），消除宽窄切换引起的左缘跳动。",
+          "evidence": "observed",
+          "referenceUrl": "https://exat.hottype.co/",
+          "capturedAt": "2026-12-21",
+          "focus": {
+            "target": ".weights-part",
+            "label": "21 档宽重双轴预演",
+            "instruction": "沿左侧 21 档字重清单自上而下扫过或点击切换，观察激活圆点随行移动，右侧巨字 Rẽ 在细窄与粗宽之间连续变形且左缘稳定。",
+            "prepare": [
+              {
+                "waitFor": ".weights-part"
+              }
+            ],
+            "viewport": "wide"
+          }
+        }
+      ],
+      "sourceFiles": [
+        "entries/cases/exat.json",
+        "docs/cases/exat.md",
+        "demos/cases/exat/fidelity.md",
+        "demos/cases/exat/index.html",
+        "demos/cases/exat/style.css",
+        "demos/cases/exat/main.js"
+      ],
+      "preview": "previews/patterns/exat-design-space-preview.jpg",
+      "paths": {
+        "bundle": "agent/patterns/exat-design-space-preview.json"
+      }
+    },
+    {
+      "id": "exat-stacked-color-curtains",
+      "order": 232,
+      "title": "黄橙蓝三色全屏宽窄叠页与顶栏退避",
+      "category": "滚动叙事",
+      "experienceTypes": [
+        "page-motion",
+        "visual"
+      ],
+      "summary": "在 300vh 滚动轨道中固定 100vh 舞台，让黄、橙、蓝三屏宽窄字重样张自底向上依次叠盖，并在区间内暂时隐藏顶栏。",
+      "trigger": "桌面视口（> 768 px）滚动进入 .sticky-block 的 300vh 轨道区间。",
+      "mechanism": "桌面在 300vh 轨道内用 position: sticky 将 100vh 舞台钉在视口顶部，滚动进入该区间时给顶栏加上隐藏类暂时收起导航，离开上下边界后恢复。第一屏黄底红字（Condensed）打底，第二屏橙底深蓝字（Standard）与第三屏深蓝底粉字（Wide）随滚动进度依次从 translateY(100%) 推至 0% 完整覆盖前一层，每屏七行同句不同字重的文字在推进到位时按 100 ms 错峰显现。原站由 ScrollTrigger 驱动，本地以纯原生 JS 滚动监听 + CSS sticky 实现；手机端（<= 768 px）解除吸顶，改为三屏自然纵排。",
+      "effect": "同一句话在黄、橙、蓝三幅满屏样张间原地叠加对比，顶栏退避则把整块视口完整留给排版展示。",
+      "useCases": [
+        "字体宽窄子族对照、产品三版本对比或章节式全屏色卡展示",
+        "需要短时间收起顶栏干扰、营造全屏翻页对比的长页中段"
+      ],
+      "avoid": [
+        "每屏内容超过一屏高度、需要内部再滚动阅读的长文卡片"
+      ],
+      "constraints": [
+        "顶栏退避仅在吸顶轨道区间内生效，滚出上下边界必须可靠恢复顶栏。",
+        "窄屏必须解除固定轨道改为自然纵排，避免触屏滑动被长时间锁在吸顶区。"
+      ],
+      "composition": {
+        "role": "foundation",
+        "pairsWellWith": [
+          "exat-design-space-preview",
+          "exat-scroll-curtain-compare"
+        ],
+        "conflicts": []
+      },
+      "parameters": [
+        {
+          "name": "滚动轨道与舞台高度",
+          "value": "轨道 300vh / 固定舞台 100vh（三层叠页）",
+          "note": "桌面通过 position: sticky 固定舞台并按滚动进度位移后两屏。"
+        },
+        {
+          "name": "黄橙蓝三层配色与错峰",
+          "value": "黄底红字 / 橙底深蓝字 / 深蓝底粉字；行间显现错峰 100 ms",
+          "note": "三色分别为 #ffce2e+#ff0b00、#ff6200+#0000cb、#0000cb+#ff98fb。"
+        }
+      ],
+      "prompt": "为桌面长页制作「黄橙蓝三色全屏宽窄叠页与顶栏退避」：建立 300vh 滚动轨道与 100vh sticky 固定舞台，进入轨道时暂时隐藏顶栏，离开时恢复。三张满屏撞色样张（黄底红字、橙底深蓝字、深蓝底粉字，各含七档字重同句对比）随滚动进度依次从 translateY(100%) 上推至 0% 覆盖前一层，到位时逐行错峰 100 ms 显现文字。<=768 px 视口解除吸顶，改为三屏自然纵排。",
+      "sources": [
+        {
+          "caseId": "exat",
+          "locator": "entries/cases/exat.json#interaction/11",
+          "observation": "三色全屏宽窄样张在桌面占据 300vh 滚动轨道，固定 100vh 舞台并临时隐藏顶栏；黄（黄底红字 Condensed）、橙（橙底深蓝字 Standard）、蓝（深蓝底粉字 Wide）三屏随滚动依次自底向上叠盖，到位时逐行错峰 100 ms 显现文字；手机端改为三屏自然纵排。",
+          "evidence": "observed",
+          "referenceUrl": "https://exat.hottype.co/",
+          "capturedAt": "2026-12-21",
+          "focus": {
+            "target": ".sticky-block",
+            "label": "黄橙蓝三色全屏叠页",
+            "instruction": "向下连续滚动穿过 300vh 轨道，观察顶栏自动收起，黄、橙、蓝三幅全屏宽窄样张依次自底向上叠盖。",
+            "viewport": "wide",
+            "prepare": [
+              {
+                "waitFor": ".sticky-block"
+              }
+            ]
+          }
+        }
+      ],
+      "sourceFiles": [
+        "entries/cases/exat.json",
+        "docs/cases/exat.md",
+        "demos/cases/exat/fidelity.md",
+        "demos/cases/exat/index.html",
+        "demos/cases/exat/style.css",
+        "demos/cases/exat/main.js"
+      ],
+      "preview": "previews/patterns/exat-stacked-color-curtains.jpg",
+      "paths": {
+        "bundle": "agent/patterns/exat-stacked-color-curtains.json"
       }
     }
   ]

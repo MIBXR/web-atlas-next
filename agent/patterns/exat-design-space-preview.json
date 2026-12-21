@@ -1,0 +1,700 @@
+{
+  "schemaVersion": 1,
+  "id": "exat-design-space-preview",
+  "pattern": {
+    "id": "exat-design-space-preview",
+    "order": 231,
+    "title": "二十一档宽重清单驱动双轴预演与左偏补偿",
+    "category": "交互反馈",
+    "experienceTypes": [
+      "micro-motion",
+      "structure"
+    ],
+    "summary": "悬停或点击 21 档宽重清单时，右侧巨字同步过渡字重、字宽与按档标定的水平左偏补偿，避免左缘晃动。",
+    "trigger": "指针移入、键盘聚焦或点击左侧 21 档样式清单中的任意一项（默认激活首项 Extra Light Condensed）。",
+    "mechanism": "左侧以 Condensed / Normal / Wide 三组各七字重列出 21 项样式，未激活项降低透明度，激活项高亮并从左侧滑出实心圆点 ●。切换条目时，同步更新右侧 6.5417rem 巨字 Rẽ 的三个变量：字重 --weight、字宽 --width 以及每项单独标定的水平微调 --x（范围 -0.28rem 至 0.05rem）。演示引用本地按需裁切的 Exat Variable 子集（仅收页面实际使用的 a、R、ẽ，保留原始 wght 42/70/110/138/160/200/228 与 wdth 10/50/100 双轴），本地以纯原生 JS + CSS 0.5s ease-out 过渡 font-variation-settings 与 transform 实现。",
+    "effect": "读者沿清单上下扫过，既能直观比较极细窄体到极粗宽体的连续变化，又不会因为不同宽重下的左侧字谷差异而产生视觉抖动。",
+    "useCases": [
+      "多轴可变字体（wght + wdth）的样式目录与巨字实时预演",
+      "超大展示字在不同字重与字宽间切换时需要光学左对齐补偿的排版舞台"
+    ],
+    "avoid": [
+      "只有单一静态字重、切换仅是瞬时换图而无双轴插值的普通列表"
+    ],
+    "constraints": [
+      "快速跨行扫过清单时依赖 CSS 过渡或取消旧补间，避免多个动画互相冲突。",
+      "同时绑定 mouseenter、focus 与 click，保证触屏与键盘用户均可切换。",
+      "使用本地按需裁切的 Exat Variable 子集（fonts/*.subset.woff2，仅含 a、R、ẽ，保留原始 wght/wdth 双轴），本地 HTTP 预览可离线运行，不存完整字体；Exat 为 Hot Type 商业字体，仅作个人学习参考。"
+    ],
+    "composition": {
+      "role": "foundation",
+      "pairsWellWith": [
+        "exat-type-tester-palette",
+        "exat-stacked-color-curtains"
+      ],
+      "conflicts": []
+    },
+    "parameters": [
+      {
+        "name": "双轴设计空间",
+        "value": "Exat Variable：wght 42/70/110/138/160/200/228、wdth 10/50/100",
+        "note": "引用本地按需裁切子集（仅含 a、R、ẽ，保留原始双轴），本地通过 CSS 0.5s ease-out 过渡 font-variation-settings 与 transform。"
+      },
+      {
+        "name": "光学左偏补偿与展示字号",
+        "value": "data-x 范围 -0.28rem 至 0.05rem / 桌面字号 6.5417rem（手机 2.2rem）",
+        "note": "为 21 档分别标定 --x 水平偏移，抵消宽窄变化引起的左侧空隙差异。"
+      }
+    ],
+    "prompt": "为多轴可变字体目录实现「二十一档宽重清单驱动双轴预演与左偏补偿」：左列分 Condensed / Normal / Wide 三组列出 21 档样式（激活项高亮并滑出实心圆点 ●），右列放置 6.54rem 巨型可变字样（Exat Variable）。悬停、聚焦或点击任一项时，以 0.5s ease-out 同时过渡 wght（42/70/110/138/160/200/228）、wdth（10/50/100）与该档预设的水平光学补偿 --x（-0.28rem 至 0.05rem），使宽窄变化时左缘视觉齐平。",
+    "sources": [
+      {
+        "caseId": "exat",
+        "locator": "entries/cases/exat.json#interaction/10",
+        "observation": "设计空间区左列列出 Condensed、Normal、Wide 三子族共 21 档字重清单，悬停或点击任一项滑出实心圆点并令右侧 6.54rem 巨字 Rẽ 连续补间字重、字宽双轴与水平左偏补偿（--x 范围 -0.28rem 至 0.05rem），消除宽窄切换引起的左缘跳动。",
+        "evidence": "observed",
+        "referenceUrl": "https://exat.hottype.co/",
+        "capturedAt": "2026-12-21",
+        "focus": {
+          "target": ".weights-part",
+          "label": "21 档宽重双轴预演",
+          "instruction": "沿左侧 21 档字重清单自上而下扫过或点击切换，观察激活圆点随行移动，右侧巨字 Rẽ 在细窄与粗宽之间连续变形且左缘稳定。",
+          "prepare": [
+            {
+              "waitFor": ".weights-part"
+            }
+          ],
+          "viewport": "wide"
+        }
+      }
+    ],
+    "sourceFiles": [
+      "entries/cases/exat.json",
+      "docs/cases/exat.md",
+      "demos/cases/exat/fidelity.md",
+      "demos/cases/exat/index.html",
+      "demos/cases/exat/style.css",
+      "demos/cases/exat/main.js"
+    ],
+    "preview": "previews/patterns/exat-design-space-preview.jpg"
+  },
+  "sourceCases": [
+    {
+      "id": "exat",
+      "title": "Exat · 致敬 EXAT 51 的现代主义可变字体微站",
+      "paths": {
+        "bundle": "agent/cases/exat.json",
+        "demo": "demos/cases/exat/index.html"
+      }
+    }
+  ],
+  "documents": [
+    {
+      "path": "prompts/patterns/exat-design-space-preview.md",
+      "role": "prompt",
+      "content": "# 二十一档宽重清单驱动双轴预演与左偏补偿 · 复用 Prompt\n\n[结构化条目](../../entries/patterns/exat-design-space-preview.json)\n\n为多轴可变字体目录实现「二十一档宽重清单驱动双轴预演与左偏补偿」：左列分 Condensed / Normal / Wide 三组列出 21 档样式（激活项高亮并滑出实心圆点 ●），右列放置 6.54rem 巨型可变字样（Exat Variable）。悬停、聚焦或点击任一项时，以 0.5s ease-out 同时过渡 wght（42/70/110/138/160/200/228）、wdth（10/50/100）与该档预设的水平光学补偿 --x（-0.28rem 至 0.05rem），使宽窄变化时左缘视觉齐平。\n\n## 制作约束\n\n- 快速跨行扫过清单时依赖 CSS 过渡或取消旧补间，避免多个动画互相冲突。\n- 同时绑定 mouseenter、focus 与 click，保证触屏与键盘用户均可切换。\n- 使用本地按需裁切的 Exat Variable 子集（fonts/*.subset.woff2，仅含 a、R、ẽ，保留原始 wght/wdth 双轴），本地 HTTP 预览可离线运行，不存完整字体；Exat 为 Hot Type 商业字体，仅作个人学习参考。\n"
+    }
+  ],
+  "files": [
+    {
+      "path": "asset-cache-worker.js",
+      "role": "source"
+    },
+    {
+      "path": "data/asset-sources.js",
+      "role": "source"
+    },
+    {
+      "path": "demos/cases/exat/assets-manifest.json",
+      "role": "context"
+    },
+    {
+      "path": "demos/cases/exat/assets/aaaa-web-black.mp4",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/exat/assets/aasccc.mp4",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/exat/assets/arrow.svg",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/exat/assets/author.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/exat/assets/blue-s.svg",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/exat/assets/circle-a-mobile.svg",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/exat/assets/circle-letters/1.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/exat/assets/circle-letters/2.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/exat/assets/circle-letters/3.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/exat/assets/circle-letters/4.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/exat/assets/circle-letters/5.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/exat/assets/circle-letters/6.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/exat/assets/circle-letters/7.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/exat/assets/circle-letters/8.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/exat/assets/eu-dijakritike-a.mp4",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/exat/assets/example-20.svg",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/exat/assets/example-4.svg",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/exat/assets/example-a-alternate.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/exat/assets/example-a-small.svg",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/exat/assets/example-cilir.svg",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/exat/assets/font-spec-black-desktop.mp4",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/exat/assets/forma-oblik-e-white.mp4",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/exat/assets/grid-svgs/example-1-hover.svg",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/exat/assets/grid-svgs/example-1.svg",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/exat/assets/grid-svgs/example-10-hover.svg",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/exat/assets/grid-svgs/example-10.svg",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/exat/assets/grid-svgs/example-11-hover.svg",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/exat/assets/grid-svgs/example-11.svg",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/exat/assets/grid-svgs/example-12-hover.svg",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/exat/assets/grid-svgs/example-12.svg",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/exat/assets/grid-svgs/example-13-hover.svg",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/exat/assets/grid-svgs/example-13.svg",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/exat/assets/grid-svgs/example-2-hover.svg",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/exat/assets/grid-svgs/example-2.svg",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/exat/assets/grid-svgs/example-3-hover.svg",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/exat/assets/grid-svgs/example-3.svg",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/exat/assets/grid-svgs/example-4-hover.svg",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/exat/assets/grid-svgs/example-4.svg",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/exat/assets/grid-svgs/example-5-hover.svg",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/exat/assets/grid-svgs/example-5.svg",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/exat/assets/grid-svgs/example-6-hover.svg",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/exat/assets/grid-svgs/example-6.svg",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/exat/assets/grid-svgs/example-7-hover.svg",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/exat/assets/grid-svgs/example-7.svg",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/exat/assets/grid-svgs/example-8-hover.svg",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/exat/assets/grid-svgs/example-8.svg",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/exat/assets/grid-svgs/example-9-hover.svg",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/exat/assets/grid-svgs/example-9.svg",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/exat/assets/h-red-green.mp4",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/exat/assets/icons/big-a.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/exat/assets/icons/circle-a.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/exat/assets/icons/S.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/exat/assets/intro-1.svg",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/exat/assets/intro-2.svg",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/exat/assets/intro-3.svg",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/exat/assets/intro-4.svg",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/exat/assets/intro-5.svg",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/exat/assets/intro-6.svg",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/exat/assets/jsons/glyphset.json",
+      "role": "context"
+    },
+    {
+      "path": "demos/cases/exat/assets/logo.svg",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/exat/assets/M.svg",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/exat/assets/marquee/bot_1.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/exat/assets/marquee/bot_11.svg",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/exat/assets/marquee/bot_12.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/exat/assets/marquee/bot_13.svg",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/exat/assets/marquee/bot_14.svg",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/exat/assets/marquee/bot_15.svg",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/exat/assets/marquee/bot_16.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/exat/assets/marquee/bot_17.svg",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/exat/assets/marquee/bot_2.svg",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/exat/assets/marquee/bot_3.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/exat/assets/marquee/bot_4.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/exat/assets/marquee/bot_5.svg",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/exat/assets/marquee/bot_6.svg",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/exat/assets/marquee/bot_7.svg",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/exat/assets/marquee/bot_8.svg",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/exat/assets/marquee/bot_9.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/exat/assets/marquee/top_1.svg",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/exat/assets/marquee/top_10.svg",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/exat/assets/marquee/top_11.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/exat/assets/marquee/top_12.svg",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/exat/assets/marquee/top_13.svg",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/exat/assets/marquee/top_14.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/exat/assets/marquee/top_15.svg",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/exat/assets/marquee/top_16.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/exat/assets/marquee/top_2.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/exat/assets/marquee/top_3.svg",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/exat/assets/marquee/top_4.svg",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/exat/assets/marquee/top_5.svg",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/exat/assets/marquee/top_6.svg",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/exat/assets/marquee/top_7.svg",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/exat/assets/marquee/top_8.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/exat/assets/marquee/top_9.svg",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/exat/assets/size-pink.svg",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/exat/assets/triptih-a.mp4",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/exat/assets/triptih-b.mp4",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/exat/assets/triptih-c.mp4",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/exat/assets/visual-13.svg",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/exat/assets/webp/example-15.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/exat/assets/webp/example-16.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/exat/assets/webp/example-7.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/exat/fidelity.md",
+      "role": "context"
+    },
+    {
+      "path": "demos/cases/exat/fonts/ExatCYR-Black.subset.woff2",
+      "role": "font"
+    },
+    {
+      "path": "demos/cases/exat/fonts/ExatCYR-Bold.subset.woff2",
+      "role": "font"
+    },
+    {
+      "path": "demos/cases/exat/fonts/ExatCYR-ExtraBold.subset.woff2",
+      "role": "font"
+    },
+    {
+      "path": "demos/cases/exat/fonts/ExatCYR-ExtraLight.subset.woff2",
+      "role": "font"
+    },
+    {
+      "path": "demos/cases/exat/fonts/ExatCYR-Light.subset.woff2",
+      "role": "font"
+    },
+    {
+      "path": "demos/cases/exat/fonts/ExatCYR-Medium.subset.woff2",
+      "role": "font"
+    },
+    {
+      "path": "demos/cases/exat/fonts/ExatCYR-Regular.subset.woff2",
+      "role": "font"
+    },
+    {
+      "path": "demos/cases/exat/fonts/ExatCYRCondensed-Black.subset.woff2",
+      "role": "font"
+    },
+    {
+      "path": "demos/cases/exat/fonts/ExatCYRCondensed-Bold.subset.woff2",
+      "role": "font"
+    },
+    {
+      "path": "demos/cases/exat/fonts/ExatCYRCondensed-ExtraBold.subset.woff2",
+      "role": "font"
+    },
+    {
+      "path": "demos/cases/exat/fonts/ExatCYRCondensed-ExtraLight.subset.woff2",
+      "role": "font"
+    },
+    {
+      "path": "demos/cases/exat/fonts/ExatCYRCondensed-Light.subset.woff2",
+      "role": "font"
+    },
+    {
+      "path": "demos/cases/exat/fonts/ExatCYRCondensed-Medium.subset.woff2",
+      "role": "font"
+    },
+    {
+      "path": "demos/cases/exat/fonts/ExatCYRCondensed-Regular.subset.woff2",
+      "role": "font"
+    },
+    {
+      "path": "demos/cases/exat/fonts/ExatCYRWide-Black.subset.woff2",
+      "role": "font"
+    },
+    {
+      "path": "demos/cases/exat/fonts/ExatCYRWide-Bold.subset.woff2",
+      "role": "font"
+    },
+    {
+      "path": "demos/cases/exat/fonts/ExatCYRWide-ExtraBold.subset.woff2",
+      "role": "font"
+    },
+    {
+      "path": "demos/cases/exat/fonts/ExatCYRWide-ExtraLight.subset.woff2",
+      "role": "font"
+    },
+    {
+      "path": "demos/cases/exat/fonts/ExatCYRWide-Light.subset.woff2",
+      "role": "font"
+    },
+    {
+      "path": "demos/cases/exat/fonts/ExatCYRWide-Medium.subset.woff2",
+      "role": "font"
+    },
+    {
+      "path": "demos/cases/exat/fonts/ExatCYRWide-Regular.subset.woff2",
+      "role": "font"
+    },
+    {
+      "path": "demos/cases/exat/fonts/ExatVariable.subset.woff2",
+      "role": "font"
+    },
+    {
+      "path": "demos/cases/exat/index.html",
+      "role": "source"
+    },
+    {
+      "path": "demos/cases/exat/LICENSES.md",
+      "role": "license"
+    },
+    {
+      "path": "demos/cases/exat/main.js",
+      "role": "source"
+    },
+    {
+      "path": "demos/cases/exat/source/README.md",
+      "role": "process"
+    },
+    {
+      "path": "demos/cases/exat/source/requirements.txt",
+      "role": "process"
+    },
+    {
+      "path": "demos/cases/exat/source/subset.py",
+      "role": "process"
+    },
+    {
+      "path": "demos/cases/exat/style.css",
+      "role": "source"
+    },
+    {
+      "path": "docs/cases/exat.md",
+      "role": "context"
+    },
+    {
+      "path": "entries/cases/exat.json",
+      "role": "context"
+    },
+    {
+      "path": "entries/patterns/exat-design-space-preview.json",
+      "role": "context"
+    },
+    {
+      "path": "previews/cases/exat-mobile.jpg",
+      "role": "preview"
+    },
+    {
+      "path": "previews/cases/exat-reference.jpg",
+      "role": "preview"
+    },
+    {
+      "path": "previews/cases/exat.jpg",
+      "role": "preview"
+    },
+    {
+      "path": "previews/patterns/exat-design-space-preview.jpg",
+      "role": "preview"
+    },
+    {
+      "path": "prompts/cases/exat.md",
+      "role": "context"
+    },
+    {
+      "path": "prompts/patterns/exat-design-space-preview.md",
+      "role": "context"
+    },
+    {
+      "path": "site/icons/favicon.svg",
+      "role": "asset"
+    },
+    {
+      "path": "site/runtime/asset-cache.js",
+      "role": "source"
+    },
+    {
+      "path": "site/runtime/asset-runtime.js",
+      "role": "source"
+    },
+    {
+      "path": "site/runtime/case-loading.css",
+      "role": "source"
+    },
+    {
+      "path": "site/runtime/case-loading.js",
+      "role": "source"
+    },
+    {
+      "path": "site/runtime/demo-scrollbars.css",
+      "role": "source"
+    },
+    {
+      "path": "site/runtime/embed-loading.js",
+      "role": "source"
+    }
+  ]
+}

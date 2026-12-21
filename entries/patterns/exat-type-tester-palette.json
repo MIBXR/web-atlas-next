@@ -1,0 +1,82 @@
+{
+  "id": "exat-type-tester-palette",
+  "order": 223,
+  "title": "五色纸面与下拉选项同步换色的字样试排栏",
+  "category": "内容组织",
+  "experienceTypes": [
+    "structure",
+    "visual"
+  ],
+  "summary": "把字族、字重、三轨滑杆、对齐与五色板收进单行细栏，切换纸面颜色时下拉选项底色同步跟随。",
+  "trigger": "切换字族或字重下拉、拖动三轨圆点滑杆、点击对齐图标或五枚纸面色点，以及在正文区直接编辑文字。",
+  "mechanism": "桌面顶栏在 0.28rem 高度内依次排列字族（Standard / Condensed / Wide）与七档字重下拉、字号（10–200 px，默认 110）/行高（0–200%，默认 87%）/字距（-100–100%，默认 0%）三轨原生 range 输入驱动的圆点滑杆、四向对齐与五枚圆点色板（#ffce2e、#5c92ff、#ff6200、#ff98fb、#1c7511）。点击色点时更新区块 --background，下拉选项底色一并引用 --background 与纸面保持同色；输入或调参时按 scrollHeight 自动撑开 textarea 高度。本地以纯原生 JS + CSS 实现，引用本地 21 份按需裁切的 Exat 静态 WOFF2 子集（Exat / Exat Condensed / Exat Wide 三族 × 七字重 200/300/400/500/700/800/900，共用页面实际文本与 CSS 标记字符以支持试排切换，输入子集外字符由系统字体回退）；手机竖屏隐藏下拉与滑杆，仅保留对齐与五色板。",
+  "effect": "控制栏占高极小，换色后下拉选项仍与纸面融为一体，输入多行大字时编辑区自动增高不裁切。",
+  "useCases": [
+    "字体样张试排器与多参数排版演示区",
+    "带有多色背景切换的嵌入编辑区"
+  ],
+  "avoid": [
+    "背景色明度跨度极大却未同步调整前景文字对比度的多主题面板"
+  ],
+  "constraints": [
+    "自定义滑杆与下拉须保留键盘焦点与原生数值提示（title/aria-label）。",
+    "若下游存在依赖文档高度的滚动计算，编辑区增高后须同步重算位置。",
+    "使用本地 21 份按需裁切静态子集（fonts/*.subset.woff2），本地 HTTP 预览可离线运行；不存完整字体，输入子集外字符由系统字体回退。Exat 为 Hot Type 商业字体，仅作个人学习参考。"
+  ],
+  "composition": {
+    "role": "foundation",
+    "pairsWellWith": [
+      "exat-design-space-preview",
+      "exat-glyph-metric-loupe"
+    ],
+    "conflicts": []
+  },
+  "parameters": [
+    {
+      "name": "三轨滑杆量程",
+      "value": "Size 10–200 px (110) / Line Height 0–200% (87) / Letter Spacing -100–100% (0)",
+      "note": "对应 #typeTester .range-slider 原生 input 属性与默认值。"
+    },
+    {
+      "name": "五色纸面色票",
+      "value": "#ffce2e / #5c92ff / #ff6200 / #ff98fb / #1c7511",
+      "note": "点击 .colors .c 更新 --background，同步驱动纸面与下拉选项底色。"
+    },
+    {
+      "name": "试排字体与手机策略",
+      "value": "Exat 21 份本地静态 WOFF2 子集（三族 × 七字重 200/300/400/500/700/800/900）；手机默认 47 px / 字重 700",
+      "note": "共用页面文本与 CSS 标记字符以便试排切换，子集外输入由系统字体回退；<=768px 竖屏隐藏下拉与滑杆，仅保留对齐与五色板。"
+    }
+  ],
+  "prompt": "为字体样张制作「五色纸面与下拉选项同步换色的字样试排栏」：桌面将字族/字重双下拉、字号(10–200px)/行高(0–200%)/字距(-100–100%)三轨圆点滑杆、四向对齐与五枚圆点色板收进单行细栏；切换纸面色时更新 --background 并让下拉选项底色同步跟随；编辑 textarea 或调参后按 scrollHeight 自动调整高度。窄屏收起下拉与滑杆，只留对齐与色板。",
+  "sources": [
+    {
+      "caseId": "exat",
+      "locator": "entries/cases/exat.json#interaction/2",
+      "observation": "试排区顶栏集成字族、字重双下拉，字号、行高、字距三轨圆点滑杆，四向对齐与五色纸面色板；切换纸面颜色时下拉选项底色同步跟随，输入或调整字号后编辑区按内容高度自动撑开。手机竖屏隐藏下拉与滑杆，仅保留对齐与五色板。",
+      "evidence": "observed",
+      "referenceUrl": "https://exat.hottype.co/",
+      "capturedAt": "2026-12-21",
+      "focus": {
+        "target": "#typeTester",
+        "label": "五色联动试排栏",
+        "instruction": "点击右侧五枚圆点切换纸面色，再打开左侧下拉菜单核对选项底色同步变化；拖动滑杆或直接改写大字观察自动增高。",
+        "prepare": [
+          {
+            "waitFor": "#typeTester"
+          }
+        ],
+        "viewport": "wide"
+      }
+    }
+  ],
+  "sourceFiles": [
+    "entries/cases/exat.json",
+    "docs/cases/exat.md",
+    "demos/cases/exat/fidelity.md",
+    "demos/cases/exat/index.html",
+    "demos/cases/exat/style.css",
+    "demos/cases/exat/main.js"
+  ],
+  "preview": "previews/patterns/exat-type-tester-palette.jpg"
+}

@@ -1,0 +1,76 @@
+{
+  "id": "exat-accordion-strip-numbers",
+  "order": 226,
+  "title": "悬停展宽与邻栏收窄的五栏巨字条",
+  "category": "交互反馈",
+  "experienceTypes": [
+    "micro-motion",
+    "visual"
+  ],
+  "summary": "保持横幅总宽不变，悬停任一栏时将它展宽至 40% 并点亮专属色标，同时把其余四栏同步收窄至 15%。",
+  "trigger": "桌面视口（> 768 px）指针移入五栏中的任意一栏，或移出整条横幅容器。",
+  "mechanism": "五栏默认各占 20% 宽度，每栏内嵌局部裁切的巨型数字 SVG（默认米白 #eeefeb）。悬停任一栏时，该栏在 750 ms 内展宽至 40%，其余四栏同步收窄至 15%（40% + 4×15% = 100%），同时栏内 SVG 向左移出更多笔画，path 在 400 ms 内点亮该栏专属色标（黄 #ffce2e、蓝 #5c92ff、粉 #ff98fb、橙 #ff6200、红 #ff0b00）。移出容器后五栏恢复 20% 等分。本地以纯 CSS 过渡实现（宽度与位移 750 ms cubic-bezier(0.22, 1, 0.36, 1)，着色 400 ms ease-out）；手机端隐藏该条改用独立静态海报。",
+  "effect": "横幅左右边界始终齐平，焦点栏在展开字形的同时亮起高饱和色标，清晰突出当前悬停项。",
+  "useCases": [
+    "章节分隔横幅、关键年份或编号展示带与多产品横向入口",
+    "希望在固定满宽横幅内突出当前悬停项的桌面展示区"
+  ],
+  "avoid": [
+    "窄屏触控端直接照搬五栏细条（会导致每栏过窄难以点按）"
+  ],
+  "constraints": [
+    "展宽与邻栏收窄的总宽度之和必须严格等于 100%，避免末栏换行或横幅抖动。",
+    "移动端应主动改为独立海报或纵向排布，不硬塞悬停展宽逻辑。"
+  ],
+  "composition": {
+    "role": "support",
+    "pairsWellWith": [
+      "exat-stepped-color-relay",
+      "exat-stacked-color-curtains"
+    ],
+    "conflicts": []
+  },
+  "parameters": [
+    {
+      "name": "宽度分配比例",
+      "value": "默认 20% × 5；悬停 40% + 15% × 4",
+      "note": "750 ms cubic-bezier(0.22, 1, 0.36, 1) 过渡，总宽恒定 100%。"
+    },
+    {
+      "name": "字形位移与着色",
+      "value": "SVG 左移露出笔画（750 ms）/ fill 变色 400 ms",
+      "note": "默认 #eeefeb，五栏色票依次为 #ffce2e / #5c92ff / #ff98fb / #ff6200 / #ff0b00。"
+    }
+  ],
+  "prompt": "为桌面横贯分隔带实现「悬停展宽与邻栏收窄的五栏巨字条」：黑底五栏默认各占 20% 宽度并裁切显示米白 #eeefeb 巨型数字；悬停任一栏时，750 ms 内该栏展宽至 40%、其余四栏收窄至 15%，同时字形左移并在 400 ms 内点亮该栏专属主题色；移出容器恢复 20% 等分。<=768 px 视口隐藏此条并切换移动端静态视觉。",
+  "sources": [
+    {
+      "caseId": "exat",
+      "locator": "entries/cases/exat.json#interaction/5",
+      "observation": "黑底满宽五栏巨型数字默认各占 20% 且统一米白；桌面悬停任一栏时，该栏在 750 ms 内展宽至 40%、字形左移露出笔画并点亮专属色标，其余四栏同步收窄至 15%，移出后恢复等分；手机端隐藏该条，改用独立静态海报。",
+      "evidence": "observed",
+      "referenceUrl": "https://exat.hottype.co/",
+      "capturedAt": "2026-12-21",
+      "focus": {
+        "target": ".animated-numbers",
+        "label": "五栏悬停展宽巨字条",
+        "instruction": "依次将指针滑过黑底五栏巨型数字，观察当前栏展宽至 40% 并点亮黄/蓝/粉/橙/红五色，移出横幅后恢复五等分。",
+        "viewport": "wide",
+        "prepare": [
+          {
+            "waitFor": ".animated-numbers"
+          }
+        ]
+      }
+    }
+  ],
+  "sourceFiles": [
+    "entries/cases/exat.json",
+    "docs/cases/exat.md",
+    "demos/cases/exat/fidelity.md",
+    "demos/cases/exat/index.html",
+    "demos/cases/exat/style.css",
+    "demos/cases/exat/main.js"
+  ],
+  "preview": "previews/patterns/exat-accordion-strip-numbers.jpg"
+}

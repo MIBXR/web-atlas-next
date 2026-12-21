@@ -1,0 +1,75 @@
+{
+  "id": "exat-scroll-curtain-compare",
+  "order": 222,
+  "title": "滚动驱动的纵向裁切字形对照",
+  "category": "滚动叙事",
+  "experienceTypes": [
+    "page-motion",
+    "visual"
+  ],
+  "summary": "无需手动拖动对比条，读者在自然上下滚动时就能沿视口中线逐步揭开同一字形的两种形态。",
+  "trigger": "画框顶部经过视口中线至底边离开视口中线的连续滚动区间。",
+  "mechanism": "在 About 区两栏说明文字右侧的正方形画框内，以绝对定位叠放两张同构的单字 a 解剖图（标准形态与替代形态）。随页面滚动经过视口 50% 中线，脚本将顶层元素的 clip-path 裁切边界自顶向下从 0% 线性推至 100%（原站通过 ScrollTrigger 驱动 polygon，本地以纯原生 scroll 监听计算进度并写入 inset(offset% 0 0)），上下往返滚动即可自由回看对照。",
+  "effect": "读者不必停下寻找滑杆，视线留在屏幕中央就能把两套字形的轮廓、弧度与比例直接对齐比较。",
+  "useCases": [
+    "字体标准态与替代态、设计改版前后或线稿与成品的同构对照",
+    "希望保持画框简洁、不叠加额外拖动控件的叙事长页"
+  ],
+  "avoid": [
+    "两张对照图构图尺寸不一致，或用户需要长时间停留在某一精确比例的场景"
+  ],
+  "constraints": [
+    "两层图像必须严格同构、同宽高比并共用同一溢出裁切容器。",
+    "减少动态或静态截图时应注意保留辨识两层差异的时机。"
+  ],
+  "composition": {
+    "role": "support",
+    "pairsWellWith": [
+      "exat-preloader-curtain",
+      "exat-stacked-color-curtains"
+    ],
+    "conflicts": []
+  },
+  "parameters": [
+    {
+      "name": "触发区间",
+      "value": "画框顶部到达视口 50% 至底部到达视口 50%",
+      "note": "线性映射 0%→100%；原站用 ScrollTrigger scrub，本地用原生 scroll 监听写入 clip-path: inset()。"
+    },
+    {
+      "name": "画框尺寸与位置",
+      "value": "桌面 6.9rem 正方形（位于两栏文字右侧）/ 手机 3.5rem 正方形",
+      "note": "对应 .about-section .type-demo-block .playground .media-frame。"
+    }
+  ],
+  "prompt": "为设计或字体前后对照区块实现「滚动驱动的纵向裁切字形对照」：在说明文字右侧的 1:1 裁切画框内绝对定位叠放两张完全同构的对照图，用原生滚动进度（画框顶部经过视口 50% 至底部经过视口 50%，线性映射）将上层 clip-path 从全显推至底部收合（inset(0% 0 0) 到 inset(100% 0 0)），支持上下往返平滑对照。",
+  "sources": [
+    {
+      "caseId": "exat",
+      "locator": "entries/cases/exat.json#interaction/1",
+      "observation": "在 About 区两栏文字右侧的正方形画框内，标准与替代两张同构单字 a 解剖图叠放于同一位置；随页面滚动经过视口中线，上层裁切边界自顶向下线性收起，上下往返滚动即可直接对比两套字形差异。",
+      "evidence": "observed",
+      "referenceUrl": "https://exat.hottype.co/",
+      "capturedAt": "2026-12-21",
+      "focus": {
+        "target": ".type-demo-block .media-frame",
+        "label": "滚动纵向裁切对照",
+        "instruction": "围绕文字右侧的正方形单字 a 画框上下轻缓滚动，观察标准形态与替代形态沿视口中线自顶向下线性揭开对照。",
+        "prepare": [
+          {
+            "waitFor": ".type-demo-block .media-frame"
+          }
+        ]
+      }
+    }
+  ],
+  "sourceFiles": [
+    "entries/cases/exat.json",
+    "docs/cases/exat.md",
+    "demos/cases/exat/fidelity.md",
+    "demos/cases/exat/index.html",
+    "demos/cases/exat/style.css",
+    "demos/cases/exat/main.js"
+  ],
+  "preview": "previews/patterns/exat-scroll-curtain-compare.jpg"
+}

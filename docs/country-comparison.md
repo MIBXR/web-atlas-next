@@ -43,4 +43,6 @@
 
 法国巴黎爱乐的 [Video Games & Music 活动页](https://philharmoniedeparis.fr/fr/activite/exposition/28822-video-games-music) 以蓝色主题横幅、机构字标和无衬线文字建立层级；日期与预约置于右侧，详情折叠、展览摄影和影音链接支持深入了解。它更侧重“一项活动如何被理解和预约”，与 Fuji Rock 的全场导览任务不同。见 [拆解](cases/philharmonie-music.md)。
 
+克罗地亚 Hot Type 推出、萨格勒布团队 Studio Size 与 RISE2 Studio 协作完成的 [Exat 字体微站](https://exat.hottype.co/)，则展示了东欧现代主义平面传统如何转译为当代可变字体样张：全站固定采用明橙、深炭黑、暖白与蓝黄粉绿的整段高对比色块，以 14.4rem 等比模数网格承载指针旋转阵列、45° 步进箭头、75 ms 离散套印与 240 格距离热力字重矩阵。与同为可变字体微站的 [Allo](cases/allo-site.md) 相比，Allo 偏向浅深自适应、贴纸与多应用场景的轻盈工具台路线，Exat 则以整段色块节奏和紧扣字形参数的交互演示完成字体展示。见 [拆解](cases/exat.md)。
+
 检索时可先选国别与版本，再叠加“游戏/展览/软件”及“角色切换/档案网格/滚动叙事”等标签。写 Prompt 时复用具体的尺度、位置、素材角色和交互约束；只有国名或风格形容词，无法复现这些案例。

@@ -1,0 +1,75 @@
+{
+  "id": "exat-snap-angle-compass",
+  "order": 227,
+  "title": "吸附到 45° 八方位的步进指针箭头",
+  "category": "交互反馈",
+  "experienceTypes": [
+    "micro-motion"
+  ],
+  "summary": "舍弃连续平滑跟随，将指针方位角量化吸附到 45° 的整数倍，做出干脆的八方位步进转向。",
+  "trigger": "元件位于视口内时，鼠标在页面任意位置移动实时计算相对方位角。",
+  "mechanism": "在字形简介区的建筑拼贴左下绿色格（.arhitekt-block .rotation-frame，底色 #1c7511）内放置一枚巨型箭头。监听全局 mousemove，当元件位于视口内时计算指针到画框中心的方位角 atan2(dy, dx)，按 45° 步长取整量化并直接写入 rotate()（本地纯原生 JS 实现：45 * Math.round((angle * 4) / Math.PI - 2)），不加平滑阻尼拖尾，离开视口时跳过计算。",
+  "effect": "指针绕拼贴区域移动时，左下绿色格内的箭头以清晰的八方位步进切换，与同页其他区域的平滑阻尼旋转形成明显反差。",
+  "useCases": [
+    "现代主义、建筑或平面构成风格的图形指示与交互箭头",
+    "希望在平滑跟随之外引入离散刻度转向的品牌互动模块"
+  ],
+  "avoid": [
+    "需要连续精确指向任意角度的仪表盘或地图指南针"
+  ],
+  "constraints": [
+    "若叠加过渡动画，量化前须先做 ±180° 最短角差展开，避免临界角度回甩。",
+    "离开视口时应跳过方位计算。"
+  ],
+  "composition": {
+    "role": "accent",
+    "pairsWellWith": [
+      "exat-pointer-rotator-matrix",
+      "exat-concentric-ring-impulse"
+    ],
+    "conflicts": []
+  },
+  "parameters": [
+    {
+      "name": "量化步进角",
+      "value": "45°（8 个离散方位）",
+      "note": "按 45° 整数倍取整吸附，无缓动拖尾。"
+    },
+    {
+      "name": "拼贴位置与底色",
+      "value": "拼贴左下绿色格（#1c7511），桌面宽 3.35rem 正方形",
+      "note": "对应 .arhitekt-block .rotation-frame .media。"
+    }
+  ],
+  "prompt": "为现代主义拼贴图形实现「吸附到 45° 八方位的步进指针箭头」：在拼贴左下绿色格内放置箭头，监听指针移动并计算指针到画框中心的相对方位角，量化到 45° 整数倍后直接应用 rotate() 形成八方位步进转向；元件离开视口时停止计算。",
+  "sources": [
+    {
+      "caseId": "exat",
+      "locator": "entries/cases/exat.json#interaction/6",
+      "observation": "字形简介区的拼贴左下绿色格内放置一枚巨型箭头，实时计算指针相对方位并量化吸附到 45° 的整数倍，以八方位步进转向响应指针移动。",
+      "evidence": "observed",
+      "referenceUrl": "https://exat.hottype.co/",
+      "capturedAt": "2026-12-21",
+      "focus": {
+        "target": ".arhitekt-block .rotation-frame",
+        "label": "45° 八方位步进箭头",
+        "instruction": "围绕拼贴左下绿色格内的箭头画圈移动指针，观察箭头每隔 45° 干脆卡位的八方位步进转向。",
+        "prepare": [
+          {
+            "waitFor": ".arhitekt-block .rotation-frame"
+          }
+        ],
+        "viewport": "wide"
+      }
+    }
+  ],
+  "sourceFiles": [
+    "entries/cases/exat.json",
+    "docs/cases/exat.md",
+    "demos/cases/exat/fidelity.md",
+    "demos/cases/exat/index.html",
+    "demos/cases/exat/style.css",
+    "demos/cases/exat/main.js"
+  ],
+  "preview": "previews/patterns/exat-snap-angle-compass.jpg"
+}
