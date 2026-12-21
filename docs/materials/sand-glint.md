@@ -177,6 +177,7 @@ Pass 4（`composite.frag.glsl`）负责把干净的计算机图形画面推向�
 
 - **入口参数**：支持 `index.html?demo=diamond-dust`、`sunset-sand`、`sunlit-snow`、`car-paint`、`pipeline-lab`；外围 Arc UI 壳体通过 `embed-theme.js` 自动同步浅深色，画布舞台保持光学暗室。
 - **实时操作**：在四类场景画布上按住拖拽可自由旋转相机（`camYaw` / `camPitch`）；点击工具栏「查看完整 GLSL 源码」可切换阅读全部 6 份 `.glsl` 原文件，并支持单文件或一键复制全部 6 文件。
+- **整数精度**：场景、颜料流场与胶片颗粒的片元着色器使用 `precision highp int;`，以保留随机序列所需的 32 位整数运算。
 - **性能与节能**：渲染器最高按 60 FPS 节流；视口离屏（`IntersectionObserver`）、标签页隐藏（`visibilitychange`）、主动暂停或系统开启 `prefers-reduced-motion` 时自动停止 `requestAnimationFrame` 循环，调节参数时即时单帧重绘。
 - **降级策略**：不支持 `EXT_color_buffer_float` / `EXT_color_buffer_half_float` 时自动退回 `RGBA8` 帧缓冲；WebGL2 不可用时显示后备提示且仍可查阅全部源码。
 - **许可与复用提醒**：原作 *Diamond Dust Mk II* 与本套改编遵循 Shadertoy 默认的 **CC BY-NC-SA 3.0**（署名-非商业-相同方式共享），详见 [LICENSES.md](../../demos/materials/sand-glint/LICENSES.md)。

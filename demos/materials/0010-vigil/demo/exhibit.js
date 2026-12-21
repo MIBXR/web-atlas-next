@@ -427,7 +427,7 @@
       const L = showing();
       if (!L?.R) return;
       if (L.R.ok === false) {
-        const label = '当前浏览器不支持 WebGL2，无法渲染展厅画面';
+        const label = L.R.gl ? '点彩着色器初始化失败，无法渲染展厅画面' : '当前环境无法创建 WebGL2 上下文';
         loading.textContent = label;
         loading.hidden = false;
         phase = 'failed';

@@ -8,7 +8,7 @@
 | `demo/assets/families/*.webp` | 0010 的 27 张家族样图，从原始展厅中的 data URL 解码，保留图像字节。[作者展厅](https://0010.art/vigil/) |
 | `source/upstream/space/index.htm`、`demo/space/data/piece.js` | 0010 的星图原页与点彩生成器，保留英文原件。未见公开再分发许可。[原站](https://0010.art/space/) |
 | `demo/space/data/clusters.json`、`demo/space/data/clusters/*.json` | 官网公开星座目录与访客提交的连线、名称和署名。原始响应保留接口提供的缩略署名。[公开目录](https://vigil-constellations.vigil-constellations.workers.dev/clusters) |
-| `demo/space/index.html`、`demo/space/space.js`、`demo/trait-labels.js` | 基于 0010 的 Space 星图制作中文离线界面，复用原作图形算法与生成器。 |
+| `demo/space/index.html`、`demo/space/space.js`、`demo/space/data/layer-buffer.js`、`demo/trait-labels.js` | 基于 0010 的 Space 星图制作中文离线界面，复用原作图形算法与生成器。 |
 | `index.html`、`demo/exhibit.js`、`demo/save.js` | 0010 的展厅与导出实现。运行副本接入本地资源、种子地址及嵌入视口；具体适配见[来源与取材](source/README.md)。 |
 | `fonts/playfair*.woff2` | Playfair Display Project Authors，保留字体名 Playfair Display。正体及斜体按官网文件原样分发，许可为 SIL Open Font License 1.1。[许可原文](fonts/playfairdisplay-OFL.txt) |
 | `fonts/plex-mono.woff2` | IBM Corp.，保留字体名 Plex。字体按官网文件原样分发，许可为 SIL Open Font License 1.1。[许可原文](fonts/ibmplexmono-OFL.txt) |

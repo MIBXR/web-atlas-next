@@ -62,7 +62,7 @@
 | 「录制视频」 | 按当前件和观看设置录制 20 秒、目标宽度 1080 像素、目标 30 fps 的短片。用浏览器支持的 MediaRecorder 编码器写 MP4 或 WebM。 |
 | 「独立网页」 | 独立 HTML，携带种子与适用的家族位置；离线打开即可连续绘制，光照随观看者的时钟。 |
 
-迁移展厅时，从 [入口 HTML](../../demos/materials/0010-vigil/index.html) 取排版、特征芯片与色板。[展厅脚本](../../demos/materials/0010-vigil/demo/exhibit.js) 负责种子、小时、家族与视口，[导出脚本](../../demos/materials/0010-vigil/demo/save.js) 负责视频和独立 HTML。展厅、Space 及导出功能共享 [piece.js](../../demos/materials/0010-vigil/demo/space/data/piece.js)，其中的 `window.PIECE_HTML` 就是独立生成器的完整 HTML。源码中 `makeScene` 决定构图，`hourTint` 控制光照，`wideOf` 生成家族场，`dropStone` 接收点按。已取得的源码和字体许可见[来源与取材](../../demos/materials/0010-vigil/source/README.md)。
+迁移展厅时，从 [入口 HTML](../../demos/materials/0010-vigil/index.html) 取排版、特征芯片与色板。[展厅脚本](../../demos/materials/0010-vigil/demo/exhibit.js) 负责种子、小时、家族与视口，[导出脚本](../../demos/materials/0010-vigil/demo/save.js) 负责视频和独立 HTML。展厅、Space 及导出功能共享 [piece.js](../../demos/materials/0010-vigil/demo/space/data/piece.js)，并在其后加载 [layer-buffer.js](../../demos/materials/0010-vigil/demo/space/data/layer-buffer.js)。生成器用 WebGL2 的 `std140` 缓冲区传递 16 层的颗粒范围、排布和渐变参数，`window.PIECE_HTML` 包含独立运行所需的完整代码。源码中 `makeScene` 决定构图，`hourTint` 控制光照，`wideOf` 生成家族场，`dropStone` 接收点按。已取得的源码和字体许可见[来源与取材](../../demos/materials/0010-vigil/source/README.md)。
 
 ## 与早期 X 预览对照
 

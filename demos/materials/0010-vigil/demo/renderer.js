@@ -185,6 +185,7 @@ out vec2 local;
 void main(){local=position*extent;vec2 p=center+local;gl_Position=vec4(p.x/size.x*2.-1.,1.-p.y/size.y*2.,0,1);}`;
 const sphereFragment = `#version 300 es
 precision highp float;
+precision highp int;
 in vec2 local;
 out vec4 outColor;
 uniform vec3 color;

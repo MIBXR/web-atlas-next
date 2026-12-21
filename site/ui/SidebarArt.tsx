@@ -4,9 +4,10 @@ import { animateMiniature, observeMiniature } from "./miniature";
 import { flow } from "./paintings";
 import type { landscape } from "./landscape";
 import piece from "../../demos/materials/0010-vigil/demo/space/data/piece.js?url";
+import layerBuffer from "../../demos/materials/0010-vigil/demo/space/data/layer-buffer.js?url";
 
 const works = ["阳春白雪", "星图", "渐变流"];
-const starMap = `<!doctype html><script src="${piece}"></script><script>
+const starMap = `<!doctype html><script src="${piece}"></script><script src="${layerBuffer}"></script><script>
   window.__vigilParams = { embed: 1, pad: 0, res: 360, fps: 24, speed: 2.4, shape: "arches", palette: "lichen" };
   document.write(window.PIECE_HTML);
 </script><script>
