@@ -87,6 +87,14 @@ Web Atlas 采用自底向上的**四层纯静态架构**，每一层的职责与
 
 ---
 
+### 4.1 重负载 Demo 的启动与恢复
+
+条目通过 `renderLoad.heavy` 声明持续高开销，`renderLoad.preview` 表示 Demo 提供可选的轻量实现。判断与验收见[收录规范](../CONTRIBUTING.md#demo-渲染负载)。`DetailLayout` 仅为声明重负载的舞台挂载 `site/ui/RenderGate.tsx`。卡片过渡使用原有 `StageCover` 和 `DetailPhase`，进入活动态才显示选项。未选择时不挂载 Demo iframe。
+
+画质只属于本次详情会话。壳体将 `atlasQuality=original` 或 `atlasQuality=light` 写入 Demo 地址，保留已有查询和锚点。独立入口缺省使用原画质。网页巧思按当前来源隔离选择，素材热切沿用同一实例。素材初始化失败由 `AtlasMaterialLoading.fail` 报告，宿主通过 `watchFrame` 接收失败状态。
+
+加载失败、未捕获的运行错误或图形上下文丢失时，舞台卸载失败的实例，显示失败提示并提供同档重试、可用的另一档和返回。返回优先恢复来源列表，直达详情则回到所属库。普通条目沿用各自的加载和重试流程。
+
 ## 5. 宿主 ↔ 内嵌 Demo 三大运行时协议
 
 Web Atlas 最具工程特色的部分是工作台宿主与内嵌 `<iframe>` 之间的通信层。三大协议统一由 [`site/runtime/embed-loading.js`](../site/runtime/embed-loading.js) 中的 `watchFrame()` 托管，共享同一套**门禁与信封机制**：宿主只在直接子 `<iframe>` 上写入递增会话号 `data-atlas-session` 与身份属性，所有消息强制校验 **同源 + `v: 1` + `session`**，从而天然隔离 Demo 内部嵌套的子 iframe（如 `arc-ui` 的 `?frame=1`、`animejs` 的官方例程框）并丢弃重播前的过时消息。

@@ -1,7 +1,8 @@
 import { sampleOption } from "@/ui/search-results";
 import { Button } from "@/registry/components/button/button";
 import { LinkButton } from "@/ui/LinkButton";
-import { useEffect, useEffectEvent, useImperativeHandle, useMemo, useRef, useState } from "react";
+import { RenderSession } from "@/ui/RenderGate";
+import { useContext, useEffect, useEffectEvent, useImperativeHandle, useMemo, useRef, useState } from "react";
 import type { RefObject } from "react";
 import Badge from "@/registry/components/badge/badge";
 import { Carousel } from "@/registry/components/carousel/carousel";
@@ -103,6 +104,7 @@ function DetailImage({ src, alt, label, className, lazy, active = true, onOpen }
 
 function CaseStage({ e }: { e: Entry }) {
   const route = useRoute();
+  const render = useContext(RenderSession);
   const defaultViewport: Viewport = e.defaultViewport === "wide" || e.defaultViewport === "mobile" ? e.defaultViewport : "fit";
   const [viewport, setViewport] = useViewport(defaultViewport);
   const [reload, setReload] = useState(0);
@@ -112,7 +114,7 @@ function CaseStage({ e }: { e: Entry }) {
       <StageToolbar viewport={compact => <ViewportControl value={viewport} onChange={setViewport} compact={compact} />} items={[
         { id: "replay", label: "重播", icon: <RotateCcw aria-hidden="true" />, onSelect: () => setReload(n => n + 1) },
         ...(e.referencePreview ? [{ id: "compare", label: compare ? "退出对照" : "原站对照", reserve: ["原站对照", "退出对照"], icon: <Columns2 aria-hidden="true" />, onSelect: () => navigate(withParams(route, { ref: compare ? null : "1" }), { replace: true }) }] : []),
-        { id: "open", label: "新标签页", icon: <ExternalLink aria-hidden="true" />, onSelect: () => window.open(e.demo, "_blank", "noopener") },
+        { id: "open", label: "新标签页", icon: <ExternalLink aria-hidden="true" />, onSelect: () => window.open(render.url(e.demo), "_blank", "noopener") },
       ]} />
       <div className={compare ? "stage-split" : "stage-single"}>
         {compare ? (
@@ -124,7 +126,7 @@ function CaseStage({ e }: { e: Entry }) {
         ) : null}
         <div className="stage-demo">
           {compare ? <p className="stage-caption">复刻 Demo</p> : null}
-          <DemoFrame src={e.demo} viewport={viewport} reloadKey={reload} title={`${e.title} Demo`} />
+          <DemoFrame src={render.url(e.demo)} viewport={viewport} reloadKey={reload} title={`${e.title} Demo`} />
         </div>
       </div>
     </div>
@@ -253,7 +255,9 @@ function PatternStage({ sources, locateRef }: { sources: { caseId: string; focus
   const route = useRoute();
   const sel = sources.find(s => s.caseId === route.params.get("source")) ?? sources[0]!;
   const c = byId(data.cases, sel.caseId);
-  const src = sel.focus.entrypoint ?? c?.demo;
+  const render = useContext(RenderSession);
+  const entrypoint = sel.focus.entrypoint ?? c?.demo;
+  const src = entrypoint && render.url(entrypoint);
   const [viewport, setViewport] = useViewport(sel.focus.viewport ?? (sel.caseId === "chatgpt-platform" ? "wide" : "fit"));
   const [reload, setReload] = useState(0);
   const { box, onFrame, relocate, desktopFallback } = useLocator(sel.focus, viewport);
@@ -290,8 +294,8 @@ export function PatternDetail({ e }: { e: Entry }) {
     for (const s of e.sources) if (!seen.has(s.caseId) && s.focus) seen.set(s.caseId, { caseId: s.caseId, focus: s.focus });
     return [...seen.values()];
   }, [e]);
+  const current = sources.find(s => s.caseId === route.params.get("source")) ?? sources[0];
   function locate(caseId: string) {
-    const current = sources.find(s => s.caseId === route.params.get("source")) ?? sources[0];
     if (current?.caseId === caseId) locateRef.current?.();
     else navigate(withParams(route, { source: caseId, view: null }), { replace: true });
     window.scrollTo({ top: 0, behavior: "instant" });
@@ -306,6 +310,8 @@ export function PatternDetail({ e }: { e: Entry }) {
         {e.experienceTypes.map((t: string) => <Badge key={t}>{lab(L, ["patterns", "experienceTypes"], t)}</Badge>)}
         <Badge tone="info">{lab(L, ["patterns", "composition.role"], e.composition.role)}</Badge>
       </>}
+      renderSource={current?.caseId}
+      renderLoad={e.renderLoad ?? (current && byId(data.cases, current.caseId)?.renderLoad)}
       stage={sources.length ? <PatternStage sources={sources} locateRef={locateRef} /> : null}
     >
       <Section id="mechanism" title="机制">
@@ -353,6 +359,7 @@ function FileList({ files }: { files?: string[] }) {
 
 function MaterialStage({ e, ctrl }: { e: Entry; ctrl: MaterialDemoController }) {
   const [viewport, setViewport] = useViewport("fit");
+  const render = useContext(RenderSession);
   const { demos, activeDemo: cur, activeIndex: i, unregistered } = ctrl;
   const countText = unregistered || i < 0 ? `—/${demos.length}` : `${i + 1}/${demos.length}`;
   return (
@@ -373,7 +380,7 @@ function MaterialStage({ e, ctrl }: { e: Entry; ctrl: MaterialDemoController }) 
           </div>
         ) : null} items={[
         { id: "replay", label: "重播", icon: <RotateCcw aria-hidden="true" />, onSelect: ctrl.replay },
-        { id: "open", label: "新标签页", icon: <ExternalLink aria-hidden="true" />, onSelect: ctrl.openInNewTab },
+        { id: "open", label: "新标签页", icon: <ExternalLink aria-hidden="true" />, onSelect: () => ctrl.openInNewTab(render.url) },
       ]} />
       {unregistered ? (
         <StageNote title={unregistered.title}>当前位于素材内部子页面，可通过上方菜单返回已收录样例。</StageNote>
@@ -381,7 +388,7 @@ function MaterialStage({ e, ctrl }: { e: Entry; ctrl: MaterialDemoController }) 
         <StageNote title={demos.length === 1 ? cur.title : undefined}>{cur.summary}</StageNote>
       ) : null}
       <div className="stage-single"><div className="stage-demo">
-        <DemoFrame src={ctrl.frameSrc} mountNonce={ctrl.mountNonce} viewport={viewport} reloadKey={ctrl.reloadKey} title={`${e.title} 样例`} demoSync={ctrl.demoSync} />
+        <DemoFrame src={render.url(ctrl.frameSrc)} mountNonce={ctrl.mountNonce} viewport={viewport} reloadKey={ctrl.reloadKey} title={`${e.title} 样例`} demoSync={ctrl.demoSync} />
       </div></div>
     </div>
   );

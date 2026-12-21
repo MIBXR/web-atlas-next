@@ -6,7 +6,7 @@
 
 ## 上游文件提取记录
 
-1. `demo/shaders/` 下的 6 份 GLSL ES 3.00 文件完整提取自 `https://shader02.hkz404.com/lessons/sand-glint/` 公开展示的只读着色器源码区：
+1. `demo/shaders/` 的运行副本在颜料、场景和合成片元程序中声明高精度整数。下列行数指提取的源文件，来源为 `https://shader02.hkz404.com/lessons/sand-glint/` 公开展示的只读着色器源码区：
    - `fullscreen.vert.glsl`（13 行）
    - `pigment-fluid.frag.glsl`（221 行）
    - `sand-scene.frag.glsl`（1450 行）

@@ -1,4 +1,5 @@
 import { useContext, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { RenderSession } from "./RenderGate";
 import { DetailReady } from "./StageCover";
 import { ButtonGroup, type ButtonGroupItem } from "@/registry/components/button-group/button-group";
 
@@ -14,7 +15,9 @@ interface ToolbarProps {
 
 export function StageToolbar(props: ToolbarProps) {
   const ready = useContext(DetailReady);
-  return <div className="stage-tools-slot">{ready && <ToolbarControls {...props} />}</div>;
+  const { prompt } = useContext(RenderSession);
+  const items = prompt ? props.items.map(item => ({ ...item, disabled: true })) : props.items;
+  return <div className="stage-tools-slot">{ready && <ToolbarControls {...props} items={items} />}</div>;
 }
 
 function ToolbarControls({ viewport, content, items }: ToolbarProps) {

@@ -1,5 +1,6 @@
 // Web Demo 舞台：显示比例、重播、新标签页、原站对照，以及巧思在来源案例中的定位。
-import { useCallback, useEffect, useEffectEvent, useLayoutEffect, useRef, useState } from "react";
+import { RenderSession, watchRenderErrors } from "@/ui/RenderGate";
+import { useCallback, useContext, useEffect, useEffectEvent, useLayoutEffect, useRef, useState } from "react";
 import type { CSSProperties, RefObject } from "react";
 import { Button } from "@/registry/components/button/button";
 import SegmentedControl from "@/registry/components/segmented-control/segmented-control";
@@ -33,6 +34,7 @@ interface FrameProps {
 
 /** 等比缩小到可用宽度；iframe 高度取可用高度除以缩放系数，保留子文档自己的滚动。 */
 export function DemoFrame({ src, viewport, reloadKey, mountNonce = 0, title, box, onFrame, loadingTarget, desktopFallback = false, landscape, expectsUi, demoSync }: FrameProps) {
+  const { prompt } = useContext(RenderSession);
   const wrap = useRef<HTMLDivElement>(null);
   const frame = useRef<HTMLIFrameElement>(null);
   const [attempt, setAttempt] = useState(0);
@@ -44,7 +46,7 @@ export function DemoFrame({ src, viewport, reloadKey, mountNonce = 0, title, box
     return () => ro.disconnect();
   }, []);
   useEffect(() => {
-    if (!loadingTarget || !size.w) return;
+    if (prompt || !loadingTarget || !size.w) return;
     let raf = 0;
     const find = () => {
       const iframe = frame.current;
@@ -58,7 +60,7 @@ export function DemoFrame({ src, viewport, reloadKey, mountNonce = 0, title, box
     };
     find();
     return () => cancelAnimationFrame(raf);
-  }, [loadingTarget, src, mountNonce, reloadKey, attempt, desktopFallback, size.w, onFrame]);
+  }, [prompt, loadingTarget, src, mountNonce, reloadKey, attempt, desktopFallback, size.w, onFrame]);
   const target = desktopFallback ? WIDTH.wide : viewport === "fit" ? size.w : WIDTH[viewport];
   const scale = size.w ? Math.min(1, size.w / target) : 1;
   const offsetX = Math.max(0, (size.w - target * scale) / 2);
@@ -67,7 +69,7 @@ export function DemoFrame({ src, viewport, reloadKey, mountNonce = 0, title, box
   return (
     <div ref={wrap} className="demo-frame" data-viewport={viewport}>
       <StageCover />
-      <DemoPreview
+      {prompt ?? <DemoPreview
         active={size.w > 0}
         frame={frame}
         key={JSON.stringify([src, mountNonce, reloadKey, attempt, desktopFallback])}
@@ -78,8 +80,8 @@ export function DemoFrame({ src, viewport, reloadKey, mountNonce = 0, title, box
         onRetry={() => setAttempt(n => n + 1)}
         expectsUi={expectsUi}
         demoSync={demoSync}
-      />
-      {box ? (
+      />}
+      {!prompt && box ? (
         <div className="locate-box" style={{ left: offsetX + (box.left - 6) * scale, top: (box.top - 6) * scale, width: (box.width + 12) * scale, height: (box.height + 12) * scale }}>
           <span>{box.label}</span>
         </div>
@@ -104,6 +106,7 @@ function DemoPreview({ active, frame, src, title, style, onFrame, onRetry, expec
   expectsUi?: boolean;
   demoSync?: DemoSyncBridge;
 }) {
+  const { fail } = useContext(RenderSession);
   const [status, setStatus] = useState<EmbedStatus>("pending");
   const [load, setLoad] = useState<EmbedProgress>();
   const [mounted, setMounted] = useState(true);
@@ -120,11 +123,17 @@ function DemoPreview({ active, frame, src, title, style, onFrame, onRetry, expec
   const handleWatcher = useEffectEvent((control: FrameWatcher | null) => demoSync?.onWatcher(control));
   const handleDemoStatus = useEffectEvent((next: EmbedStatus) => demoSync?.onStatus(next));
   const handleDemoMessage = useEffectEvent((packet: DemoIncomingPacket, info: { documentId: string }) => demoSync?.onMessage(packet, info));
+  const renderFailed = useEffectEvent((message: string) => {
+    handleDemoStatus("failed");
+    fail?.(message);
+  });
   const handleDocumentChange = useEffectEvent(() => demoSync?.onDocumentChange());
   const handleDocumentNavigate = useEffectEvent((info: { url: string; title: string }) => demoSync?.onDocumentNavigate(info));
   useLayoutEffect(() => {
     if (!active) return;
     const iframe = frame.current!;
+    const stopWatching = watchRenderErrors(iframe, fail && renderFailed);
+    let failureLabel: string | undefined;
     native.current = false;
     shown.current = false;
     setMounted(true);
@@ -157,10 +166,14 @@ function DemoPreview({ active, frame, src, title, style, onFrame, onRetry, expec
         } else {
           shown.current = true;
         }
+        if (next === "failed") fail?.(failureLabel || "作品加载失败");
         setStatus(next);
         handleDemoStatus(next);
       },
-      onProgress: setLoad,
+      onProgress: state => {
+        failureLabel = state.phase === "failed" ? state.label : undefined;
+        setLoad(state);
+      },
       onLoaded: () => { syncScrollbars(); loaded(iframe); },
       onNative: () => { native.current = true; setMounted(false); },
       onDemoMessage: demoSyncEnabled ? handleDemoMessage : undefined,
@@ -170,6 +183,7 @@ function DemoPreview({ active, frame, src, title, style, onFrame, onRetry, expec
     watcher.current = control;
     handleWatcher(control);
     return () => {
+      stopWatching?.();
       iframe.removeEventListener("load", syncScrollbars);
       unbindScrollbars?.();
       unbindScrollbars = null;
@@ -178,7 +192,7 @@ function DemoPreview({ active, frame, src, title, style, onFrame, onRetry, expec
       watcher.current = null;
       control.dispose();
     };
-  }, [active, frame, src, expectsUi, demoSyncEnabled]);
+  }, [active, frame, src, expectsUi, demoSyncEnabled, fail]);
   useEffect(() => {
     watcher.current?.setTheme(theme, themePreference);
     const sync = () => {

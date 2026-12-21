@@ -12,6 +12,7 @@ import { href, useRoute } from "../core/router";
 import { toggleCompare, toggleFavorite, useCompare, useFavorites } from "../core/store";
 import { KIND_NAME, type Entry, type Kind } from "../core/types";
 import { DetailPhase, DetailReady, StageEntry, useDetailReady } from "./StageCover";
+import { RenderGate } from "./RenderGate";
 import { SectionNav } from "./blocks";
 import { byId, useAtlas } from "./context";
 import { useScrollFade } from "./use-scroll-fade";
@@ -159,6 +160,8 @@ export interface DetailLayoutProps {
   actions?: ReactNode;
   /** 左侧（宽屏）或顶部（窄屏）的 Demo 舞台。 */
   stage?: ReactNode;
+  renderLoad?: Entry["renderLoad"];
+  renderSource?: string;
   children: ReactNode;
 }
 
@@ -169,7 +172,7 @@ function topbarSlots() {
   return breadcrumb && tools ? { breadcrumb, tools } : null;
 }
 
-export function DetailLayout({ kind, e, subtitle, meta, actions, stage, children }: DetailLayoutProps) {
+export function DetailLayout({ kind, e, subtitle, meta, actions, stage, renderLoad = e.renderLoad, renderSource, children }: DetailLayoutProps) {
   const phase = useContext(DetailPhase);
   const ready = useDetailReady(phase);
   const [topbar, setTopbar] = useState(topbarSlots);
@@ -236,7 +239,11 @@ export function DetailLayout({ kind, e, subtitle, meta, actions, stage, children
       {phase === "active" && ready && query && <SearchPosition root={root} field={field} content={e} />}
       <div className="detail-body">
         {stage && <div className="detail-stage">
-          <StageEntry value={e}><DetailReady value={ready}>{stage}</DetailReady></StageEntry>
+          <StageEntry value={e}><DetailReady value={ready}>{
+            renderLoad?.heavy
+              ? <RenderGate key={renderSource ?? e.id} kind={kind} load={renderLoad}>{stage}</RenderGate>
+              : stage
+          }</DetailReady></StageEntry>
         </div>}
         <div className="detail-content">
           <SectionNav sections={sections} active={active} />

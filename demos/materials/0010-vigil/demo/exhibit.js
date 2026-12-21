@@ -427,13 +427,15 @@
       const L = showing();
       if (!L?.R) return;
       if (L.R.ok === false) {
-        const label = '当前浏览器不支持 WebGL2，无法渲染展厅画面';
+        const label = L.R.err?.startsWith('Shader error:')
+          ? '展厅着色器编译或链接失败'
+          : '无法创建 WebGL2 图形上下文';
         loading.textContent = label;
         loading.hidden = false;
         phase = 'failed';
         pieceObserver.disconnect();
-        if (material) material.fail(label, { retryable: false });
-        else publish({ phase, label, retryable: false });
+        if (material) material.fail(label);
+        else publish({ phase, label, retryable: true });
         return;
       }
       if (pauseOffscreen() || loading.hidden) return;

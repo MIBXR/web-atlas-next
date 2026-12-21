@@ -193,7 +193,7 @@ const initialQuery = new URLSearchParams(location.search);
 let activeDef = PRESETS[0];
 let state = createInitialState(PRESETS[0]);
 const perfPrefs = {
-  quality: 'balanced',
+  quality: initialQuery.get('atlasQuality') === 'light' ? 'low' : 'balanced',
   maxFps: 30,
 };
 let shaderFiles = SHADER_FILES.map((item) => ({ ...item, source: '' }));
@@ -727,6 +727,7 @@ function renderParams() {
 }
 
 function showFallback(message) {
+  if (initialQuery.has('atlasQuality')) window.AtlasMaterialLoading?.fail('着色器初始化失败');
   ready = false;
   stopLoop();
   stageEl.dataset.mode = 'fallback';
