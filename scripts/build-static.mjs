@@ -79,9 +79,9 @@ export function rewriteSrcset(text, documentPath, sources) {
   return result + text.slice(last);
 }
 
-function rewriteTag(tag, documentPath, sources) {
-  let mirroredImg = false;
-  const isImg = /^<img\b/i.test(tag);
+function rewriteTag(tag, documentPath, sources, following = '') {
+  let mirroredMedia = false;
+  const isMedia = /^<(?:img|video|audio)\b/i.test(tag);
   let result = tag.replace(/(\b(?:srcset|src|poster|href|style)\s*=\s*)(?:"([^"]*)"|'([^']*)'|([^\s"'`=<>]+))/gi, (whole, prefix, double, single, bare) => {
     const quote = double !== undefined ? '"' : single !== undefined ? "'" : '';
     const value = double ?? single ?? bare;
@@ -93,20 +93,28 @@ function rewriteTag(tag, documentPath, sources) {
     });
     const attribute = prefix.trim().split(/\s*=/)[0].toLowerCase();
     const rewritten = attribute === 'style' ? rewriteCSS(decoded, documentPath, sources) : attribute === 'srcset' ? rewriteSrcset(decoded, documentPath, sources) : rewriteAssetURL(decoded, documentPath, sources);
+    if (isMedia && sources.baseUrl && (
+      attribute === 'src' && rewritten.startsWith(sources.baseUrl) ||
+      attribute === 'srcset' && rewritten.split(',').some(part => part.trimStart().startsWith(sources.baseUrl))
+    )) mirroredMedia = true;
     if (decoded === rewritten) return whole;
-    if (isImg && (attribute === 'src' || attribute === 'srcset') && sources.baseUrl && rewritten.includes(sources.baseUrl)) mirroredImg = true;
     const delimiter = quote || '"';
     const escaped = rewritten.replace(/&/g, '&amp;').replace(delimiter === '"' ? /"/g : /'/g, delimiter === '"' ? '&quot;' : '&#39;');
     return prefix + delimiter + escaped + delimiter;
   });
-  if (mirroredImg && !/\bcrossorigin\b/i.test(result)) {
+  if (following && !/\ssrc\s*=/i.test(tag)) {
+    const children = following.match(/^(?:\s*<source\b[^>]*>)+/i)?.[0] ?? '';
+    mirroredMedia = [...children.matchAll(/\ssrc\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/gi)]
+      .some(([, double, single, bare]) => sources.baseUrl && rewriteAssetURL(double ?? single ?? bare, documentPath, sources).startsWith(sources.baseUrl));
+  }
+  if (mirroredMedia && !/\bcrossorigin\b/i.test(result)) {
     result = result.replace(/\s*\/?>$/, end => ' crossorigin="anonymous"' + end);
   }
   return result;
 }
 
 export function rewriteHTML(text, documentPath, sources) {
-  return text.replace(/<!--[\s\S]*?-->|<script\b[^>]*>[\s\S]*?<\/script\s*>|<style\b[^>]*>[\s\S]*?<\/style\s*>|<(?:[^>"']|"[^"]*"|'[^']*')+>/gi, token => {
+  return text.replace(/<!--[\s\S]*?-->|<script\b[^>]*>[\s\S]*?<\/script\s*>|<style\b[^>]*>[\s\S]*?<\/style\s*>|<(?:[^>"']|"[^"]*"|'[^']*')+>/gi, (token, offset) => {
     if (token.startsWith('<!--')) return token;
     if (/^<script\b/i.test(token)) return token.replace(/(^<script\b[^>]*>)([\s\S]*)(<\/script\s*>$)/i, (_, open, script, close) => {
       if (sources.vendor && script.trim()) {
@@ -123,7 +131,8 @@ export function rewriteHTML(text, documentPath, sources) {
       return rewriteTag(open, documentPath, sources) + script + close;
     });
     if (/^<style\b/i.test(token)) return token.replace(/(^<style\b[^>]*>)([\s\S]*)(<\/style\s*>$)/i, (_, open, css, close) => rewriteTag(open, documentPath, sources) + rewriteCSS(css, documentPath, sources) + close);
-    return rewriteTag(token, documentPath, sources);
+    const following = /^<(?:video|audio)\b/i.test(token) ? text.slice(offset + token.length) : '';
+    return rewriteTag(token, documentPath, sources, following);
   });
 }
 
