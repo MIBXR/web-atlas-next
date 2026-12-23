@@ -1,5 +1,8 @@
 import { useState } from 'react';
-import { Volume2, VolumeX, PenTool, Code, Palette, Building2 } from 'lucide-react';
+import { Volume2, VolumeX, PenTool, Code, Palette, Building2, AlignLeft, AlignCenter, AlignRight, Bold, Italic, Underline } from 'lucide-react';
+import { Button } from '../upstream/registry/components/button/button';
+import { FormField } from '../upstream/registry/components/form-field/form-field';
+import { ToggleGroup, ToggleGroupItem } from '../upstream/registry/components/toggle-group/toggle-group';
 import { Input } from '../upstream/registry/components/input/input';
 import { Textarea } from '../upstream/registry/components/textarea/textarea';
 import { PasswordField } from '../upstream/registry/components/password-field/password-field';
@@ -40,7 +43,7 @@ import { FileDropzone } from '../upstream/registry/components/file-dropzone/file
 import { FileUpload } from '../upstream/registry/components/file-upload/file-upload';
 import { OtpInput } from '../upstream/registry/components/otp-input/otp-input';
 
-export const inputIds=['input','textarea','password-field','password-strength','search-field','expanding-search','inline-edit','number-field','money-input','phone-input','scrub-input','tag-input','mention-input','shortcut-recorder','select','combobox','multi-select','morph-select','chip-group','radio-group','radio-cards','checkbox','switch','segmented-control','rating','slider','elastic-slider','ruler-slider','range-histogram-slider','calendar','date-picker','date-range-picker','time-picker','color-picker','rich-text-editor','signature-pad','file-dropzone','file-upload','otp-input'];
+export const inputIds=['input','textarea','password-field','password-strength','search-field','expanding-search','inline-edit','form-field','number-field','money-input','phone-input','scrub-input','tag-input','mention-input','shortcut-recorder','select','combobox','multi-select','morph-select','chip-group','radio-group','radio-cards','checkbox','switch','segmented-control','rating','toggle-group','slider','elastic-slider','ruler-slider','range-histogram-slider','calendar','date-picker','date-range-picker','time-picker','color-picker','rich-text-editor','signature-pad','file-dropzone','file-upload','otp-input'];
 const teams=[{value:'design',label:'Design',description:'Shape the product experience.'},{value:'engineering',label:'Engineering',description:'Build what comes next.'},{value:'marketing',label:'Marketing',description:'Tell the story.'}];
 const people=[{id:'emma',name:'Emma Wilson',role:'Product designer'},{id:'oliver',name:'Oliver Chen',role:'Engineer'},{id:'sofia',name:'Sofia Martinez',role:'Product manager'}];
 const histogramData=Array.from({length:160},(_,i)=>30+(i*73%100)+Math.sin(i*1.7)*22);
@@ -58,6 +61,9 @@ export function InputsPreview({id}:{id:string}){
   const [date,setDate]=useState(new Date(2026,10,12));
   const [time,setTime]=useState('10:30');
   const [color,setColor]=useState('#7c3aed');
+  const [workspace,setWorkspace]=useState('design-system');
+  const [bio,setBio]=useState('Building calm interfaces with motion.');
+  const [bioError,setBioError]=useState(false);
   let view;
   switch(id){
     case 'input':view=<div className="example-stack"><Input label="Project name" placeholder="Give your project a name" value={text} onChange={e=>setText(e.target.value)}/><Input label="Email" type="email" defaultValue="hello@example.com" description="Your work email address."/><Input label="Validation" defaultValue="invalid address" error="Enter a valid email address."/><Input label="Unavailable" placeholder="Disabled input" disabled/></div>;break;
@@ -67,6 +73,23 @@ export function InputsPreview({id}:{id:string}){
     case 'search-field':view=<SearchField label="Search projects" value={text} onValueChange={setText} placeholder="Search by project name"/>;break;
     case 'expanding-search':view=<ExpandingSearch label="Search workspace" placeholder="Search projects and people" items={[{id:'brand',title:'Brand system',meta:'Updated today',group:'Projects'},{id:'website',title:'Website redesign',meta:'12 tasks',group:'Projects'},...people.map(p=>({id:p.id,title:p.name,meta:p.role,group:'People'}))]} suggestions={[{id:'brand',title:'Brand system',group:'Recent'}]} onSelect={item=>setStatus(`${item.title} selected`)}/>;break;
     case 'inline-edit':view=<div className="example-stack"><InlineEdit label="Project title" value={title} onSave={async value=>{await new Promise(r=>setTimeout(r,500));setTitle(value);}} variant="title"/><InlineEdit label="Project description" value={text||'Click to edit this description. Enter saves, Escape cancels.'} onSave={setText} multiline variant="body"/></div>;break;
+    case 'form-field':{
+      const error=!workspace?'Workspace name is required.'
+        :workspace.includes(' ')?'Use letters, numbers, and hyphens only.'
+        :workspace.length>24?'Keep it under 24 characters.':undefined;
+      view=<div className="example-stack">
+        <FormField label="Workspace name" required hint="Used in your workspace URL." maxLength={24} error={error} success={error?undefined:'Workspace name is available.'}>
+          <Input label="" value={workspace} onChange={event=>setWorkspace(event.target.value)}/>
+        </FormField>
+        <div className="example-group">
+          <FormField label="Short bio" optional hint="Shown on your public profile." maxLength={120} error={bioError?'Bio contains an unsupported link.':undefined}>
+            <Textarea label="" value={bio} onChange={event=>setBio(event.target.value)}/>
+          </FormField>
+          <div className="example-row"><Button variant="secondary" onClick={()=>setBioError(!bioError)}>{bioError?'Clear error':'Simulate error'}</Button></div>
+        </div>
+      </div>;
+      break;
+    }
     case 'number-field':view=<div className="example-stack"><NumberField label="Team size" defaultValue={8} min={1} max={30} description="Drag the label, use the stepper, or type."/><NumberField label="Budget" defaultValue={2500} step={100} min={0} prefix="$" scrub/><NumberField label="Unavailable" defaultValue={3} disabled/></div>;break;
     case 'money-input':view=<MoneyInput label="Project budget" defaultValue={250000} defaultCurrency="USD" currencies={['USD','EUR','GBP','CHF','JPY']} description="Choose a currency or add a quick amount." onValueChange={(_value,details)=>setStatus(details.formatted)}/>;break;
     case 'phone-input':view=<PhoneInput label="Phone number" defaultCountry="US" preferredCountries={['US','GB','CH','DE']} validate description="Choose a country, then enter the local number." onValueChange={(value,details)=>setStatus(`${value} · ${details.status}`)}/>;break;
@@ -85,6 +108,38 @@ export function InputsPreview({id}:{id:string}){
     case 'switch':view=<div className="example-stack"><Switch label="Email notifications" checked={checked} onCheckedChange={setChecked}/><Switch label="Marketing updates" defaultChecked/><Switch label="Unavailable" disabled/></div>;break;
     case 'segmented-control':view=<SegmentedControl label="Project view" value={selected} onValueChange={setSelected} options={[{value:'design',label:'Overview'},{value:'engineering',label:'Analytics'},{value:'marketing',label:'Activity'}]}/>;break;
     case 'rating':view=<div className="example-stack"><Rating label="How was your experience?" defaultValue={3} allowHalf showValue/><Rating label="Community rating" value={4.5} readOnly allowHalf size="sm"/></div>;break;
+    case 'toggle-group':view=<div className="example-stack">
+      <div className="example-group">
+        <p className="example-label">Single selection</p>
+        <div className="example-row">
+          <ToggleGroup type="single" label="Text alignment" defaultValue="left">
+            <ToggleGroupItem value="left" label="Align left"><AlignLeft size={16}/></ToggleGroupItem>
+            <ToggleGroupItem value="center" label="Align center"><AlignCenter size={16}/></ToggleGroupItem>
+            <ToggleGroupItem value="right" label="Align right"><AlignRight size={16}/></ToggleGroupItem>
+          </ToggleGroup>
+        </div>
+      </div>
+      <div className="example-group">
+        <p className="example-label">Multiple selection</p>
+        <div className="example-row">
+          <ToggleGroup type="multiple" label="Text formatting" defaultValue={['bold']}>
+            <ToggleGroupItem value="bold" label="Bold"><Bold size={16}/></ToggleGroupItem>
+            <ToggleGroupItem value="italic" label="Italic"><Italic size={16}/></ToggleGroupItem>
+            <ToggleGroupItem value="underline" label="Underline"><Underline size={16}/></ToggleGroupItem>
+          </ToggleGroup>
+        </div>
+      </div>
+      <div className="example-group">
+        <p className="example-label">Small size with labels</p>
+        <div className="example-row">
+          <ToggleGroup type="single" size="sm" label="Time range" defaultValue="week">
+            <ToggleGroupItem value="day">Day</ToggleGroupItem>
+            <ToggleGroupItem value="week">Week</ToggleGroupItem>
+            <ToggleGroupItem value="month">Month</ToggleGroupItem>
+          </ToggleGroup>
+        </div>
+      </div>
+    </div>;break;
     case 'slider':view=<div className="example-stack"><Slider label="Volume" value={number} onValueChange={setNumber} start={<VolumeX size={18}/>} end={<Volume2 size={18}/>} format={value=>`${value}%`}/><Slider label="Range" defaultValue={[20,75]} thumbLabels={['Minimum','Maximum']} marks={[0,25,50,75,100]}/><Slider label="Unavailable" defaultValue={35} disabled/></div>;break;
     case 'elastic-slider':view=<ElasticSlider label="Volume" value={number} onValueChange={setNumber} startIcon={<VolumeX size={18}/>} endIcon={<Volume2 size={18}/>} marks={[0,25,50,75,100]} format={value=>`${value}%`}/>;break;
     case 'ruler-slider':view=<RulerSlider label="Target weight" defaultValue={72} min={40} max={160} step={.1} majorEvery={10} unit="kg"/>;break;

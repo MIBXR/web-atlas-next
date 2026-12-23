@@ -4,7 +4,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const source = path.dirname(fileURLToPath(import.meta.url));
-const vendor = path.resolve(source, '../vendor/arc-ui@df3a600');
+const vendor = path.resolve(source, '../vendor/arc-ui@25d6972');
 const registry=JSON.parse(await fs.readFile(path.join(source,'upstream/registry.json'),'utf8'));
 const groups={};
 for(const group of ['actions','inputs','content','charts','text','blocks']){

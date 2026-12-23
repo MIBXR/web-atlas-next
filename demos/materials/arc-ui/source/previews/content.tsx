@@ -15,6 +15,8 @@ import { Alert } from '../upstream/registry/components/alert/alert';
 import Toast from '../upstream/registry/components/toast/toast';
 import { Progress } from '../upstream/registry/components/progress/progress';
 import { Skeleton } from '../upstream/registry/components/skeleton/skeleton';
+import { Kbd } from '../upstream/registry/components/kbd/kbd';
+import { StatusDot } from '../upstream/registry/components/status-dot/status-dot';
 import { Badge } from '../upstream/registry/components/badge/badge';
 import { Card } from '../upstream/registry/components/card/card';
 import { MetricCard } from '../upstream/registry/components/metric-card/metric-card';
@@ -50,7 +52,8 @@ import { CommandPalette } from '../upstream/registry/components/command-palette/
 import { NotificationCenter } from '../upstream/registry/components/notification-center/notification-center';
 import { people, photos, mediaUrl } from '../media';
 
-export const contentIds=['drawer','avatar','avatar-group','accordion','dialog','popover','tooltip','tabs','expandable-card','breadcrumb','alert','toast','progress','skeleton','badge','card','metric-card','empty-state','tree-view','pagination','filter-toolbar','sortable-data-table','code-block','reorderable-list','bottom-sheet','hover-card','resizable-panels','toast-stack','usage-meter','onboarding-checklist','image-compare','carousel','card-stack','timeline','user-menu','stepper','countdown','cookie-consent','announcement-bar','json-viewer','tree-table','chat-thread','billing-toggle','scroll-area','comment-thread','command-palette','notification-center'];
+export const contentIds=['drawer','avatar','avatar-group','accordion','dialog','popover','tooltip','tabs','expandable-card','breadcrumb','alert','toast','progress','skeleton','badge','status-dot','card','metric-card','empty-state','tree-view','pagination','filter-toolbar','sortable-data-table','code-block','kbd','reorderable-list','bottom-sheet','hover-card','resizable-panels','toast-stack','usage-meter','onboarding-checklist','image-compare','carousel','card-stack','timeline','user-menu','stepper','countdown','cookie-consent','announcement-bar','json-viewer','tree-table','chat-thread','billing-toggle','scroll-area','comment-thread','command-palette','notification-center'];
+const dotStatuses=['online','busy','away','degraded','offline'] as const;
 const projects=[{id:'brand',name:'Brand system',team:'Design',status:'In progress',budget:12400},{id:'web',name:'Website redesign',team:'Engineering',status:'Review',budget:28000},{id:'mobile',name:'Mobile experience',team:'Product',status:'Planning',budget:18000},{id:'docs',name:'Documentation',team:'Engineering',status:'Done',budget:6400}];
 const tableColumns=[{key:'name',label:'Project',sortable:true},{key:'team',label:'Team',sortable:true},{key:'status',label:'Status',sortable:true},{key:'budget',label:'Budget',sortable:true,numeric:true,render:(value:unknown)=>`$${Number(value).toLocaleString('en-US')}`}];
 const treeRows=[{id:'design',data:{name:'Design',status:'3 projects'},children:projects.slice(0,2).map(p=>({id:p.id,data:{name:p.name,status:p.status}}))},{id:'engineering',data:{name:'Engineering',status:'2 projects'},children:projects.slice(2).map(p=>({id:p.id,data:{name:p.name,status:p.status}}))}];
@@ -61,6 +64,9 @@ const initialNotifications=[{id:'review',title:'Design review ready',description
 
 export function ContentPreview({id}:{id:string}){
   const [status,setStatus]=useState('');
+  const [dotStatus,setDotStatus]=useState<typeof dotStatuses[number]>('online');
+  const [pressed,setPressed]=useState('');
+  const pressTimer=useRef<number>(undefined);
   const [open,setOpen]=useState(false);
   const [active,setActive]=useState(false);
   const [page,setPage]=useState(1);
@@ -91,7 +97,22 @@ export function ContentPreview({id}:{id:string}){
     case 'toast-stack':view=<div className="toast-example"><div className="example-row"><Button onClick={()=>toast({title:'Project saved',description:'Everything is up to date.',type:'success',action:{label:'Undo',onClick:key=>update(key,{title:'Changes undone',type:'info',description:undefined,action:undefined})}})}>Save project</Button><Button variant="secondary" onClick={()=>toast({title:'Could not connect',description:'Try again in a moment.',type:'error'})}>Show error</Button><Button variant="ghost" onClick={()=>dismiss()}>Clear all</Button></div><ToastStack contained position="bottom-center"/></div>;break;
     case 'progress':view=<div className="example-stack"><Progress value={value} label="Uploading files" showValue/><div className="example-row"><Button variant="secondary" onClick={()=>setValue(v=>Math.max(0,v-15))}>Decrease</Button><Button onClick={()=>setValue(v=>Math.min(100,v+15))}>Increase</Button><Button variant="ghost" onClick={()=>setValue(0)}>Reset</Button></div><Progress label="Working"/></div>;break;
     case 'skeleton':view=<div className="example-stack"><Button variant="secondary" onClick={()=>setActive(!active)}>{active?'Show loading':'Show content'}</Button><Skeleton avatar lines={3} loading={!active}><div className="sample-card"><Avatar name={people[0].name} src={people[0].src}/><h3>{people[0].name}</h3><p>A finished profile replaces the loading placeholder.</p></div></Skeleton></div>;break;
-    case 'badge':view=<div className="example-stack"><div className="example-row">{(['neutral','accent','success','warning','danger'] as const).map(tone=><Badge key={tone} tone={tone}>{tone}</Badge>)}</div><div className="example-row"><Badge icon={<Check size={13}/>} tone="success">Published</Badge><Badge size="sm">Small</Badge><Badge>Medium</Badge></div></div>;break;
+    case 'badge':view=<div className="example-stack"><div className="example-row">{(['neutral','accent','success','warning','danger'] as const).map(tone=><Badge key={tone} tone={tone==='accent'?'info':tone}>{tone}</Badge>)}</div><div className="example-row"><Badge icon={<Check size={13}/>} tone="success">Published</Badge><Badge size="sm">Small</Badge><Badge>Medium</Badge></div></div>;break;
+    case 'status-dot':view=<div className="example-stack">
+      <div className="example-group">
+        <p className="example-label">Presets</p>
+        <div className="example-row">{dotStatuses.map(value=><StatusDot key={value} status={value}/>)}</div>
+      </div>
+      <div className="example-group">
+        <p className="example-label">Interactive transition</p>
+        <div className="example-row"><StatusDot status={dotStatus} announce/></div>
+        <div className="example-row">{dotStatuses.map(value=><Button key={value} size="sm" variant={dotStatus===value?'primary':'secondary'} onClick={()=>setDotStatus(value)}>{value.charAt(0).toUpperCase()+value.slice(1)}</Button>)}</div>
+      </div>
+      <div className="example-group">
+        <p className="example-label">Sizes</p>
+        <div className="example-row">{(['sm','md','lg'] as const).map(size=><StatusDot key={size} status="online" size={size}/>)}</div>
+      </div>
+    </div>;break;
     case 'card':view=<Card title="A quieter workspace" description="A little room for the things that matter." media={photo(8)} avatar={<Avatar name={people[0].name} src={people[0].src} size="sm"/>} meta={people[0].name} status={active?'Saved just now':'Updated 2 hours ago'} action={<Button variant="secondary" onClick={()=>setActive(!active)}>{active?'Saved':'Save project'}</Button>} details={<div className="example-stack">{photo(8)}<p>Natural light, useful objects, and space to think.</p></div>}/>;break;
     case 'metric-card':view=<div className="example-stack"><MetricCard label="Active users" value={active?14820:12480} context="Last 30 days" change="+18.7%"/><Button variant="secondary" onClick={()=>setActive(!active)}>Update metric</Button></div>;break;
     case 'empty-state':view=<EmptyState title={active?'All caught up':'No projects yet'} description={active?'There is nothing else to do right now.':'Start something worth building.'} icon={<Inbox size={24}/>} action={<Button onClick={()=>setActive(!active)}><Plus size={16}/> {active?'Reset preview':'Create project'}</Button>}/>;break;
@@ -99,6 +120,33 @@ export function ContentPreview({id}:{id:string}){
     case 'pagination':view=<div className="example-stack"><Pagination page={page} pageCount={20} onPageChange={setPage}/><p className="sample-caption">Page {page} of 20</p></div>;break;
     case 'filter-toolbar':view=<FilterToolbar filters={filters} onRemove={key=>setFilters(list=>list.filter(f=>f.id!==key))} onClearAll={()=>setFilters([])} addFilter={{fields:[{id:'status',label:'Status',options:['Planning','In progress','Done']},{id:'team',label:'Team',options:['Design','Engineering','Product']}],onAdd:filter=>setFilters(list=>[...list.filter(f=>f.id!==filter.id),filter])}}/>;break;
     case 'sortable-data-table':view=<SortableDataTable rows={projects} columns={tableColumns} rowKey="id" caption="Workspace projects" selectable defaultSort={{key:'name',direction:'asc'}}/>;break;
+    case 'kbd':{
+      const press=(keys:string)=>{
+        setPressed(keys);
+        window.clearTimeout(pressTimer.current);
+        pressTimer.current=window.setTimeout(()=>setPressed(''),300);
+      };
+      view=<div className="example-stack">
+        <div className="example-group">
+          <p className="example-label">Shortcuts (press keys or click)</p>
+          <div className="example-row">
+            {['mod+k','mod+shift+p','mod+enter','esc'].map(keys=>{
+              const trigger=()=>setStatus('Triggered: '+keys);
+              return <button key={keys} type="button" style={{background:'none',border:0,padding:0}} onClick={()=>{press(keys);trigger();}}>
+                <Kbd keys={keys} listen onTrigger={trigger} pressed={pressed===keys||pressed==='all'}/>
+              </button>;
+            })}
+            <Button size="sm" variant="secondary" onClick={()=>press('all')}>Simulate press</Button>
+          </div>
+        </div>
+        <div className="example-group">
+          <p className="example-label">Platforms and sizes</p>
+          <div className="example-row"><Kbd keys="mod+shift+k" platform="mac"/><Kbd keys="mod+shift+k" platform="pc"/></div>
+          <div className="example-row">{(['sm','md','lg'] as const).map(size=><Kbd key={size} keys="mod+s" size={size}/>)}</div>
+        </div>
+      </div>;
+      break;
+    }
     case 'code-block':view=<CodeBlock code={code} filename="save-button.tsx" language="tsx" maxLines={5}/>;break;
     case 'reorderable-list':view=<ReorderableList items={reorder} onReorder={setReorder} label="Project priority"/>;break;
     case 'bottom-sheet':view=<BottomSheet trigger={<Button>Open sheet</Button>} title="Choose a destination" description="Drag between resting heights, or swipe down to dismiss."><div className="example-stack">{projects.map(project=><Button key={project.id} variant="secondary" onClick={()=>setStatus(project.name)}>{project.name}</Button>)}<BottomSheetClose asChild><Button>Done</Button></BottomSheetClose></div></BottomSheet>;break;

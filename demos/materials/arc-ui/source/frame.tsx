@@ -16,6 +16,7 @@ export function PreviewFrame(){
     const root=document.documentElement,parentRoot=window.parent.document.documentElement;
     document.body.classList.add('preview-frame-page');
     root.dataset.theme=parentRoot.dataset.theme||'light';root.dataset.accent=parentRoot.dataset.accent||'neutral';
+    root.dataset.arcDensity = parentRoot.dataset.arcDensity || 'comfortable';
     setTheme(root.dataset.theme as Theme);
     const observer=new MutationObserver(()=>flushSync(()=>setTheme(root.dataset.theme as Theme)));
     observer.observe(root,{attributes:true,attributeFilter:['data-theme']});
