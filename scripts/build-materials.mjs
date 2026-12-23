@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { demoFiles } from './demo-files.mjs';
 
 export const defaultRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const encode = value => Buffer.from(JSON.stringify(value, null, 2) + '\n', 'utf8');
@@ -36,16 +37,6 @@ function textArray(value, label) {
   if (!Array.isArray(value)) throw new Error(`Expected material array: ${label}`);
   value.forEach((item, index) => text(item, `${label}/${index}`));
   if (new Set(value).size !== value.length) throw new Error(`Duplicate material value: ${label}`);
-}
-
-function walkFiles(root, relative) {
-  return fs.readdirSync(repositoryFile(root, relative)).sort().flatMap(name => {
-    const child = `${relative}/${name}`;
-    const stat = fs.lstatSync(repositoryFile(root, child));
-    if (stat.isDirectory()) return walkFiles(root, child);
-    if (!stat.isFile()) throw new Error(`Unsupported material file: ${child}`);
-    return [child];
-  });
 }
 
 export function loadMaterials({ root = defaultRoot } = {}) {
@@ -148,7 +139,7 @@ export function buildMaterials({ root = defaultRoot, materials, write = true } =
   const outputs = new Map();
   const bundles = [];
   const records = materials.map(material => {
-    const contentFiles = walkFiles(root, `demos/materials/${material.id}`);
+    const contentFiles = demoFiles(root, `demos/materials/${material.id}`, repositoryFile);
     const promptPath = material.prompt ? `prompts/materials/${material.id}.md` : undefined;
     const documentPaths = [material.research, promptPath, ...contentFiles.filter(relative => relative.endsWith('.md') || isLicense(relative))].filter(Boolean);
     const documents = [...new Set(documentPaths)].map(relative => {
