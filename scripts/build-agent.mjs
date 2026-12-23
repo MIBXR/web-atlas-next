@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { demoFiles } from './demo-files.mjs';
 import { renderDetailNotes } from './detail-notes.mjs';
 import { loadPatterns, buildPatterns } from './build-patterns.mjs';
 import { loadMaterials, buildMaterials, embedRuntimeFiles } from './build-materials.mjs';
@@ -50,19 +51,6 @@ function readText(root, relative) {
   return bytes.toString('utf8');
 }
 
-function walkFiles(root, relative) {
-  const absolute = resolveRepositoryPath(root, relative);
-  const result = [];
-  for (const name of fs.readdirSync(absolute).sort()) {
-    const child = relative + '/' + name;
-    const stat = fs.lstatSync(resolveRepositoryPath(root, child));
-    if (stat.isDirectory()) result.push(...walkFiles(root, child));
-    else if (stat.isFile()) result.push(child);
-    else throw new Error(`Unsupported filesystem object: ${child}`);
-  }
-  return result;
-}
-
 function fileRole(relative, entry, documentPaths) {
   if (relative.includes('/source/')) return 'process';
   if (/(?:^|\/)(?:LICENSE[^/]*|THIRD-PARTY-NOTICES[^/]*|[^/]*-LICENSE\.txt|[^/]*-OFL\.txt)$/.test(relative)) return 'license';
@@ -93,7 +81,7 @@ function makeBundle(root, entry, entryPath, patternIds = []) {
   const documents = definitions.map(([relative, role]) => documentRecord(root, relative, role));
   const documentPaths = new Set(documents.map(doc => doc.path));
   const paths = new Set([
-    ...walkFiles(root, `demos/cases/${entry.id}`),
+    ...demoFiles(root, `demos/cases/${entry.id}`, resolveRepositoryPath),
     entryPath, ...documentPaths, entry.preview,
     ...sharedFiles,
     ...embedRuntimeFiles(readFile(root, entry.demo)),
