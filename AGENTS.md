@@ -1,8 +1,8 @@
 # Web Atlas 维护
 
-仓库定位与收录原则见 [CONTRIBUTING.md](CONTRIBUTING.md#仓库定位)。
+收到收录请求，先按[收录决策](CONTRIBUTING.md#收录决策)评估价值，与用户讨论方案，确认后再制作。用户明确要求直接执行时可跳过讨论。不得擅自替换原作素材、删减内容或降低复刻标准。
 
-新增内容、目录或内容类型前，先阅读 [CONTRIBUTING.md 的收录边界与三类组织规范](CONTRIBUTING.md#三类组织规范)，确定其类别与文件归属。字段和新增流程以该文档为准。
+新增内容、目录或内容类型前，阅读[收录边界](CONTRIBUTING.md#收录边界)、[收录原则](CONTRIBUTING.md#收录原则)与[三类组织规范](CONTRIBUTING.md#三类组织规范)，确定类别与文件归属。字段和新增流程以 CONTRIBUTING.md 为准。
 
 执行内容或界面审查时，从[验收与交付](CONTRIBUTING.md#验收与交付)进入审查清单，确定基准版本和范围。
 
