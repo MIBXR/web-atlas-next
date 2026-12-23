@@ -21441,5 +21441,287 @@
       "prompt": "prompts/materials/reyk.md",
       "agent": "agent/materials/reyk.json"
     }
+  },
+  {
+    "id": "uiui",
+    "order": 48,
+    "type": "component-library",
+    "category": "界面组件",
+    "title": "UiUi · 画布上的 UIKit 风格控件展厅",
+    "summary": "这是 ktiays 跨平台 UI 框架 UiUi 的官方网页示例 KitGallery，在画布里直接绘制开关、滑块与玻璃材质，不妨在列表还在惯性滚动时按住它，观察画面会怎样回应。拖动浏览器窗口改变宽度，还能对比窄屏逐级导航与宽屏分栏的切换方式。",
+    "tags": [
+      "UIKit 编程模型",
+      "跨平台 C++20",
+      "WebAssembly",
+      "WebGPU",
+      "WebGL 2",
+      "画布渲染",
+      "液态玻璃材质",
+      "交互物理"
+    ],
+    "useCases": [
+      "参考类 UIKit 控件在自绘画布中的手势打断、弹性形变与惯性回弹手感",
+      "观察视口跨过 700 点宽度时由分栏侧边栏无缝折叠为单列导航栈的响应方式",
+      "评估模糊材质、液态玻璃折射感与多层级视图裁剪在 WebGPU 或 WebGL 2 下的呈现效果"
+    ],
+    "avoid": [
+      "依赖网页原生无障碍语义、输入法文本编辑或系统触觉反馈的常规 Web 业务界面",
+      "需要色彩配置管理或外部自定义滤镜管线的专业图像处理场景"
+    ],
+    "constraints": [
+      "源码固定在 cc7b613，浏览器宿主不提供触觉反馈、输入法与文本输入、无障碍支持以及系统状态栏内容",
+      "WebGPU 模式需在支持该能力的浏览器及 localhost 或 HTTPS 安全上下文中启用，否则回退至 WebGL 2，不保证所有设备均可运行特定图形特性",
+      "不支持外部自定义滤镜，文本排版与原生 Core Text 存在细微度量差异且两端对齐回退为左对齐，图像解码会忽略内嵌色彩配置文件与伽马值"
+    ],
+    "install": "npm run dev",
+    "demoNote": "官方画廊 KitGallery 共收录 23 个控件与交互样例，支持鼠标、触控板、滚轮、多点触控与 Escape 取消操作，可通过 ?appearance=light 或 ?appearance=dark 切换明暗外观，或通过 ?component=<名称> 直达单项。",
+    "demo": "demos/materials/uiui/index.html",
+    "preview": "previews/materials/uiui.webp",
+    "research": "docs/materials/uiui.md",
+    "fidelity": "demos/materials/uiui/fidelity.md",
+    "upstream": {
+      "repository": "ktiays/UiUi",
+      "url": "https://uikit.even.how/",
+      "commit": "cc7b613f82dde62bb85c1a22a30fcf6f7c1825db",
+      "version": "0.1.0",
+      "verifiedAt": "2026-12-23"
+    },
+    "license": {
+      "name": "MIT（UiUi、IPR 与 Respring）",
+      "url": "https://github.com/ktiays/UiUi/blob/cc7b613f82dde62bb85c1a22a30fcf6f7c1825db/LICENSE",
+      "scope": "UiUi 与 KitGallery 源码、IPR 渲染器和弹簧动画。",
+      "notes": "官网演示中的图标和壁纸另列来源，未确认独立再分发授权。"
+    },
+    "sources": [
+      {
+        "title": "UiUi 与 KitGallery",
+        "url": "https://github.com/ktiays/UiUi/tree/cc7b613f82dde62bb85c1a22a30fcf6f7c1825db",
+        "note": "组件、交互、画廊布局与 README 封面原图。",
+        "evidence": "source"
+      },
+      {
+        "title": "UIKit Gallery 网页演示",
+        "url": "https://uikit.even.how/",
+        "note": "演示画面、壁纸和图标。",
+        "evidence": "observed"
+      },
+      {
+        "title": "IPR",
+        "url": "https://github.com/ktiays/IPR/tree/76ece46c9291313af4d88670a339e20ab226c6bd",
+        "note": "浏览器图形渲染与材质实现。",
+        "evidence": "source"
+      },
+      {
+        "title": "系统图标说明",
+        "url": "https://github.com/ktiays/UiUi/blob/cc7b613f82dde62bb85c1a22a30fcf6f7c1825db/Documentation/SystemSymbols.md",
+        "note": "图标格式与使用限制。",
+        "evidence": "source"
+      }
+    ],
+    "sourceFiles": [
+      "demos/materials/uiui/index.html",
+      "demos/materials/uiui/demo/gallery.js",
+      "demos/materials/uiui/source/README.md",
+      "demos/materials/uiui/source/UiUi/KitGallery/Web/main.cpp",
+      "demos/materials/uiui/source/UiUi/KitGallery/Darwin/KitGalleryIOS/Gallery/GalleryListViewController.cpp",
+      "demos/materials/uiui/source/UiUi/KitGallery/Darwin/KitGalleryIOS/Gallery/GalleryPages.cpp",
+      "demos/materials/uiui/source/UiUi/KitGallery/Darwin/KitGallery/Gallery/GalleryScene.cpp",
+      "demos/materials/uiui/source/UiUi/Resources/System.json",
+      "demos/materials/uiui/source/UiUi/KitGallery/Resources/KitGallery.json",
+      "demos/materials/uiui/source/IPR/CMakeLists.txt"
+    ],
+    "demos": [
+      {
+        "id": "slider",
+        "title": "滑块",
+        "component": "Slider",
+        "group": "控件",
+        "summary": "拖动玻璃质感滑块，观察控制中心样式面板的背景模糊、着色变化与数值状态反馈。",
+        "entrypoint": "demos/materials/uiui/index.html?demo=slider"
+      },
+      {
+        "id": "switch",
+        "title": "开关",
+        "component": "Switch",
+        "group": "控件",
+        "summary": "点按或拖动拨块切换状态，左侧展示可用的关闭与开启，右侧展示禁用态的关闭与开启外观。",
+        "entrypoint": "demos/materials/uiui/index.html?demo=switch"
+      },
+      {
+        "id": "segmented-control",
+        "title": "分段控件",
+        "component": "Segmented Control",
+        "group": "控件",
+        "summary": "点按不同分段体验选中切换与瞬时交互，留意禁用分段的外观与各段尺寸排布。",
+        "entrypoint": "demos/materials/uiui/index.html?demo=segmented-control"
+      },
+      {
+        "id": "button",
+        "title": "按钮",
+        "component": "Button",
+        "group": "控件",
+        "summary": "点按不同按钮观察状态标题切换、配置样式、选中态翻转以及禁用状态下的外观。",
+        "entrypoint": "demos/materials/uiui/index.html?demo=button"
+      },
+      {
+        "id": "stepper",
+        "title": "步进器",
+        "component": "Stepper",
+        "group": "控件",
+        "summary": "点按或长按加减按钮，体验数值循环回绕、长按自动连发加速以及禁用状态表现。",
+        "entrypoint": "demos/materials/uiui/index.html?demo=stepper"
+      },
+      {
+        "id": "page-control",
+        "title": "页码指示器",
+        "component": "Page Control",
+        "group": "控件",
+        "summary": "在胶囊托盘中点按逐页步进，或按住连续滑动快速定位页码。",
+        "entrypoint": "demos/materials/uiui/index.html?demo=page-control"
+      },
+      {
+        "id": "control-flex",
+        "title": "控件与弹性形变",
+        "component": "Control & Flex",
+        "group": "控件",
+        "summary": "按住控件并向不同方向拖动，松手后观察受压形变与弹簧回弹的恢复过程。",
+        "entrypoint": "demos/materials/uiui/index.html?demo=control-flex"
+      },
+      {
+        "id": "pointer",
+        "title": "指针与触控板",
+        "component": "Pointer",
+        "group": "控件",
+        "summary": "用鼠标或触控板划过不同区域与工具栏按钮，测试滚轮、捏合与右键，开启 Show Custom Pointer 体验自绘指针与指针锁定。",
+        "entrypoint": "demos/materials/uiui/index.html?demo=pointer"
+      },
+      {
+        "id": "picker-view",
+        "title": "滚轮选择器",
+        "component": "Picker View",
+        "group": "控件",
+        "summary": "先切换列数与行样式，再拨动滚轮或直接点按某一行观察定位与惯性吸附。",
+        "entrypoint": "demos/materials/uiui/index.html?demo=picker-view"
+      },
+      {
+        "id": "visual-effect",
+        "title": "视觉材质效果",
+        "component": "Visual Effect",
+        "group": "材质与效果",
+        "summary": "材质展示页，浏览系统、浅色、深色与经典模糊材质，观察层次穿透以及动态背景上的液态玻璃效果。",
+        "entrypoint": "demos/materials/uiui/index.html?demo=visual-effect"
+      },
+      {
+        "id": "liquid-lens",
+        "title": "液态透镜",
+        "component": "Liquid Lens",
+        "group": "材质与效果",
+        "summary": "长按并拖动透镜，观察开关与标签栏共用的液态玻璃材质在抬起时的形变与折射。",
+        "entrypoint": "demos/materials/uiui/index.html?demo=liquid-lens"
+      },
+      {
+        "id": "siri",
+        "title": "Siri 边缘流光",
+        "component": "Siri",
+        "group": "材质与效果",
+        "summary": "按 Activate Siri 激活全屏边缘流光，切换其他页面仍保留，回到 Siri 按 Dismiss 关闭。",
+        "entrypoint": "demos/materials/uiui/index.html?demo=siri"
+      },
+      {
+        "id": "navigation",
+        "title": "导航栈",
+        "component": "Navigation",
+        "group": "导航与弹层",
+        "summary": "依次推入与弹出页面，并尝试 Preview Back 观察返回转场的进度、完成与中途取消。",
+        "entrypoint": "demos/materials/uiui/index.html?demo=navigation"
+      },
+      {
+        "id": "tab-bar",
+        "title": "标签栏",
+        "component": "Tab Bar",
+        "group": "导航与弹层",
+        "summary": "点按切换标签，或长按并拖动选中透镜，观察它在选项之间平滑滑动的形态。",
+        "entrypoint": "demos/materials/uiui/index.html?demo=tab-bar"
+      },
+      {
+        "id": "alert",
+        "title": "弹窗警告",
+        "component": "Alert",
+        "group": "导航与弹层",
+        "summary": "触发包含一至三个按钮的弹窗，观察推荐操作、破坏性操作与禁用按钮的层级区分。",
+        "entrypoint": "demos/materials/uiui/index.html?demo=alert"
+      },
+      {
+        "id": "context-menu",
+        "title": "上下文菜单",
+        "component": "Context Menu",
+        "group": "导航与弹层",
+        "summary": "长按或右键点击目标，体验富预览、紧凑菜单、多布局、子菜单、延迟加载及集合项菜单。",
+        "entrypoint": "demos/materials/uiui/index.html?demo=context-menu"
+      },
+      {
+        "id": "text",
+        "title": "多语言文本排版",
+        "component": "Text",
+        "group": "内容与指示器",
+        "summary": "拖动窗口改变宽度触发实时重排，观察多语言混排、自动换行、截断省略与基线对齐表现。",
+        "entrypoint": "demos/materials/uiui/index.html?demo=text"
+      },
+      {
+        "id": "image-view",
+        "title": "图像视图",
+        "component": "Image View",
+        "group": "内容与指示器",
+        "summary": "静态对比样本，从左到右观察同一画面在缩放、等比适配与等比填满三种模式下的裁剪与留白差异。",
+        "entrypoint": "demos/materials/uiui/index.html?demo=image-view"
+      },
+      {
+        "id": "progress-view",
+        "title": "进度条",
+        "component": "Progress View",
+        "group": "内容与指示器",
+        "summary": "观察默认与条形两种样式的确定态动画进度，留意自定义轨道与填充着色效果。",
+        "entrypoint": "demos/materials/uiui/index.html?demo=progress-view"
+      },
+      {
+        "id": "activity-indicator",
+        "title": "加载指示器",
+        "component": "Activity Indicator",
+        "group": "内容与指示器",
+        "summary": "观察中等与大号两种八辐不确定加载转轮，查看颜色覆盖与播放启停表现。",
+        "entrypoint": "demos/materials/uiui/index.html?demo=activity-indicator"
+      },
+      {
+        "id": "view",
+        "title": "视图层级与裁剪",
+        "component": "View",
+        "group": "布局与容器",
+        "summary": "静态层级展示，对比父子嵌套、圆角与边界裁剪效果，左侧视图允许子视图溢出边界。",
+        "entrypoint": "demos/materials/uiui/index.html?demo=view"
+      },
+      {
+        "id": "scroll-view",
+        "title": "滚动视图",
+        "component": "Scroll View",
+        "group": "布局与容器",
+        "summary": "纵向拖动或横向翻页滑动，并在内容仍在惯性滚动时直接按住打断，体验即时跟手响应。",
+        "entrypoint": "demos/materials/uiui/index.html?demo=scroll-view"
+      },
+      {
+        "id": "collection-view",
+        "title": "集合视图",
+        "component": "Collection View",
+        "group": "布局与容器",
+        "summary": "横向滑动居中轮播区，纵向滚动观察吸顶分组标题的停留效果，并点按条目查看选中反馈。",
+        "entrypoint": "demos/materials/uiui/index.html?demo=collection-view"
+      }
+    ],
+    "$": {
+      "preview": "previews/materials/uiui.webp",
+      "research": "docs/materials/uiui.md",
+      "fidelity": "demos/materials/uiui/fidelity.md",
+      "licenses": "demos/materials/uiui/LICENSES.md",
+      "agent": "agent/materials/uiui.json"
+    }
   }
 ]
