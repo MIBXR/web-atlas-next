@@ -20,7 +20,11 @@ export function syncPreviewAppearance(frame?:HTMLIFrameElement){
   const root=document.documentElement;
   for(const target of frame?[frame]:document.querySelectorAll<HTMLIFrameElement>('iframe[data-arc-frame]')){
     const child=target.contentDocument?.documentElement;
-    if(child){child.dataset.theme=root.dataset.theme;child.dataset.accent=root.dataset.accent;}
+    if(child){
+      child.dataset.theme=root.dataset.theme;
+      child.dataset.accent=root.dataset.accent;
+      child.dataset.arcDensity = root.dataset.arcDensity || 'comfortable';
+    }
   }
 }
 

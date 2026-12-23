@@ -6,7 +6,7 @@
 
 ## 制作约束
 
-- 固定归档 df3a600 的 144 个 registry 条目：120 个 registry:ui、22 个 registry:block 和 2 个共享基础条目。
+- 固定归档 Arc v1 冻结最终版 25d6972（2026-12-21）的 149 个 registry 条目：125 个 registry:ui、22 个 registry:block 和 2 个共享基础条目。
 - 上游要求 React 19、TypeScript 与 Next.js 或 Vite；本地使用固定依赖锁，六类预览按需加载。
 - source/upstream/ 的 registry、lib、types、public/r 与根使用说明保留原始结构和字节。
-- 预览覆盖固定快照全部 120 个组件与 22 个区块；每项代码区展示该 registry 条目的全部源文件。
+- 预览覆盖固定快照全部 125 个组件与 22 个区块；默认启用宽松尺度（data-arc-density="comfortable"），每项代码区展示该 registry 条目的全部源文件。
