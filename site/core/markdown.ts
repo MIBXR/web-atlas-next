@@ -8,6 +8,15 @@ export interface TocItem { id: string; text: string; level: number }
 const BASE = "https://content.local/";
 const REPOSITORY = "MIBXR/web-atlas-next";
 const SOURCE_PATH = /^demos\/(?:cases|patterns|materials)\/[^/]+\/source(?:\/|$)/;
+const PUBLISHED_ARCHIVE_PATHS = [
+  /^agent\/(?:cases|patterns|materials)(?:\/|$)/,
+  /^agent\/(?!catalog\.json$).+\.json$/,
+  /^demos\/(?:cases|patterns|materials)\/[^/]+\/assets-manifest\.json$/,
+  /^demos\/(?:cases|patterns|materials)\/[^/]+\/vendor\/.+\/dependencies\.md$/,
+  /^demos\/materials\/dots-engine\/vendor\/dots-engine@2026-12-01\/(?:src(?:\/|$)|registry\.json$)/,
+  /^demos\/materials\/kamon-crests\/vendor\/@johnmorrisdotca\/kamon-crests@1\.17\.0\/docs(?:\/|$)/,
+  /^demos\/materials\/taste-skill\/assets\/(?:photos\/photos\.json|icons\/index\.json|starter\.html|.+\.mjs)$/,
+];
 const REPO_SOURCE_PATH = /^(?:site\/(?:app|core|ui|lib|tools|registry|vite)|scripts)(?:\/|$)|^entries\/labels\.json$/;
 const TASTE_SKILL_ROOT = "demos/materials/taste-skill";
 const TASTE_SKILL_PREFIX = TASTE_SKILL_ROOT + "/";
@@ -47,6 +56,7 @@ export function configurePublishedArchives(materials: readonly Entry[]) {
 function isPublishedArchivePath(path: string) {
   if (SOURCE_PATH.test(path)) return true;
   if (pureSnapshotPrefixes.some(prefix => path === prefix.slice(0, -1) || path.startsWith(prefix))) return true;
+  if (PUBLISHED_ARCHIVE_PATHS.some(pattern => pattern.test(path))) return true;
   if (path === TASTE_SKILL_ROOT) return true;
   if (path.startsWith(TASTE_SKILL_PREFIX)) {
     if (path === TASTE_SKILL_PREFIX + "assets" || path.startsWith(TASTE_SKILL_PREFIX + "assets/")) return false;
@@ -58,6 +68,9 @@ function isPublishedArchivePath(path: string) {
 
 function isDirectoryPath(path: string) {
   if (path.endsWith("/") || path.endsWith("/source")) return true;
+  if (/^agent\/(?:cases|patterns|materials)$/.test(path)) return true;
+  if (path === "demos/materials/dots-engine/vendor/dots-engine@2026-12-01/src") return true;
+  if (path === "demos/materials/kamon-crests/vendor/@johnmorrisdotca/kamon-crests@1.17.0/docs") return true;
   if (pureSnapshotPrefixes.some(prefix => path === prefix.slice(0, -1))) return true;
   if (path === TASTE_SKILL_ROOT || path === TASTE_SKILL_PREFIX + "library") return true;
   if (REPO_SOURCE_PATH.test(path)) {
@@ -89,6 +102,10 @@ export function publishedSourceRawUrl(path: string) {
   const pinned = pinnedRepository();
   if (pinned) return pinned.baseUrl + encodeRepositoryPath(path);
   if (isRepoSource) return `https://raw.githubusercontent.com/${REPOSITORY}/main/${encodeRepositoryPath(path)}`;
+}
+
+export function publishedRawOrLocal(path: string) {
+  return publishedSourceRawUrl(path) ?? path;
 }
 
 export function publishedSourceRepositoryUrl(path: string, hash = "") {

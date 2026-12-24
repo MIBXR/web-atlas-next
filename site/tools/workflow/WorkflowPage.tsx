@@ -12,7 +12,8 @@ import { Dialog, DialogContent } from '@/registry/components/dialog/dialog';
 import { CodeBlock } from '@/registry/components/code-block/code-block';
 import { agentEntryText, cliExample, materialExample, skillExample, workflowVersion, type WorkflowCatalog } from '@/core/workflow';
 import { href, navigate, useRoute, withParams } from '@/core/router';
-import { openText } from '@/core/open-text';
+import { publishedRawOrLocal } from '@/core/markdown';
+import { downloadFile, openText } from '@/core/open-text';
 import { CodeLine, Prose, Section } from '@/ui/blocks';
 import { Check, CircleAlert, Copy } from 'lucide-react';
 import { ExternalLink } from '@/ui/icons';
@@ -62,7 +63,7 @@ export function WorkflowPage() {
       </Section>
       <Section id="patterns" title="设计巧思检索">
         <p className="prose">按体验类型、功能用途和来源案例筛选独立机制，查看触发、效果、约束与来源。skill 的 <code>pattern-search</code>、<code>pattern-show</code> 与 <code>pattern-export</code> 使用同一会话版本，可用 <code>pattern-search --type page-motion</code> 筛选页面动效并取得来源案例与源码。</p>
-        <div className="wf-actions"><LinkButton variant="secondary" size="sm"  href={href('/patterns')}>浏览设计巧思</LinkButton><LinkButton variant="secondary" size="sm"  href="agent/patterns/index.json" onClick={openText}>查看巧思索引 JSON</LinkButton></div>
+        <div className="wf-actions"><LinkButton variant="secondary" size="sm"  href={href('/patterns')}>浏览设计巧思</LinkButton><LinkButton variant="secondary" size="sm"  href={publishedRawOrLocal('agent/patterns/index.json')} target="_blank" rel="noopener" onClick={openText}>查看巧思索引 JSON</LinkButton></div>
       </Section>
       <Section id="cases" title="案例检索与取材" aside={<a href="agent/catalog.json" onClick={openText}>查看结构化索引 JSON</a>}>
         <Prose text="按品牌、布局、场景或交互关键词搜索案例，可预览、下载 JSON 案例包或复制 Agent 入口。案例包包含设计资料、页面说明、文档原文，以及源码和媒体路径。" />
@@ -80,7 +81,7 @@ export function WorkflowPage() {
                 <code><HighlightText text={entry.id} words={words} /></code></div>
               <div className="card-actions"><ButtonGroup label="案例操作" size="sm" items={[
                 { id: "preview", label: "预览案例", href: url.startsWith("#/docs") ? href(`/cases/${entry.id}`) : url },
-                { id: "download", label: "下载案例包 JSON", onSelect: () => { const a = document.createElement("a"); a.href = entry.paths.bundle; a.download = `${entry.id}-context.json`; a.click(); } },
+                { id: "download", label: "下载案例包 JSON", onSelect: () => { void downloadFile(publishedRawOrLocal(entry.paths.bundle), `${entry.id}-context.json`); } },
                 { id: "copy", label: activeKey === entry.id && copyState === "copied" ? "已复制" : activeKey === entry.id && copyState === "error" ? "复制失败" : "复制 Agent 入口", reserve: ["复制 Agent 入口", "已复制", "复制失败"], icon: activeKey === entry.id && copyState === "copied" ? <Check aria-hidden="true" /> : activeKey === entry.id && copyState === "error" ? <CircleAlert aria-hidden="true" /> : <Copy aria-hidden="true" />, onSelect: async () => { if (!await copy(text, entry.id)) setFallback(text); } },
               ]} /></div>
             </article>;
@@ -100,7 +101,7 @@ export function WorkflowPage() {
       <Section id="material-workflow" title="组件与内容素材">
         <p className="prose">在<a href={href('/materials')}>素材库</a>操作样例，通过 Skill 读取使用说明、版本、许可证与完整 Demo。案例、巧思和素材共用同一取材会话。</p>
         <pre className="wf-material-code">{materialExample}</pre>
-        <p className="prose">直接读取 <a href="agent/materials/index.json" onClick={openText}>素材目录</a>，或<a href="agent/materials/shaders.json" onClick={openText}>下载 Shaders 资料包</a>。更多组件与作者预设请到来源查看；浏览器不支持 WebGPU 时，Demo 显示明确标注的静态参考。</p>
+        <p className="prose">直接读取 <a href={publishedRawOrLocal('agent/materials/index.json')} target="_blank" rel="noopener" onClick={openText}>素材目录</a>，或<a href={publishedRawOrLocal('agent/materials/shaders.json')} target="_blank" rel="noopener" onClick={openText}>下载 Shaders 资料包</a>。更多组件与作者预设请到来源查看；浏览器不支持 WebGPU 时，Demo 显示明确标注的静态参考。</p>
       </Section>
     </div>
     <Dialog open={fallback!==undefined} onOpenChange={open => { if(!open)setFallback(undefined); }}><DialogContent title="手动复制的 Agent 入口" description="已显示并选中文字，请按 Ctrl+C 复制；按 Escape 收起。" onOpenAutoFocus={event => {

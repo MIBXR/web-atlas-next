@@ -3,9 +3,25 @@ import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {loadMaterials} from './build-materials.mjs';
 
-export const ASSET_THRESHOLD = 32768;
+export const ASSET_THRESHOLD = 4096;
 export const contentPaths = ['demos', 'previews', 'docs', 'prompts', 'agent', 'site/runtime', 'site/icons', 'asset-cache-worker.js'];
 export const demoSourcePath = /^demos\/(?:cases|patterns|materials)\/[^/]+\/source(?:\/|$)/;
+const publishedArchivePaths = [
+  /^agent\/(?:cases|patterns|materials)(?:\/|$)/,
+  /^agent\/(?!catalog\.json$).+\.json$/,
+  /^demos\/(?:cases|patterns|materials)\/[^/]+\/assets-manifest\.json$/,
+  /^demos\/(?:cases|patterns|materials)\/[^/]+\/vendor\/.+\/dependencies\.md$/,
+  /^demos\/materials\/dots-engine\/vendor\/dots-engine@2026-12-01\/(?:src(?:\/|$)|registry\.json$)/,
+  /^demos\/materials\/kamon-crests\/vendor\/@johnmorrisdotca\/kamon-crests@1\.17\.0\/docs(?:\/|$)/,
+  /^demos\/materials\/taste-skill\/assets\/(?:photos\/photos\.json|icons\/index\.json|starter\.html|.+\.mjs)$/,
+];
+const nonBrowserArtifactPaths = [
+  /^demos\/.+\.d\.[cm]?ts$/i,
+  /^demos\/.+\.cjs$/i,
+  /^demos\/materials\/animejs\/vendor\/animejs@4\.5\.0\/dist\/bundles(?:\/|$)/,
+  /^demos\/materials\/ascii-rest\/vendor\/ascii\.rest@0\.4\.0\/dist\/(?:cli|terminal|react|print|types)\.js$/,
+  /^demos\/materials\/taste-skill\/assets\/(?:icons\/demo\/icons-credits\.json|readme-tastecode[^/]*|taste-skill-wordmark[^/]*|vercel-oss-program-badge\.svg)$/,
+];
 const tasteSkillRoot = 'demos/materials/taste-skill';
 const tasteSkillPrefix = tasteSkillRoot + '/';
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -17,6 +33,7 @@ export function pureSnapshotPrefixes(sourceRoot = root) {
 export function isSourceArchivePath(relative, snapshots, {includeRuntimeParents = false} = {}) {
   if (demoSourcePath.test(relative)) return true;
   if (snapshots.some(prefix => relative === prefix.slice(0, -1) || relative.startsWith(prefix))) return true;
+  if (publishedArchivePaths.some(pattern => pattern.test(relative))) return true;
   if (relative === tasteSkillRoot) return !includeRuntimeParents;
   if (relative.startsWith(tasteSkillPrefix)) {
     if (relative === tasteSkillPrefix + 'assets' || relative.startsWith(tasteSkillPrefix + 'assets/')) return false;
@@ -26,6 +43,14 @@ export function isSourceArchivePath(relative, snapshots, {includeRuntimeParents 
   }
   return false;
 }
+
+export function isNonBrowserArtifact(relative) {
+  return nonBrowserArtifactPaths.some(pattern => pattern.test(relative));
+}
+
+export function isPublishedOmittedPath(relative, snapshots, options) {
+  return isSourceArchivePath(relative, snapshots, options) || isNonBrowserArtifact(relative);
+}
 const mediaExtensions = new Set(['.png', '.jpg', '.jpeg', '.webp', '.avif', '.gif', '.svg', '.mp4', '.webm', '.mp3', '.wav', '.ogg', '.m4a', '.aac', '.flac', '.woff', '.woff2', '.otf', '.ttf', '.glb', '.gltf', '.bin', '.blend', '.hdr', '.ply']);
 
 export function buildAssetSources(sourceRoot = root, commit) {
@@ -34,7 +59,7 @@ export function buildAssetSources(sourceRoot = root, commit) {
   const snapshots = pureSnapshotPrefixes(sourceRoot);
   const assets = {};
   function collect(relative) {
-    if (isSourceArchivePath(relative, snapshots, {includeRuntimeParents:true})) return;
+    if (isPublishedOmittedPath(relative, snapshots, {includeRuntimeParents:true})) return;
     const absolute = path.join(sourceRoot, relative);
     const stat = fs.statSync(absolute);
     if (stat.isDirectory()) {
