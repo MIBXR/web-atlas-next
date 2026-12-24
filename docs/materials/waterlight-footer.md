@@ -1,4 +1,4 @@
-# 046 · 光水与星海浸字页脚
+# Waterlight Footer · 光水与星海浸字页脚
 
 [打开工作台](../../demos/materials/waterlight-footer/index.html) · [七章制作与反向复刻手册](../../demos/materials/waterlight-footer/fidelity.md) · [许可与署名](../../demos/materials/waterlight-footer/LICENSES.md)
 
