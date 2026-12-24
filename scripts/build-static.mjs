@@ -453,6 +453,142 @@ export function prepareStatic(assetsMode = 'local', commit) {
   return {assetsMode, totalBytes, omittedAssets:omitted.length, omittedBytes, minifiedSavedBytes, rewrittenDocuments};
 }
 
+function collectDistReferenceViolations(distDir, sourceRoot, assetMap = {}) {
+  const violations = [];
+  const distFiles = new Set();
+  const distDirs = new Set();
+  const walkDist = directory => {
+    for (const item of fs.readdirSync(directory, {withFileTypes:true})) {
+      const target = path.join(directory, item.name);
+      if (item.isDirectory()) {
+        distDirs.add(repositoryPath(distDir, target));
+        walkDist(target);
+      } else if (item.isFile()) {
+        distFiles.add(repositoryPath(distDir, target));
+      }
+    }
+  };
+  walkDist(distDir);
+
+  const existsInDist = (canonical, isDirPrefix = false) => {
+    const clean = canonical.replace(/\/$/, '');
+    if (!clean) return true;
+    if (isDirPrefix) return distDirs.has(clean);
+    return distFiles.has(clean) || distFiles.has(clean + '/index.html');
+  };
+  const existsInSource = canonical => {
+    const clean = canonical.replace(/\/$/, '');
+    return Boolean(clean) && fs.existsSync(path.join(sourceRoot, clean));
+  };
+  const checkLocalTarget = (from, raw, baseDoc, {allowOffloaded = false, kind = 'ref'} = {}) => {
+    if (!raw || raw.includes('${') || raw.includes('{{')) return;
+    const reference = localReference(raw, baseDoc);
+    if (!reference?.canonical) return;
+    const canonical = reference.canonical;
+    const isDirPrefix = canonical.endsWith('/') || raw.split(/[?#]/)[0].endsWith('/');
+    if (existsInDist(canonical, isDirPrefix)) return;
+    if (allowOffloaded && Object.hasOwn(assetMap, canonical)) return;
+    if (existsInSource(canonical)) {
+      violations.push(`dist reference closure [${kind}]: ${from} references "${raw}" -> ${canonical}, which is missing from dist/`);
+    }
+  };
+  const checkCSSRefs = (from, css, baseDoc) => {
+    const cleaned = css.replace(/\/\*[\s\S]*?\*\//g, '');
+    for (const match of cleaned.matchAll(/url\(\s*(?:(["'])((?:\\.|(?!\1)[\s\S])*?)\1|([^"')]*))\s*\)/gi)) {
+      const value = match[1] ? match[2] : match[3].trim();
+      checkLocalTarget(from, value, baseDoc, {kind:'css-url'});
+    }
+    for (const match of cleaned.matchAll(/@import\s+(?:url\(\s*)?(?:(["'])([^"']+)\1)/gi)) {
+      checkLocalTarget(from, match[2], baseDoc, {kind:'css-import'});
+    }
+  };
+  const htmlBaseFor = (rel, html) => {
+    if (/^demos\/materials\/taste-skill\/assets\/ui\/[^/]+\/fragment\.html$/.test(rel) && !/<(?:!doctype|html)\b/i.test(html)) {
+      return 'demos/materials/taste-skill/index.html';
+    }
+    if (/^demos\/materials\/taste-skill\/assets\/components\/[^/]+\/component\.html$/.test(rel) && !/<(?:!doctype|html)\b/i.test(html)) {
+      return 'demos/materials/taste-skill/assets/components/index.html';
+    }
+    return rel;
+  };
+  const checkHTMLRefs = (rel, html) => {
+    const baseDoc = htmlBaseFor(rel, html);
+    const cleaned = html.replace(/<!--[\s\S]*?-->/g, '');
+    for (const match of cleaned.matchAll(/<style\b[^>]*>([\s\S]*?)<\/style\s*>/gi)) {
+      checkCSSRefs(rel, match[1], baseDoc);
+    }
+    for (const match of cleaned.matchAll(/<script\b[^>]*\btype\s*=\s*["']importmap["'][^>]*>([\s\S]*?)<\/script\s*>/gi)) {
+      try {
+        const map = JSON.parse(match[1]);
+        for (const imports of [map.imports, ...Object.values(map.scopes ?? {})]) {
+          for (const target of Object.values(imports ?? {})) {
+            if (typeof target === 'string' && /^(?:\.\.?\/|\/(?!\/))/.test(target)) {
+              checkLocalTarget(rel, target, baseDoc, {kind:'importmap'});
+            }
+          }
+        }
+      } catch { /* Invalid JSON would already fail earlier steps. */ }
+    }
+    const isFragment = baseDoc !== rel;
+    const withoutScripts = cleaned.replace(/<script\b[^>]*>[\s\S]*?<\/script\s*>/gi, m => (m.match(/^<script\b[^>]*>/i)?.[0] || '') + '</script>');
+    for (const tag of withoutScripts.matchAll(/<(?:script|img|link|source|video|audio|iframe|a|image|feImage)\b(?:[^>"']|"[^"]*"|'[^']*')*>/gi)) {
+      for (const attr of tag[0].matchAll(/\b(src|href|poster|srcset|style)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'`=<>]+))/gi)) {
+        const name = attr[1].toLowerCase();
+        const value = (attr[2] ?? attr[3] ?? attr[4] ?? '').trim();
+        if (!value) continue;
+        if (name === 'style') {
+          checkCSSRefs(rel, value, baseDoc);
+        } else if (name === 'srcset') {
+          if (value.includes('data:')) continue;
+          for (const part of value.split(',')) {
+            const candidate = part.trim().split(/\s+/)[0];
+            if (candidate) checkLocalTarget(rel, candidate, baseDoc, {allowOffloaded:isFragment, kind:'html-srcset'});
+          }
+        } else {
+          checkLocalTarget(rel, value, baseDoc, {allowOffloaded:isFragment, kind:`html-${name}`});
+        }
+      }
+    }
+  };
+  const checkJSRefs = (rel, text) => {
+    if (!/\b(?:import|export|URL)\b/.test(text)) return;
+    const script = ts.createSourceFile(rel, text, ts.ScriptTarget.Latest, true, ts.ScriptKind.JS);
+    const visit = node => {
+      if ((ts.isImportDeclaration(node) || ts.isExportDeclaration(node)) && node.moduleSpecifier && ts.isStringLiteralLike(node.moduleSpecifier)) {
+        const spec = node.moduleSpecifier.text;
+        if (/^(?:\.\.?\/|\/(?!\/))/.test(spec)) checkLocalTarget(rel, spec, rel, {kind:'js-module'});
+      } else if (ts.isCallExpression(node) && node.expression.kind === ts.SyntaxKind.ImportKeyword && node.arguments[0] && ts.isStringLiteralLike(node.arguments[0])) {
+        const spec = node.arguments[0].text;
+        if (/^(?:\.\.?\/|\/(?!\/))/.test(spec)) checkLocalTarget(rel, spec, rel, {kind:'js-dynamic-import'});
+      } else if (ts.isNewExpression(node) && node.expression.getText(script) === 'URL' &&
+          node.arguments?.[0] && ts.isStringLiteralLike(node.arguments[0]) && node.arguments[1]?.getText(script) === 'import.meta.url') {
+        const spec = node.arguments[0].text;
+        if (/^(?:\.\.?\/|\/(?!\/))/.test(spec)) checkLocalTarget(rel, spec, rel, {allowOffloaded:true, kind:'js-meta-url'});
+      }
+      ts.forEachChild(node, visit);
+    };
+    visit(script);
+  };
+
+  let checkedFiles = 0;
+  for (const rel of distFiles) {
+    if (!rel.startsWith('demos/') && !rel.startsWith('site/vendor-shared/')) continue;
+    const lower = rel.toLowerCase();
+    const abs = path.join(distDir, rel);
+    if (lower.endsWith('.html') || lower.endsWith('.htm')) {
+      checkedFiles++;
+      checkHTMLRefs(rel, fs.readFileSync(abs, 'utf8'));
+    } else if (lower.endsWith('.css')) {
+      checkedFiles++;
+      checkCSSRefs(rel, fs.readFileSync(abs, 'utf8'), rel);
+    } else if (lower.endsWith('.js') || lower.endsWith('.mjs')) {
+      checkedFiles++;
+      checkJSRefs(rel, fs.readFileSync(abs, 'utf8'));
+    }
+  }
+  return {checkedFiles, violations};
+}
+
 export function assertDistPublishContract(distDir, pureSnapshots, expectedCommit, totalBytes, sourceRoot = root) {
   const violations = [];
   const expectedRepo = 'MIBXR/web-atlas-next';
@@ -505,10 +641,14 @@ export function assertDistPublishContract(distDir, pureSnapshots, expectedCommit
   if (!fs.existsSync(catalogPath)) violations.push('dist/agent/catalog.json is missing');
   if (!fs.existsSync(assetSourcesPath)) violations.push('dist/data/asset-sources.js is missing');
   let verifiedAssetCount = 0;
+  let assetMap = {};
   if (fs.existsSync(catalogPath) && fs.existsSync(assetSourcesPath)) {
     const catalog = JSON.parse(fs.readFileSync(catalogPath, 'utf8'));
     const assetMatch = fs.readFileSync(assetSourcesPath, 'utf8').match(/(?:globalThis|window|self)\.AtlasAssetSources\s*=\s*(\{[\s\S]*\})\s*;\s*$/);
     const assetData = assetMatch ? JSON.parse(assetMatch[1]) : null;
+    if (assetData?.assets && typeof assetData.assets === 'object' && !Array.isArray(assetData.assets)) {
+      assetMap = assetData.assets;
+    }
     const catalogCommit = catalog?.source?.commit;
     const catalogBaseUrl = catalog?.source?.baseUrl;
     const catalogRepo = catalog?.source?.repository;
@@ -553,11 +693,13 @@ export function assertDistPublishContract(distDir, pureSnapshots, expectedCommit
       }
     }
   }
+  const closure = collectDistReferenceViolations(distDir, sourceRoot, assetMap);
+  violations.push(...closure.violations);
   if (violations.length) {
     throw new Error(`dist-publish-contract FAILED (${violations.length} violations):\n- ${violations.join('\n- ')}`);
   }
   if (totalBytes > 200000000) console.warn(`Warning: dist exceeds 200 MB: ${totalBytes} bytes.`);
-  console.log(`dist-publish-contract PASS (0 source/, 0 pure-snapshot, minimal dist/data, commit ${expectedCommit}, ${verifiedAssetCount} assets verified in Git tree).`);
+  console.log(`dist-publish-contract PASS (0 source/, 0 pure-snapshot, minimal dist/data & dist/agent, ${closure.checkedFiles} dist HTML/CSS/JS reference-closed, commit ${expectedCommit}, ${verifiedAssetCount} assets verified in Git tree).`);
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
