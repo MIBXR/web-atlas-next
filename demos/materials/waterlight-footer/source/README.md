@@ -1,15 +1,8 @@
-# Waterlight Footer 制作溯源
+# Waterlight Footer 制作来源
 
-- **采集日期**：2026-12-21
-- **源头母题**：Putri Karunia（`@putrikarunian`）· [Footer explorations on light & water effects](https://x.com/putrikarunian/status/2133619347646239157)（2026-12-17）
-- **衍生变体**：Murasaki 紫（`@murasaki54188`）· [Astralight 致敬帖](https://x.com/murasaki54188/status/2134055691195486470)（2026-12-18）
+- [Daylight 原片](https://x.com/putrikarunian/status/2133619347646239157)与 [Astralight 原片](https://x.com/murasaki54188/status/2134055691195486470)的对照文件位于 `demo/media/`。四段均为无声 60 fps，白昼三段 720×1018，星海一段 720×900。
+- [作者的 Daylight 制作串文](https://x.com/putrikarunian/status/2135428177573150853)给出[分区提示](https://x.com/putrikarunian/status/2135428604150550873)、[可调参数](https://x.com/putrikarunian/status/2135428806517395958)和[四阶段画面](https://x.com/putrikarunian/status/2135428826675184017)。本库依据公开说明独立编写场景。星海的正向流程是本库的迁移实验。
+- 正向渲染依赖 npm 发布包 `three@0.180.0`。从 `build/` 取 `three.module.min.js`、`three.core.min.js`，从 `examples/jsm/utils/` 取 `BufferGeometryUtils.js`，与包根目录的 `LICENSE` 一同按原字节保存在 `vendor/three@0.180.0/`。入口用 import map 指向本地模块，无需打包。
+- 复现画廊时在 720×900、DPR 1 下访问独立场景。正向四图用 `?look=rays&paused=1&t=2&phase=4` 并替换 look。流程附图以相同时间、同一局部并排展示四个阶段。
 
-## 采集、复刻与演进记录
-
-1. **原作对照媒体与 4:5 统一裁齐**：从上述两则公开 X 帖子提取 4 段 10 秒 60fps 无声 720p MP4（`720×1018` × 3 + `720×900` × 1，共 2,400 帧），按原始字节归档至 `demo/media/`；工作台与画廊统一采用 `4:5`（`720×900`）比例，Daylight 对照框裁齐主体并从原片动态提取静态顶部导航条补齐，不改动原视频字节。
-2. **四景独立纯代码架构（`demo/scenes/`）**：
-   - 早期曾尝试“四合一共享引擎 + 2D 浅水波 PDE”路线，经帧间导数 $|\partial I/\partial t|$ 分析证实其动态能量分布与原作倒挂且受路径依赖拖累；最终全面切换为**单场景解耦 + 零依赖纯代码手绘赛璐珞/水彩架构**（四景合计约 166 KB，0 base64、0 原片贴图、0 外部字体）。
-   - `daylight-rays`、`daylight-bloom`、`daylight-mist` 共享统一 2160px 手绘全景落地礁石拓扑，并分别以实例化丁达尔光柱、去光柱奶油柔光焦散、淡青灰水彩细墨线与慢速微澜呈现三种光影气质。
-   - `astralight` 以 1:1 等比世界坐标实现虹彩浸水字标（含 `i` 顶空心四芒星）、细碎赛璐珞水面、有机舒展星云、独立闪烁星尘与贯通针状流星，宽屏下自然延展不拉伸。
-3. **方法论沉淀与交付预览**：完整的踩坑复盘、High/Ultra 消融实验、帧间导数验收方法、纯代码防作弊审计 SOP 及附图归档于 `fidelity.md` 与 `notes/`；`previews/materials/waterlight-footer.jpg`（`1600×1000` 昼夜双拼）与 `previews/materials/waterlight-footer/*.jpg`（4 张 `720×900` 4:5 纯舞台图）均取自定稿纯代码画布实拍。
-4. 本目录不参与运行态加载，在线发布时由构建流程自动剥离。
+[取用说明](../../../../docs/materials/waterlight-footer.md) · [复刻手册](../fidelity.md) · [许可](../LICENSES.md)

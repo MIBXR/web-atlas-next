@@ -1,52 +1,44 @@
-# Waterlight Footer · 光水与星海浸字页脚
+# 046 · 光水与星海浸字页脚
 
-本素材合并收录两条直接承接的 X 平台网页页脚视觉探索，并以**零外部依赖的 100% 纯前端实时代码**（Canvas 2D `Path2D` 手绘底稿 + 原生 WebGL2 着色器 + 实例化粒子）完成四个独立高保真场景与全景宽屏扩展：
+[打开工作台](../../demos/materials/waterlight-footer/index.html) · [双路线复刻手册与实测](../../demos/materials/waterlight-footer/fidelity.md) · [许可与署名](../../demos/materials/waterlight-footer/LICENSES.md)
 
-- **源头母题**：Putri Karunia（`@putrikarunian`，Lunagraph 创始人）于 2026-12-17 发布的《[Footer explorations on light & water effects](https://x.com/putrikarunian/status/2133619347646239157)》，包含 3 段 10 秒 60fps 无声《Daylight》光水页脚探索（光柱、柔光、水彩）。
-- **社区衍生**：Murasaki 紫（`@murasaki54188`）于 2026-12-18 直接 Quote 原帖发布的《[Astralight](https://x.com/murasaki54188/status/2134055691195486470)》，沿用纯白留白与浸水透景字标语法，将白昼水下迁移为星河坠星夜海。
+光柱、柔光、水彩来自 Putri Karunia 的 Daylight，星海来自 Murasaki 紫的 Astralight。选任一景，左侧是原片，中间是按成片反推的代码，右侧是从空间和光色开始制作的画面。窄屏按相同次序上下排列。
 
-## 为什么选择“手绘底稿 + 程序化光水着色器”的纯代码架构
+## 怎样看出两条路线的差别
 
-四段原作在艺术本质上属于**手绘赛璐珞 / 水彩插画风格动效**（具有清晰的细墨线、手绘不规则云团礁石切面、高频拉裂水平水纹与离散星闪光束），而非 3D 泳池实时流体力学模拟。
+1. 选「柔光」，暂停并将同步时间拖到 2 秒。看正向栏左岸的石头，依次选择「光照」「色阶」「笔触」「描线」。第二步看亮面轮廓，第三步看细碎亮斑如何连成片，第四步看水波之间的冷色边线。
+2. 切到「星海」，从「空间」看到「流星」。这套步骤由本库推演。播放后跟住一颗空心四芒星，观察它经过字标和水线时的亮度和尾迹。
+3. 想与原片放大比较时选「双栏」，在反向和正向之间切换。想独立改稿时选「单看 → 正向制作 → 宽幅页脚」。正向的场景迁移、环绕、俯仰、光源、笔触只作用于右栏。下方的字标、导航和水面参数可同时作用于两种实现。重置保留当前观看方式。
 
-我们在早期 7 轮尝试“四合一共享引擎 + 2D 浅水波 PDE”后发现：通用物理骨架不仅让水波显得低频黏稠、礁石像塑料球，在帧间时间导数 $|\partial I / \partial t|$ 分析下更暴露出动态能量重心倒挂（2D 导数相关仅 `r = 0.257`）。切换到**单场景解耦的纯代码插画着色架构**后，单景仅需 **36–45 KB** 即把 2D 帧间导数相关性跃升至 **`0.841–0.884`**（纵向能量分布 **`0.987–0.992`**），核显稳定 **59.85–59.95 FPS**：
+## 如何迁移到新页面
 
-![Daylight 光柱四路纵向时间导数能量分布曲线 E(y) 与 KPI 对比](../../demos/materials/waterlight-footer/notes/y-profile-curve.svg)
+| 目标 | 可直接试的设置 | 看哪里 |
+| --- | --- | --- |
+| 狭窄而有纵深的溪谷 | 光柱 → 狭谷水道，向侧面转动相机 | 两岸前后遮挡改变，中央仍看得见远处水道 |
+| 横向留白更多的品牌页脚 | 柔光 → 开阔浅滩，改字并移动太阳 | 岸线降低，字脚被波纹切过，长字标两端留有余量 |
+| 安静的浅色页尾 | 水彩，减小波浪和墨线，降低流速 | 米白亮面与淡青水面仍分得开 |
+| 夜间的星河场景 | 星海 → 斜向星带或远眺星云，调整星光方位 | 云带的方向或尺度改变，流星经过水面后仍沿原方向下落 |
 
-### 1. Daylight 三态共享架构（光柱 / 柔光 / 水彩）
+自定义字标使用本机衬线字体，字宽和笔画随环境改变。默认字标使用矢量轮廓。导航是构图示例，接入实际页面时用可聚焦的链接替换。
 
-- **手绘 Path2D 2160px 全景底稿（`drawing.js`）**：离屏绘制高精 `Daylight` 衬线字标、三列页脚、错落浮叶与 2160px 宽幅全景水底礁石与受光面，保证竖幅 `4:5` 与桌面宽屏下共享一致的笔触颗粒与零拉伸清晰度。
-- **多频透视域扭曲水面（`water.js`）**：按纵深指数拉密透视水纹，叠加多层域扭曲噪声、赛璐珞细墨线轮廓、左岸珊瑚粉暖影与青白高光细闪；通过 `fwidth` 抗锯齿线宽保持细碎清透的液体质感。
-- **三态精准光影分工（`daylight.js`）**：
-  - **光柱**：实例化放射丁达尔光束（交汇于顶光灭点）与青白十字星闪、悬浮微尘，穿透水体并落在礁石与砂底动态焦散上；
-  - **柔光**：彻底移除光柱与条状投影，强化岩面奶油白暖光曝光、大面积柔和焦散与水面星点绽放；
-  - **水彩**：剥离光柱与高饱和色彩，转为淡青灰水彩调色板、细墨线勾边与舒缓低幅呼吸感微澜（水面/岩底帧差幅值分别为原作的 `99.3%` / `100.3%`）。
+## 取用文件
 
-### 2. Astralight 星海架构（星云 / 细波 / 贯通流星）
+以 `demos/materials/waterlight-footer/` 为基准，保留相对目录，用 HTTP 服务访问。无需连接 CDN。
 
-- **虹彩浸水字标（`lettering.js`）**：手绘 `Astralight` 衬线矢量轮廓并保留 `i` 顶空心四芒星，字内填充细腻油画虹彩笔触，下半部随水线波动自然折射。
-- **有机呼吸星云与独立星尘（`sea.js` + `lights.js`）**：星云轮廓与色阶共用有机缓流坐标且局部各自舒展，避免“一块整布被推着走”；深空星尘独立静谧闪烁，27 组连续流星自纯白顶区（细线+空心四芒星）穿越字标与水线进入星云，化作极细冷白针状光丝与克制水光。
-
-### 3. 超越原作的两项实用化升级
-
-- **消除远处礁石悬浮感**：在 Daylight 原作中，远处 `y ≈ 715–785` 的两块中景石孤立悬浮于浅青水隙中；本实现为其补齐了阶梯状沉水岩台、冷青接地阴影与碎卵石过渡，同时完整保留中央通透阳光水道。
-- **1:1 零拉伸全景宽屏页脚**：彻底告别竖幅素材在宽屏下的横向拉伸或夹边涂抹——四场景均采用 1:1 等比世界坐标系，在工作台「仅看复刻 → 全景宽屏页脚」下可无缝展开 2160px 独立手绘左右礁石岸壁与全景星河画卷。
-
-![Daylight 光柱 1440×640 零拉伸全景宽屏实拍](../../demos/materials/waterlight-footer/notes/wide-daylight-rays.jpg)
-
-![Astralight 星海 1440×640 零拉伸全景宽屏实拍](../../demos/materials/waterlight-footer/notes/wide-astralight.jpg)
-
-## 目录与源码清单
-
-| 路径（相对 `demos/materials/waterlight-footer/`） | 作用 |
+| 需要的能力 | 复制范围与修改入口 |
 | --- | --- |
-| `index.html`、`demo/demo.js`、`demo/demo.css` | Arc UI 工作台、顶栏四场景与三态视图切换、字标预设/自定义、页脚导航开关、5 项实时光水滑块、清晰度/帧率档位与源码弹窗 |
-| `demo/scenes/daylight-rays/`（44.6 KB） | `Daylight · 光柱` 独立纯代码实现（`index.html`、`drawing.js`、`water.js`、`daylight.js`） |
-| `demo/scenes/daylight-bloom/`（44.7 KB） | `Daylight · 柔光` 独立纯代码实现（`index.html`、`drawing.js`、`water.js`、`daylight.js`） |
-| `demo/scenes/daylight-mist/`（40.2 KB） | `Daylight · 水彩` 独立纯代码实现（`index.html`、`drawing.js`、`water.js`、`daylight.js`） |
-| `demo/scenes/astralight/`（36.2 KB） | `Astralight · 星海` 独立纯代码实现（`index.html`、`lettering.js`、`sea.js`、`lights.js`、`main.js`） |
-| `demo/media/*.mp4` | 4 段原作 720p 对照视频，原字节保存，仅用于并排对照与验收核验 |
-| `fidelity.md`、`notes/*.{jpg,svg}` | **视频到代码复刻方法论、踩坑复盘、消融实验与帧间导数验收实战手册（含纵向导数曲线与全套对照附图）** |
-| `LICENSES.md`、`licenses/UPSTREAM-NOTICE.txt` | 上游署名与许可说明 |
+| 正向制作 | `demo/scenes/forward/` 和 `vendor/three@0.180.0/`。入口 `forward/index.html?look=rays`，也可选 `bloom`、`mist` 或 `astralight` |
+| 改空间和光影 | `forward/world.js` 管镜头与渲染顺序，`rocks.js` 管岸石位置和尺寸，`shaders.js` 管光水、滤镜和轮廓，`galaxy.js` 管分层投影、星云和流星，`type.js` 管字形 |
+| 反向复刻 | 单独复制 `demo/scenes/` 下的 `daylight-rays/`、`daylight-bloom/`、`daylight-mist/` 或 `astralight/`。白昼从 `drawing.js` 的岩岸和 `water.js` 的波纹入手，星海从 `sea.js` 的星云和 `lights.js` 的光迹入手 |
+| 三路工作台 | 使用条目入口和站点的 Arc UI 运行文件。`demo/media/` 只为原作栏提供视频。两种制作路线都可以脱离视频单独运行 |
 
-完整的踩坑复盘、High vs Ultra 消融数据、帧间导数 $|\partial I / \partial t|$ 验收法与可复用 Agent 执行清单，详见图文实战手册 [fidelity.md](../../demos/materials/waterlight-footer/fidelity.md)；许可索引见 [LICENSES.md](../../demos/materials/waterlight-footer/LICENSES.md)。
+独立场景可用 `?paused=1&t=2` 固定到第 2 秒。正向入口另支持 `phase=1…4` 和 `composition=original|channel|open`。例如在载入正向场景的同源 iframe 上切换机位和笔触：
+
+```js
+const scene = document.querySelector('#forward-frame').contentWindow.__remake;
+scene.setPlaying(false);
+scene.setTime(2);
+scene.setConfig({ word: 'Estuary', composition: 'open', angle: -4, sun: 0.22, brush: 1.6, phase: '3' });
+```
+
+在工作台中，播放时间和参数由外层管理。独立嵌入时可用 `setPlaying(true)` 恢复内部时钟。共有参数包括 `word`、`line`、`waves`、`light`、`ink` 和 `quality`。星海导航由工作台叠加。
