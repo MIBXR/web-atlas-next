@@ -1,0 +1,69 @@
+{
+  "id": "teki-profile-deck",
+  "order": 232,
+  "title": "地址和前景名片同步换位",
+  "category": "导航与状态",
+  "experienceTypes": [
+    "structure",
+    "micro-motion"
+  ],
+  "summary": "用一个联系方式入口展示四种不同的目标和操作。",
+  "mechanism": "在黑色浮层上方保留唯一一条可操作地址。把四张应用名片围绕当前项旋转，侧卡略暗并露出边缘。切换前景的同时替换平台标识、地址与动作，Discord 使用复制。",
+  "trigger": "移到蓝色社交箭头，等待自动换卡，再进入浮层横拖。",
+  "effect": "访客从卡片外观知道将前往哪里，按地址就能打开对应站点、撰写邮件或复制账号。",
+  "useCases": [
+    "跨平台的个人联系区"
+  ],
+  "avoid": [
+    "用户必须同时比较所有账号信息的后台"
+  ],
+  "constraints": [
+    "地址、图标和动作共用当前下标，指针进入卡堆后停止自动轮换。"
+  ],
+  "composition": {
+    "role": "support",
+    "pairsWellWith": [
+      "teki-arc-rail"
+    ],
+    "conflicts": []
+  },
+  "parameters": [
+    {
+      "name": "轮换间隔",
+      "value": "1.8 秒",
+      "note": "公开的资料卡周期。"
+    },
+    {
+      "name": "卡片位置",
+      "value": "间距 89、后退 176、侧转 50°",
+      "note": "公开设计坐标，整个 400 × 300 浮层按 0.85 显示。"
+    }
+  ],
+  "prompt": "为【跨平台的个人联系区】设计地址和前景名片同步换位。在黑色浮层上方保留唯一一条可操作地址。把四张应用名片围绕当前项旋转，侧卡略暗并露出边缘。切换前景的同时替换平台标识、地址与动作，Discord 使用复制。以轮换间隔 1.8 秒 和卡片位置 间距 89、后退 176、侧转 50° 为起点。地址、图标和动作共用当前下标，指针进入卡堆后停止自动轮换。访客从卡片外观知道将前往哪里，按地址就能打开对应站点、撰写邮件或复制账号。",
+  "sources": [
+    {
+      "caseId": "teki-gg",
+      "locator": "entries/cases/teki-gg.json#interaction/3",
+      "observation": "蓝箭头下的一叠名片自动轮换 X、Discord、Kyodo 和邮件。地址栏和前景卡同步切换，移入卡片暂停，拖动可以换卡，Discord 可直接复制用户名。",
+      "evidence": "observed",
+      "referenceUrl": "https://www.teki.gg/",
+      "capturedAt": "2026-12-24",
+      "focus": {
+        "target": "[data-sign=\"socials\"]",
+        "label": "社交名片",
+        "instruction": "悬停等待换卡，进入黑色浮层拖动。让 Discord 转到最前，点地址栏复制用户名。",
+        "viewport": "wide"
+      }
+    }
+  ],
+  "sourceFiles": [
+    "entries/cases/teki-gg.json",
+    "docs/cases/teki-gg.md",
+    "demos/cases/teki-gg/fidelity.md",
+    "demos/cases/teki-gg/index.html",
+    "demos/cases/teki-gg/demo/tooltips.js",
+    "demos/cases/teki-gg/demo/popovers.css",
+    "demos/cases/teki-gg/demo/street.js"
+  ],
+  "preview": "previews/patterns/teki-profile-deck.jpg"
+}

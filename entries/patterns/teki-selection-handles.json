@@ -1,0 +1,69 @@
+{
+  "id": "teki-selection-handles",
+  "order": 238,
+  "title": "把跨行选区的两端做成可拖手柄",
+  "category": "交互反馈",
+  "experienceTypes": [
+    "micro-motion",
+    "structure"
+  ],
+  "summary": "给已选文字留下可微调的首尾位置。",
+  "mechanism": "先读取原生选区首尾矩形，在边界绘制圆头手柄。拖动一端时固定另一端，按纵向距离选出最近的行，把横坐标限制到该行文字范围，再从浏览器取得插入点。",
+  "trigger": "在介绍段落内拖选两行文字，再拖动蓝色圆点跨过行间空白。",
+  "effect": "越过行间距和短行末尾时，光标仍落到实际字符边界。选择结果保留在原生选区中，可以直接复制。",
+  "useCases": [
+    "有行内链接和动态文字的阅读页"
+  ],
+  "avoid": [
+    "已有系统长按选字菜单的触屏界面"
+  ],
+  "constraints": [
+    "测量文字节点时排除装饰图标，重排和滚动后重新读取选区。"
+  ],
+  "composition": {
+    "role": "accent",
+    "pairsWellWith": [
+      "teki-craft-slots"
+    ],
+    "conflicts": []
+  },
+  "parameters": [
+    {
+      "name": "圆点直径",
+      "value": "8–13 px",
+      "note": "原站用行高的 30% 限幅。"
+    },
+    {
+      "name": "竖线宽度",
+      "value": "1.75–2.5 px",
+      "note": "原站用行高的 5.5% 限幅。"
+    }
+  ],
+  "prompt": "为【有行内链接和动态文字的阅读页】设计把跨行选区的两端做成可拖手柄。先读取原生选区首尾矩形，在边界绘制圆头手柄。拖动一端时固定另一端，按纵向距离选出最近的行，把横坐标限制到该行文字范围，再从浏览器取得插入点。以圆点直径 8–13 px 和竖线宽度 1.75–2.5 px 为起点。测量文字节点时排除装饰图标，重排和滚动后重新读取选区。越过行间距和短行末尾时，光标仍落到实际字符边界。选择结果保留在原生选区中，可以直接复制。",
+  "sources": [
+    {
+      "caseId": "teki-gg",
+      "locator": "entries/cases/teki-gg.json#interaction/9",
+      "observation": "桌面拖选文字后，选区首尾出现蓝色圆头手柄。拖动手柄跨行时，先找到最近的文字行，再按横坐标确定字符边界，另一端保持原位。",
+      "evidence": "observed",
+      "referenceUrl": "https://www.teki.gg/",
+      "capturedAt": "2026-12-24",
+      "focus": {
+        "target": ".bio .copy",
+        "label": "可调整的选区",
+        "instruction": "拖选 About 中两行介绍，抓住蓝色圆头向上或向下移动，再复制选中的内容。",
+        "viewport": "wide"
+      }
+    }
+  ],
+  "sourceFiles": [
+    "entries/cases/teki-gg.json",
+    "docs/cases/teki-gg.md",
+    "demos/cases/teki-gg/fidelity.md",
+    "demos/cases/teki-gg/index.html",
+    "demos/cases/teki-gg/demo/desktop.js",
+    "demos/cases/teki-gg/demo/page.css",
+    "demos/cases/teki-gg/demo/craft.js"
+  ],
+  "preview": "previews/patterns/teki-selection-handles.jpg"
+}

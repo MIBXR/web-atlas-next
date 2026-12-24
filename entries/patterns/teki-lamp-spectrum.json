@@ -1,0 +1,71 @@
+{
+  "id": "teki-lamp-spectrum",
+  "order": 233,
+  "title": "用试听频谱接管曲名点阵",
+  "category": "加载与媒体",
+  "experienceTypes": [
+    "sound",
+    "micro-motion",
+    "structure"
+  ],
+  "summary": "把动态播放状态直接写回打开播放器的那盏灯。",
+  "mechanism": "曲名与频谱共享一个 38 格灯面。音频从分析器分到九个对数频带，比较瞬时峰值、各带基线和全带平均，使用快起慢落的包络驱动柱高。球冠按色道折射下方的点阵。",
+  "trigger": "移入第三盏灯，再进入音乐卡并启用试听。",
+  "effect": "浮卡显示曲目与短片，柱形随声音快速跳起，离开播放器后灯面继续滚动曲名。",
+  "useCases": [
+    "音乐作品集、桌面状态小工具"
+  ],
+  "avoid": [
+    "要求精确读数的测量仪表"
+  ],
+  "constraints": [
+    "避免以固定节拍伪装播放中的音频分析，切后台或关闭卡片应停止试听。"
+  ],
+  "composition": {
+    "role": "support",
+    "pairsWellWith": [
+      "teki-arc-rail"
+    ],
+    "conflicts": []
+  },
+  "parameters": [
+    {
+      "name": "灯面",
+      "value": "38 × 38，间隙 0.16",
+      "note": "来自公开 LED 配置。"
+    },
+    {
+      "name": "实时分析",
+      "value": "1024 点，50 Hz 到 14 kHz",
+      "note": "公开试听分析器按对数拆为九个频带。"
+    }
+  ],
+  "prompt": "为【音乐作品集、桌面状态小工具】设计用试听频谱接管曲名点阵。曲名与频谱共享一个 38 格灯面。音频从分析器分到九个对数频带，比较瞬时峰值、各带基线和全带平均，使用快起慢落的包络驱动柱高。球冠按色道折射下方的点阵。以灯面 38 × 38，间隙 0.16 和实时分析 1024 点，50 Hz 到 14 kHz 为起点。避免以固定节拍伪装播放中的音频分析，切后台或关闭卡片应停止试听。浮卡显示曲目与短片，柱形随声音快速跳起，离开播放器后灯面继续滚动曲名。",
+  "sources": [
+    {
+      "caseId": "teki-gg",
+      "locator": "entries/cases/teki-gg.json#interaction/4",
+      "observation": "紫色灯塔从上到下显示当地时间、天气和曲目。进入音乐浮卡试听时，曲名所在的点阵改按声音频带跳动，离开后回到曲名与节奏图案。",
+      "evidence": "observed",
+      "referenceUrl": "https://www.teki.gg/",
+      "capturedAt": "2026-12-24",
+      "focus": {
+        "target": "[data-sign=\"music\"]",
+        "label": "音乐点阵",
+        "instruction": "移入最下面一盏灯，再移到封面上。若没有声音，点左上角的扬声器，比较点阵和音乐节拍。",
+        "viewport": "wide"
+      }
+    }
+  ],
+  "sourceFiles": [
+    "entries/cases/teki-gg.json",
+    "docs/cases/teki-gg.md",
+    "demos/cases/teki-gg/fidelity.md",
+    "demos/cases/teki-gg/index.html",
+    "demos/cases/teki-gg/demo/lamps.js",
+    "demos/cases/teki-gg/demo/ruido.js",
+    "demos/cases/teki-gg/demo/tooltips.js",
+    "demos/cases/teki-gg/demo/structure.js"
+  ],
+  "preview": "previews/patterns/teki-lamp-spectrum.jpg"
+}

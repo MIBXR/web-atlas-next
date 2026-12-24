@@ -1,0 +1,68 @@
+{
+  "id": "teki-craft-slots",
+  "order": 230,
+  "title": "关键词前的零宽图形槽",
+  "category": "交互反馈",
+  "experienceTypes": [
+    "micro-motion",
+    "visual"
+  ],
+  "summary": "用句子内部的少量水平空间演示作者的三种专长。",
+  "mechanism": "在关键词前各放一个行内 SVG。用两个进度分别控制槽宽和路径形态，圆让出三角的位置，左右尖括号分开容纳斜杠，播放键从中间分成两片。选区触及整句时暂停宽度变化。",
+  "trigger": "先看第二行标题自动演示，再移向三个词并尝试拖选。",
+  "effect": "展开时句子仍在原行，收回后关键词保持深色，尚未读完的字不会被图标遮住。",
+  "useCases": [
+    "个人简介和短句内的概念解释"
+  ],
+  "avoid": [
+    "宽度无法预留、需要频繁复制的长段代码"
+  ],
+  "constraints": [
+    "先按最长展开状态核对断行，指针退出时从当前槽宽接续。"
+  ],
+  "composition": {
+    "role": "accent",
+    "pairsWellWith": [
+      "teki-selection-handles"
+    ],
+    "conflicts": []
+  },
+  "parameters": [
+    {
+      "name": "基准宽度",
+      "value": "27.6→57.6、39→55、26→48",
+      "note": "来自公开图形路径，以 38 个单位对应 1em。"
+    },
+    {
+      "name": "自动和悬停",
+      "value": "400 / 360 ms",
+      "note": "两条公开缓动曲线分别控制轮播与指针接管。"
+    }
+  ],
+  "prompt": "为【个人简介和短句内的概念解释】设计关键词前的零宽图形槽。在关键词前各放一个行内 SVG。用两个进度分别控制槽宽和路径形态，圆让出三角的位置，左右尖括号分开容纳斜杠，播放键从中间分成两片。选区触及整句时暂停宽度变化。以基准宽度 27.6→57.6、39→55、26→48 和自动和悬停 400 / 360 ms 为起点。先按最长展开状态核对断行，指针退出时从当前槽宽接续。展开时句子仍在原行，收回后关键词保持深色，尚未读完的字不会被图标遮住。",
+  "sources": [
+    {
+      "caseId": "teki-gg",
+      "locator": "entries/cases/teki-gg.json#interaction/1",
+      "observation": "标题的 visuals、code、motion 前各有一个零宽槽。入场时圆与三角、尖括号与斜杠、播放与快进依次展开，悬停会接管当前词，选字时暂停让位。",
+      "evidence": "observed",
+      "referenceUrl": "https://www.teki.gg/",
+      "capturedAt": "2026-12-24",
+      "focus": {
+        "target": "#craft",
+        "label": "行内图形槽",
+        "instruction": "把指针移到 visuals、code 和 motion 上，再拖选整句，比较图形与文字的相对位置。",
+        "viewport": "wide"
+      }
+    }
+  ],
+  "sourceFiles": [
+    "entries/cases/teki-gg.json",
+    "docs/cases/teki-gg.md",
+    "demos/cases/teki-gg/fidelity.md",
+    "demos/cases/teki-gg/index.html",
+    "demos/cases/teki-gg/demo/craft.js",
+    "demos/cases/teki-gg/demo/page.css"
+  ],
+  "preview": "previews/patterns/teki-craft-slots.jpg"
+}

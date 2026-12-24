@@ -1,0 +1,75 @@
+{
+  "id": "teki-index-scale",
+  "order": 237,
+  "title": "用下降音阶标记项目深度",
+  "category": "交互反馈",
+  "experienceTypes": [
+    "sound",
+    "structure"
+  ],
+  "summary": "把长目录中的跨章动作转换为能分辨方向的声音。",
+  "mechanism": "曲目表按章节位置索引半音差。只有当前章节改变时触发一个下滑低音和一组短促木质泛音，竖线同时移动。滚动至末尾时将观察位置向底部移动，使末章也能点亮。",
+  "trigger": "从作品页第一组向下滚动多个章节，再向上返回。",
+  "effect": "同一组内滚动保持安静，越往后声音越低，反向返回时调高。",
+  "useCases": [
+    "固定章节导航、分级作品档案"
+  ],
+  "avoid": [
+    "频繁刷新或无清晰章节的无限信息流"
+  ],
+  "constraints": [
+    "用户操作后发声，保留静音控制和视觉指示，避免按每个滚轮事件发声。"
+  ],
+  "composition": {
+    "role": "accent",
+    "pairsWellWith": [
+      "teki-cylinder-rows"
+    ],
+    "conflicts": []
+  },
+  "parameters": [
+    {
+      "name": "十级音高",
+      "value": "+12、+10、+7、+5、+3、0、−2、−5、−7、−9 半音",
+      "note": "公开项目音阶，按目录从上到下读取。"
+    },
+    {
+      "name": "章节观察线",
+      "value": "通常 40%，末尾渐移到 100%",
+      "note": "公开滚动逻辑在最后半个视口内移动观察线。"
+    }
+  ],
+  "prompt": "为【固定章节导航、分级作品档案】设计用下降音阶标记项目深度。曲目表按章节位置索引半音差。只有当前章节改变时触发一个下滑低音和一组短促木质泛音，竖线同时移动。滚动至末尾时将观察位置向底部移动，使末章也能点亮。以十级音高 +12、+10、+7、+5、+3、0、−2、−5、−7、−9 半音 和章节观察线 通常 40%，末尾渐移到 100% 为起点。用户操作后发声，保留静音控制和视觉指示，避免按每个滚轮事件发声。同一组内滚动保持安静，越往后声音越低，反向返回时调高。",
+  "sources": [
+    {
+      "caseId": "teki-gg",
+      "locator": "entries/cases/teki-gg.json#interaction/8",
+      "observation": "滚动作品页，右栏短竖线跟随当前项目，跨过章节便按固定音阶发出短音。向下浏览逐级降调，反向回看时升调，点击目录能直接到达对应章节。",
+      "evidence": "observed",
+      "referenceUrl": "https://www.teki.gg/",
+      "capturedAt": "2026-12-24",
+      "focus": {
+        "target": "#work aside nav",
+        "label": "目录音阶",
+        "instruction": "点击目录中的不同项目，听音高随位置变化。返回首页后可用底部扬声器关闭音效。",
+        "viewport": "wide",
+        "prepare": [
+          {
+            "click": "#home:not([inert]) [data-sign=\"workAhead\"]",
+            "waitFor": "#work.show #row-0"
+          }
+        ]
+      }
+    }
+  ],
+  "sourceFiles": [
+    "entries/cases/teki-gg.json",
+    "docs/cases/teki-gg.md",
+    "demos/cases/teki-gg/fidelity.md",
+    "demos/cases/teki-gg/index.html",
+    "demos/cases/teki-gg/demo/work.js",
+    "demos/cases/teki-gg/demo/ruido.js",
+    "demos/cases/teki-gg/demo/work.css"
+  ],
+  "preview": "previews/patterns/teki-index-scale.jpg"
+}

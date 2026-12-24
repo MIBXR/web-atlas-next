@@ -1,0 +1,1226 @@
+{
+  "schemaVersion": 1,
+  "id": "teki-pat",
+  "pattern": {
+    "id": "teki-pat",
+    "order": 231,
+    "title": "往返揉动触发闭眼和呼吸",
+    "category": "交互反馈",
+    "experienceTypes": [
+      "micro-motion",
+      "sound"
+    ],
+    "summary": "让一张小脸区分经过、停留、揉动与敲击。",
+    "mechanism": "按指针到各根发束尖端的距离施加不同冲量。额头区域积累横移和转向次数，达到阈值后让眼睑、眉毛、嘴和头部依次响应。停手后让呼吸和发束分别复位。",
+    "trigger": "指针移近眼睛，再在额头左右短距离来回移动，最后停手。",
+    "effect": "路过时只有视线改变，持续揉动才出现放松的表情，连续敲击会带来转圈和眩晕反馈。",
+    "useCases": [
+      "角色驱动的欢迎页、个人头像区"
+    ],
+    "avoid": [
+      "无法容纳误触或需要快速反复点击的操作区"
+    ],
+    "constraints": [
+      "限定可揉区域并区分水平往返与一次点击。"
+    ],
+    "composition": {
+      "role": "accent",
+      "pairsWellWith": [
+        "teki-selection-reveal"
+      ],
+      "conflicts": []
+    },
+    "parameters": [
+      {
+        "name": "揉动阈值",
+        "value": "80 / 2 次",
+        "note": "公开配置的累积距离和换向数，本地用头像局部坐标测量距离。"
+      },
+      {
+        "name": "发束回弹",
+        "value": "周期 0.6 秒，阻尼比 0.35",
+        "note": "公开交互参数，发根固定。"
+      }
+    ],
+    "prompt": "为【角色驱动的欢迎页、个人头像区】设计往返揉动触发闭眼和呼吸。按指针到各根发束尖端的距离施加不同冲量。额头区域积累横移和转向次数，达到阈值后让眼睑、眉毛、嘴和头部依次响应。停手后让呼吸和发束分别复位。以揉动阈值 80 / 2 次 和发束回弹 周期 0.6 秒，阻尼比 0.35 为起点。限定可揉区域并区分水平往返与一次点击。路过时只有视线改变，持续揉动才出现放松的表情，连续敲击会带来转圈和眩晕反馈。",
+    "sources": [
+      {
+        "caseId": "teki-gg",
+        "locator": "entries/cases/teki-gg.json#interaction/2",
+        "observation": "移近三角牌，吉祥物会睁眼望向指针。顺着额头来回揉动会拨开局部发束，让它闭眼、歪头和呼吸，连续轻敲还会令牌面旋转。",
+        "evidence": "observed",
+        "referenceUrl": "https://www.teki.gg/",
+        "capturedAt": "2026-12-24",
+        "focus": {
+          "target": "[data-sign=\"mascot\"]",
+          "label": "揉动额头",
+          "instruction": "先靠近眼睛，再沿两耳之间来回揉动，停手看表情如何松开。连续点三下可观察翻转。",
+          "viewport": "wide"
+        }
+      }
+    ],
+    "sourceFiles": [
+      "entries/cases/teki-gg.json",
+      "docs/cases/teki-gg.md",
+      "demos/cases/teki-gg/fidelity.md",
+      "demos/cases/teki-gg/index.html",
+      "demos/cases/teki-gg/demo/mascot.js",
+      "demos/cases/teki-gg/demo/mascot.json",
+      "demos/cases/teki-gg/demo/artwork.js",
+      "demos/cases/teki-gg/demo/street.js",
+      "demos/cases/teki-gg/demo/ruido.js"
+    ],
+    "preview": "previews/patterns/teki-pat.jpg"
+  },
+  "sourceCases": [
+    {
+      "id": "teki-gg",
+      "title": "Teki · 街道路牌上的设计工程师作品集",
+      "paths": {
+        "bundle": "agent/cases/teki-gg.json",
+        "demo": "demos/cases/teki-gg/index.html"
+      }
+    }
+  ],
+  "documents": [
+    {
+      "path": "prompts/patterns/teki-pat.md",
+      "role": "prompt",
+      "content": "# 往返揉动触发闭眼和呼吸 · 复用 Prompt\n\n[结构化条目](../../entries/patterns/teki-pat.json)\n\n为【角色驱动的欢迎页、个人头像区】设计往返揉动触发闭眼和呼吸。按指针到各根发束尖端的距离施加不同冲量。额头区域积累横移和转向次数，达到阈值后让眼睑、眉毛、嘴和头部依次响应。停手后让呼吸和发束分别复位。以揉动阈值 80 / 2 次 和发束回弹 周期 0.6 秒，阻尼比 0.35 为起点。限定可揉区域并区分水平往返与一次点击。路过时只有视线改变，持续揉动才出现放松的表情，连续敲击会带来转圈和眩晕反馈。\n\n## 制作约束\n\n- 限定可揉区域并区分水平往返与一次点击。\n"
+    }
+  ],
+  "files": [
+    {
+      "path": "asset-cache-worker.js",
+      "role": "source"
+    },
+    {
+      "path": "data/asset-sources.js",
+      "role": "source"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets-manifest.json",
+      "role": "context"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/api/discord.json",
+      "role": "context"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/api/discord.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/api/listening.json",
+      "role": "context"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/api/weather.json",
+      "role": "context"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/apple-icon.png",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/cursors/mac/alias.png",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/cursors/mac/alias@2x.png",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/cursors/mac/arrow.png",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/cursors/mac/arrow@2x.png",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/cursors/mac/contextMenu.png",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/cursors/mac/contextMenu@2x.png",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/cursors/mac/copy.png",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/cursors/mac/copy@2x.png",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/cursors/mac/crosshair.png",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/cursors/mac/crosshair@2x.png",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/cursors/mac/grab.png",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/cursors/mac/grab@2x.png",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/cursors/mac/grabbing.png",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/cursors/mac/grabbing@2x.png",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/cursors/mac/notAllowed.png",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/cursors/mac/notAllowed@2x.png",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/cursors/mac/pointer.png",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/cursors/mac/pointer@2x.png",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/cursors/mac/text.png",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/cursors/mac/text@2x.png",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/cursors/mac/verticalText.png",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/cursors/mac/verticalText@2x.png",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/favicon.ico",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/icon.svg",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/listening/canvas.mp4",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/listening/cover.jpg",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/listening/preview.mp3",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/signs/chevron-left.svg",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/signs/clock-face.svg",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/signs/mascot-mark.svg",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/signs/mascot-plate.svg",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/signs/music-note.svg",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/signs/no-entry-badge.svg",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/signs/socials-plate.svg",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/signs/weather-badge.svg",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/signs/work-ahead-plate.svg",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/signs/work-ahead-stripe-mask.svg",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/signs/work-ahead-walker.svg",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/stickers/baked/sticker-01-384.79a46acc.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/stickers/baked/sticker-01-512.d2c882d6.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/stickers/baked/sticker-02-384.5b3a84e6.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/stickers/baked/sticker-02-512.f1685412.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/stickers/baked/sticker-06-384.4f1a5326.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/stickers/baked/sticker-06-512.ce8f9e77.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/stickers/baked/sticker-07-384.14b3264b.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/stickers/baked/sticker-07-512.7ed11733.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/stickers/baked/sticker-08-384.43459316.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/stickers/baked/sticker-08-512.4fbf0cce.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/stickers/baked/sticker-09-384.18b1af67.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/stickers/baked/sticker-09-512.85afd810.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/stickers/baked/sticker-12-384.caf619c4.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/stickers/baked/sticker-12-512.f2856b4f.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/stickers/baked/sticker-14-384.eacb2672.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/stickers/baked/sticker-14-512.f0b0a174.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/stickers/baked/sticker-15-384.beef2233.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/stickers/baked/sticker-15-512.3d0a314d.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/stickers/baked/sticker-16-384.9c32e148.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/stickers/baked/sticker-16-512.6141019c.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/stickers/baked/sticker-17-384.ce99e659.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/stickers/baked/sticker-17-512.7ed7c73d.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/stickers/baked/sticker-18-384.139b85bb.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/stickers/baked/sticker-18-384.16fb6d2e.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/stickers/baked/sticker-18-512.c8a6a972.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/stickers/baked/sticker-18-512.ce792fcc.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/stickers/baked/sticker-19-384-paper.eb1d0ce2.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/stickers/baked/sticker-19-384.3919dd6b.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/stickers/baked/sticker-19-512-paper.45e05dfa.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/stickers/baked/sticker-19-512.eebeee61.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/stickers/baked/sticker-20-384.7bc8ae98.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/stickers/baked/sticker-20-512.277f1ff2.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/stickers/baked/sticker-21-384.b1712169.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/stickers/baked/sticker-21-512.06bfd365.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/tooltips/discord/avatar.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/tooltips/discord/badge-boost.png",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/tooltips/discord/badge-nitro.png",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/tooltips/discord/banner.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/tooltips/discord/bio-emoji.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/tooltips/discord/decoration.png",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/tooltips/discord/frame-1.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/tooltips/discord/frame-2.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/tooltips/discord/logo.svg",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/tooltips/discord/status-emoji.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/tooltips/discord/x-icon.png",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/tooltips/kyodo/avatar.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/tooltips/kyodo/banner.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/tooltips/kyodo/calendar.svg",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/tooltips/kyodo/logo.svg",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/tooltips/mail/bell.svg",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/tooltips/mail/close.png",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/tooltips/mail/logo.svg",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/tooltips/mail/send.png",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/tooltips/x/affiliate.jpg",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/tooltips/x/avatar.jpg",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/tooltips/x/banner.jpg",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/tooltips/x/birthday.svg",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/tooltips/x/briefcase.svg",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/tooltips/x/chevron.svg",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/tooltips/x/joined.svg",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/tooltips/x/logo.svg",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/tooltips/x/notify.svg",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/tooltips/x/share.svg",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/tooltips/x/verified.svg",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/weather/cloud-flash.json",
+      "role": "context"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/weather/cloud-rain.json",
+      "role": "context"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/weather/cloud-snow.json",
+      "role": "context"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/weather/cloud-sunny.json",
+      "role": "context"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/weather/clouds.json",
+      "role": "context"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/weather/snow.json",
+      "role": "context"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/weather/sun.json",
+      "role": "context"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/weather/wind.json",
+      "role": "context"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/work/chevron-left.svg",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/work/images/app-icons/Amie.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/work/images/app-icons/Arc.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/work/images/app-icons/Discord.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/work/images/app-icons/Dock.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/work/images/app-icons/Family.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/work/images/app-icons/Figma.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/work/images/app-icons/GitHub.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/work/images/app-icons/Slack.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/work/images/app-icons/Spotify.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/work/images/app-icons/Telegram.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/work/images/app-icons/Twitter.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/work/images/battlechain/bridge.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/work/images/battlechain/emblem-grid.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/work/images/battlechain/hero.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/work/images/battlechain/merch.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/work/images/battlechain/problem.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/work/images/battlechain/social.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/work/images/cyfrin-v2/basket.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/work/images/cyfrin-v2/hero.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/work/images/cyfrin-v2/institution.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/work/images/cyfrin-v2/intelligence.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/work/images/cyfrin-v2/minecart.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/work/images/cyfrin-v2/problem-globe.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/work/images/cyfrin-v2/treasury.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/work/images/cyfrin-v3/hero.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/work/images/cyfrin-v3/operate.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/work/images/cygent/emblem-grid.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/work/images/cygent/headline.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/work/images/cygent/how-it-works.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/work/images/cygent/logotype.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/work/images/jinxxy-logotype.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/work/images/jinxxy-toggles.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/work/images/kyodo-bento.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/work/images/kyodo-icon-purple.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/work/images/kyodo-onboarding.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/work/images/solodit/contribution-modal.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/work/images/solodit/features.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/work/images/solodit/finding.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/work/images/solodit/landing.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/work/images/solodit/notes-prompt.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/work/images/updraft/achievement-card.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/work/images/updraft/avatars.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/work/images/updraft/badges-grid.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/work/images/updraft/courses.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/work/images/updraft/dashboard.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/work/images/updraft/leaderboard-badges.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/work/images/updraft/pricing.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/work/posters/badge-demo-11.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/work/posters/battlechain-site.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/work/posters/cards-twt.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/work/posters/chats.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/work/posters/circle-v3.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/work/posters/cyfrin-security-researcher-portrait-01.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/work/posters/cyfrin-security-researcher-portrait-02.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/work/posters/cyfrin-security-researcher.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/work/posters/cyfrin-v3-motion-1.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/work/posters/cyfrin-v3-motion-2.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/work/posters/cygent-intro.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/work/posters/cygent-motion-1.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/work/posters/cygent-motion-2.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/work/posters/draft-04.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/work/posters/full-01.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/work/posters/icon-video.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/work/posters/j-test-18.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/work/posters/jinxxy-branding.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/work/posters/jinxxy-interaction.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/work/posters/kyodo-cat-loader-light.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/work/posters/kyodo-circles-reorder-dark.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/work/posters/kyodo-labs-banner.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/work/posters/kyodo-mentions-dark.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/work/posters/kyodo-website.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/work/posters/rpv9-cut-03.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/work/posters/rpv9.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/work/videos/badge-demo-11.mp4",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/work/videos/battlechain-site.mp4",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/work/videos/cards-twt.mp4",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/work/videos/chats.mp4",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/work/videos/circle-v3.mp4",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/work/videos/cyfrin-security-researcher-portrait-01.mp4",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/work/videos/cyfrin-security-researcher-portrait-02.mp4",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/work/videos/cyfrin-security-researcher.mp4",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/work/videos/cyfrin-v3-motion-1.mp4",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/work/videos/cyfrin-v3-motion-2.mp4",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/work/videos/cygent-intro.mp4",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/work/videos/cygent-motion-1.mp4",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/work/videos/cygent-motion-2.mp4",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/work/videos/draft-04.mp4",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/work/videos/full-01.mp4",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/work/videos/icon-video.mp4",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/work/videos/j-test-18.mp4",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/work/videos/jinxxy-branding.mp4",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/work/videos/jinxxy-interaction.mp4",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/work/videos/kyodo-cat-loader-light.mp4",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/work/videos/kyodo-circles-reorder-dark.mp4",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/work/videos/kyodo-labs-banner.mp4",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/work/videos/kyodo-mentions-dark.mp4",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/work/videos/kyodo-website.mp4",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/work/videos/rpv9-cut-03.mp4",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/work/videos/rpv9.mp4",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/demo/artwork.js",
+      "role": "source"
+    },
+    {
+      "path": "demos/cases/teki-gg/demo/bag.js",
+      "role": "source"
+    },
+    {
+      "path": "demos/cases/teki-gg/demo/common.js",
+      "role": "source"
+    },
+    {
+      "path": "demos/cases/teki-gg/demo/craft.js",
+      "role": "source"
+    },
+    {
+      "path": "demos/cases/teki-gg/demo/desktop.js",
+      "role": "source"
+    },
+    {
+      "path": "demos/cases/teki-gg/demo/geometry.js",
+      "role": "source"
+    },
+    {
+      "path": "demos/cases/teki-gg/demo/intro.js",
+      "role": "source"
+    },
+    {
+      "path": "demos/cases/teki-gg/demo/lamps.js",
+      "role": "source"
+    },
+    {
+      "path": "demos/cases/teki-gg/demo/main.js",
+      "role": "source"
+    },
+    {
+      "path": "demos/cases/teki-gg/demo/mascot.js",
+      "role": "source"
+    },
+    {
+      "path": "demos/cases/teki-gg/demo/mascot.json",
+      "role": "context"
+    },
+    {
+      "path": "demos/cases/teki-gg/demo/page.css",
+      "role": "source"
+    },
+    {
+      "path": "demos/cases/teki-gg/demo/popovers.css",
+      "role": "source"
+    },
+    {
+      "path": "demos/cases/teki-gg/demo/ribbon.js",
+      "role": "source"
+    },
+    {
+      "path": "demos/cases/teki-gg/demo/ruido.js",
+      "role": "source"
+    },
+    {
+      "path": "demos/cases/teki-gg/demo/stickers.js",
+      "role": "source"
+    },
+    {
+      "path": "demos/cases/teki-gg/demo/stickers.json",
+      "role": "context"
+    },
+    {
+      "path": "demos/cases/teki-gg/demo/street.js",
+      "role": "source"
+    },
+    {
+      "path": "demos/cases/teki-gg/demo/structure.js",
+      "role": "source"
+    },
+    {
+      "path": "demos/cases/teki-gg/demo/tooltips.js",
+      "role": "source"
+    },
+    {
+      "path": "demos/cases/teki-gg/demo/work.css",
+      "role": "source"
+    },
+    {
+      "path": "demos/cases/teki-gg/demo/work.js",
+      "role": "source"
+    },
+    {
+      "path": "demos/cases/teki-gg/demo/work.json",
+      "role": "context"
+    },
+    {
+      "path": "demos/cases/teki-gg/fidelity.md",
+      "role": "context"
+    },
+    {
+      "path": "demos/cases/teki-gg/fonts/1ce0dcbf49a4d2fc-s.0ec3e76flwb9j.woff2",
+      "role": "font"
+    },
+    {
+      "path": "demos/cases/teki-gg/fonts/234d9015b631dab9-s.p.10f31zp4gc5wb.woff2",
+      "role": "font"
+    },
+    {
+      "path": "demos/cases/teki-gg/fonts/2edaebbda2e96a79-s.3l17ub4npw-5z.woff2",
+      "role": "font"
+    },
+    {
+      "path": "demos/cases/teki-gg/fonts/3aa4d934eba90e8b-s.0lmgotk6waklk.woff2",
+      "role": "font"
+    },
+    {
+      "path": "demos/cases/teki-gg/fonts/704a14dc8309e245-s.3uevt14pmejer.woff2",
+      "role": "font"
+    },
+    {
+      "path": "demos/cases/teki-gg/fonts/a440747434783fbe-s.3ykghqjb5ppsz.woff2",
+      "role": "font"
+    },
+    {
+      "path": "demos/cases/teki-gg/fonts/bitcount-single-semibold.woff2",
+      "role": "font"
+    },
+    {
+      "path": "demos/cases/teki-gg/fonts/c88e89b5552bf96c-s.3xt4epvyjlv6l.woff2",
+      "role": "font"
+    },
+    {
+      "path": "demos/cases/teki-gg/fonts/gt_standard_mono-s.37d0v_u-l_xdk.woff2",
+      "role": "font"
+    },
+    {
+      "path": "demos/cases/teki-gg/fonts/gt_standard-s.p.2w1w402a07oj1.woff2",
+      "role": "font"
+    },
+    {
+      "path": "demos/cases/teki-gg/fonts/gt-standard-l-medium.woff2",
+      "role": "font"
+    },
+    {
+      "path": "demos/cases/teki-gg/fonts/gt-standard-l-semibold.woff2",
+      "role": "font"
+    },
+    {
+      "path": "demos/cases/teki-gg/index.html",
+      "role": "source"
+    },
+    {
+      "path": "demos/cases/teki-gg/LICENSES.md",
+      "role": "license"
+    },
+    {
+      "path": "demos/cases/teki-gg/licenses/bitcountsingle-OFL.txt",
+      "role": "license"
+    },
+    {
+      "path": "demos/cases/teki-gg/licenses/inter-OFL.txt",
+      "role": "license"
+    },
+    {
+      "path": "demos/cases/teki-gg/source/README.md",
+      "role": "process"
+    },
+    {
+      "path": "demos/cases/teki-gg/vendor/lottie-web@5.13.0/LICENSE.md",
+      "role": "license"
+    },
+    {
+      "path": "demos/cases/teki-gg/vendor/lottie-web@5.13.0/lottie_canvas.min.js",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/cases/teki-gg/vendor/three@0.186.0/BufferGeometryUtils.js",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/cases/teki-gg/vendor/three@0.186.0/DecalGeometry.js",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/cases/teki-gg/vendor/three@0.186.0/LICENSE",
+      "role": "license"
+    },
+    {
+      "path": "demos/cases/teki-gg/vendor/three@0.186.0/SVGLoader.js",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/cases/teki-gg/vendor/three@0.186.0/three.core.js",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/cases/teki-gg/vendor/three@0.186.0/three.module.js",
+      "role": "vendor"
+    },
+    {
+      "path": "docs/cases/teki-gg.md",
+      "role": "context"
+    },
+    {
+      "path": "entries/cases/teki-gg.json",
+      "role": "context"
+    },
+    {
+      "path": "entries/patterns/teki-pat.json",
+      "role": "context"
+    },
+    {
+      "path": "previews/cases/teki-gg-mobile.jpg",
+      "role": "preview"
+    },
+    {
+      "path": "previews/cases/teki-gg-reference.png",
+      "role": "preview"
+    },
+    {
+      "path": "previews/cases/teki-gg.jpg",
+      "role": "preview"
+    },
+    {
+      "path": "previews/patterns/teki-pat.jpg",
+      "role": "preview"
+    },
+    {
+      "path": "prompts/cases/teki-gg.md",
+      "role": "context"
+    },
+    {
+      "path": "prompts/patterns/teki-pat.md",
+      "role": "context"
+    },
+    {
+      "path": "site/icons/favicon.svg",
+      "role": "asset"
+    },
+    {
+      "path": "site/runtime/asset-cache.js",
+      "role": "source"
+    },
+    {
+      "path": "site/runtime/asset-runtime.js",
+      "role": "source"
+    },
+    {
+      "path": "site/runtime/case-loading.css",
+      "role": "source"
+    },
+    {
+      "path": "site/runtime/case-loading.js",
+      "role": "source"
+    },
+    {
+      "path": "site/runtime/demo-scrollbars.css",
+      "role": "source"
+    },
+    {
+      "path": "site/runtime/embed-loading.js",
+      "role": "source"
+    }
+  ]
+}
