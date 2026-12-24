@@ -1,0 +1,71 @@
+{
+  "id": "teki-pat",
+  "order": 231,
+  "title": "往返揉动触发闭眼和呼吸",
+  "category": "交互反馈",
+  "experienceTypes": [
+    "micro-motion",
+    "sound"
+  ],
+  "summary": "让一张小脸区分经过、停留、揉动与敲击。",
+  "mechanism": "按指针到各根发束尖端的距离施加不同冲量。额头区域积累横移和转向次数，达到阈值后让眼睑、眉毛、嘴和头部依次响应。停手后让呼吸和发束分别复位。",
+  "trigger": "指针移近眼睛，再在额头左右短距离来回移动，最后停手。",
+  "effect": "路过时只有视线改变，持续揉动才出现放松的表情，连续敲击会带来转圈和眩晕反馈。",
+  "useCases": [
+    "角色驱动的欢迎页、个人头像区"
+  ],
+  "avoid": [
+    "无法容纳误触或需要快速反复点击的操作区"
+  ],
+  "constraints": [
+    "限定可揉区域并区分水平往返与一次点击。"
+  ],
+  "composition": {
+    "role": "accent",
+    "pairsWellWith": [
+      "teki-selection-reveal"
+    ],
+    "conflicts": []
+  },
+  "parameters": [
+    {
+      "name": "揉动阈值",
+      "value": "80 / 2 次",
+      "note": "公开配置的累积距离和换向数，本地用头像局部坐标测量距离。"
+    },
+    {
+      "name": "发束回弹",
+      "value": "周期 0.6 秒，阻尼比 0.35",
+      "note": "公开交互参数，发根固定。"
+    }
+  ],
+  "prompt": "为【角色驱动的欢迎页、个人头像区】设计往返揉动触发闭眼和呼吸。按指针到各根发束尖端的距离施加不同冲量。额头区域积累横移和转向次数，达到阈值后让眼睑、眉毛、嘴和头部依次响应。停手后让呼吸和发束分别复位。以揉动阈值 80 / 2 次 和发束回弹 周期 0.6 秒，阻尼比 0.35 为起点。限定可揉区域并区分水平往返与一次点击。路过时只有视线改变，持续揉动才出现放松的表情，连续敲击会带来转圈和眩晕反馈。",
+  "sources": [
+    {
+      "caseId": "teki-gg",
+      "locator": "entries/cases/teki-gg.json#interaction/2",
+      "observation": "移近三角牌，吉祥物会睁眼望向指针。顺着额头来回揉动会拨开局部发束，让它闭眼、歪头和呼吸，连续轻敲还会令牌面旋转。",
+      "evidence": "observed",
+      "referenceUrl": "https://www.teki.gg/",
+      "capturedAt": "2026-12-24",
+      "focus": {
+        "target": "[data-sign=\"mascot\"]",
+        "label": "揉动额头",
+        "instruction": "先靠近眼睛，再沿两耳之间来回揉动，停手看表情如何松开。连续点三下可观察翻转。",
+        "viewport": "wide"
+      }
+    }
+  ],
+  "sourceFiles": [
+    "entries/cases/teki-gg.json",
+    "docs/cases/teki-gg.md",
+    "demos/cases/teki-gg/fidelity.md",
+    "demos/cases/teki-gg/index.html",
+    "demos/cases/teki-gg/demo/mascot.js",
+    "demos/cases/teki-gg/demo/mascot.json",
+    "demos/cases/teki-gg/demo/artwork.js",
+    "demos/cases/teki-gg/demo/street.js",
+    "demos/cases/teki-gg/demo/ruido.js"
+  ],
+  "preview": "previews/patterns/teki-pat.jpg"
+}

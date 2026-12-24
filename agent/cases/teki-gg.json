@@ -1,0 +1,1348 @@
+{
+  "schemaVersion": 1,
+  "id": "teki-gg",
+  "entry": {
+    "id": "teki-gg",
+    "order": 49,
+    "title": "Teki · 街道路牌上的设计工程师作品集",
+    "subtitle": "从行人手里的公文包进入十组项目，在交通灯里读时间、看天气和听歌",
+    "category": "艺术/文化",
+    "country": "伊拉克",
+    "capturedAt": "2026-12-24",
+    "referenceUrl": "https://www.teki.gg/",
+    "implementation": "reference-study",
+    "edition": "2026 年公开英文单页版",
+    "tags": [
+      "Teki",
+      "Erbil",
+      "作品集",
+      "设计工程师",
+      "WebGL",
+      "Three.js",
+      "路牌",
+      "立体描边",
+      "贴纸",
+      "点阵",
+      "Lottie",
+      "Web Audio",
+      "字体动效",
+      "触摸手势",
+      "曲面画廊"
+    ],
+    "summary": "蓝色选框先在白纸上圈出几块立体路牌。上色后，路柱转到自述右边，蓝箭头展开联系方式，紫色灯塔显示埃尔比勒的时间、天气和最近收听，黄牌上的行人把手里的公文包带到作品目录。手机上沿圆弧滑动，可把四块牌逐一移到面前。",
+    "productFocus": "让访客在同一屏里了解作者、选择联络方式、浏览作品。路牌上的字和图形直接对应下一步操作，滚动到作品集末尾仍可从目录回到任一项目。",
+    "theme": "白底、薄灰描边和浅灰紫棋盘格。蓝色负责联系，琥珀色引向作品，紫色承载个人状态。",
+    "accent": "#0078ff",
+    "background": "#ffffff",
+    "principles": [
+      "让指向地点的符号承担导航。箭头指向站外账号，施工牌指向工作，灯面提示可以读取的状态。",
+      "让转场里仍可辨认的道具说明两种视图之间的关系。公文包起飞后加厚，返回时重新变成行人手里的黑色图形。",
+      "按屏幕比例改变物件之间的空间关系。手机一次让一块牌正对读者，两侧露出下一次滑动的目标。"
+    ],
+    "interaction": [
+      "开场时三枚粉色指针在旋转的蓝色路牌线框上拉出选框，四角锚点和像素标签跟随框边。框内先露出材质，接着整根路柱转向右栏，自述从左侧旋入。",
+      "标题的 visuals、code、motion 前各有一个零宽槽。入场时圆与三角、尖括号与斜杠、播放与快进依次展开，悬停会接管当前词，选字时暂停让位。",
+      "移近三角牌，吉祥物会睁眼望向指针。顺着额头来回揉动会拨开局部发束，让它闭眼、歪头和呼吸，连续轻敲还会令牌面旋转。",
+      "蓝箭头下的一叠名片自动轮换 X、Discord、Kyodo 和邮件。地址栏和前景卡同步切换，移入卡片暂停，拖动可以换卡，Discord 可直接复制用户名。",
+      "紫色灯塔从上到下显示当地时间、天气和曲目。进入音乐浮卡试听时，曲名所在的点阵改按声音频带跳动，离开后回到曲名与节奏图案。",
+      "手机把四块牌沿圆弧循环排列，每次突出中心一块。拖动时近牌放大、远牌下沉转斜，松手结合划速吸附，点击边上的牌也能把它带到中央。",
+      "按住工作牌，牌面朝按压处缩入。松开时黄底从六边形向外铺开，行人的公文包离开手掌，旋转加厚后悬在项目目录上方，返回时沿反向路径收回。",
+      "每组作品沿同一条假想圆柱横向排开。首件靠左接近平面，右边的画幅顺着曲面转远，拖动时一件件转到面前，整列上下滚动时各行共享一个透视中心。",
+      "滚动作品页，右栏短竖线跟随当前项目，跨过章节便按固定音阶发出短音。向下浏览逐级降调，反向回看时升调，点击目录能直接到达对应章节。",
+      "桌面拖选文字后，选区首尾出现蓝色圆头手柄。拖动手柄跨行时，先找到最近的文字行，再按横坐标确定字符边界，另一端保持原位。",
+      "桌面指针以图形热点对准鼠标坐标，按下时收小，快速拖动时沿运动方向偏转，松开后带阻尼回正。底部扬声器开关记住用户选择。",
+      "作品视图按十组展示 73 件作品。手机滚过标题后，当前项目名称进入顶栏，点开即可按名称和件数跳转。"
+    ],
+    "constraints": [
+      "保留四块牌各自的正反面、支架、遮挡和独立运动中心，工作牌与文字铭牌共享局部坐标。",
+      "正文、联系链接和章节导航使用可选择、可聚焦的原生元素，保留移动端文末的 Explore work。",
+      "分别处理垂直阅读、水平拖动和轻触，离开作品视图时暂停视频，切到后台时暂停音频。",
+      "时钟从设备时间换算，天气、Discord 状态和曲目取自采集快照。保持视频、海报、试听、字体和运行库可在本地读取。"
+    ],
+    "useCases": [
+      "需要并列呈现设计、开发和动态作品的个人主页",
+      "希望把少数常用入口做成一件可直接操作的三维装置",
+      "项目组数适中、同组既有横片又有竖图的作品索引"
+    ],
+    "avoid": [
+      "需要首屏立即查找数十条导航或完成交易的服务台",
+      "必须保证气象、在线状态和播放位置随服务器实时更新的仪表盘"
+    ],
+    "tokens": {
+      "palette": [
+        "#ffffff",
+        "#f9f9fb",
+        "#111111",
+        "#bcbcbc",
+        "#0d99ff",
+        "#0676fc",
+        "#ffb900",
+        "#904cfb",
+        "#ff24bd"
+      ],
+      "type": "Inter 可变字体承担标题和自述。标题字重 500，光学尺寸 32，字距 −0.0263 em。GT Standard L 用于路牌，Bitcount Single Semibold 进入灯面。",
+      "layout": "宽屏主场各占一半，作品流与目录占 72% 和 28%。桌面外边距 clamp(48px, 5.2vw, 96px)，手机 24px。",
+      "motion": "3.81 秒开始横摆，持续 1.58 秒。标题图形每步 0.4 秒，名片每 1.8 秒轮换。公文包飞出 1.3 秒，回程 0.64 秒。"
+    },
+    "composition": {
+      "color": "页面把鲜色集中在三块功能牌与贴纸上。灰白三角牌融入杆件，视线变化比颜色更先引起注意。",
+      "typography": "标题里先亮出身份陈述，再用三处深色关键词带出专长。段落使用半透明黑色，Cyfrin 与 Kyodo 以黑字细线单独标识。",
+      "layout": "桌面左半页用自述和工具清单隔开大段空白，右边蓝箭头可越过中线。窄屏将牌面放在上方，正文自然下推。",
+      "imagery": "白边贴纸贴在弧面和压铸牌面，灯罩下有深色点阵。作品页沿用原始比例的产品截面、品牌图、应用图标和影片。",
+      "shape": "箭头、圆角三角、切角六边形与三连圆灯分别给出不同轮廓。摘要卡和返回按钮沿用圆角，帮助分辨可操作面。",
+      "hierarchy": "身份和工作入口最醒目，联络方式与状态可停留查看。进入作品页后，首张图和项目名靠左，公文包、编号数量与当前项固定在右。",
+      "motion": "线框着色、路柱右摆、自述旋入、公文包起飞和圆柱作品流依次交接。发丝、牌面和光标分别计算弹簧响应。",
+      "coherence": "同一行人出现在加载、工作牌和目录转场里。灯面、浮卡、联络栏和相应外链使用同一组状态与身份。",
+      "scroll": "桌面按项目纵向滚动，单组水平可拖，右侧目录固定。手机把联络栏接在正文末尾，作品页用吸顶的章节选择器。"
+    },
+    "sources": [
+      {
+        "title": "Teki 英文主页与作品视图",
+        "url": "https://www.teki.gg/",
+        "note": "About 自述常驻 Erbil。页面上的 Erbil 时钟与 Asia/Baghdad 时区提供交叉依据，按作者所在地归入伊拉克。双视口观察入口、名片、路牌和十组项目。",
+        "type": "实例"
+      },
+      {
+        "title": "Teki 公开路牌与镜头参数",
+        "url": "https://www.teki.gg/_next/static/immutable/chunks/0g8jsu-g_f_-q.js",
+        "note": "用来核对三维单位、镜头、照明、板厚、灯面、支架和贴纸位置。",
+        "type": "实例"
+      },
+      {
+        "title": "Teki 公开场景与动画数据",
+        "url": "https://www.teki.gg/_next/static/immutable/chunks/3_ifbp_bopq9q.js",
+        "note": "用来核对开场关键时间、吉祥物路径、灯面折射、手势和紧凑构图。",
+        "type": "实例"
+      },
+      {
+        "title": "Teki 项目分组与媒体说明",
+        "url": "https://www.teki.gg/_next/static/immutable/chunks/34c4uc0pf77st.js",
+        "note": "核对分组次序、画幅和协作者署名。",
+        "type": "实例"
+      },
+      {
+        "title": "Teki 公开交互声部",
+        "url": "https://www.teki.gg/_next/static/immutable/chunks/10zaff52c0ds8.js",
+        "note": "核对程序化音效的包络、频率、模态比例和混响参数。",
+        "type": "实例"
+      }
+    ],
+    "prompt": "为【设计工程师】制作一页英文作品集。白底左栏用 Inter 可变字体排两行标题、三段自述、三行工具和联络图标，1440 × 900 下外边距约 75px、标题约 33px。用零宽行内 SVG 槽依次图解三项专长，悬停接管，选字暂停。右边在透视棋盘格上建立有白边和灰色轮廓的立体街道路柱。先让粉色指针在蓝色模型线框上拉框揭示材质，再让路柱旋转右移，自述分行入场。三角牌受风和揉动影响，双眼跟随。蓝箭头展示轮换名片，琥珀色工作牌画斜纹与提包行人，紫色灯塔显示当地时间、天气动画和曲目，试听时以频谱接管点阵。按住工作牌并松开，让六边形铺开，包从手中飞到作品目录。作品占 72%，分组纵滚，组内沿圆柱投影横拖，支持查看大图与视频，右栏用当前竖线、件数和高低短音指示位置。紧凑布局上方用四牌循环圆弧，文末保留工作按钮，作品目录折入吸顶栏。使用固定浅色，精细指针设备在用户首次操作后启用可关闭的 Web Audio，后台暂停。保留所有项目原始画幅、署名和海报。",
+    "negativePrompt": "避免把整根路柱压成单张插画，避免用整页截图或视频替代交互。不要用全屏色块遮住指针拉框的过程，不要让点阵伪造试听频率，不要用水平滚动劫持纵向阅读。不能把快照标成在线实况。",
+    "migration": [
+      {
+        "field": "index.html 与 demo/craft.js",
+        "how": "更换自述、链接和关键词，并同步更新每个图形的宽度和形变路径。"
+      },
+      {
+        "field": "demo/structure.js 与 demo/stickers.json",
+        "how": "调整牌面尺寸、抱箍高度、角度和贴纸投射点。先看正面，再观察开场转至背面时的遮挡。"
+      },
+      {
+        "field": "demo/work.json 与 demo/ribbon.js",
+        "how": "按展示顺序组织项目组，图片填写本地路径，影片按同名 slug 配置 MP4 与海报。用原始宽高计算相邻卡的弧长。"
+      },
+      {
+        "field": "demo/ruido.js",
+        "how": "调整音阶表、触发间隔、噪声滤波器和声音包络。"
+      }
+    ],
+    "exercise": "先在桌面观察蓝箭头穿过两栏分界线的幅度，再把窗口收至 390px，依次把灯、吉祥物和箭头滑到正中。进入作品页后，向左拖第一排至第二件，再下滚到 BattleChain，听章节短音并观察公文包转角。反向返回时确认标题仍可选字、媒体已暂停。",
+    "themeBehavior": {
+      "mode": "fixed",
+      "default": "light",
+      "control": "作品固定浅色，外层参考库的明暗选择独立生效。",
+      "designReason": "白底让路牌白边在离开棋盘格时自然并入版面，强对比留给作品和操作目标。"
+    },
+    "soundBehavior": {
+      "kind": "interactive",
+      "control": "宽屏精细指针下由用户手势解锁，底部扬声器记住开关。音乐卡有独立试听开关，移出和切后台时暂停。",
+      "interactionRole": "短促敲击区别按压、松手、轮换和复制，章节按音高标记顺序。音乐浮卡将试听信号同时送往扬声器与频谱分析器。"
+    },
+    "demo": "demos/cases/teki-gg/index.html",
+    "preview": "previews/cases/teki-gg.jpg",
+    "previewMobile": "previews/cases/teki-gg-mobile.jpg",
+    "referencePreview": "previews/cases/teki-gg-reference.png",
+    "research": "docs/cases/teki-gg.md",
+    "fidelity": "demos/cases/teki-gg/fidelity.md",
+    "assetManifest": "demos/cases/teki-gg/assets-manifest.json",
+    "patternIds": [
+      "teki-selection-reveal",
+      "teki-craft-slots",
+      "teki-pat",
+      "teki-profile-deck",
+      "teki-lamp-spectrum",
+      "teki-arc-rail",
+      "teki-bag-flight",
+      "teki-cylinder-rows",
+      "teki-index-scale",
+      "teki-selection-handles"
+    ]
+  },
+  "patternIds": [
+    "teki-selection-reveal",
+    "teki-craft-slots",
+    "teki-pat",
+    "teki-profile-deck",
+    "teki-lamp-spectrum",
+    "teki-arc-rail",
+    "teki-bag-flight",
+    "teki-cylinder-rows",
+    "teki-index-scale",
+    "teki-selection-handles"
+  ],
+  "documents": [
+    {
+      "path": "docs/cases/teki-gg.md",
+      "role": "research",
+      "content": "# Teki 如何把个人主页做成一根路柱\n\n打开[独立案例](../../demos/cases/teki-gg/index.html)，先看行人手里的包。它在加载时跟着行人摆动，在黄色标志上停住，等访客松开工作牌，又离开手掌，转成项目目录上方的一件立体物品。这个轮廓解释了首页和作品页的关系。\n\n## 留出跨栏的空间\n\n桌面画面看起来左右平分，实际绘制路牌的画布铺满窗口。720 像素宽的右栏装不下一整根横臂，蓝箭头尖端可以越过中线，左栏正文则留出足够的右边距。把画布截到右栏宽度会切掉箭头，还会截断入场时的整圈旋转。\n\n底板和路柱使用两种投影。棋盘在二维画布上按每个交点到画面中心的距离放大半径，边缘方格向外张开。三维相机保留向上仰看的角度，再拉长焦距并后退，让上下杆径几乎相等。视口偏移把消失点移到横向四分之三处。两者合起来可以同时看见圆帽檐的深度和接近平面的铭牌文字。\n\n| 可改位置 | 先观察什么 |\n| --- | --- |\n| [相机与交互](../../demos/cases/teki-gg/demo/street.js) | 改俯仰角时看三盏灯的帽檐露出多少，改镜头视窗时看箭头和文字之间的间隙 |\n| [路柱和支架](../../demos/cases/teki-gg/demo/structure.js) | 金属抱箍与吊点共用高度基准。调整牌宽后核对吊点是否还在实体之上 |\n| [轮廓与壳体](../../demos/cases/teki-gg/demo/geometry.js) | 先从侧面检查板厚和帽檐，再看正视时灰线有没有盖住白边 |\n| [牌面绘制](../../demos/cases/teki-gg/demo/artwork.js) | 斜纹单独裁切，行人的琥珀色外缘切开纹理，使黑色肢体保持完整 |\n| [贴纸](../../demos/cases/teki-gg/demo/stickers.js) | 改投射点会改变命中的网格。注意卷起的边缘、背面和贴纸投下的影子 |\n\n## 让一块牌分两次交代用途\n\n蓝箭头只写一个社交入口。悬停后，最上方的一行地址说明当前可做的事，下方的卡片提供身份线索。四个账号只有三个动作类别，分别为打开网页、复制用户名、撰写邮件。将地址和前景卡交给同一个下标，拖动时就不容易把上一张卡的动作留给下一张。\n\n紫色灯塔先给出低分辨率的状态。再靠近时，指针钟补充数字钟，温度和日照曲线补充天气符号，封面与试听补充横向滚过的歌名。试听送进分析器后，曲名位置改画频谱。关掉浮卡即可继续读时钟，阅读位置始终不变。\n\n三角牌响应的是手势持续时间。视线按指针位移限幅，头发按局部距离受力，额头区域另外记录横移与换向。如此一来，经过头像、揉动和连续敲击各有自己的反馈。详见[发束与表情](../../demos/cases/teki-gg/demo/mascot.js)以及[表情路径](../../demos/cases/teki-gg/demo/mascot.json)。\n\n## 两种横向移动\n\n首页的[圆弧路牌](../../demos/cases/teki-gg/demo/street.js)沿循环下标确定位置。靠近当前项时放大，越过中心后缩小、下沉、倾斜。拖动释放时把最后一小段速度投到前方，再确定吸附的牌。向下推页面仍然滚动到自述，文末还有一个工作入口。\n\n作品页的[画幅投影](../../demos/cases/teki-gg/demo/ribbon.js)按图片宽高比累加弧长。第一件作品的中心是圆柱的切点。令弧长为 s、半径为 R、视距为 D，则水平投影取 R sin(s/R)，深度取 R(cos(s/R) − 1)，最后将两个屏幕方向都乘以 D/(D − 深度)。垂直方向的原点是整个窗口的中线。观察第二排作品越过中线，右边缘的弧度会随之翻向另一侧。\n\n把包放在右栏能给浏览者一个固定参照。项目名和件数不跟着作品横移，左侧的短线记录当前章节。靠近页尾时，判断线从视口的 40% 下移到页底，最后一组即使没有足够的剩余空间滚到上方，也能成为当前项。索引、短音和手机标题共用该状态。\n\n## 让文字仍然能被复制\n\n[标题](../../demos/cases/teki-gg/demo/craft.js)把图形的占位宽度和形变进度分开。小图标先进入文字行，形变时才让出第二个部件的位置。选区触及句子时暂停宽度变化，结合[桌面手柄](../../demos/cases/teki-gg/demo/desktop.js)就可以把选区拉到精确字符上。正文中仅将可访问的公司名加下划线，悬停才显示外链箭头。\n\n## 继续取材\n\n- [项目清单](../../demos/cases/teki-gg/demo/work.json)按页面展示顺序记录原画幅和协作署名。增加项目时同时注意目录在当前视口内占用的高度。\n- [声音引擎](../../demos/cases/teki-gg/demo/ruido.js)将点击、悬停、受压、松手和跨章节的音色放在同一张表里。试听用独立的媒体节点，频谱取自实际播放信号。\n- [对照说明](../../demos/cases/teki-gg/fidelity.md)记录实拍状态和已知差异，[许可索引](../../demos/cases/teki-gg/LICENSES.md)与[逐文件清单](../../demos/cases/teki-gg/assets-manifest.json)说明素材的来源与用途。\n"
+    },
+    {
+      "path": "prompts/cases/teki-gg.md",
+      "role": "prompt",
+      "content": "# Teki · 街道路牌上的设计工程师作品集 · 复用 Prompt\n\n由 [结构化案例](../../entries/cases/teki-gg.json) 自动生成。参考观察与具体边界见 [调研](../../docs/cases/teki-gg.md)。\n\n## 正向 Prompt\n\n为【设计工程师】制作一页英文作品集。白底左栏用 Inter 可变字体排两行标题、三段自述、三行工具和联络图标，1440 × 900 下外边距约 75px、标题约 33px。用零宽行内 SVG 槽依次图解三项专长，悬停接管，选字暂停。右边在透视棋盘格上建立有白边和灰色轮廓的立体街道路柱。先让粉色指针在蓝色模型线框上拉框揭示材质，再让路柱旋转右移，自述分行入场。三角牌受风和揉动影响，双眼跟随。蓝箭头展示轮换名片，琥珀色工作牌画斜纹与提包行人，紫色灯塔显示当地时间、天气动画和曲目，试听时以频谱接管点阵。按住工作牌并松开，让六边形铺开，包从手中飞到作品目录。作品占 72%，分组纵滚，组内沿圆柱投影横拖，支持查看大图与视频，右栏用当前竖线、件数和高低短音指示位置。紧凑布局上方用四牌循环圆弧，文末保留工作按钮，作品目录折入吸顶栏。使用固定浅色，精细指针设备在用户首次操作后启用可关闭的 Web Audio，后台暂停。保留所有项目原始画幅、署名和海报。\n\n## 负向约束\n\n避免把整根路柱压成单张插画，避免用整页截图或视频替代交互。不要用全屏色块遮住指针拉框的过程，不要让点阵伪造试听频率，不要用水平滚动劫持纵向阅读。不能把快照标成在线实况。\n\n## 制作约束\n\n- 保留四块牌各自的正反面、支架、遮挡和独立运动中心，工作牌与文字铭牌共享局部坐标。\n- 正文、联系链接和章节导航使用可选择、可聚焦的原生元素，保留移动端文末的 Explore work。\n- 分别处理垂直阅读、水平拖动和轻触，离开作品视图时暂停视频，切到后台时暂停音频。\n- 时钟从设备时间换算，天气、Discord 状态和曲目取自采集快照。保持视频、海报、试听、字体和运行库可在本地读取。\n\n## 检查方法\n\n先在桌面观察蓝箭头穿过两栏分界线的幅度，再把窗口收至 390px，依次把灯、吉祥物和箭头滑到正中。进入作品页后，向左拖第一排至第二件，再下滚到 BattleChain，听章节短音并观察公文包转角。反向返回时确认标题仍可选字、媒体已暂停。\n\n[查看 Demo](../../demos/cases/teki-gg/index.html) · [返回案例库](https://web-atlas-library.mibxranime.chatgpt.site/#/cases/teki-gg)\n"
+    },
+    {
+      "path": "demos/cases/teki-gg/fidelity.md",
+      "role": "fidelity",
+      "content": "# Teki 复刻对照\n\n对应 [2026 年英文单页](https://www.teki.gg/) 与[本站案例](index.html)。国别、日期和采集依据见[案例条目](../../../entries/cases/teki-gg.json)，文件来源见[素材清单](assets-manifest.json)。\n\n## 对照条件\n\n使用 Playwright 启动本机 Microsoft Edge，临时用户目录、无扩展、隐藏浏览器滚动条、英文、浅色、缩放 100%、DPR 1。桌面为 1440 × 900，触摸视口为 390 × 844。原站和本地分别从首入开始截取画面序列，按状态对应，使用布局矩形核对换行、位置和尺寸。动态过程按动作和关键帧对照，时钟、随机呼吸、眨眼、风、影片及自转物件不锁帧。\n\n[原站桌面](../../../previews/cases/teki-gg-reference.png) · [本地桌面](../../../previews/cases/teki-gg.jpg) · [本地手机](../../../previews/cases/teki-gg-mobile.jpg)\n\n## 实拍几何\n\n下表单位为 CSS 像素，坐标相对各自视口左上角，取一位小数。作品页在纵向和各排横向起点观察。\n\n| 对象 | 原站 | 本地 |\n| --- | --- | --- |\n| 桌面自述标题左上与宽高 | 74.9, 69.5 · 570.3 × 81.8 | 74.9, 69.5 · 570.3 × 81.8 |\n| 桌面 About / Stack 标题顶边 | 309.6 / 587.9 | 309.6 / 587.9 |\n| 桌面联络图标顶边 | 806.5 | 806.5 |\n| 手机标题左上与宽高 | 24, 504.6 · 342 × 131.4 | 24, 504.6 · 342 × 131.4 |\n| 手机 About 标题顶边 | 684 | 684 |\n| 桌面作品标题左上 | 134.9, 86 | 134.9, 86 |\n| 桌面前两组标题顶边 | 228 / 637.6 | 228 / 637.6 |\n| 手机前两组标题顶边 | 190 / 504.5 | 190 / 504.5 |\n\n对两次独立首入、文字入场完成后的原尺寸 PNG 逐像素计算 RGB 三通道平均绝对差，桌面样本为 1.26/255，手机样本为 5.49/255。桌面左侧 670 像素宽的文字区域为 0.018/255，手机第 473 行起的正文区域为 0/255。计算保留时钟与漂浮相位的差异，无平移、缩放或遮罩。此处仅衡量这组首页画面，交互时序和其他状态另行对照。\n\n## 动态对照\n\n| 观察位置 | 原站可见顺序与本地对应 | 判定 |\n| --- | --- | --- |\n| 首次进入、蓝色线框 | 行人预载后出现转动的线框，三枚指针框选，框内见材质，整柱转到右栏，正文从左旋入。本地用同一场景分别画材质、线框和裁切窗口 | 顺序与主要构图一致。进场指针、窗口拖动、逐块压入和高速转动的拖影为近似 |\n| 首页文字 | 两行标题在手机分四行。图标依次占宽和收回，悬停接管，段落中的公司链接显示外链箭头 | 两个视口的稳定字级与换行一致。局部形变和选区跨行跟随以本地事件实现 |\n| 白杆与路牌 | 支架绕各自轴偏转，圆柱、灯罩、贴纸随相机旋转遮挡。暴露的背景格向边缘展开 | 板面、铭牌、横臂和帽檐的主轮廓可对齐。高光、纸边、薄壳描边、局部阴影和贴纸在折角处的展开仍有细小差别 |\n| 三角牌 | 接近睁眼、指针带动瞳孔，额头揉动后闭眼歪头，轻敲引起弹动和翻转 | 已对照靠近和揉动。发束受力、眼睑插值、呼吸与晕眩节奏为本地拟合 |\n| 蓝箭头 | 指向后邻牌褪色，四张卡和地址同步轮换，移入可横拖或执行联络动作 | 已对照四张前景状态。名片局部圆角、遮挡、数字过渡和拖动惯性有差异。外部账号及发信流程不在案例内运行 |\n| 三盏灯 | 上方两盏共用时间气象卡，底灯打开音乐卡。试听期间画频谱，移出后停止 | 时钟按设备时间走动。天气、曲目、Discord 均为快照，后台变化不会更新。点阵的光晕、玻璃色散和字滚到末尾的节奏为近似 |\n| 手机圆弧 | 左右划过行人、灯、吉祥物与蓝箭头，轻点侧牌归中，下滚可从文末进入作品页 | 已对照四种居中状态及文末入口。侧牌遮罩、手势动量和浮卡避让在不同屏宽可能有差异 |\n| 进入作品与返回 | 工作牌收缩，六边形展开，手提包立体化，目录和各组图像从侧面出现。点返回或按 Escape 收回 | 已对照开合与返回。飞行轨迹、回程落点和立体包的倒角为近似 |\n| 作品浏览 | 10 组共 73 件，组内横拖，跨组纵滚，首件近似正面，右缘向后弯。右栏列明每组数量，手机有吸顶选择器 | 已对照首页、滚动中段、目录、末组和回程。视频的真实播放相位、触屏吸附、曲面边缘抗锯齿与协作者提示有差异 |\n| 手柄、光标和声音 | 原生选区带首尾手柄，按压指针有形变。章节切换按音阶反馈，关闭后记住选择 | 桌面手柄和 Web Audio 按公开参数重建。原站光标有 macOS 平台判断，本地按要求开放给宽屏精细指针。音色、弹簧响应未作逐采样等同判定 |\n\n## 本地范围\n\n- 原站只公开压缩产物。本地以可编辑 ES 模块实现，未运行原站 Next.js、统计或云端接口。使用 WebGL 2 的桌面和手机构图，手机验收为 Edge 触摸模拟。未覆盖实体 iPhone、macOS 原生光标、全色域屏幕或全部 GPU。\n- 点按原站作品卡时，采集环境没有出现全屏播放器。按收录要求，本地另提供大图和视频灯箱，支持前后切换、触摸、原生视频控件与 Escape。作品视频不含音轨，Spotify 的试听文件单独播放。\n- 使用原站明亮主题。站外跳转、系统邮件程序和系统剪贴板仍由浏览器或操作系统处理。曲目页面保留完整时长，试听使用服务返回的约 29.56 秒片段。\n- 网络加载使用参考库的原生加载协议。实际到达开场的时间取决于模块、字形、贴纸和浏览器着色器准备时间。\n"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets-manifest.json",
+      "role": "asset-manifest",
+      "content": "{\n  \"caseId\": \"teki-gg\",\n  \"referenceUrl\": \"https://www.teki.gg/\",\n  \"capturedAt\": \"2026-12-24\",\n  \"assets\": [\n    {\n      \"path\": \"assets/api/discord.json\",\n      \"sourceUrl\": \"https://www.teki.gg/api/discord\",\n      \"attribution\": \"Teki\",\n      \"purpose\": \"Discord 在线状态、签名和自定义表情快照\",\n      \"license\": \"原站公开展示，页面未附通用再许可声明。\",\n      \"processing\": \"保留原始字节。\"\n    },\n    {\n      \"path\": \"assets/api/discord.webp\",\n      \"sourceUrl\": \"https://cdn.discordapp.com/emojis/1422675936339431606.webp?size=48\",\n      \"attribution\": \"Teki\",\n      \"purpose\": \"Discord 签名使用的自定义表情\",\n      \"license\": \"原站公开展示，页面未附通用再许可声明。\",\n      \"processing\": \"保留原始字节。\",\n      \"width\": 48,\n      \"height\": 48\n    },\n    {\n      \"path\": \"assets/api/listening.json\",\n      \"sourceUrl\": \"https://www.teki.gg/api/listening\",\n      \"attribution\": \"Teki\",\n      \"purpose\": \"最近收听曲目及封面、短片、试听地址的采集快照\",\n      \"license\": \"原站公开展示，页面未附通用再许可声明。\",\n      \"processing\": \"保留原始字节。\"\n    },\n    {\n      \"path\": \"assets/api/weather.json\",\n      \"sourceUrl\": \"https://www.teki.gg/api/weather\",\n      \"attribution\": \"Teki\",\n      \"purpose\": \"埃尔比勒气象、体感及日出日落快照\",\n      \"license\": \"原站公开展示，页面未附通用再许可声明。\",\n      \"processing\": \"保留原始字节。\"\n    },\n    {\n      \"path\": \"assets/apple-icon.png\",\n      \"sourceUrl\": \"https://www.teki.gg/apple-icon.png?apple-icon.2qwbx5_cd9ms_.png\",\n      \"attribution\": \"Teki\",\n      \"purpose\": \"站点与移动端书签图标\",\n      \"license\": \"原站公开展示，页面未附通用再许可声明。\",\n      \"processing\": \"保留原始字节。\",\n      \"width\": 180,\n      \"height\": 180\n    },\n    {\n      \"path\": \"assets/cursors/mac/alias.png\",\n      \"sourceUrl\": \"https://www.teki.gg/cursors/mac/alias.png\",\n      \"attribution\": \"Apple / Teki\",\n      \"purpose\": \"macOS 指针 alias，按像素密度选取。\",\n      \"license\": \"原站公开展示，页面未附通用再许可声明。\",\n      \"processing\": \"保留原始字节。\",\n      \"width\": 16,\n      \"height\": 21\n    },\n    {\n      \"path\": \"assets/cursors/mac/alias@2x.png\",\n      \"sourceUrl\": \"https://www.teki.gg/cursors/mac/alias@2x.png\",\n      \"attribution\": \"Apple / Teki\",\n      \"purpose\": \"macOS 指针 alias@2x，按像素密度选取。\",\n      \"license\": \"原站公开展示，页面未附通用再许可声明。\",\n      \"processing\": \"保留原始字节。\",\n      \"width\": 32,\n      \"height\": 42\n    },\n    {\n      \"path\": \"assets/cursors/mac/arrow.png\",\n      \"sourceUrl\": \"https://www.teki.gg/cursors/mac/arrow.png\",\n      \"attribution\": \"Apple / Teki\",\n      \"purpose\": \"macOS 指针 arrow，按像素密度选取。\",\n      \"license\": \"原站公开展示，页面未附通用再许可声明。\",\n      \"processing\": \"保留原始字节。\",\n      \"width\": 28,\n      \"height\": 40\n    },\n    {\n      \"path\": \"assets/cursors/mac/arrow@2x.png\",\n      \"sourceUrl\": \"https://www.teki.gg/cursors/mac/arrow@2x.png\",\n      \"attribution\": \"Apple / Teki\",\n      \"purpose\": \"macOS 指针 arrow@2x，按像素密度选取。\",\n      \"license\": \"原站公开展示，页面未附通用再许可声明。\",\n      \"processing\": \"保留原始字节。\",\n      \"width\": 56,\n      \"height\": 80\n    },\n    {\n      \"path\": \"assets/cursors/mac/contextMenu.png\",\n      \"sourceUrl\": \"https://www.teki.gg/cursors/mac/contextMenu.png\",\n      \"attribution\": \"Apple / Teki\",\n      \"purpose\": \"macOS 指针 contextMenu，按像素密度选取。\",\n      \"license\": \"原站公开展示，页面未附通用再许可声明。\",\n      \"processing\": \"保留原始字节。\",\n      \"width\": 28,\n      \"height\": 40\n    },\n    {\n      \"path\": \"assets/cursors/mac/contextMenu@2x.png\",\n      \"sourceUrl\": \"https://www.teki.gg/cursors/mac/contextMenu@2x.png\",\n      \"attribution\": \"Apple / Teki\",\n      \"purpose\": \"macOS 指针 contextMenu@2x，按像素密度选取。\",\n      \"license\": \"原站公开展示，页面未附通用再许可声明。\",\n      \"processing\": \"保留原始字节。\",\n      \"width\": 56,\n      \"height\": 80\n    },\n    {\n      \"path\": \"assets/cursors/mac/copy.png\",\n      \"sourceUrl\": \"https://www.teki.gg/cursors/mac/copy.png\",\n      \"attribution\": \"Apple / Teki\",\n      \"purpose\": \"macOS 指针 copy，按像素密度选取。\",\n      \"license\": \"原站公开展示，页面未附通用再许可声明。\",\n      \"processing\": \"保留原始字节。\",\n      \"width\": 28,\n      \"height\": 40\n    },\n    {\n      \"path\": \"assets/cursors/mac/copy@2x.png\",\n      \"sourceUrl\": \"https://www.teki.gg/cursors/mac/copy@2x.png\",\n      \"attribution\": \"Apple / Teki\",\n      \"purpose\": \"macOS 指针 copy@2x，按像素密度选取。\",\n      \"license\": \"原站公开展示，页面未附通用再许可声明。\",\n      \"processing\": \"保留原始字节。\",\n      \"width\": 56,\n      \"height\": 80\n    },\n    {\n      \"path\": \"assets/cursors/mac/crosshair.png\",\n      \"sourceUrl\": \"https://www.teki.gg/cursors/mac/crosshair.png\",\n      \"attribution\": \"Apple / Teki\",\n      \"purpose\": \"macOS 指针 crosshair，按像素密度选取。\",\n      \"license\": \"原站公开展示，页面未附通用再许可声明。\",\n      \"processing\": \"保留原始字节。\",\n      \"width\": 24,\n      \"height\": 24\n    },\n    {\n      \"path\": \"assets/cursors/mac/crosshair@2x.png\",\n      \"sourceUrl\": \"https://www.teki.gg/cursors/mac/crosshair@2x.png\",\n      \"attribution\": \"Apple / Teki\",\n      \"purpose\": \"macOS 指针 crosshair@2x，按像素密度选取。\",\n      \"license\": \"原站公开展示，页面未附通用再许可声明。\",\n      \"processing\": \"保留原始字节。\",\n      \"width\": 48,\n      \"height\": 48\n    },\n    {\n      \"path\": \"assets/cursors/mac/grab.png\",\n      \"sourceUrl\": \"https://www.teki.gg/cursors/mac/grab.png\",\n      \"attribution\": \"Apple / Teki\",\n      \"purpose\": \"macOS 指针 grab，按像素密度选取。\",\n      \"license\": \"原站公开展示，页面未附通用再许可声明。\",\n      \"processing\": \"保留原始字节。\",\n      \"width\": 32,\n      \"height\": 32\n    },\n    {\n      \"path\": \"assets/cursors/mac/grab@2x.png\",\n      \"sourceUrl\": \"https://www.teki.gg/cursors/mac/grab@2x.png\",\n      \"attribution\": \"Apple / Teki\",\n      \"purpose\": \"macOS 指针 grab@2x，按像素密度选取。\",\n      \"license\": \"原站公开展示，页面未附通用再许可声明。\",\n      \"processing\": \"保留原始字节。\",\n      \"width\": 64,\n      \"height\": 64\n    },\n    {\n      \"path\": \"assets/cursors/mac/grabbing.png\",\n      \"sourceUrl\": \"https://www.teki.gg/cursors/mac/grabbing.png\",\n      \"attribution\": \"Apple / Teki\",\n      \"purpose\": \"macOS 指针 grabbing，按像素密度选取。\",\n      \"license\": \"原站公开展示，页面未附通用再许可声明。\",\n      \"processing\": \"保留原始字节。\",\n      \"width\": 32,\n      \"height\": 32\n    },\n    {\n      \"path\": \"assets/cursors/mac/grabbing@2x.png\",\n      \"sourceUrl\": \"https://www.teki.gg/cursors/mac/grabbing@2x.png\",\n      \"attribution\": \"Apple / Teki\",\n      \"purpose\": \"macOS 指针 grabbing@2x，按像素密度选取。\",\n      \"license\": \"原站公开展示，页面未附通用再许可声明。\",\n      \"processing\": \"保留原始字节。\",\n      \"width\": 64,\n      \"height\": 64\n    },\n    {\n      \"path\": \"assets/cursors/mac/notAllowed.png\",\n      \"sourceUrl\": \"https://www.teki.gg/cursors/mac/notAllowed.png\",\n      \"attribution\": \"Apple / Teki\",\n      \"purpose\": \"macOS 指针 notAllowed，按像素密度选取。\",\n      \"license\": \"原站公开展示，页面未附通用再许可声明。\",\n      \"processing\": \"保留原始字节。\",\n      \"width\": 28,\n      \"height\": 40\n    },\n    {\n      \"path\": \"assets/cursors/mac/notAllowed@2x.png\",\n      \"sourceUrl\": \"https://www.teki.gg/cursors/mac/notAllowed@2x.png\",\n      \"attribution\": \"Apple / Teki\",\n      \"purpose\": \"macOS 指针 notAllowed@2x，按像素密度选取。\",\n      \"license\": \"原站公开展示，页面未附通用再许可声明。\",\n      \"processing\": \"保留原始字节。\",\n      \"width\": 56,\n      \"height\": 80\n    },\n    {\n      \"path\": \"assets/cursors/mac/pointer.png\",\n      \"sourceUrl\": \"https://www.teki.gg/cursors/mac/pointer.png\",\n      \"attribution\": \"Apple / Teki\",\n      \"purpose\": \"macOS 指针 pointer，按像素密度选取。\",\n      \"license\": \"原站公开展示，页面未附通用再许可声明。\",\n      \"processing\": \"保留原始字节。\",\n      \"width\": 32,\n      \"height\": 32\n    },\n    {\n      \"path\": \"assets/cursors/mac/pointer@2x.png\",\n      \"sourceUrl\": \"https://www.teki.gg/cursors/mac/pointer@2x.png\",\n      \"attribution\": \"Apple / Teki\",\n      \"purpose\": \"macOS 指针 pointer@2x，按像素密度选取。\",\n      \"license\": \"原站公开展示，页面未附通用再许可声明。\",\n      \"processing\": \"保留原始字节。\",\n      \"width\": 64,\n      \"height\": 64\n    },\n    {\n      \"path\": \"assets/cursors/mac/text.png\",\n      \"sourceUrl\": \"https://www.teki.gg/cursors/mac/text.png\",\n      \"attribution\": \"Apple / Teki\",\n      \"purpose\": \"macOS 指针 text，按像素密度选取。\",\n      \"license\": \"原站公开展示，页面未附通用再许可声明。\",\n      \"processing\": \"保留原始字节。\",\n      \"width\": 23,\n      \"height\": 22\n    },\n    {\n      \"path\": \"assets/cursors/mac/text@2x.png\",\n      \"sourceUrl\": \"https://www.teki.gg/cursors/mac/text@2x.png\",\n      \"attribution\": \"Apple / Teki\",\n      \"purpose\": \"macOS 指针 text@2x，按像素密度选取。\",\n      \"license\": \"原站公开展示，页面未附通用再许可声明。\",\n      \"processing\": \"保留原始字节。\",\n      \"width\": 46,\n      \"height\": 44\n    },\n    {\n      \"path\": \"assets/cursors/mac/verticalText.png\",\n      \"sourceUrl\": \"https://www.teki.gg/cursors/mac/verticalText.png\",\n      \"attribution\": \"Apple / Teki\",\n      \"purpose\": \"macOS 指针 verticalText，按像素密度选取。\",\n      \"license\": \"原站公开展示，页面未附通用再许可声明。\",\n      \"processing\": \"保留原始字节。\",\n      \"width\": 22,\n      \"height\": 21\n    },\n    {\n      \"path\": \"assets/cursors/mac/verticalText@2x.png\",\n      \"sourceUrl\": \"https://www.teki.gg/cursors/mac/verticalText@2x.png\",\n      \"attribution\": \"Apple / Teki\",\n      \"purpose\": \"macOS 指针 verticalText@2x，按像素密度选取。\",\n      \"license\": \"原站公开展示，页面未附通用再许可声明。\",\n      \"processing\": \"保留原始字节。\",\n      \"width\": 44,\n      \"height\": 42\n    },\n    {\n      \"path\": \"assets/favicon.ico\",\n      \"sourceUrl\": \"https://www.teki.gg/favicon.ico?favicon.24ksjdeq8vzfo.ico\",\n      \"attribution\": \"Teki\",\n      \"purpose\": \"站点与移动端书签图标\",\n      \"license\": \"原站公开展示，页面未附通用再许可声明。\",\n      \"processing\": \"保留原始字节。\",\n      \"width\": 48,\n      \"height\": 48\n    },\n    {\n      \"path\": \"assets/icon.svg\",\n      \"sourceUrl\": \"https://www.teki.gg/icon.svg?icon.0mu-q53phyvym.svg\",\n      \"attribution\": \"Teki\",\n      \"purpose\": \"站点与移动端书签图标\",\n      \"license\": \"原站公开展示，页面未附通用再许可声明。\",\n      \"processing\": \"保留原始字节。\",\n      \"dimensions\": \"0 0 32 32\"\n    },\n    {\n      \"path\": \"assets/listening/canvas.mp4\",\n      \"sourceUrl\": \"https://canvaz.scdn.co/upload/artist/3dz0NnIZhtKKeXZxLOxCam/video/ce667a71fd7f4986a1ddddd469e69386.cnvs.mp4\",\n      \"attribution\": \"Porter Robinson / Ninajirachi / underscores · Spotify\",\n      \"purpose\": \"音乐浮卡的循环背景\",\n      \"license\": \"原站公开展示，页面未附通用再许可声明。\",\n      \"processing\": \"保留原始字节。\",\n      \"width\": 1080,\n      \"height\": 1920,\n      \"seconds\": 7.999999,\n      \"codec\": \"h264\"\n    },\n    {\n      \"path\": \"assets/listening/cover.jpg\",\n      \"sourceUrl\": \"https://i.scdn.co/image/ab67616d0000b27323ec08c009803fc432437314\",\n      \"attribution\": \"Porter Robinson / Ninajirachi / underscores · Spotify\",\n      \"purpose\": \"曲目封面\",\n      \"license\": \"原站公开展示，页面未附通用再许可声明。\",\n      \"processing\": \"保留原始字节。\",\n      \"width\": 640,\n      \"height\": 640\n    },\n    {\n      \"path\": \"assets/listening/preview.mp3\",\n      \"sourceUrl\": \"https://p.scdn.co/mp3-preview/a16758c1697574ba843b7d37c3b0981d6c71bb54\",\n      \"attribution\": \"Porter Robinson / Ninajirachi / underscores · Spotify\",\n      \"purpose\": \"试听音轨及频谱输入\",\n      \"license\": \"原站公开展示，页面未附通用再许可声明。\",\n      \"processing\": \"保留原始字节。\",\n      \"seconds\": 29.556009,\n      \"codec\": \"mp3\"\n    },\n    {\n      \"path\": \"assets/signs/chevron-left.svg\",\n      \"sourceUrl\": \"https://www.teki.gg/signs/chevron-left.svg\",\n      \"attribution\": \"Teki\",\n      \"purpose\": \"路牌矢量模板 · 社交箭头\",\n      \"license\": \"原站公开展示，页面未附通用再许可声明。\",\n      \"processing\": \"保留原始字节。\",\n      \"dimensions\": \"0 0 523.877 492.374\"\n    },\n    {\n      \"path\": \"assets/signs/clock-face.svg\",\n      \"sourceUrl\": \"https://www.teki.gg/signs/clock-face.svg\",\n      \"attribution\": \"Teki\",\n      \"purpose\": \"路牌矢量模板 · 时钟底板\",\n      \"license\": \"原站公开展示，页面未附通用再许可声明。\",\n      \"processing\": \"保留原始字节。\",\n      \"dimensions\": \"0 0 736 736\"\n    },\n    {\n      \"path\": \"assets/signs/mascot-mark.svg\",\n      \"sourceUrl\": \"https://www.teki.gg/signs/mascot-mark.svg\",\n      \"attribution\": \"Teki\",\n      \"purpose\": \"路牌矢量模板 · 吉祥物静态标志\",\n      \"license\": \"原站公开展示，页面未附通用再许可声明。\",\n      \"processing\": \"保留原始字节。\",\n      \"dimensions\": \"0 0 831 889\"\n    },\n    {\n      \"path\": \"assets/signs/mascot-plate.svg\",\n      \"sourceUrl\": \"https://www.teki.gg/signs/mascot-plate.svg\",\n      \"attribution\": \"Teki\",\n      \"purpose\": \"路牌矢量模板 · 三角板轮廓\",\n      \"license\": \"原站公开展示，页面未附通用再许可声明。\",\n      \"processing\": \"保留原始字节。\",\n      \"dimensions\": \"0 0 1632 1632\"\n    },\n    {\n      \"path\": \"assets/signs/music-note.svg\",\n      \"sourceUrl\": \"https://www.teki.gg/signs/music-note.svg\",\n      \"attribution\": \"Teki\",\n      \"purpose\": \"路牌矢量模板 · 音乐图标\",\n      \"license\": \"原站公开展示，页面未附通用再许可声明。\",\n      \"processing\": \"保留原始字节。\",\n      \"dimensions\": \"137 142 89 102\"\n    },\n    {\n      \"path\": \"assets/signs/no-entry-badge.svg\",\n      \"sourceUrl\": \"https://www.teki.gg/signs/no-entry-badge.svg\",\n      \"attribution\": \"Teki\",\n      \"purpose\": \"路牌矢量模板 · 信号灯底图\",\n      \"license\": \"原站公开展示，页面未附通用再许可声明。\",\n      \"processing\": \"保留原始字节。\",\n      \"dimensions\": \"0 0 941 941\"\n    },\n    {\n      \"path\": \"assets/signs/socials-plate.svg\",\n      \"sourceUrl\": \"https://www.teki.gg/signs/socials-plate.svg\",\n      \"attribution\": \"Teki\",\n      \"purpose\": \"路牌矢量模板 · 蓝色箭头板轮廓\",\n      \"license\": \"原站公开展示，页面未附通用再许可声明。\",\n      \"processing\": \"保留原始字节。\",\n      \"dimensions\": \"0 0 2355.35 703\"\n    },\n    {\n      \"path\": \"assets/signs/weather-badge.svg\",\n      \"sourceUrl\": \"https://www.teki.gg/signs/weather-badge.svg\",\n      \"attribution\": \"Teki\",\n      \"purpose\": \"路牌矢量模板 · 天气徽记\",\n      \"license\": \"原站公开展示，页面未附通用再许可声明。\",\n      \"processing\": \"保留原始字节。\",\n      \"dimensions\": \"0 0 941 941\"\n    },\n    {\n      \"path\": \"assets/signs/work-ahead-plate.svg\",\n      \"sourceUrl\": \"https://www.teki.gg/signs/work-ahead-plate.svg\",\n      \"attribution\": \"Teki\",\n      \"purpose\": \"路牌矢量模板 · 六边形板轮廓\",\n      \"license\": \"原站公开展示，页面未附通用再许可声明。\",\n      \"processing\": \"保留原始字节。\",\n      \"dimensions\": \"0 0 2313.48 1932\"\n    },\n    {\n      \"path\": \"assets/signs/work-ahead-stripe-mask.svg\",\n      \"sourceUrl\": \"https://www.teki.gg/signs/work-ahead-stripe-mask.svg\",\n      \"attribution\": \"Teki\",\n      \"purpose\": \"路牌矢量模板 · 警示条裁切\",\n      \"license\": \"原站公开展示，页面未附通用再许可声明。\",\n      \"processing\": \"保留原始字节。\",\n      \"dimensions\": \"0 0 2019.82 1656\"\n    },\n    {\n      \"path\": \"assets/signs/work-ahead-walker.svg\",\n      \"sourceUrl\": \"https://www.teki.gg/signs/work-ahead-walker.svg\",\n      \"attribution\": \"Teki\",\n      \"purpose\": \"路牌矢量模板 · 行人和公文包\",\n      \"license\": \"原站公开展示，页面未附通用再许可声明。\",\n      \"processing\": \"保留原始字节。\",\n      \"dimensions\": \"0 0 1213 1547\"\n    },\n    {\n      \"path\": \"assets/stickers/baked/sticker-01-384.79a46acc.webp\",\n      \"sourceUrl\": \"https://www.teki.gg/stickers/baked/sticker-01-384.79a46acc.webp\",\n      \"attribution\": \"Teki\",\n      \"purpose\": \"路牌和圆柱贴纸的烘焙图，384 像素规格。\",\n      \"license\": \"原站公开展示，页面未附通用再许可声明。\",\n      \"processing\": \"保留原始字节。\",\n      \"width\": 548,\n      \"height\": 548\n    },\n    {\n      \"path\": \"assets/stickers/baked/sticker-01-512.d2c882d6.webp\",\n      \"sourceUrl\": \"https://www.teki.gg/stickers/baked/sticker-01-512.d2c882d6.webp\",\n      \"attribution\": \"Teki\",\n      \"purpose\": \"路牌和圆柱贴纸的烘焙图，512 像素规格。\",\n      \"license\": \"原站公开展示，页面未附通用再许可声明。\",\n      \"processing\": \"保留原始字节。\",\n      \"width\": 728,\n      \"height\": 728\n    },\n    {\n      \"path\": \"assets/stickers/baked/sticker-02-384.5b3a84e6.webp\",\n      \"sourceUrl\": \"https://www.teki.gg/stickers/baked/sticker-02-384.5b3a84e6.webp\",\n      \"attribution\": \"Teki\",\n      \"purpose\": \"路牌和圆柱贴纸的烘焙图，384 像素规格。\",\n      \"license\": \"原站公开展示，页面未附通用再许可声明。\",\n      \"processing\": \"保留原始字节。\",\n      \"width\": 542,\n      \"height\": 542\n    },\n    {\n      \"path\": \"assets/stickers/baked/sticker-02-512.f1685412.webp\",\n      \"sourceUrl\": \"https://www.teki.gg/stickers/baked/sticker-02-512.f1685412.webp\",\n      \"attribution\": \"Teki\",\n      \"purpose\": \"路牌和圆柱贴纸的烘焙图，512 像素规格。\",\n      \"license\": \"原站公开展示，页面未附通用再许可声明。\",\n      \"processing\": \"保留原始字节。\",\n      \"width\": 720,\n      \"height\": 720\n    },\n    {\n      \"path\": \"assets/stickers/baked/sticker-06-384.4f1a5326.webp\",\n      \"sourceUrl\": \"https://www.teki.gg/stickers/baked/sticker-06-384.4f1a5326.webp\",\n      \"attribution\": \"Teki\",\n      \"purpose\": \"路牌和圆柱贴纸的烘焙图，384 像素规格。\",\n      \"license\": \"原站公开展示，页面未附通用再许可声明。\",\n      \"processing\": \"保留原始字节。\",\n      \"width\": 534,\n      \"height\": 512\n    },\n    {\n      \"path\": \"assets/stickers/baked/sticker-06-512.ce8f9e77.webp\",\n      \"sourceUrl\": \"https://www.teki.gg/stickers/baked/sticker-06-512.ce8f9e77.webp\",\n      \"attribution\": \"Teki\",\n      \"purpose\": \"路牌和圆柱贴纸的烘焙图，512 像素规格。\",\n      \"license\": \"原站公开展示，页面未附通用再许可声明。\",\n      \"processing\": \"保留原始字节。\",\n      \"width\": 712,\n      \"height\": 683\n    },\n    {\n      \"path\": \"assets/stickers/baked/sticker-07-384.14b3264b.webp\",\n      \"sourceUrl\": \"https://www.teki.gg/stickers/baked/sticker-07-384.14b3264b.webp\",\n      \"attribution\": \"Teki\",\n      \"purpose\": \"路牌和圆柱贴纸的烘焙图，384 像素规格。\",\n      \"license\": \"原站公开展示，页面未附通用再许可声明。\",\n      \"processing\": \"保留原始字节。\",\n      \"width\": 574,\n      \"height\": 564\n    },\n    {\n      \"path\": \"assets/stickers/baked/sticker-07-512.7ed11733.webp\",\n      \"sourceUrl\": \"https://www.teki.gg/stickers/baked/sticker-07-512.7ed11733.webp\",\n      \"attribution\": \"Teki\",\n      \"purpose\": \"路牌和圆柱贴纸的烘焙图，512 像素规格。\",\n      \"license\": \"原站公开展示，页面未附通用再许可声明。\",\n      \"processing\": \"保留原始字节。\",\n      \"width\": 762,\n      \"height\": 748\n    },\n    {\n      \"path\": \"assets/stickers/baked/sticker-08-384.43459316.webp\",\n      \"sourceUrl\": \"https://www.teki.gg/stickers/baked/sticker-08-384.43459316.webp\",\n      \"attribution\": \"Teki\",\n      \"purpose\": \"路牌和圆柱贴纸的烘焙图，384 像素规格。\",\n      \"license\": \"原站公开展示，页面未附通用再许可声明。\",\n      \"processing\": \"保留原始字节。\",\n      \"width\": 610,\n      \"height\": 576\n    },\n    {\n      \"path\": \"assets/stickers/baked/sticker-08-512.4fbf0cce.webp\",\n      \"sourceUrl\": \"https://www.teki.gg/stickers/baked/sticker-08-512.4fbf0cce.webp\",\n      \"attribution\": \"Teki\",\n      \"purpose\": \"路牌和圆柱贴纸的烘焙图，512 像素规格。\",\n      \"license\": \"原站公开展示，页面未附通用再许可声明。\",\n      \"processing\": \"保留原始字节。\",\n      \"width\": 812,\n      \"height\": 767\n    },\n    {\n      \"path\": \"assets/stickers/baked/sticker-09-384.18b1af67.webp\",\n      \"sourceUrl\": \"https://www.teki.gg/stickers/baked/sticker-09-384.18b1af67.webp\",\n      \"attribution\": \"Teki\",\n      \"purpose\": \"路牌和圆柱贴纸的烘焙图，384 像素规格。\",\n      \"license\": \"原站公开展示，页面未附通用再许可声明。\",\n      \"processing\": \"保留原始字节。\",\n      \"width\": 616,\n      \"height\": 616\n    },\n    {\n      \"path\": \"assets/stickers/baked/sticker-09-512.85afd810.webp\",\n      \"sourceUrl\": \"https://www.teki.gg/stickers/baked/sticker-09-512.85afd810.webp\",\n      \"attribution\": \"Teki\",\n      \"purpose\": \"路牌和圆柱贴纸的烘焙图，512 像素规格。\",\n      \"license\": \"原站公开展示，页面未附通用再许可声明。\",\n      \"processing\": \"保留原始字节。\",\n      \"width\": 820,\n      \"height\": 820\n    },\n    {\n      \"path\": \"assets/stickers/baked/sticker-12-384.caf619c4.webp\",\n      \"sourceUrl\": \"https://www.teki.gg/stickers/baked/sticker-12-384.caf619c4.webp\",\n      \"attribution\": \"Teki\",\n      \"purpose\": \"路牌和圆柱贴纸的烘焙图，384 像素规格。\",\n      \"license\": \"原站公开展示，页面未附通用再许可声明。\",\n      \"processing\": \"保留原始字节。\",\n      \"width\": 510,\n      \"height\": 274\n    },\n    {\n      \"path\": \"assets/stickers/baked/sticker-12-512.f2856b4f.webp\",\n      \"sourceUrl\": \"https://www.teki.gg/stickers/baked/sticker-12-512.f2856b4f.webp\",\n      \"attribution\": \"Teki\",\n      \"purpose\": \"路牌和圆柱贴纸的烘焙图，512 像素规格。\",\n      \"license\": \"原站公开展示，页面未附通用再许可声明。\",\n      \"processing\": \"保留原始字节。\",\n      \"width\": 678,\n      \"height\": 363\n    },\n    {\n      \"path\": \"assets/stickers/baked/sticker-14-384.eacb2672.webp\",\n      \"sourceUrl\": \"https://www.teki.gg/stickers/baked/sticker-14-384.eacb2672.webp\",\n      \"attribution\": \"Teki\",\n      \"purpose\": \"路牌和圆柱贴纸的烘焙图，384 像素规格。\",\n      \"license\": \"原站公开展示，页面未附通用再许可声明。\",\n      \"processing\": \"保留原始字节。\",\n      \"width\": 570,\n      \"height\": 392\n    },\n    {\n      \"path\": \"assets/stickers/baked/sticker-14-512.f0b0a174.webp\",\n      \"sourceUrl\": \"https://www.teki.gg/stickers/baked/sticker-14-512.f0b0a174.webp\",\n      \"attribution\": \"Teki\",\n      \"purpose\": \"路牌和圆柱贴纸的烘焙图，512 像素规格。\",\n      \"license\": \"原站公开展示，页面未附通用再许可声明。\",\n      \"processing\": \"保留原始字节。\",\n      \"width\": 758,\n      \"height\": 520\n    },\n    {\n      \"path\": \"assets/stickers/baked/sticker-15-384.beef2233.webp\",\n      \"sourceUrl\": \"https://www.teki.gg/stickers/baked/sticker-15-384.beef2233.webp\",\n      \"attribution\": \"Teki\",\n      \"purpose\": \"路牌和圆柱贴纸的烘焙图，384 像素规格。\",\n      \"license\": \"原站公开展示，页面未附通用再许可声明。\",\n      \"processing\": \"保留原始字节。\",\n      \"width\": 536,\n      \"height\": 536\n    },\n    {\n      \"path\": \"assets/stickers/baked/sticker-15-512.3d0a314d.webp\",\n      \"sourceUrl\": \"https://www.teki.gg/stickers/baked/sticker-15-512.3d0a314d.webp\",\n      \"attribution\": \"Teki\",\n      \"purpose\": \"路牌和圆柱贴纸的烘焙图，512 像素规格。\",\n      \"license\": \"原站公开展示，页面未附通用再许可声明。\",\n      \"processing\": \"保留原始字节。\",\n      \"width\": 714,\n      \"height\": 714\n    },\n    {\n      \"path\": \"assets/stickers/baked/sticker-16-384.9c32e148.webp\",\n      \"sourceUrl\": \"https://www.teki.gg/stickers/baked/sticker-16-384.9c32e148.webp\",\n      \"attribution\": \"Teki\",\n      \"purpose\": \"路牌和圆柱贴纸的烘焙图，384 像素规格。\",\n      \"license\": \"原站公开展示，页面未附通用再许可声明。\",\n      \"processing\": \"保留原始字节。\",\n      \"width\": 528,\n      \"height\": 234\n    },\n    {\n      \"path\": \"assets/stickers/baked/sticker-16-512.6141019c.webp\",\n      \"sourceUrl\": \"https://www.teki.gg/stickers/baked/sticker-16-512.6141019c.webp\",\n      \"attribution\": \"Teki\",\n      \"purpose\": \"路牌和圆柱贴纸的烘焙图，512 像素规格。\",\n      \"license\": \"原站公开展示，页面未附通用再许可声明。\",\n      \"processing\": \"保留原始字节。\",\n      \"width\": 704,\n      \"height\": 311\n    },\n    {\n      \"path\": \"assets/stickers/baked/sticker-17-384.ce99e659.webp\",\n      \"sourceUrl\": \"https://www.teki.gg/stickers/baked/sticker-17-384.ce99e659.webp\",\n      \"attribution\": \"Teki\",\n      \"purpose\": \"路牌和圆柱贴纸的烘焙图，384 像素规格。\",\n      \"license\": \"原站公开展示，页面未附通用再许可声明。\",\n      \"processing\": \"保留原始字节。\",\n      \"width\": 544,\n      \"height\": 315\n    },\n    {\n      \"path\": \"assets/stickers/baked/sticker-17-512.7ed7c73d.webp\",\n      \"sourceUrl\": \"https://www.teki.gg/stickers/baked/sticker-17-512.7ed7c73d.webp\",\n      \"attribution\": \"Teki\",\n      \"purpose\": \"路牌和圆柱贴纸的烘焙图，512 像素规格。\",\n      \"license\": \"原站公开展示，页面未附通用再许可声明。\",\n      \"processing\": \"保留原始字节。\",\n      \"width\": 724,\n      \"height\": 419\n    },\n    {\n      \"path\": \"assets/stickers/baked/sticker-18-384.139b85bb.webp\",\n      \"sourceUrl\": \"https://www.teki.gg/stickers/baked/sticker-18-384.139b85bb.webp\",\n      \"attribution\": \"Teki\",\n      \"purpose\": \"路牌和圆柱贴纸的烘焙图，384 像素规格。\",\n      \"license\": \"原站公开展示，页面未附通用再许可声明。\",\n      \"processing\": \"保留原始字节。\",\n      \"width\": 518,\n      \"height\": 248\n    },\n    {\n      \"path\": \"assets/stickers/baked/sticker-18-384.16fb6d2e.webp\",\n      \"sourceUrl\": \"https://www.teki.gg/stickers/baked/sticker-18-384.16fb6d2e.webp\",\n      \"attribution\": \"Teki\",\n      \"purpose\": \"路牌和圆柱贴纸的烘焙图，384 像素规格。\",\n      \"license\": \"原站公开展示，页面未附通用再许可声明。\",\n      \"processing\": \"保留原始字节。\",\n      \"width\": 534,\n      \"height\": 264\n    },\n    {\n      \"path\": \"assets/stickers/baked/sticker-18-512.c8a6a972.webp\",\n      \"sourceUrl\": \"https://www.teki.gg/stickers/baked/sticker-18-512.c8a6a972.webp\",\n      \"attribution\": \"Teki\",\n      \"purpose\": \"路牌和圆柱贴纸的烘焙图，512 像素规格。\",\n      \"license\": \"原站公开展示，页面未附通用再许可声明。\",\n      \"processing\": \"保留原始字节。\",\n      \"width\": 712,\n      \"height\": 351\n    },\n    {\n      \"path\": \"assets/stickers/baked/sticker-18-512.ce792fcc.webp\",\n      \"sourceUrl\": \"https://www.teki.gg/stickers/baked/sticker-18-512.ce792fcc.webp\",\n      \"attribution\": \"Teki\",\n      \"purpose\": \"路牌和圆柱贴纸的烘焙图，512 像素规格。\",\n      \"license\": \"原站公开展示，页面未附通用再许可声明。\",\n      \"processing\": \"保留原始字节。\",\n      \"width\": 690,\n      \"height\": 329\n    },\n    {\n      \"path\": \"assets/stickers/baked/sticker-19-384-paper.eb1d0ce2.webp\",\n      \"sourceUrl\": \"https://www.teki.gg/stickers/baked/sticker-19-384-paper.eb1d0ce2.webp\",\n      \"attribution\": \"Teki\",\n      \"purpose\": \"路牌和圆柱贴纸的纸面遮罩，384 像素规格。\",\n      \"license\": \"原站公开展示，页面未附通用再许可声明。\",\n      \"processing\": \"保留原始字节。\",\n      \"width\": 488,\n      \"height\": 242\n    },\n    {\n      \"path\": \"assets/stickers/baked/sticker-19-384.3919dd6b.webp\",\n      \"sourceUrl\": \"https://www.teki.gg/stickers/baked/sticker-19-384.3919dd6b.webp\",\n      \"attribution\": \"Teki\",\n      \"purpose\": \"路牌和圆柱贴纸的烘焙图，384 像素规格。\",\n      \"license\": \"原站公开展示，页面未附通用再许可声明。\",\n      \"processing\": \"保留原始字节。\",\n      \"width\": 488,\n      \"height\": 242\n    },\n    {\n      \"path\": \"assets/stickers/baked/sticker-19-512-paper.45e05dfa.webp\",\n      \"sourceUrl\": \"https://www.teki.gg/stickers/baked/sticker-19-512-paper.45e05dfa.webp\",\n      \"attribution\": \"Teki\",\n      \"purpose\": \"路牌和圆柱贴纸的纸面遮罩，512 像素规格。\",\n      \"license\": \"原站公开展示，页面未附通用再许可声明。\",\n      \"processing\": \"保留原始字节。\",\n      \"width\": 650,\n      \"height\": 322\n    },\n    {\n      \"path\": \"assets/stickers/baked/sticker-19-512.eebeee61.webp\",\n      \"sourceUrl\": \"https://www.teki.gg/stickers/baked/sticker-19-512.eebeee61.webp\",\n      \"attribution\": \"Teki\",\n      \"purpose\": \"路牌和圆柱贴纸的烘焙图，512 像素规格。\",\n      \"license\": \"原站公开展示，页面未附通用再许可声明。\",\n      \"processing\": \"保留原始字节。\",\n      \"width\": 650,\n      \"height\": 322\n    },\n    {\n      \"path\": \"assets/stickers/baked/sticker-20-384.7bc8ae98.webp\",\n      \"sourceUrl\": \"https://www.teki.gg/stickers/baked/sticker-20-384.7bc8ae98.webp\",\n      \"attribution\": \"Teki\",\n      \"purpose\": \"路牌和圆柱贴纸的烘焙图，384 像素规格。\",\n      \"license\": \"原站公开展示，页面未附通用再许可声明。\",\n      \"processing\": \"保留原始字节。\",\n      \"width\": 550,\n      \"height\": 550\n    },\n    {\n      \"path\": \"assets/stickers/baked/sticker-20-512.277f1ff2.webp\",\n      \"sourceUrl\": \"https://www.teki.gg/stickers/baked/sticker-20-512.277f1ff2.webp\",\n      \"attribution\": \"Teki\",\n      \"purpose\": \"路牌和圆柱贴纸的烘焙图，512 像素规格。\",\n      \"license\": \"原站公开展示，页面未附通用再许可声明。\",\n      \"processing\": \"保留原始字节。\",\n      \"width\": 730,\n      \"height\": 730\n    },\n    {\n      \"path\": \"assets/stickers/baked/sticker-21-384.b1712169.webp\",\n      \"sourceUrl\": \"https://www.teki.gg/stickers/baked/sticker-21-384.b1712169.webp\",\n      \"attribution\": \"Teki\",\n      \"purpose\": \"路牌和圆柱贴纸的烘焙图，384 像素规格。\",\n      \"license\": \"原站公开展示，页面未附通用再许可声明。\",\n      \"processing\": \"保留原始字节。\",\n      \"width\": 548,\n      \"height\": 539\n    },\n    {\n      \"path\": \"assets/stickers/baked/sticker-21-512.06bfd365.webp\",\n      \"sourceUrl\": \"https://www.teki.gg/stickers/baked/sticker-21-512.06bfd365.webp\",\n      \"attribution\": \"Teki\",\n      \"purpose\": \"路牌和圆柱贴纸的烘焙图，512 像素规格。\",\n      \"license\": \"原站公开展示，页面未附通用再许可声明。\",\n      \"processing\": \"保留原始字节。\",\n      \"width\": 728,\n      \"height\": 716\n    },\n    {\n      \"path\": \"assets/tooltips/discord/avatar.webp\",\n      \"sourceUrl\": \"https://www.teki.gg/tooltips/discord/avatar.webp\",\n      \"attribution\": \"Teki / Discord\",\n      \"purpose\": \"社交浮卡的头像\",\n      \"license\": \"原站公开展示，页面未附通用再许可声明。\",\n      \"processing\": \"保留原始字节。\",\n      \"width\": 240,\n      \"height\": 240\n    },\n    {\n      \"path\": \"assets/tooltips/discord/badge-boost.png\",\n      \"sourceUrl\": \"https://www.teki.gg/tooltips/discord/badge-boost.png\",\n      \"attribution\": \"Teki / Discord\",\n      \"purpose\": \"社交浮卡的加成徽章\",\n      \"license\": \"原站公开展示，页面未附通用再许可声明。\",\n      \"processing\": \"保留原始字节。\",\n      \"width\": 72,\n      \"height\": 72\n    },\n    {\n      \"path\": \"assets/tooltips/discord/badge-nitro.png\",\n      \"sourceUrl\": \"https://www.teki.gg/tooltips/discord/badge-nitro.png\",\n      \"attribution\": \"Teki / Discord\",\n      \"purpose\": \"社交浮卡的Nitro 徽章\",\n      \"license\": \"原站公开展示，页面未附通用再许可声明。\",\n      \"processing\": \"保留原始字节。\",\n      \"width\": 80,\n      \"height\": 80\n    },\n    {\n      \"path\": \"assets/tooltips/discord/banner.webp\",\n      \"sourceUrl\": \"https://www.teki.gg/tooltips/discord/banner.webp\",\n      \"attribution\": \"Teki / Discord\",\n      \"purpose\": \"社交浮卡的封面\",\n      \"license\": \"原站公开展示，页面未附通用再许可声明。\",\n      \"processing\": \"保留原始字节。\",\n      \"width\": 1200,\n      \"height\": 716\n    },\n    {\n      \"path\": \"assets/tooltips/discord/bio-emoji.webp\",\n      \"sourceUrl\": \"https://www.teki.gg/tooltips/discord/bio-emoji.webp\",\n      \"attribution\": \"Teki / Discord\",\n      \"purpose\": \"社交浮卡的签名表情\",\n      \"license\": \"原站公开展示，页面未附通用再许可声明。\",\n      \"processing\": \"保留原始字节。\",\n      \"width\": 96,\n      \"height\": 96\n    },\n    {\n      \"path\": \"assets/tooltips/discord/decoration.png\",\n      \"sourceUrl\": \"https://www.teki.gg/tooltips/discord/decoration.png\",\n      \"attribution\": \"Teki / Discord\",\n      \"purpose\": \"社交浮卡的头像装饰\",\n      \"license\": \"原站公开展示，页面未附通用再许可声明。\",\n      \"processing\": \"保留原始字节。\",\n      \"width\": 288,\n      \"height\": 288\n    },\n    {\n      \"path\": \"assets/tooltips/discord/frame-1.webp\",\n      \"sourceUrl\": \"https://www.teki.gg/tooltips/discord/frame-1.webp\",\n      \"attribution\": \"Teki / Discord\",\n      \"purpose\": \"社交浮卡的前层装饰\",\n      \"license\": \"原站公开展示，页面未附通用再许可声明。\",\n      \"processing\": \"保留原始字节。\",\n      \"width\": 874,\n      \"height\": 477\n    },\n    {\n      \"path\": \"assets/tooltips/discord/frame-2.webp\",\n      \"sourceUrl\": \"https://www.teki.gg/tooltips/discord/frame-2.webp\",\n      \"attribution\": \"Teki / Discord\",\n      \"purpose\": \"社交浮卡的背层装饰\",\n      \"license\": \"原站公开展示，页面未附通用再许可声明。\",\n      \"processing\": \"保留原始字节。\",\n      \"width\": 874,\n      \"height\": 477\n    },\n    {\n      \"path\": \"assets/tooltips/discord/logo.svg\",\n      \"sourceUrl\": \"https://www.teki.gg/_next/static/immutable/chunks/19dsl7yknr63m.js\",\n      \"attribution\": \"Teki / Discord\",\n      \"purpose\": \"社交浮卡的地址栏平台图标\",\n      \"license\": \"原站公开展示，页面未附通用再许可声明。\",\n      \"processing\": \"从公开页面的内联 SVG 提取原始路径，补齐独立 SVG 命名空间，按白色前景着色。\",\n      \"dimensions\": \"0 0 24 24\"\n    },\n    {\n      \"path\": \"assets/tooltips/discord/status-emoji.webp\",\n      \"sourceUrl\": \"https://www.teki.gg/tooltips/discord/status-emoji.webp\",\n      \"attribution\": \"Teki / Discord\",\n      \"purpose\": \"社交浮卡的状态表情\",\n      \"license\": \"原站公开展示，页面未附通用再许可声明。\",\n      \"processing\": \"保留原始字节。\",\n      \"width\": 96,\n      \"height\": 96\n    },\n    {\n      \"path\": \"assets/tooltips/discord/x-icon.png\",\n      \"sourceUrl\": \"https://www.teki.gg/tooltips/discord/x-icon.png\",\n      \"attribution\": \"Teki / Discord\",\n      \"purpose\": \"社交浮卡的已连接账号图标\",\n      \"license\": \"原站公开展示，页面未附通用再许可声明。\",\n      \"processing\": \"保留原始字节。\",\n      \"width\": 255,\n      \"height\": 255\n    },\n    {\n      \"path\": \"assets/tooltips/kyodo/avatar.webp\",\n      \"sourceUrl\": \"https://www.teki.gg/tooltips/kyodo/avatar.webp\",\n      \"attribution\": \"Teki / Kyodo\",\n      \"purpose\": \"社交浮卡的头像\",\n      \"license\": \"原站公开展示，页面未附通用再许可声明。\",\n      \"processing\": \"保留原始字节。\",\n      \"width\": 240,\n      \"height\": 239\n    },\n    {\n      \"path\": \"assets/tooltips/kyodo/banner.webp\",\n      \"sourceUrl\": \"https://www.teki.gg/tooltips/kyodo/banner.webp\",\n      \"attribution\": \"Teki / Kyodo\",\n      \"purpose\": \"社交浮卡的封面\",\n      \"license\": \"原站公开展示，页面未附通用再许可声明。\",\n      \"processing\": \"保留原始字节。\",\n      \"width\": 427,\n      \"height\": 512\n    },\n    {\n      \"path\": \"assets/tooltips/kyodo/calendar.svg\",\n      \"sourceUrl\": \"https://www.teki.gg/tooltips/kyodo/calendar.svg\",\n      \"attribution\": \"Teki / Kyodo\",\n      \"purpose\": \"社交浮卡的日期图标\",\n      \"license\": \"原站公开展示，页面未附通用再许可声明。\",\n      \"processing\": \"保留原始字节。\",\n      \"dimensions\": \"0 0 13.9931 13.9931\"\n    },\n    {\n      \"path\": \"assets/tooltips/kyodo/logo.svg\",\n      \"sourceUrl\": \"https://www.teki.gg/_next/static/immutable/chunks/19dsl7yknr63m.js\",\n      \"attribution\": \"Teki / Kyodo\",\n      \"purpose\": \"社交浮卡的地址栏平台图标\",\n      \"license\": \"原站公开展示，页面未附通用再许可声明。\",\n      \"processing\": \"从公开页面的内联 SVG 提取原始路径，补齐独立 SVG 命名空间，按白色前景着色。\",\n      \"dimensions\": \"0 0 694 634\"\n    },\n    {\n      \"path\": \"assets/tooltips/mail/bell.svg\",\n      \"sourceUrl\": \"https://www.teki.gg/tooltips/mail/bell.svg\",\n      \"attribution\": \"Teki / Apple Mail\",\n      \"purpose\": \"社交浮卡的提醒图标\",\n      \"license\": \"原站公开展示，页面未附通用再许可声明。\",\n      \"processing\": \"保留原始字节。\",\n      \"dimensions\": \"0 0 17 19\"\n    },\n    {\n      \"path\": \"assets/tooltips/mail/close.png\",\n      \"sourceUrl\": \"https://www.teki.gg/tooltips/mail/close.png\",\n      \"attribution\": \"Teki / Apple Mail\",\n      \"purpose\": \"社交浮卡的关闭图标\",\n      \"license\": \"原站公开展示，页面未附通用再许可声明。\",\n      \"processing\": \"保留原始字节。\",\n      \"width\": 132,\n      \"height\": 132\n    },\n    {\n      \"path\": \"assets/tooltips/mail/logo.svg\",\n      \"sourceUrl\": \"https://www.teki.gg/_next/static/immutable/chunks/19dsl7yknr63m.js\",\n      \"attribution\": \"Teki / Apple Mail\",\n      \"purpose\": \"社交浮卡的地址栏平台图标\",\n      \"license\": \"原站公开展示，页面未附通用再许可声明。\",\n      \"processing\": \"从公开页面的内联 SVG 提取原始路径，补齐独立 SVG 命名空间，按白色前景着色。\",\n      \"dimensions\": \"1.5 3.5 24 20\"\n    },\n    {\n      \"path\": \"assets/tooltips/mail/send.png\",\n      \"sourceUrl\": \"https://www.teki.gg/tooltips/mail/send.png\",\n      \"attribution\": \"Teki / Apple Mail\",\n      \"purpose\": \"社交浮卡的发信图标\",\n      \"license\": \"原站公开展示，页面未附通用再许可声明。\",\n      \"processing\": \"保留原始字节。\",\n      \"width\": 132,\n      \"height\": 132\n    },\n    {\n      \"path\": \"assets/tooltips/x/affiliate.jpg\",\n      \"sourceUrl\": \"https://www.teki.gg/tooltips/x/affiliate.jpg\",\n      \"attribution\": \"Teki / X\",\n      \"purpose\": \"社交浮卡的关联账号标志\",\n      \"license\": \"原站公开展示，页面未附通用再许可声明。\",\n      \"processing\": \"保留原始字节。\",\n      \"width\": 73,\n      \"height\": 73\n    },\n    {\n      \"path\": \"assets/tooltips/x/avatar.jpg\",\n      \"sourceUrl\": \"https://www.teki.gg/tooltips/x/avatar.jpg\",\n      \"attribution\": \"Teki / X\",\n      \"purpose\": \"社交浮卡的头像\",\n      \"license\": \"原站公开展示，页面未附通用再许可声明。\",\n      \"processing\": \"保留原始字节。\",\n      \"width\": 400,\n      \"height\": 400\n    },\n    {\n      \"path\": \"assets/tooltips/x/banner.jpg\",\n      \"sourceUrl\": \"https://www.teki.gg/tooltips/x/banner.jpg\",\n      \"attribution\": \"Teki / X\",\n      \"purpose\": \"社交浮卡的封面\",\n      \"license\": \"原站公开展示，页面未附通用再许可声明。\",\n      \"processing\": \"保留原始字节。\",\n      \"width\": 1500,\n      \"height\": 500\n    },\n    {\n      \"path\": \"assets/tooltips/x/birthday.svg\",\n      \"sourceUrl\": \"https://www.teki.gg/tooltips/x/birthday.svg\",\n      \"attribution\": \"Teki / X\",\n      \"purpose\": \"社交浮卡的生日图标\",\n      \"license\": \"原站公开展示，页面未附通用再许可声明。\",\n      \"processing\": \"保留原始字节。\",\n      \"dimensions\": \"0 0 6.74298 8.42873\"\n    },\n    {\n      \"path\": \"assets/tooltips/x/briefcase.svg\",\n      \"sourceUrl\": \"https://www.teki.gg/tooltips/x/briefcase.svg\",\n      \"attribution\": \"Teki / X\",\n      \"purpose\": \"社交浮卡的职业图标\",\n      \"license\": \"原站公开展示，页面未附通用再许可声明。\",\n      \"processing\": \"保留原始字节。\",\n      \"dimensions\": \"0 0 8.42873 8.00729\"\n    },\n    {\n      \"path\": \"assets/tooltips/x/chevron.svg\",\n      \"sourceUrl\": \"https://www.teki.gg/tooltips/x/chevron.svg\",\n      \"attribution\": \"Teki / X\",\n      \"purpose\": \"社交浮卡的展开图标\",\n      \"license\": \"原站公开展示，页面未附通用再许可声明。\",\n      \"processing\": \"保留原始字节。\",\n      \"dimensions\": \"0 0 4.16 7.13071\"\n    },\n    {\n      \"path\": \"assets/tooltips/x/joined.svg\",\n      \"sourceUrl\": \"https://www.teki.gg/tooltips/x/joined.svg\",\n      \"attribution\": \"Teki / X\",\n      \"purpose\": \"社交浮卡的加入时间图标\",\n      \"license\": \"原站公开展示，页面未附通用再许可声明。\",\n      \"processing\": \"保留原始字节。\",\n      \"dimensions\": \"0 0 7.58586 7.58586\"\n    },\n    {\n      \"path\": \"assets/tooltips/x/logo.svg\",\n      \"sourceUrl\": \"https://www.teki.gg/_next/static/immutable/chunks/19dsl7yknr63m.js\",\n      \"attribution\": \"Teki / X\",\n      \"purpose\": \"社交浮卡的地址栏平台图标\",\n      \"license\": \"原站公开展示，页面未附通用再许可声明。\",\n      \"processing\": \"从公开页面的内联 SVG 提取原始路径，补齐独立 SVG 命名空间，按白色前景着色。\",\n      \"dimensions\": \"0 0 24 24\"\n    },\n    {\n      \"path\": \"assets/tooltips/x/notify.svg\",\n      \"sourceUrl\": \"https://www.teki.gg/tooltips/x/notify.svg\",\n      \"attribution\": \"Teki / X\",\n      \"purpose\": \"社交浮卡的通知图标\",\n      \"license\": \"原站公开展示，页面未附通用再许可声明。\",\n      \"processing\": \"保留原始字节。\",\n      \"dimensions\": \"0 0 24 24\"\n    },\n    {\n      \"path\": \"assets/tooltips/x/share.svg\",\n      \"sourceUrl\": \"https://www.teki.gg/tooltips/x/share.svg\",\n      \"attribution\": \"Teki / X\",\n      \"purpose\": \"社交浮卡的分享图标\",\n      \"license\": \"原站公开展示，页面未附通用再许可声明。\",\n      \"processing\": \"保留原始字节。\",\n      \"dimensions\": \"0 0 24 24\"\n    },\n    {\n      \"path\": \"assets/tooltips/x/verified.svg\",\n      \"sourceUrl\": \"https://www.teki.gg/tooltips/x/verified.svg\",\n      \"attribution\": \"Teki / X\",\n      \"purpose\": \"社交浮卡的认证徽章\",\n      \"license\": \"原站公开展示，页面未附通用再许可声明。\",\n      \"processing\": \"保留原始字节。\",\n      \"dimensions\": \"0 0 9.71506 9.71506\"\n    },\n    {\n      \"path\": \"assets/weather/cloud-flash.json\",\n      \"sourceUrl\": \"https://www.teki.gg/weather/cloud-flash.json\",\n      \"attribution\": \"Teki\",\n      \"purpose\": \"点阵灯的天气矢量动画 · cloud-flash\",\n      \"license\": \"原站公开展示，页面未附通用再许可声明。\",\n      \"processing\": \"保留原始字节。\",\n      \"width\": 512,\n      \"height\": 512,\n      \"fps\": 60,\n      \"frames\": 90\n    },\n    {\n      \"path\": \"assets/weather/cloud-rain.json\",\n      \"sourceUrl\": \"https://www.teki.gg/weather/cloud-rain.json\",\n      \"attribution\": \"Teki\",\n      \"purpose\": \"点阵灯的天气矢量动画 · cloud-rain\",\n      \"license\": \"原站公开展示，页面未附通用再许可声明。\",\n      \"processing\": \"保留原始字节。\",\n      \"width\": 512,\n      \"height\": 512,\n      \"fps\": 60,\n      \"frames\": 90\n    },\n    {\n      \"path\": \"assets/weather/cloud-snow.json\",\n      \"sourceUrl\": \"https://www.teki.gg/weather/cloud-snow.json\",\n      \"attribution\": \"Teki\",\n      \"purpose\": \"点阵灯的天气矢量动画 · cloud-snow\",\n      \"license\": \"原站公开展示，页面未附通用再许可声明。\",\n      \"processing\": \"保留原始字节。\",\n      \"width\": 512,\n      \"height\": 512,\n      \"fps\": 60,\n      \"frames\": 90\n    },\n    {\n      \"path\": \"assets/weather/cloud-sunny.json\",\n      \"sourceUrl\": \"https://www.teki.gg/weather/cloud-sunny.json\",\n      \"attribution\": \"Teki\",\n      \"purpose\": \"点阵灯的天气矢量动画 · cloud-sunny\",\n      \"license\": \"原站公开展示，页面未附通用再许可声明。\",\n      \"processing\": \"保留原始字节。\",\n      \"width\": 512,\n      \"height\": 512,\n      \"fps\": 60,\n      \"frames\": 90\n    },\n    {\n      \"path\": \"assets/weather/clouds.json\",\n      \"sourceUrl\": \"https://www.teki.gg/weather/clouds.json\",\n      \"attribution\": \"Teki\",\n      \"purpose\": \"点阵灯的天气矢量动画 · clouds\",\n      \"license\": \"原站公开展示，页面未附通用再许可声明。\",\n      \"processing\": \"保留原始字节。\",\n      \"width\": 512,\n      \"height\": 512,\n      \"fps\": 60,\n      \"frames\": 90\n    },\n    {\n      \"path\": \"assets/weather/snow.json\",\n      \"sourceUrl\": \"https://www.teki.gg/weather/snow.json\",\n      \"attribution\": \"Teki\",\n      \"purpose\": \"点阵灯的天气矢量动画 · snow\",\n      \"license\": \"原站公开展示，页面未附通用再许可声明。\",\n      \"processing\": \"保留原始字节。\",\n      \"width\": 512,\n      \"height\": 512,\n      \"fps\": 60,\n      \"frames\": 90\n    },\n    {\n      \"path\": \"assets/weather/sun.json\",\n      \"sourceUrl\": \"https://www.teki.gg/weather/sun.json\",\n      \"attribution\": \"Teki\",\n      \"purpose\": \"点阵灯的天气矢量动画 · sun\",\n      \"license\": \"原站公开展示，页面未附通用再许可声明。\",\n      \"processing\": \"保留原始字节。\",\n      \"width\": 512,\n      \"height\": 512,\n      \"fps\": 60,\n      \"frames\": 90\n    },\n    {\n      \"path\": \"assets/weather/wind.json\",\n      \"sourceUrl\": \"https://www.teki.gg/weather/wind.json\",\n      \"attribution\": \"Teki\",\n      \"purpose\": \"点阵灯的天气矢量动画 · wind\",\n      \"license\": \"原站公开展示，页面未附通用再许可声明。\",\n      \"processing\": \"保留原始字节。\",\n      \"width\": 512,\n      \"height\": 512,\n      \"fps\": 60,\n      \"frames\": 90\n    },\n    {\n      \"path\": \"assets/work/chevron-left.svg\",\n      \"sourceUrl\": \"https://www.teki.gg/work/chevron-left.svg\",\n      \"attribution\": \"Teki\",\n      \"purpose\": \"作品页返回按钮\",\n      \"license\": \"原站公开展示，页面未附通用再许可声明。\",\n      \"processing\": \"保留原始字节。\",\n      \"dimensions\": \"0 0 20 20\"\n    },\n    {\n      \"path\": \"assets/work/images/app-icons/Amie.webp\",\n      \"sourceUrl\": \"https://www.teki.gg/work/images/app-icons/Amie.webp\",\n      \"attribution\": \"Teki / App Icons / @anahoward\",\n      \"purpose\": \"Amie · 2024 年静态作品\",\n      \"license\": \"原站公开展示，页面未附通用再许可声明。\",\n      \"processing\": \"保留原始字节。\",\n      \"width\": 821,\n      \"height\": 720\n    },\n    {\n      \"path\": \"assets/work/images/app-icons/Arc.webp\",\n      \"sourceUrl\": \"https://www.teki.gg/work/images/app-icons/Arc.webp\",\n      \"attribution\": \"Teki / App Icons / @anahoward\",\n      \"purpose\": \"Arc Browser · 2024 年静态作品\",\n      \"license\": \"原站公开展示，页面未附通用再许可声明。\",\n      \"processing\": \"保留原始字节。\",\n      \"width\": 795,\n      \"height\": 720\n    },\n    {\n      \"path\": \"assets/work/images/app-icons/Discord.webp\",\n      \"sourceUrl\": \"https://www.teki.gg/work/images/app-icons/Discord.webp\",\n      \"attribution\": \"Teki / App Icons / @anahoward\",\n      \"purpose\": \"Discord · 2024 年静态作品\",\n      \"license\": \"原站公开展示，页面未附通用再许可声明。\",\n      \"processing\": \"保留原始字节。\",\n      \"width\": 830,\n      \"height\": 720\n    },\n    {\n      \"path\": \"assets/work/images/app-icons/Dock.webp\",\n      \"sourceUrl\": \"https://www.teki.gg/work/images/app-icons/Dock.webp\",\n      \"attribution\": \"Teki / App Icons / @anahoward\",\n      \"purpose\": \"Dock · 2024 年静态作品\",\n      \"license\": \"原站公开展示，页面未附通用再许可声明。\",\n      \"processing\": \"保留原始字节。\",\n      \"width\": 1117,\n      \"height\": 720\n    },\n    {\n      \"path\": \"assets/work/images/app-icons/Family.webp\",\n      \"sourceUrl\": \"https://www.teki.gg/work/images/app-icons/Family.webp\",\n      \"attribution\": \"Teki / App Icons / @anahoward\",\n      \"purpose\": \"Family · 2024 年静态作品\",\n      \"license\": \"原站公开展示，页面未附通用再许可声明。\",\n      \"processing\": \"保留原始字节。\",\n      \"width\": 821,\n      \"height\": 720\n    },\n    {\n      \"path\": \"assets/work/images/app-icons/Figma.webp\",\n      \"sourceUrl\": \"https://www.teki.gg/work/images/app-icons/Figma.webp\",\n      \"attribution\": \"Teki / App Icons / @anahoward\",\n      \"purpose\": \"Figma · 2024 年静态作品\",\n      \"license\": \"原站公开展示，页面未附通用再许可声明。\",\n      \"processing\": \"保留原始字节。\",\n      \"width\": 821,\n      \"height\": 720\n    },\n    {\n      \"path\": \"assets/work/images/app-icons/GitHub.webp\",\n      \"sourceUrl\": \"https://www.teki.gg/work/images/app-icons/GitHub.webp\",\n      \"attribution\": \"Teki / App Icons / @anahoward\",\n      \"purpose\": \"GitHub · 2024 年静态作品\",\n      \"license\": \"原站公开展示，页面未附通用再许可声明。\",\n      \"processing\": \"保留原始字节。\",\n      \"width\": 780,\n      \"height\": 720\n    },\n    {\n      \"path\": \"assets/work/images/app-icons/Slack.webp\",\n      \"sourceUrl\": \"https://www.teki.gg/work/images/app-icons/Slack.webp\",\n      \"attribution\": \"Teki / App Icons / @anahoward\",\n      \"purpose\": \"Slack · 2024 年静态作品\",\n      \"license\": \"原站公开展示，页面未附通用再许可声明。\",\n      \"processing\": \"保留原始字节。\",\n      \"width\": 780,\n      \"height\": 720\n    },\n    {\n      \"path\": \"assets/work/images/app-icons/Spotify.webp\",\n      \"sourceUrl\": \"https://www.teki.gg/work/images/app-icons/Spotify.webp\",\n      \"attribution\": \"Teki / App Icons / @anahoward\",\n      \"purpose\": \"Spotify · 2024 年静态作品\",\n      \"license\": \"原站公开展示，页面未附通用再许可声明。\",\n      \"processing\": \"保留原始字节。\",\n      \"width\": 756,\n      \"height\": 720\n    },\n    {\n      \"path\": \"assets/work/images/app-icons/Telegram.webp\",\n      \"sourceUrl\": \"https://www.teki.gg/work/images/app-icons/Telegram.webp\",\n      \"attribution\": \"Teki / App Icons / @anahoward\",\n      \"purpose\": \"Telegram · 2024 年静态作品\",\n      \"license\": \"原站公开展示，页面未附通用再许可声明。\",\n      \"processing\": \"保留原始字节。\",\n      \"width\": 780,\n      \"height\": 720\n    },\n    {\n      \"path\": \"assets/work/images/app-icons/Twitter.webp\",\n      \"sourceUrl\": \"https://www.teki.gg/work/images/app-icons/Twitter.webp\",\n      \"attribution\": \"Teki / App Icons / @anahoward\",\n      \"purpose\": \"Twitter · 2024 年静态作品\",\n      \"license\": \"原站公开展示，页面未附通用再许可声明。\",\n      \"processing\": \"保留原始字节。\",\n      \"width\": 780,\n      \"height\": 720\n    },\n    {\n      \"path\": \"assets/work/images/battlechain/bridge.webp\",\n      \"sourceUrl\": \"https://www.teki.gg/work/images/battlechain/bridge.webp\",\n      \"attribution\": \"Teki / BattleChain\",\n      \"purpose\": \"BattleChain Bridge · 2026 年静态作品\",\n      \"license\": \"原站公开展示，页面未附通用再许可声明。\",\n      \"processing\": \"保留原始字节。\",\n      \"width\": 1436,\n      \"height\": 720\n    },\n    {\n      \"path\": \"assets/work/images/battlechain/emblem-grid.webp\",\n      \"sourceUrl\": \"https://www.teki.gg/work/images/battlechain/emblem-grid.webp\",\n      \"attribution\": \"Teki / BattleChain\",\n      \"purpose\": \"Emblem Construction · 2026 年静态作品\",\n      \"license\": \"原站公开展示，页面未附通用再许可声明。\",\n      \"processing\": \"保留原始字节。\",\n      \"width\": 653,\n      \"height\": 720\n    },\n    {\n      \"path\": \"assets/work/images/battlechain/hero.webp\",\n      \"sourceUrl\": \"https://www.teki.gg/work/images/battlechain/hero.webp\",\n      \"attribution\": \"Teki / BattleChain\",\n      \"purpose\": \"Battle-Tested Deployments · 2026 年静态作品\",\n      \"license\": \"原站公开展示，页面未附通用再许可声明。\",\n      \"processing\": \"保留原始字节。\",\n      \"width\": 1118,\n      \"height\": 720\n    },\n    {\n      \"path\": \"assets/work/images/battlechain/merch.webp\",\n      \"sourceUrl\": \"https://www.teki.gg/work/images/battlechain/merch.webp\",\n      \"attribution\": \"Teki / BattleChain\",\n      \"purpose\": \"Go Attackable Merch · 2026 年静态作品\",\n      \"license\": \"原站公开展示，页面未附通用再许可声明。\",\n      \"processing\": \"保留原始字节。\",\n      \"width\": 1007,\n      \"height\": 720\n    },\n    {\n      \"path\": \"assets/work/images/battlechain/problem.webp\",\n      \"sourceUrl\": \"https://www.teki.gg/work/images/battlechain/problem.webp\",\n      \"attribution\": \"Teki / BattleChain\",\n      \"purpose\": \"The Problem · 2026 年静态作品\",\n      \"license\": \"原站公开展示，页面未附通用再许可声明。\",\n      \"processing\": \"保留原始字节。\",\n      \"width\": 1542,\n      \"height\": 720\n    },\n    {\n      \"path\": \"assets/work/images/battlechain/social.webp\",\n      \"sourceUrl\": \"https://www.teki.gg/work/images/battlechain/social.webp\",\n      \"attribution\": \"Teki / BattleChain\",\n      \"purpose\": \"BattleChain Social · 2026 年静态作品\",\n      \"license\": \"原站公开展示，页面未附通用再许可声明。\",\n      \"processing\": \"保留原始字节。\",\n      \"width\": 720,\n      \"height\": 720\n    },\n    {\n      \"path\": \"assets/work/images/cyfrin-v2/basket.webp\",\n      \"sourceUrl\": \"https://www.teki.gg/work/images/cyfrin-v2/basket.webp\",\n      \"attribution\": \"Teki / Cyfrin Site V2\",\n      \"purpose\": \"Isometric Basket · 2025 年静态作品\",\n      \"license\": \"原站公开展示，页面未附通用再许可声明。\",\n      \"processing\": \"保留原始字节。\",\n      \"width\": 720,\n      \"height\": 720\n    },\n    {\n      \"path\": \"assets/work/images/cyfrin-v2/hero.webp\",\n      \"sourceUrl\": \"https://www.teki.gg/work/images/cyfrin-v2/hero.webp\",\n      \"attribution\": \"Teki / Cyfrin Site V2\",\n      \"purpose\": \"Cyfrin V2 Hero · 2025 年静态作品\",\n      \"license\": \"原站公开展示，页面未附通用再许可声明。\",\n      \"processing\": \"保留原始字节。\",\n      \"width\": 999,\n      \"height\": 720\n    },\n    {\n      \"path\": \"assets/work/images/cyfrin-v2/institution.webp\",\n      \"sourceUrl\": \"https://www.teki.gg/work/images/cyfrin-v2/institution.webp\",\n      \"attribution\": \"Teki / Cyfrin Site V2\",\n      \"purpose\": \"Isometric Institution · 2025 年静态作品\",\n      \"license\": \"原站公开展示，页面未附通用再许可声明。\",\n      \"processing\": \"保留原始字节。\",\n      \"width\": 720,\n      \"height\": 720\n    },\n    {\n      \"path\": \"assets/work/images/cyfrin-v2/intelligence.webp\",\n      \"sourceUrl\": \"https://www.teki.gg/work/images/cyfrin-v2/intelligence.webp\",\n      \"attribution\": \"Teki / Cyfrin Site V2\",\n      \"purpose\": \"Chain Intelligence · 2025 年静态作品\",\n      \"license\": \"原站公开展示，页面未附通用再许可声明。\",\n      \"processing\": \"保留原始字节。\",\n      \"width\": 936,\n      \"height\": 720\n    },\n    {\n      \"path\": \"assets/work/images/cyfrin-v2/minecart.webp\",\n      \"sourceUrl\": \"https://www.teki.gg/work/images/cyfrin-v2/minecart.webp\",\n      \"attribution\": \"Teki / Cyfrin Site V2\",\n      \"purpose\": \"Isometric Minecart · 2025 年静态作品\",\n      \"license\": \"原站公开展示，页面未附通用再许可声明。\",\n      \"processing\": \"保留原始字节。\",\n      \"width\": 720,\n      \"height\": 720\n    },\n    {\n      \"path\": \"assets/work/images/cyfrin-v2/problem-globe.webp\",\n      \"sourceUrl\": \"https://www.teki.gg/work/images/cyfrin-v2/problem-globe.webp\",\n      \"attribution\": \"Teki / Cyfrin Site V2\",\n      \"purpose\": \"Security Problem Globe · 2025 年静态作品\",\n      \"license\": \"原站公开展示，页面未附通用再许可声明。\",\n      \"processing\": \"保留原始字节。\",\n      \"width\": 999,\n      \"height\": 720\n    },\n    {\n      \"path\": \"assets/work/images/cyfrin-v2/treasury.webp\",\n      \"sourceUrl\": \"https://www.teki.gg/work/images/cyfrin-v2/treasury.webp\",\n      \"attribution\": \"Teki / Cyfrin Site V2\",\n      \"purpose\": \"Isometric Treasury · 2025 年静态作品\",\n      \"license\": \"原站公开展示，页面未附通用再许可声明。\",\n      \"processing\": \"保留原始字节。\",\n      \"width\": 720,\n      \"height\": 720\n    },\n    {\n      \"path\": \"assets/work/images/cyfrin-v3/hero.webp\",\n      \"sourceUrl\": \"https://www.teki.gg/work/images/cyfrin-v3/hero.webp\",\n      \"attribution\": \"Teki / Cyfrin Site V3\",\n      \"purpose\": \"Cyfrin V3 Hero · 2026 年静态作品\",\n      \"license\": \"原站公开展示，页面未附通用再许可声明。\",\n      \"processing\": \"保留原始字节。\",\n      \"width\": 1266,\n      \"height\": 720\n    },\n    {\n      \"path\": \"assets/work/images/cyfrin-v3/operate.webp\",\n      \"sourceUrl\": \"https://www.teki.gg/work/images/cyfrin-v3/operate.webp\",\n      \"attribution\": \"Teki / Cyfrin Site V3\",\n      \"purpose\": \"Built for How You Operate · 2026 年静态作品\",\n      \"license\": \"原站公开展示，页面未附通用再许可声明。\",\n      \"processing\": \"保留原始字节。\",\n      \"width\": 1332,\n      \"height\": 720\n    },\n    {\n      \"path\": \"assets/work/images/cygent/emblem-grid.webp\",\n      \"sourceUrl\": \"https://www.teki.gg/work/images/cygent/emblem-grid.webp\",\n      \"attribution\": \"Teki / Cygent\",\n      \"purpose\": \"Cygent Emblem Grid · 2026 年静态作品\",\n      \"license\": \"原站公开展示，页面未附通用再许可声明。\",\n      \"processing\": \"保留原始字节。\",\n      \"width\": 582,\n      \"height\": 720\n    },\n    {\n      \"path\": \"assets/work/images/cygent/headline.webp\",\n      \"sourceUrl\": \"https://www.teki.gg/work/images/cygent/headline.webp\",\n      \"attribution\": \"Teki / Cygent\",\n      \"purpose\": \"AI-Powered Auditing · 2026 年静态作品\",\n      \"license\": \"原站公开展示，页面未附通用再许可声明。\",\n      \"processing\": \"保留原始字节。\",\n      \"width\": 1280,\n      \"height\": 720\n    },\n    {\n      \"path\": \"assets/work/images/cygent/how-it-works.webp\",\n      \"sourceUrl\": \"https://www.teki.gg/work/images/cygent/how-it-works.webp\",\n      \"attribution\": \"Teki / Cygent\",\n      \"purpose\": \"How Cygent Works · 2026 年静态作品\",\n      \"license\": \"原站公开展示，页面未附通用再许可声明。\",\n      \"processing\": \"保留原始字节。\",\n      \"width\": 1478,\n      \"height\": 720\n    },\n    {\n      \"path\": \"assets/work/images/cygent/logotype.webp\",\n      \"sourceUrl\": \"https://www.teki.gg/work/images/cygent/logotype.webp\",\n      \"attribution\": \"Teki / Cygent\",\n      \"purpose\": \"Cygent Logotype · 2026 年静态作品\",\n      \"license\": \"原站公开展示，页面未附通用再许可声明。\",\n      \"processing\": \"保留原始字节。\",\n      \"width\": 722,\n      \"height\": 720\n    },\n    {\n      \"path\": \"assets/work/images/jinxxy-logotype.webp\",\n      \"sourceUrl\": \"https://www.teki.gg/work/images/jinxxy-logotype.webp\",\n      \"attribution\": \"Teki / Jinxxy\",\n      \"purpose\": \"Jinxxy Logotype · 2024 年静态作品\",\n      \"license\": \"原站公开展示，页面未附通用再许可声明。\",\n      \"processing\": \"保留原始字节。\",\n      \"width\": 1281,\n      \"height\": 720\n    },\n    {\n      \"path\": \"assets/work/images/jinxxy-toggles.webp\",\n      \"sourceUrl\": \"https://www.teki.gg/work/images/jinxxy-toggles.webp\",\n      \"attribution\": \"Teki / Jinxxy\",\n      \"purpose\": \"Jinxxy Toggles · 2024 年静态作品\",\n      \"license\": \"原站公开展示，页面未附通用再许可声明。\",\n      \"processing\": \"保留原始字节。\",\n      \"width\": 1149,\n      \"height\": 720\n    },\n    {\n      \"path\": \"assets/work/images/kyodo-bento.webp\",\n      \"sourceUrl\": \"https://www.teki.gg/work/images/kyodo-bento.webp\",\n      \"attribution\": \"Teki / Kyodo\",\n      \"purpose\": \"Kyodo Features · 2026 年静态作品\",\n      \"license\": \"原站公开展示，页面未附通用再许可声明。\",\n      \"processing\": \"保留原始字节。\",\n      \"width\": 832,\n      \"height\": 720\n    },\n    {\n      \"path\": \"assets/work/images/kyodo-icon-purple.webp\",\n      \"sourceUrl\": \"https://www.teki.gg/work/images/kyodo-icon-purple.webp\",\n      \"attribution\": \"Teki / Kyodo\",\n      \"purpose\": \"Kyodo App Icon · 2026 年静态作品\",\n      \"license\": \"原站公开展示，页面未附通用再许可声明。\",\n      \"processing\": \"保留原始字节。\",\n      \"width\": 1239,\n      \"height\": 720\n    },\n    {\n      \"path\": \"assets/work/images/kyodo-onboarding.webp\",\n      \"sourceUrl\": \"https://www.teki.gg/work/images/kyodo-onboarding.webp\",\n      \"attribution\": \"Teki / Kyodo\",\n      \"purpose\": \"Kyodo Onboarding · 2026 年静态作品\",\n      \"license\": \"原站公开展示，页面未附通用再许可声明。\",\n      \"processing\": \"保留原始字节。\",\n      \"width\": 937,\n      \"height\": 720\n    },\n    {\n      \"path\": \"assets/work/images/solodit/contribution-modal.webp\",\n      \"sourceUrl\": \"https://www.teki.gg/work/images/solodit/contribution-modal.webp\",\n      \"attribution\": \"Teki / Cyfrin Solodit\",\n      \"purpose\": \"Solodit Contribution Modal · 2025 年静态作品\",\n      \"license\": \"原站公开展示，页面未附通用再许可声明。\",\n      \"processing\": \"保留原始字节。\",\n      \"width\": 874,\n      \"height\": 720\n    },\n    {\n      \"path\": \"assets/work/images/solodit/features.webp\",\n      \"sourceUrl\": \"https://www.teki.gg/work/images/solodit/features.webp\",\n      \"attribution\": \"Teki / Cyfrin Solodit\",\n      \"purpose\": \"Solodit Features · 2025 年静态作品\",\n      \"license\": \"原站公开展示，页面未附通用再许可声明。\",\n      \"processing\": \"保留原始字节。\",\n      \"width\": 1103,\n      \"height\": 720\n    },\n    {\n      \"path\": \"assets/work/images/solodit/finding.webp\",\n      \"sourceUrl\": \"https://www.teki.gg/work/images/solodit/finding.webp\",\n      \"attribution\": \"Teki / Cyfrin Solodit\",\n      \"purpose\": \"Solodit Finding Report · 2025 年静态作品\",\n      \"license\": \"原站公开展示，页面未附通用再许可声明。\",\n      \"processing\": \"保留原始字节。\",\n      \"width\": 1082,\n      \"height\": 720\n    },\n    {\n      \"path\": \"assets/work/images/solodit/landing.webp\",\n      \"sourceUrl\": \"https://www.teki.gg/work/images/solodit/landing.webp\",\n      \"attribution\": \"Teki / Cyfrin Solodit\",\n      \"purpose\": \"Solodit Landing · 2025 年静态作品\",\n      \"license\": \"原站公开展示，页面未附通用再许可声明。\",\n      \"processing\": \"保留原始字节。\",\n      \"width\": 1103,\n      \"height\": 720\n    },\n    {\n      \"path\": \"assets/work/images/solodit/notes-prompt.webp\",\n      \"sourceUrl\": \"https://www.teki.gg/work/images/solodit/notes-prompt.webp\",\n      \"attribution\": \"Teki / Cyfrin Solodit\",\n      \"purpose\": \"Solodit Notes Prompt · 2025 年静态作品\",\n      \"license\": \"原站公开展示，页面未附通用再许可声明。\",\n      \"processing\": \"保留原始字节。\",\n      \"width\": 869,\n      \"height\": 720\n    },\n    {\n      \"path\": \"assets/work/images/updraft/achievement-card.webp\",\n      \"sourceUrl\": \"https://www.teki.gg/work/images/updraft/achievement-card.webp\",\n      \"attribution\": \"Teki / Cyfrin Updraft\",\n      \"purpose\": \"Uniswap V3 Achievement · 2025 年静态作品\",\n      \"license\": \"原站公开展示，页面未附通用再许可声明。\",\n      \"processing\": \"保留原始字节。\",\n      \"width\": 720,\n      \"height\": 720\n    },\n    {\n      \"path\": \"assets/work/images/updraft/avatars.webp\",\n      \"sourceUrl\": \"https://www.teki.gg/work/images/updraft/avatars.webp\",\n      \"attribution\": \"Teki / Cyfrin Updraft\",\n      \"purpose\": \"Profile Avatars · 2025 年静态作品\",\n      \"license\": \"原站公开展示，页面未附通用再许可声明。\",\n      \"processing\": \"保留原始字节。\",\n      \"width\": 1357,\n      \"height\": 720\n    },\n    {\n      \"path\": \"assets/work/images/updraft/badges-grid.webp\",\n      \"sourceUrl\": \"https://www.teki.gg/work/images/updraft/badges-grid.webp\",\n      \"attribution\": \"Teki / Cyfrin Updraft\",\n      \"purpose\": \"Achievement Badges · 2025 年静态作品\",\n      \"license\": \"原站公开展示，页面未附通用再许可声明。\",\n      \"processing\": \"保留原始字节。\",\n      \"width\": 720,\n      \"height\": 720\n    },\n    {\n      \"path\": \"assets/work/images/updraft/courses.webp\",\n      \"sourceUrl\": \"https://www.teki.gg/work/images/updraft/courses.webp\",\n      \"attribution\": \"Teki / Cyfrin Updraft\",\n      \"purpose\": \"Updraft Courses · 2025 年静态作品\",\n      \"license\": \"原站公开展示，页面未附通用再许可声明。\",\n      \"processing\": \"保留原始字节。\",\n      \"width\": 1135,\n      \"height\": 720\n    },\n    {\n      \"path\": \"assets/work/images/updraft/dashboard.webp\",\n      \"sourceUrl\": \"https://www.teki.gg/work/images/updraft/dashboard.webp\",\n      \"attribution\": \"Teki / Cyfrin Updraft\",\n      \"purpose\": \"Updraft Dashboard · 2025 年静态作品\",\n      \"license\": \"原站公开展示，页面未附通用再许可声明。\",\n      \"processing\": \"保留原始字节。\",\n      \"width\": 1021,\n      \"height\": 720\n    },\n    {\n      \"path\": \"assets/work/images/updraft/leaderboard-badges.webp\",\n      \"sourceUrl\": \"https://www.teki.gg/work/images/updraft/leaderboard-badges.webp\",\n      \"attribution\": \"Teki / Cyfrin Updraft\",\n      \"purpose\": \"Leaderboard Badges · 2025 年静态作品\",\n      \"license\": \"原站公开展示，页面未附通用再许可声明。\",\n      \"processing\": \"保留原始字节。\",\n      \"width\": 1235,\n      \"height\": 720\n    },\n    {\n      \"path\": \"assets/work/images/updraft/pricing.webp\",\n      \"sourceUrl\": \"https://www.teki.gg/work/images/updraft/pricing.webp\",\n      \"attribution\": \"Teki / Cyfrin Updraft\",\n      \"purpose\": \"Solidity+ Pricing · 2025 年静态作品\",\n      \"license\": \"原站公开展示，页面未附通用再许可声明。\",\n      \"processing\": \"保留原始字节。\",\n      \"width\": 903,\n      \"height\": 720\n    },\n    {\n      \"path\": \"assets/work/posters/badge-demo-11.webp\",\n      \"sourceUrl\": \"https://www.teki.gg/work/posters/badge-demo-11.webp\",\n      \"attribution\": \"Teki / Cyfrin\",\n      \"purpose\": \"Cyfrin Updraft · 2025 年视频海报\",\n      \"license\": \"原站公开展示，页面未附通用再许可声明。\",\n      \"processing\": \"保留原始字节。\",\n      \"width\": 1280,\n      \"height\": 720\n    },\n    {\n      \"path\": \"assets/work/posters/battlechain-site.webp\",\n      \"sourceUrl\": \"https://www.teki.gg/work/posters/battlechain-site.webp\",\n      \"attribution\": \"Teki / BattleChain\",\n      \"purpose\": \"BattleChain Site · 2026 年视频海报\",\n      \"license\": \"原站公开展示，页面未附通用再许可声明。\",\n      \"processing\": \"保留原始字节。\",\n      \"width\": 1419,\n      \"height\": 720\n    },\n    {\n      \"path\": \"assets/work/posters/cards-twt.webp\",\n      \"sourceUrl\": \"https://www.teki.gg/work/posters/cards-twt.webp\",\n      \"attribution\": \"Teki / Kyodo\",\n      \"purpose\": \"Social Cards · 2026 年视频海报\",\n      \"license\": \"原站公开展示，页面未附通用再许可声明。\",\n      \"processing\": \"保留原始字节。\",\n      \"width\": 1259,\n      \"height\": 720\n    },\n    {\n      \"path\": \"assets/work/posters/chats.webp\",\n      \"sourceUrl\": \"https://www.teki.gg/work/posters/chats.webp\",\n      \"attribution\": \"Teki / Kyodo\",\n      \"purpose\": \"Chat Reactions · 2026 年视频海报\",\n      \"license\": \"原站公开展示，页面未附通用再许可声明。\",\n      \"processing\": \"保留原始字节。\",\n      \"width\": 1280,\n      \"height\": 690\n    },\n    {\n      \"path\": \"assets/work/posters/circle-v3.webp\",\n      \"sourceUrl\": \"https://www.teki.gg/work/posters/circle-v3.webp\",\n      \"attribution\": \"Teki / Cyfrin\",\n      \"purpose\": \"Circle Updraft Course · 2025 年视频海报\",\n      \"license\": \"原站公开展示，页面未附通用再许可声明。\",\n      \"processing\": \"保留原始字节。\",\n      \"width\": 1280,\n      \"height\": 720\n    },\n    {\n      \"path\": \"assets/work/posters/cyfrin-security-researcher-portrait-01.webp\",\n      \"sourceUrl\": \"https://www.teki.gg/work/posters/cyfrin-security-researcher-portrait-01.webp\",\n      \"attribution\": \"Teki / Cyfrin\",\n      \"purpose\": \"Cyfrin security basics · 2024 年视频海报\",\n      \"license\": \"原站公开展示，页面未附通用再许可声明。\",\n      \"processing\": \"保留原始字节。\",\n      \"width\": 405,\n      \"height\": 720\n    },\n    {\n      \"path\": \"assets/work/posters/cyfrin-security-researcher-portrait-02.webp\",\n      \"sourceUrl\": \"https://www.teki.gg/work/posters/cyfrin-security-researcher-portrait-02.webp\",\n      \"attribution\": \"Teki / Cyfrin\",\n      \"purpose\": \"Cyfrin security basics · 2024 年视频海报\",\n      \"license\": \"原站公开展示，页面未附通用再许可声明。\",\n      \"processing\": \"保留原始字节。\",\n      \"width\": 405,\n      \"height\": 720\n    },\n    {\n      \"path\": \"assets/work/posters/cyfrin-security-researcher.webp\",\n      \"sourceUrl\": \"https://www.teki.gg/work/posters/cyfrin-security-researcher.webp\",\n      \"attribution\": \"Teki / Cyfrin\",\n      \"purpose\": \"Cyfrin Profiles · 2025 年视频海报\",\n      \"license\": \"原站公开展示，页面未附通用再许可声明。\",\n      \"processing\": \"保留原始字节。\",\n      \"width\": 1280,\n      \"height\": 720\n    },\n    {\n      \"path\": \"assets/work/posters/cyfrin-v3-motion-1.webp\",\n      \"sourceUrl\": \"https://www.teki.gg/work/posters/cyfrin-v3-motion-1.webp\",\n      \"attribution\": \"Teki / Cyfrin Site V3\",\n      \"purpose\": \"Cyfrin V3 Interaction · 2026 年视频海报\",\n      \"license\": \"原站公开展示，页面未附通用再许可声明。\",\n      \"processing\": \"保留原始字节。\",\n      \"width\": 829,\n      \"height\": 720\n    },\n    {\n      \"path\": \"assets/work/posters/cyfrin-v3-motion-2.webp\",\n      \"sourceUrl\": \"https://www.teki.gg/work/posters/cyfrin-v3-motion-2.webp\",\n      \"attribution\": \"Teki / Cyfrin Site V3\",\n      \"purpose\": \"Cyfrin V3 Showcase · 2026 年视频海报\",\n      \"license\": \"原站公开展示，页面未附通用再许可声明。\",\n      \"processing\": \"保留原始字节。\",\n      \"width\": 1226,\n      \"height\": 720\n    },\n    {\n      \"path\": \"assets/work/posters/cygent-intro.webp\",\n      \"sourceUrl\": \"https://www.teki.gg/work/posters/cygent-intro.webp\",\n      \"attribution\": \"Teki / Cyfrin\",\n      \"purpose\": \"Cygent Intro · 2026 年视频海报\",\n      \"license\": \"原站公开展示，页面未附通用再许可声明。\",\n      \"processing\": \"保留原始字节。\",\n      \"width\": 1280,\n      \"height\": 720\n    },\n    {\n      \"path\": \"assets/work/posters/cygent-motion-1.webp\",\n      \"sourceUrl\": \"https://www.teki.gg/work/posters/cygent-motion-1.webp\",\n      \"attribution\": \"Teki / Cygent\",\n      \"purpose\": \"Cygent Site Motion · 2026 年视频海报\",\n      \"license\": \"原站公开展示，页面未附通用再许可声明。\",\n      \"processing\": \"保留原始字节。\",\n      \"width\": 1371,\n      \"height\": 720\n    },\n    {\n      \"path\": \"assets/work/posters/cygent-motion-2.webp\",\n      \"sourceUrl\": \"https://www.teki.gg/work/posters/cygent-motion-2.webp\",\n      \"attribution\": \"Teki / Cygent\",\n      \"purpose\": \"Cygent UI Motion · 2026 年视频海报\",\n      \"license\": \"原站公开展示，页面未附通用再许可声明。\",\n      \"processing\": \"保留原始字节。\",\n      \"width\": 809,\n      \"height\": 720\n    },\n    {\n      \"path\": \"assets/work/posters/draft-04.webp\",\n      \"sourceUrl\": \"https://www.teki.gg/work/posters/draft-04.webp\",\n      \"attribution\": \"Teki / Cyfrin / @shaheenmp4\",\n      \"purpose\": \"Updraft Platform · 2026 年视频海报\",\n      \"license\": \"原站公开展示，页面未附通用再许可声明。\",\n      \"processing\": \"保留原始字节。\",\n      \"width\": 1280,\n      \"height\": 720\n    },\n    {\n      \"path\": \"assets/work/posters/full-01.webp\",\n      \"sourceUrl\": \"https://www.teki.gg/work/posters/full-01.webp\",\n      \"attribution\": \"Teki / Cyfrin / @shaheenmp4\",\n      \"purpose\": \"BattleChain Brand · 2026 年视频海报\",\n      \"license\": \"原站公开展示，页面未附通用再许可声明。\",\n      \"processing\": \"保留原始字节。\",\n      \"width\": 1079,\n      \"height\": 720\n    },\n    {\n      \"path\": \"assets/work/posters/icon-video.webp\",\n      \"sourceUrl\": \"https://www.teki.gg/work/posters/icon-video.webp\",\n      \"attribution\": \"Teki / Kyodo / @shaheenmp4\",\n      \"purpose\": \"Kyodo Icon · 2026 年视频海报\",\n      \"license\": \"原站公开展示，页面未附通用再许可声明。\",\n      \"processing\": \"保留原始字节。\",\n      \"width\": 720,\n      \"height\": 720\n    },\n    {\n      \"path\": \"assets/work/posters/j-test-18.webp\",\n      \"sourceUrl\": \"https://www.teki.gg/work/posters/j-test-18.webp\",\n      \"attribution\": \"Teki / Cyfrin\",\n      \"purpose\": \"Cyfrin Jobs · 2025 年视频海报\",\n      \"license\": \"原站公开展示，页面未附通用再许可声明。\",\n      \"processing\": \"保留原始字节。\",\n      \"width\": 1280,\n      \"height\": 720\n    },\n    {\n      \"path\": \"assets/work/posters/jinxxy-branding.webp\",\n      \"sourceUrl\": \"https://www.teki.gg/work/posters/jinxxy-branding.webp\",\n      \"attribution\": \"Teki / Jinxxy\",\n      \"purpose\": \"Jinxxy Branding · 2024 年视频海报\",\n      \"license\": \"原站公开展示，页面未附通用再许可声明。\",\n      \"processing\": \"保留原始字节。\",\n      \"width\": 1149,\n      \"height\": 720\n    },\n    {\n      \"path\": \"assets/work/posters/jinxxy-interaction.webp\",\n      \"sourceUrl\": \"https://www.teki.gg/work/posters/jinxxy-interaction.webp\",\n      \"attribution\": \"Teki / Jinxxy\",\n      \"purpose\": \"Jinxxy Interaction · 2024 年视频海报\",\n      \"license\": \"原站公开展示，页面未附通用再许可声明。\",\n      \"processing\": \"保留原始字节。\",\n      \"width\": 1149,\n      \"height\": 720\n    },\n    {\n      \"path\": \"assets/work/posters/kyodo-cat-loader-light.webp\",\n      \"sourceUrl\": \"https://www.teki.gg/work/posters/kyodo-cat-loader-light.webp\",\n      \"attribution\": \"Teki / Kyodo\",\n      \"purpose\": \"Kyodo Cat Loader · 2026 年视频海报\",\n      \"license\": \"原站公开展示，页面未附通用再许可声明。\",\n      \"processing\": \"保留原始字节。\",\n      \"width\": 1280,\n      \"height\": 720\n    },\n    {\n      \"path\": \"assets/work/posters/kyodo-circles-reorder-dark.webp\",\n      \"sourceUrl\": \"https://www.teki.gg/work/posters/kyodo-circles-reorder-dark.webp\",\n      \"attribution\": \"Teki / Kyodo\",\n      \"purpose\": \"Circles Reorder · 2026 年视频海报\",\n      \"license\": \"原站公开展示，页面未附通用再许可声明。\",\n      \"processing\": \"保留原始字节。\",\n      \"width\": 1280,\n      \"height\": 720\n    },\n    {\n      \"path\": \"assets/work/posters/kyodo-labs-banner.webp\",\n      \"sourceUrl\": \"https://www.teki.gg/work/posters/kyodo-labs-banner.webp\",\n      \"attribution\": \"Teki / Kyodo\",\n      \"purpose\": \"Kyodo Labs · 2026 年视频海报\",\n      \"license\": \"原站公开展示，页面未附通用再许可声明。\",\n      \"processing\": \"保留原始字节。\",\n      \"width\": 804,\n      \"height\": 440\n    },\n    {\n      \"path\": \"assets/work/posters/kyodo-mentions-dark.webp\",\n      \"sourceUrl\": \"https://www.teki.gg/work/posters/kyodo-mentions-dark.webp\",\n      \"attribution\": \"Teki / Kyodo\",\n      \"purpose\": \"Mentions Intro · 2026 年视频海报\",\n      \"license\": \"原站公开展示，页面未附通用再许可声明。\",\n      \"processing\": \"保留原始字节。\",\n      \"width\": 1280,\n      \"height\": 720\n    },\n    {\n      \"path\": \"assets/work/posters/kyodo-website.webp\",\n      \"sourceUrl\": \"https://www.teki.gg/work/posters/kyodo-website.webp\",\n      \"attribution\": \"Teki / Kyodo\",\n      \"purpose\": \"Kyodo Website · 2026 年视频海报\",\n      \"license\": \"原站公开展示，页面未附通用再许可声明。\",\n      \"processing\": \"保留原始字节。\",\n      \"width\": 1368,\n      \"height\": 720\n    },\n    {\n      \"path\": \"assets/work/posters/rpv9-cut-03.webp\",\n      \"sourceUrl\": \"https://www.teki.gg/work/posters/rpv9-cut-03.webp\",\n      \"attribution\": \"Teki / Cyfrin / @shaheenmp4\",\n      \"purpose\": \"RocketPool Updraft Course · 2025 年视频海报\",\n      \"license\": \"原站公开展示，页面未附通用再许可声明。\",\n      \"processing\": \"保留原始字节。\",\n      \"width\": 1280,\n      \"height\": 720\n    },\n    {\n      \"path\": \"assets/work/posters/rpv9.webp\",\n      \"sourceUrl\": \"https://www.teki.gg/work/posters/rpv9.webp\",\n      \"attribution\": \"Teki / Cyfrin / @shaheenmp4\",\n      \"purpose\": \"RocketPool Updraft Course · 2025 年视频海报\",\n      \"license\": \"原站公开展示，页面未附通用再许可声明。\",\n      \"processing\": \"保留原始字节。\",\n      \"width\": 1280,\n      \"height\": 720\n    },\n    {\n      \"path\": \"assets/work/videos/badge-demo-11.mp4\",\n      \"sourceUrl\": \"https://www.teki.gg/work/videos/badge-demo-11.mp4\",\n      \"attribution\": \"Teki / Cyfrin\",\n      \"purpose\": \"Cyfrin Updraft · 2025 年动态作品\",\n      \"license\": \"原站公开展示，页面未附通用再许可声明。\",\n      \"processing\": \"保留原始字节。\",\n      \"width\": 1280,\n      \"height\": 720,\n      \"seconds\": 30.689655,\n      \"codec\": \"h264\"\n    },\n    {\n      \"path\": \"assets/work/videos/battlechain-site.mp4\",\n      \"sourceUrl\": \"https://www.teki.gg/work/videos/battlechain-site.mp4\",\n      \"attribution\": \"Teki / BattleChain\",\n      \"purpose\": \"BattleChain Site · 2026 年动态作品\",\n      \"license\": \"原站公开展示，页面未附通用再许可声明。\",\n      \"processing\": \"保留原始字节。\",\n      \"width\": 1418,\n      \"height\": 720,\n      \"seconds\": 8.666667,\n      \"codec\": \"h264\"\n    },\n    {\n      \"path\": \"assets/work/videos/cards-twt.mp4\",\n      \"sourceUrl\": \"https://www.teki.gg/work/videos/cards-twt.mp4\",\n      \"attribution\": \"Teki / Kyodo\",\n      \"purpose\": \"Social Cards · 2026 年动态作品\",\n      \"license\": \"原站公开展示，页面未附通用再许可声明。\",\n      \"processing\": \"保留原始字节。\",\n      \"width\": 1260,\n      \"height\": 720,\n      \"seconds\": 6.866667,\n      \"codec\": \"h264\"\n    },\n    {\n      \"path\": \"assets/work/videos/chats.mp4\",\n      \"sourceUrl\": \"https://www.teki.gg/work/videos/chats.mp4\",\n      \"attribution\": \"Teki / Kyodo\",\n      \"purpose\": \"Chat Reactions · 2026 年动态作品\",\n      \"license\": \"原站公开展示，页面未附通用再许可声明。\",\n      \"processing\": \"保留原始字节。\",\n      \"width\": 1280,\n      \"height\": 690,\n      \"seconds\": 11.233333,\n      \"codec\": \"h264\"\n    },\n    {\n      \"path\": \"assets/work/videos/circle-v3.mp4\",\n      \"sourceUrl\": \"https://www.teki.gg/work/videos/circle-v3.mp4\",\n      \"attribution\": \"Teki / Cyfrin\",\n      \"purpose\": \"Circle Updraft Course · 2025 年动态作品\",\n      \"license\": \"原站公开展示，页面未附通用再许可声明。\",\n      \"processing\": \"保留原始字节。\",\n      \"width\": 1280,\n      \"height\": 720,\n      \"seconds\": 23.586207,\n      \"codec\": \"h264\"\n    },\n    {\n      \"path\": \"assets/work/videos/cyfrin-security-researcher-portrait-01.mp4\",\n      \"sourceUrl\": \"https://www.teki.gg/work/videos/cyfrin-security-researcher-portrait-01.mp4\",\n      \"attribution\": \"Teki / Cyfrin\",\n      \"purpose\": \"Cyfrin security basics · 2024 年动态作品\",\n      \"license\": \"原站公开展示，页面未附通用再许可声明。\",\n      \"processing\": \"保留原始字节。\",\n      \"width\": 406,\n      \"height\": 720,\n      \"seconds\": 27.1,\n      \"codec\": \"h264\"\n    },\n    {\n      \"path\": \"assets/work/videos/cyfrin-security-researcher-portrait-02.mp4\",\n      \"sourceUrl\": \"https://www.teki.gg/work/videos/cyfrin-security-researcher-portrait-02.mp4\",\n      \"attribution\": \"Teki / Cyfrin\",\n      \"purpose\": \"Cyfrin security basics · 2024 年动态作品\",\n      \"license\": \"原站公开展示，页面未附通用再许可声明。\",\n      \"processing\": \"保留原始字节。\",\n      \"width\": 406,\n      \"height\": 720,\n      \"seconds\": 11.183008,\n      \"codec\": \"h264\"\n    },\n    {\n      \"path\": \"assets/work/videos/cyfrin-security-researcher.mp4\",\n      \"sourceUrl\": \"https://www.teki.gg/work/videos/cyfrin-security-researcher.mp4\",\n      \"attribution\": \"Teki / Cyfrin\",\n      \"purpose\": \"Cyfrin Profiles · 2025 年动态作品\",\n      \"license\": \"原站公开展示，页面未附通用再许可声明。\",\n      \"processing\": \"保留原始字节。\",\n      \"width\": 1280,\n      \"height\": 720,\n      \"seconds\": 42.042,\n      \"codec\": \"h264\"\n    },\n    {\n      \"path\": \"assets/work/videos/cyfrin-v3-motion-1.mp4\",\n      \"sourceUrl\": \"https://www.teki.gg/work/videos/cyfrin-v3-motion-1.mp4\",\n      \"attribution\": \"Teki / Cyfrin Site V3\",\n      \"purpose\": \"Cyfrin V3 Interaction · 2026 年动态作品\",\n      \"license\": \"原站公开展示，页面未附通用再许可声明。\",\n      \"processing\": \"保留原始字节。\",\n      \"width\": 830,\n      \"height\": 720,\n      \"seconds\": 16.633008,\n      \"codec\": \"h264\"\n    },\n    {\n      \"path\": \"assets/work/videos/cyfrin-v3-motion-2.mp4\",\n      \"sourceUrl\": \"https://www.teki.gg/work/videos/cyfrin-v3-motion-2.mp4\",\n      \"attribution\": \"Teki / Cyfrin Site V3\",\n      \"purpose\": \"Cyfrin V3 Showcase · 2026 年动态作品\",\n      \"license\": \"原站公开展示，页面未附通用再许可声明。\",\n      \"processing\": \"保留原始字节。\",\n      \"width\": 1226,\n      \"height\": 720,\n      \"seconds\": 28.722222,\n      \"codec\": \"h264\"\n    },\n    {\n      \"path\": \"assets/work/videos/cygent-intro.mp4\",\n      \"sourceUrl\": \"https://www.teki.gg/work/videos/cygent-intro.mp4\",\n      \"attribution\": \"Teki / Cyfrin\",\n      \"purpose\": \"Cygent Intro · 2026 年动态作品\",\n      \"license\": \"原站公开展示，页面未附通用再许可声明。\",\n      \"processing\": \"保留原始字节。\",\n      \"width\": 1280,\n      \"height\": 720,\n      \"seconds\": 3.833008,\n      \"codec\": \"h264\"\n    },\n    {\n      \"path\": \"assets/work/videos/cygent-motion-1.mp4\",\n      \"sourceUrl\": \"https://www.teki.gg/work/videos/cygent-motion-1.mp4\",\n      \"attribution\": \"Teki / Cygent\",\n      \"purpose\": \"Cygent Site Motion · 2026 年动态作品\",\n      \"license\": \"原站公开展示，页面未附通用再许可声明。\",\n      \"processing\": \"保留原始字节。\",\n      \"width\": 1372,\n      \"height\": 720,\n      \"seconds\": 3.877551,\n      \"codec\": \"h264\"\n    },\n    {\n      \"path\": \"assets/work/videos/cygent-motion-2.mp4\",\n      \"sourceUrl\": \"https://www.teki.gg/work/videos/cygent-motion-2.mp4\",\n      \"attribution\": \"Teki / Cygent\",\n      \"purpose\": \"Cygent UI Motion · 2026 年动态作品\",\n      \"license\": \"原站公开展示，页面未附通用再许可声明。\",\n      \"processing\": \"保留原始字节。\",\n      \"width\": 808,\n      \"height\": 720,\n      \"seconds\": 5.521739,\n      \"codec\": \"h264\"\n    },\n    {\n      \"path\": \"assets/work/videos/draft-04.mp4\",\n      \"sourceUrl\": \"https://www.teki.gg/work/videos/draft-04.mp4\",\n      \"attribution\": \"Teki / Cyfrin / @shaheenmp4\",\n      \"purpose\": \"Updraft Platform · 2026 年动态作品\",\n      \"license\": \"原站公开展示，页面未附通用再许可声明。\",\n      \"processing\": \"保留原始字节。\",\n      \"width\": 1280,\n      \"height\": 720,\n      \"seconds\": 34.933333,\n      \"codec\": \"h264\"\n    },\n    {\n      \"path\": \"assets/work/videos/full-01.mp4\",\n      \"sourceUrl\": \"https://www.teki.gg/work/videos/full-01.mp4\",\n      \"attribution\": \"Teki / Cyfrin / @shaheenmp4\",\n      \"purpose\": \"BattleChain Brand · 2026 年动态作品\",\n      \"license\": \"原站公开展示，页面未附通用再许可声明。\",\n      \"processing\": \"保留原始字节。\",\n      \"width\": 1080,\n      \"height\": 720,\n      \"seconds\": 3.9,\n      \"codec\": \"h264\"\n    },\n    {\n      \"path\": \"assets/work/videos/icon-video.mp4\",\n      \"sourceUrl\": \"https://www.teki.gg/work/videos/icon-video.mp4\",\n      \"attribution\": \"Teki / Kyodo / @shaheenmp4\",\n      \"purpose\": \"Kyodo Icon · 2026 年动态作品\",\n      \"license\": \"原站公开展示，页面未附通用再许可声明。\",\n      \"processing\": \"保留原始字节。\",\n      \"width\": 540,\n      \"height\": 540,\n      \"seconds\": 21.1,\n      \"codec\": \"h264\"\n    },\n    {\n      \"path\": \"assets/work/videos/j-test-18.mp4\",\n      \"sourceUrl\": \"https://www.teki.gg/work/videos/j-test-18.mp4\",\n      \"attribution\": \"Teki / Cyfrin\",\n      \"purpose\": \"Cyfrin Jobs · 2025 年动态作品\",\n      \"license\": \"原站公开展示，页面未附通用再许可声明。\",\n      \"processing\": \"保留原始字节。\",\n      \"width\": 1280,\n      \"height\": 720,\n      \"seconds\": 79.3793,\n      \"codec\": \"h264\"\n    },\n    {\n      \"path\": \"assets/work/videos/jinxxy-branding.mp4\",\n      \"sourceUrl\": \"https://www.teki.gg/work/videos/jinxxy-branding.mp4\",\n      \"attribution\": \"Teki / Jinxxy\",\n      \"purpose\": \"Jinxxy Branding · 2024 年动态作品\",\n      \"license\": \"原站公开展示，页面未附通用再许可声明。\",\n      \"processing\": \"保留原始字节。\",\n      \"width\": 1150,\n      \"height\": 720,\n      \"seconds\": 5.071733,\n      \"codec\": \"h264\"\n    },\n    {\n      \"path\": \"assets/work/videos/jinxxy-interaction.mp4\",\n      \"sourceUrl\": \"https://www.teki.gg/work/videos/jinxxy-interaction.mp4\",\n      \"attribution\": \"Teki / Jinxxy\",\n      \"purpose\": \"Jinxxy Interaction · 2024 年动态作品\",\n      \"license\": \"原站公开展示，页面未附通用再许可声明。\",\n      \"processing\": \"保留原始字节。\",\n      \"width\": 1150,\n      \"height\": 720,\n      \"seconds\": 13.680333,\n      \"codec\": \"h264\"\n    },\n    {\n      \"path\": \"assets/work/videos/kyodo-cat-loader-light.mp4\",\n      \"sourceUrl\": \"https://www.teki.gg/work/videos/kyodo-cat-loader-light.mp4\",\n      \"attribution\": \"Teki / Kyodo\",\n      \"purpose\": \"Kyodo Cat Loader · 2026 年动态作品\",\n      \"license\": \"原站公开展示，页面未附通用再许可声明。\",\n      \"processing\": \"保留原始字节。\",\n      \"width\": 1280,\n      \"height\": 720,\n      \"seconds\": 2.733333,\n      \"codec\": \"h264\"\n    },\n    {\n      \"path\": \"assets/work/videos/kyodo-circles-reorder-dark.mp4\",\n      \"sourceUrl\": \"https://www.teki.gg/work/videos/kyodo-circles-reorder-dark.mp4\",\n      \"attribution\": \"Teki / Kyodo\",\n      \"purpose\": \"Circles Reorder · 2026 年动态作品\",\n      \"license\": \"原站公开展示，页面未附通用再许可声明。\",\n      \"processing\": \"保留原始字节。\",\n      \"width\": 1280,\n      \"height\": 720,\n      \"seconds\": 4.2,\n      \"codec\": \"h264\"\n    },\n    {\n      \"path\": \"assets/work/videos/kyodo-labs-banner.mp4\",\n      \"sourceUrl\": \"https://www.teki.gg/work/videos/kyodo-labs-banner.mp4\",\n      \"attribution\": \"Teki / Kyodo\",\n      \"purpose\": \"Kyodo Labs · 2026 年动态作品\",\n      \"license\": \"原站公开展示，页面未附通用再许可声明。\",\n      \"processing\": \"保留原始字节。\",\n      \"width\": 804,\n      \"height\": 440,\n      \"seconds\": 10.0,\n      \"codec\": \"h264\"\n    },\n    {\n      \"path\": \"assets/work/videos/kyodo-mentions-dark.mp4\",\n      \"sourceUrl\": \"https://www.teki.gg/work/videos/kyodo-mentions-dark.mp4\",\n      \"attribution\": \"Teki / Kyodo\",\n      \"purpose\": \"Mentions Intro · 2026 年动态作品\",\n      \"license\": \"原站公开展示，页面未附通用再许可声明。\",\n      \"processing\": \"保留原始字节。\",\n      \"width\": 1280,\n      \"height\": 720,\n      \"seconds\": 8.233333,\n      \"codec\": \"h264\"\n    },\n    {\n      \"path\": \"assets/work/videos/kyodo-website.mp4\",\n      \"sourceUrl\": \"https://www.teki.gg/work/videos/kyodo-website.mp4\",\n      \"attribution\": \"Teki / Kyodo\",\n      \"purpose\": \"Kyodo Website · 2026 年动态作品\",\n      \"license\": \"原站公开展示，页面未附通用再许可声明。\",\n      \"processing\": \"保留原始字节。\",\n      \"width\": 1368,\n      \"height\": 720,\n      \"seconds\": 7.729004,\n      \"codec\": \"h264\"\n    },\n    {\n      \"path\": \"assets/work/videos/rpv9-cut-03.mp4\",\n      \"sourceUrl\": \"https://www.teki.gg/work/videos/rpv9-cut-03.mp4\",\n      \"attribution\": \"Teki / Cyfrin / @shaheenmp4\",\n      \"purpose\": \"RocketPool Updraft Course · 2025 年动态作品\",\n      \"license\": \"原站公开展示，页面未附通用再许可声明。\",\n      \"processing\": \"保留原始字节。\",\n      \"width\": 1280,\n      \"height\": 720,\n      \"seconds\": 17.6,\n      \"codec\": \"h264\"\n    },\n    {\n      \"path\": \"assets/work/videos/rpv9.mp4\",\n      \"sourceUrl\": \"https://www.teki.gg/work/videos/rpv9.mp4\",\n      \"attribution\": \"Teki / Cyfrin / @shaheenmp4\",\n      \"purpose\": \"RocketPool Updraft Course · 2025 年动态作品\",\n      \"license\": \"原站公开展示，页面未附通用再许可声明。\",\n      \"processing\": \"保留原始字节。\",\n      \"width\": 1280,\n      \"height\": 720,\n      \"seconds\": 15.85,\n      \"codec\": \"h264\"\n    },\n    {\n      \"path\": \"demo/mascot.json\",\n      \"sourceUrl\": \"https://www.teki.gg/_next/static/immutable/chunks/3_ifbp_bopq9q.js\",\n      \"attribution\": \"Teki\",\n      \"purpose\": \"耳朵、发束、双眼、表情的矢量控制点\",\n      \"license\": \"原站公开展示，页面未附通用再许可声明。\",\n      \"processing\": \"按公开数据整理为 UTF-8 JSON，路径指向本地文件。\"\n    },\n    {\n      \"path\": \"demo/stickers.json\",\n      \"sourceUrl\": \"https://www.teki.gg/_next/static/immutable/chunks/3_ifbp_bopq9q.js\",\n      \"attribution\": \"Teki\",\n      \"purpose\": \"贴纸的摆放、分辨率和折痕参数\",\n      \"license\": \"原站公开展示，页面未附通用再许可声明。\",\n      \"processing\": \"按公开数据整理图层与尺寸，并从轮廓顶点和来风方向计算折线位置。\"\n    },\n    {\n      \"path\": \"demo/work.json\",\n      \"sourceUrl\": \"https://www.teki.gg/_next/static/immutable/chunks/34c4uc0pf77st.js\",\n      \"attribution\": \"Teki\",\n      \"purpose\": \"分组顺序、作品标题、说明、尺寸、署名、年份和 URL\",\n      \"license\": \"原站公开展示，页面未附通用再许可声明。\",\n      \"processing\": \"按公开数据整理为 UTF-8 JSON，路径指向本地文件。\"\n    },\n    {\n      \"path\": \"fonts/1ce0dcbf49a4d2fc-s.0ec3e76flwb9j.woff2\",\n      \"sourceUrl\": \"https://www.teki.gg/_next/static/immutable/media/1ce0dcbf49a4d2fc-s.0ec3e76flwb9j.woff2\",\n      \"attribution\": \"The Inter Project Authors\",\n      \"purpose\": \"Inter 可变字体的文字子集，标题及正文排版。\",\n      \"license\": \"SIL Open Font License 1.1\",\n      \"processing\": \"保留原始字节。\"\n    },\n    {\n      \"path\": \"fonts/234d9015b631dab9-s.p.10f31zp4gc5wb.woff2\",\n      \"sourceUrl\": \"https://www.teki.gg/_next/static/immutable/media/234d9015b631dab9-s.p.10f31zp4gc5wb.woff2\",\n      \"attribution\": \"The Inter Project Authors\",\n      \"purpose\": \"Inter 可变字体的文字子集，标题及正文排版。\",\n      \"license\": \"SIL Open Font License 1.1\",\n      \"processing\": \"保留原始字节。\"\n    },\n    {\n      \"path\": \"fonts/2edaebbda2e96a79-s.3l17ub4npw-5z.woff2\",\n      \"sourceUrl\": \"https://www.teki.gg/_next/static/immutable/media/2edaebbda2e96a79-s.3l17ub4npw-5z.woff2\",\n      \"attribution\": \"The Inter Project Authors\",\n      \"purpose\": \"Inter 可变字体的文字子集，标题及正文排版。\",\n      \"license\": \"SIL Open Font License 1.1\",\n      \"processing\": \"保留原始字节。\"\n    },\n    {\n      \"path\": \"fonts/3aa4d934eba90e8b-s.0lmgotk6waklk.woff2\",\n      \"sourceUrl\": \"https://www.teki.gg/_next/static/immutable/media/3aa4d934eba90e8b-s.0lmgotk6waklk.woff2\",\n      \"attribution\": \"The Inter Project Authors\",\n      \"purpose\": \"Inter 可变字体的文字子集，标题及正文排版。\",\n      \"license\": \"SIL Open Font License 1.1\",\n      \"processing\": \"保留原始字节。\"\n    },\n    {\n      \"path\": \"fonts/704a14dc8309e245-s.3uevt14pmejer.woff2\",\n      \"sourceUrl\": \"https://www.teki.gg/_next/static/immutable/media/704a14dc8309e245-s.3uevt14pmejer.woff2\",\n      \"attribution\": \"The Inter Project Authors\",\n      \"purpose\": \"Inter 可变字体的文字子集，标题及正文排版。\",\n      \"license\": \"SIL Open Font License 1.1\",\n      \"processing\": \"保留原始字节。\"\n    },\n    {\n      \"path\": \"fonts/a440747434783fbe-s.3ykghqjb5ppsz.woff2\",\n      \"sourceUrl\": \"https://www.teki.gg/_next/static/immutable/media/a440747434783fbe-s.3ykghqjb5ppsz.woff2\",\n      \"attribution\": \"The Inter Project Authors\",\n      \"purpose\": \"Inter 可变字体的文字子集，标题及正文排版。\",\n      \"license\": \"SIL Open Font License 1.1\",\n      \"processing\": \"保留原始字节。\"\n    },\n    {\n      \"path\": \"fonts/bitcount-single-semibold.woff2\",\n      \"sourceUrl\": \"https://www.teki.gg/fonts/bitcount-single-semibold.woff2\",\n      \"attribution\": \"The Bitcount Project Authors\",\n      \"purpose\": \"Bitcount Single Semibold 点阵字符\",\n      \"license\": \"SIL Open Font License 1.1\",\n      \"processing\": \"保留原始字节。\"\n    },\n    {\n      \"path\": \"fonts/c88e89b5552bf96c-s.3xt4epvyjlv6l.woff2\",\n      \"sourceUrl\": \"https://www.teki.gg/_next/static/immutable/media/c88e89b5552bf96c-s.3xt4epvyjlv6l.woff2\",\n      \"attribution\": \"The Inter Project Authors\",\n      \"purpose\": \"Inter 可变字体的文字子集，标题及正文排版。\",\n      \"license\": \"SIL Open Font License 1.1\",\n      \"processing\": \"保留原始字节。\"\n    },\n    {\n      \"path\": \"fonts/gt-standard-l-medium.woff2\",\n      \"sourceUrl\": \"https://www.teki.gg/fonts/gt-standard-l-medium.woff2\",\n      \"attribution\": \"Grilli Type\",\n      \"purpose\": \"GT Standard 系列，分别用于通用文字、等宽数字和路牌铭文。\",\n      \"license\": \"商业字体，原站无单独授权文件。\",\n      \"processing\": \"保留原始字节。\"\n    },\n    {\n      \"path\": \"fonts/gt-standard-l-semibold.woff2\",\n      \"sourceUrl\": \"https://www.teki.gg/fonts/gt-standard-l-semibold.woff2\",\n      \"attribution\": \"Grilli Type\",\n      \"purpose\": \"GT Standard 系列，分别用于通用文字、等宽数字和路牌铭文。\",\n      \"license\": \"商业字体，原站无单独授权文件。\",\n      \"processing\": \"保留原始字节。\"\n    },\n    {\n      \"path\": \"fonts/gt_standard-s.p.2w1w402a07oj1.woff2\",\n      \"sourceUrl\": \"https://www.teki.gg/_next/static/immutable/media/gt_standard-s.p.2w1w402a07oj1.woff2\",\n      \"attribution\": \"Grilli Type\",\n      \"purpose\": \"GT Standard 系列，分别用于通用文字、等宽数字和路牌铭文。\",\n      \"license\": \"商业字体，原站无单独授权文件。\",\n      \"processing\": \"保留原始字节。\"\n    },\n    {\n      \"path\": \"fonts/gt_standard_mono-s.37d0v_u-l_xdk.woff2\",\n      \"sourceUrl\": \"https://www.teki.gg/_next/static/immutable/media/gt_standard_mono-s.37d0v_u-l_xdk.woff2\",\n      \"attribution\": \"Grilli Type\",\n      \"purpose\": \"GT Standard 系列，分别用于通用文字、等宽数字和路牌铭文。\",\n      \"license\": \"商业字体，原站无单独授权文件。\",\n      \"processing\": \"保留原始字节。\"\n    },\n    {\n      \"path\": \"licenses/bitcountsingle-OFL.txt\",\n      \"sourceUrl\": \"https://raw.githubusercontent.com/google/fonts/main/ofl/bitcountsingle/OFL.txt\",\n      \"attribution\": \"The Bitcount Project Authors\",\n      \"purpose\": \"字体许可原文\",\n      \"license\": \"SIL Open Font License 1.1\",\n      \"processing\": \"保留原始字节。\"\n    },\n    {\n      \"path\": \"licenses/inter-OFL.txt\",\n      \"sourceUrl\": \"https://raw.githubusercontent.com/google/fonts/main/ofl/inter/OFL.txt\",\n      \"attribution\": \"The Inter Project Authors\",\n      \"purpose\": \"字体许可原文\",\n      \"license\": \"SIL Open Font License 1.1\",\n      \"processing\": \"保留原始字节。\"\n    },\n    {\n      \"path\": \"vendor/lottie-web@5.13.0/LICENSE.md\",\n      \"sourceUrl\": \"https://unpkg.com/lottie-web@5.13.0/LICENSE.md\",\n      \"attribution\": \"Bodymovin\",\n      \"purpose\": \"Lottie 许可原文\",\n      \"license\": \"MIT\",\n      \"processing\": \"保留原始字节。\"\n    },\n    {\n      \"path\": \"vendor/lottie-web@5.13.0/lottie_canvas.min.js\",\n      \"sourceUrl\": \"https://unpkg.com/lottie-web@5.13.0/build/player/lottie_canvas.min.js\",\n      \"attribution\": \"Bodymovin\",\n      \"purpose\": \"天气动画 Canvas 播放器\",\n      \"license\": \"MIT\",\n      \"processing\": \"保留原始字节。\"\n    },\n    {\n      \"path\": \"vendor/three@0.186.0/BufferGeometryUtils.js\",\n      \"sourceUrl\": \"https://unpkg.com/three@0.186.0/examples/jsm/utils/BufferGeometryUtils.js\",\n      \"attribution\": \"The three.js Authors\",\n      \"purpose\": \"折角法线\",\n      \"license\": \"MIT\",\n      \"processing\": \"保留原始字节。\"\n    },\n    {\n      \"path\": \"vendor/three@0.186.0/DecalGeometry.js\",\n      \"sourceUrl\": \"https://unpkg.com/three@0.186.0/examples/jsm/geometries/DecalGeometry.js\",\n      \"attribution\": \"The three.js Authors\",\n      \"purpose\": \"沿网格裁切贴纸\",\n      \"license\": \"MIT\",\n      \"processing\": \"保留原始字节。\"\n    },\n    {\n      \"path\": \"vendor/three@0.186.0/LICENSE\",\n      \"sourceUrl\": \"https://unpkg.com/three@0.186.0/LICENSE\",\n      \"attribution\": \"The three.js Authors\",\n      \"purpose\": \"Three.js 许可原文\",\n      \"license\": \"MIT\",\n      \"processing\": \"保留原始字节。\"\n    },\n    {\n      \"path\": \"vendor/three@0.186.0/SVGLoader.js\",\n      \"sourceUrl\": \"https://unpkg.com/three@0.186.0/examples/jsm/loaders/SVGLoader.js\",\n      \"attribution\": \"The three.js Authors\",\n      \"purpose\": \"解析矢量轮廓\",\n      \"license\": \"MIT\",\n      \"processing\": \"保留原始字节。\"\n    },\n    {\n      \"path\": \"vendor/three@0.186.0/three.core.js\",\n      \"sourceUrl\": \"https://unpkg.com/three@0.186.0/build/three.core.js\",\n      \"attribution\": \"The three.js Authors\",\n      \"purpose\": \"几何与数学库\",\n      \"license\": \"MIT\",\n      \"processing\": \"保留原始字节。\"\n    },\n    {\n      \"path\": \"vendor/three@0.186.0/three.module.js\",\n      \"sourceUrl\": \"https://unpkg.com/three@0.186.0/build/three.module.js\",\n      \"attribution\": \"The three.js Authors\",\n      \"purpose\": \"三维场景和 WebGL 渲染器\",\n      \"license\": \"MIT\",\n      \"processing\": \"保留原始字节。\"\n    }\n  ]\n}\n"
+    },
+    {
+      "path": "demos/cases/teki-gg/LICENSES.md",
+      "role": "license",
+      "content": "# Teki 案例的素材与许可\n\n[逐文件清单](assets-manifest.json)列明原始地址、署名、用途、处理方式和可读取的尺寸。访问外链由读者主动发起。\n\n## 运行库\n\n| 文件 | 作者与许可 |\n| --- | --- |\n| [Three.js 0.186.0](vendor/three@0.186.0/LICENSE) | three.js authors，MIT。包含核心库、WebGL 渲染器、SVGLoader、DecalGeometry 与 BufferGeometryUtils |\n| [lottie-web 5.13.0](vendor/lottie-web@5.13.0/LICENSE.md) | Bodymovin，MIT，使用 Canvas 播放器 |\n\n## 字体\n\n- [Inter](licenses/inter-OFL.txt) 由 The Inter Project Authors 发布，SIL Open Font License 1.1。保留原页提供的七个字符子集。\n- [Bitcount Single](licenses/bitcountsingle-OFL.txt) 由 The Bitcount Project Authors 发布，SIL Open Font License 1.1。灯面使用原页的 Semibold 字体文件。\n- GT Standard、GT Standard Mono 与 GT Standard L 来自 [Grilli Type](https://www.grillitype.com/)。页面提供的 WOFF2 文件未附独立许可原文，本案例没有取得可转授的商业字体许可。\n\n## 原作与第三方媒体\n\n[Teki](https://www.teki.gg/) 的姓名、自述、页面造型、吉祥物、路牌、贴纸、图标、项目编排和视觉作品保留原署名。项目涉及 Cyfrin、Kyodo、BattleChain、Cygent、Jinxxy 等品牌和各自权利人。App Icons 标注与 [@anahoward](https://x.com/anahoward) 合作，部分动态作品另有 [@shaheenmp4](https://x.com/shaheenmp4) 署名。具体归属见[项目数据](demo/work.json)。\n\nmacOS 指针、X、Discord、Kyodo 和 Apple Mail 的品牌标识及界面素材归各自权利人。天气动画来自原页公开 JSON。网站未随这些文件附带统一开放许可。\n\n[Perfect Pinterest Garden - Ninajirachi & underscores Remix](https://open.spotify.com/track/3huANgMZYFGwAD6qQzSNfi) 的艺人署名为 Porter Robinson、Ninajirachi 和 underscores。封面、Canvas 与试听片段来自公开曲目响应指向的 Spotify 媒体地址。录音和图像权利归相应权利人。交互短音由本地 Web Audio 实时合成。\n\n运行库和开放字体的许可仅覆盖对应项目。原站展示素材未附再许可的部分，复用到其他项目时需另行确认权限。\n"
+    }
+  ],
+  "files": [
+    {
+      "path": "asset-cache-worker.js",
+      "role": "source"
+    },
+    {
+      "path": "data/asset-sources.js",
+      "role": "source"
+    },
+    {
+      "path": "demos/cases/teki-gg/LICENSES.md",
+      "role": "license"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets-manifest.json",
+      "role": "context"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/api/discord.json",
+      "role": "context"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/api/discord.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/api/listening.json",
+      "role": "context"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/api/weather.json",
+      "role": "context"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/apple-icon.png",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/cursors/mac/alias.png",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/cursors/mac/alias@2x.png",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/cursors/mac/arrow.png",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/cursors/mac/arrow@2x.png",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/cursors/mac/contextMenu.png",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/cursors/mac/contextMenu@2x.png",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/cursors/mac/copy.png",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/cursors/mac/copy@2x.png",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/cursors/mac/crosshair.png",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/cursors/mac/crosshair@2x.png",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/cursors/mac/grab.png",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/cursors/mac/grab@2x.png",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/cursors/mac/grabbing.png",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/cursors/mac/grabbing@2x.png",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/cursors/mac/notAllowed.png",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/cursors/mac/notAllowed@2x.png",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/cursors/mac/pointer.png",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/cursors/mac/pointer@2x.png",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/cursors/mac/text.png",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/cursors/mac/text@2x.png",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/cursors/mac/verticalText.png",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/cursors/mac/verticalText@2x.png",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/favicon.ico",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/icon.svg",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/listening/canvas.mp4",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/listening/cover.jpg",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/listening/preview.mp3",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/signs/chevron-left.svg",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/signs/clock-face.svg",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/signs/mascot-mark.svg",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/signs/mascot-plate.svg",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/signs/music-note.svg",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/signs/no-entry-badge.svg",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/signs/socials-plate.svg",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/signs/weather-badge.svg",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/signs/work-ahead-plate.svg",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/signs/work-ahead-stripe-mask.svg",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/signs/work-ahead-walker.svg",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/stickers/baked/sticker-01-384.79a46acc.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/stickers/baked/sticker-01-512.d2c882d6.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/stickers/baked/sticker-02-384.5b3a84e6.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/stickers/baked/sticker-02-512.f1685412.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/stickers/baked/sticker-06-384.4f1a5326.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/stickers/baked/sticker-06-512.ce8f9e77.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/stickers/baked/sticker-07-384.14b3264b.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/stickers/baked/sticker-07-512.7ed11733.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/stickers/baked/sticker-08-384.43459316.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/stickers/baked/sticker-08-512.4fbf0cce.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/stickers/baked/sticker-09-384.18b1af67.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/stickers/baked/sticker-09-512.85afd810.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/stickers/baked/sticker-12-384.caf619c4.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/stickers/baked/sticker-12-512.f2856b4f.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/stickers/baked/sticker-14-384.eacb2672.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/stickers/baked/sticker-14-512.f0b0a174.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/stickers/baked/sticker-15-384.beef2233.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/stickers/baked/sticker-15-512.3d0a314d.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/stickers/baked/sticker-16-384.9c32e148.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/stickers/baked/sticker-16-512.6141019c.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/stickers/baked/sticker-17-384.ce99e659.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/stickers/baked/sticker-17-512.7ed7c73d.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/stickers/baked/sticker-18-384.139b85bb.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/stickers/baked/sticker-18-384.16fb6d2e.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/stickers/baked/sticker-18-512.c8a6a972.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/stickers/baked/sticker-18-512.ce792fcc.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/stickers/baked/sticker-19-384-paper.eb1d0ce2.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/stickers/baked/sticker-19-384.3919dd6b.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/stickers/baked/sticker-19-512-paper.45e05dfa.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/stickers/baked/sticker-19-512.eebeee61.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/stickers/baked/sticker-20-384.7bc8ae98.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/stickers/baked/sticker-20-512.277f1ff2.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/stickers/baked/sticker-21-384.b1712169.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/stickers/baked/sticker-21-512.06bfd365.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/tooltips/discord/avatar.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/tooltips/discord/badge-boost.png",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/tooltips/discord/badge-nitro.png",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/tooltips/discord/banner.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/tooltips/discord/bio-emoji.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/tooltips/discord/decoration.png",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/tooltips/discord/frame-1.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/tooltips/discord/frame-2.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/tooltips/discord/logo.svg",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/tooltips/discord/status-emoji.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/tooltips/discord/x-icon.png",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/tooltips/kyodo/avatar.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/tooltips/kyodo/banner.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/tooltips/kyodo/calendar.svg",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/tooltips/kyodo/logo.svg",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/tooltips/mail/bell.svg",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/tooltips/mail/close.png",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/tooltips/mail/logo.svg",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/tooltips/mail/send.png",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/tooltips/x/affiliate.jpg",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/tooltips/x/avatar.jpg",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/tooltips/x/banner.jpg",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/tooltips/x/birthday.svg",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/tooltips/x/briefcase.svg",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/tooltips/x/chevron.svg",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/tooltips/x/joined.svg",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/tooltips/x/logo.svg",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/tooltips/x/notify.svg",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/tooltips/x/share.svg",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/tooltips/x/verified.svg",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/weather/cloud-flash.json",
+      "role": "context"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/weather/cloud-rain.json",
+      "role": "context"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/weather/cloud-snow.json",
+      "role": "context"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/weather/cloud-sunny.json",
+      "role": "context"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/weather/clouds.json",
+      "role": "context"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/weather/snow.json",
+      "role": "context"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/weather/sun.json",
+      "role": "context"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/weather/wind.json",
+      "role": "context"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/work/chevron-left.svg",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/work/images/app-icons/Amie.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/work/images/app-icons/Arc.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/work/images/app-icons/Discord.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/work/images/app-icons/Dock.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/work/images/app-icons/Family.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/work/images/app-icons/Figma.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/work/images/app-icons/GitHub.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/work/images/app-icons/Slack.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/work/images/app-icons/Spotify.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/work/images/app-icons/Telegram.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/work/images/app-icons/Twitter.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/work/images/battlechain/bridge.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/work/images/battlechain/emblem-grid.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/work/images/battlechain/hero.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/work/images/battlechain/merch.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/work/images/battlechain/problem.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/work/images/battlechain/social.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/work/images/cyfrin-v2/basket.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/work/images/cyfrin-v2/hero.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/work/images/cyfrin-v2/institution.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/work/images/cyfrin-v2/intelligence.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/work/images/cyfrin-v2/minecart.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/work/images/cyfrin-v2/problem-globe.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/work/images/cyfrin-v2/treasury.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/work/images/cyfrin-v3/hero.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/work/images/cyfrin-v3/operate.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/work/images/cygent/emblem-grid.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/work/images/cygent/headline.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/work/images/cygent/how-it-works.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/work/images/cygent/logotype.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/work/images/jinxxy-logotype.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/work/images/jinxxy-toggles.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/work/images/kyodo-bento.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/work/images/kyodo-icon-purple.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/work/images/kyodo-onboarding.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/work/images/solodit/contribution-modal.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/work/images/solodit/features.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/work/images/solodit/finding.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/work/images/solodit/landing.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/work/images/solodit/notes-prompt.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/work/images/updraft/achievement-card.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/work/images/updraft/avatars.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/work/images/updraft/badges-grid.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/work/images/updraft/courses.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/work/images/updraft/dashboard.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/work/images/updraft/leaderboard-badges.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/work/images/updraft/pricing.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/work/posters/badge-demo-11.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/work/posters/battlechain-site.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/work/posters/cards-twt.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/work/posters/chats.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/work/posters/circle-v3.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/work/posters/cyfrin-security-researcher-portrait-01.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/work/posters/cyfrin-security-researcher-portrait-02.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/work/posters/cyfrin-security-researcher.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/work/posters/cyfrin-v3-motion-1.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/work/posters/cyfrin-v3-motion-2.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/work/posters/cygent-intro.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/work/posters/cygent-motion-1.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/work/posters/cygent-motion-2.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/work/posters/draft-04.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/work/posters/full-01.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/work/posters/icon-video.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/work/posters/j-test-18.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/work/posters/jinxxy-branding.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/work/posters/jinxxy-interaction.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/work/posters/kyodo-cat-loader-light.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/work/posters/kyodo-circles-reorder-dark.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/work/posters/kyodo-labs-banner.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/work/posters/kyodo-mentions-dark.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/work/posters/kyodo-website.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/work/posters/rpv9-cut-03.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/work/posters/rpv9.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/work/videos/badge-demo-11.mp4",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/work/videos/battlechain-site.mp4",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/work/videos/cards-twt.mp4",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/work/videos/chats.mp4",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/work/videos/circle-v3.mp4",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/work/videos/cyfrin-security-researcher-portrait-01.mp4",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/work/videos/cyfrin-security-researcher-portrait-02.mp4",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/work/videos/cyfrin-security-researcher.mp4",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/work/videos/cyfrin-v3-motion-1.mp4",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/work/videos/cyfrin-v3-motion-2.mp4",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/work/videos/cygent-intro.mp4",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/work/videos/cygent-motion-1.mp4",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/work/videos/cygent-motion-2.mp4",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/work/videos/draft-04.mp4",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/work/videos/full-01.mp4",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/work/videos/icon-video.mp4",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/work/videos/j-test-18.mp4",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/work/videos/jinxxy-branding.mp4",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/work/videos/jinxxy-interaction.mp4",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/work/videos/kyodo-cat-loader-light.mp4",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/work/videos/kyodo-circles-reorder-dark.mp4",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/work/videos/kyodo-labs-banner.mp4",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/work/videos/kyodo-mentions-dark.mp4",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/work/videos/kyodo-website.mp4",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/work/videos/rpv9-cut-03.mp4",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/assets/work/videos/rpv9.mp4",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/teki-gg/demo/artwork.js",
+      "role": "source"
+    },
+    {
+      "path": "demos/cases/teki-gg/demo/bag.js",
+      "role": "source"
+    },
+    {
+      "path": "demos/cases/teki-gg/demo/common.js",
+      "role": "source"
+    },
+    {
+      "path": "demos/cases/teki-gg/demo/craft.js",
+      "role": "source"
+    },
+    {
+      "path": "demos/cases/teki-gg/demo/desktop.js",
+      "role": "source"
+    },
+    {
+      "path": "demos/cases/teki-gg/demo/geometry.js",
+      "role": "source"
+    },
+    {
+      "path": "demos/cases/teki-gg/demo/intro.js",
+      "role": "source"
+    },
+    {
+      "path": "demos/cases/teki-gg/demo/lamps.js",
+      "role": "source"
+    },
+    {
+      "path": "demos/cases/teki-gg/demo/main.js",
+      "role": "source"
+    },
+    {
+      "path": "demos/cases/teki-gg/demo/mascot.js",
+      "role": "source"
+    },
+    {
+      "path": "demos/cases/teki-gg/demo/mascot.json",
+      "role": "context"
+    },
+    {
+      "path": "demos/cases/teki-gg/demo/page.css",
+      "role": "source"
+    },
+    {
+      "path": "demos/cases/teki-gg/demo/popovers.css",
+      "role": "source"
+    },
+    {
+      "path": "demos/cases/teki-gg/demo/ribbon.js",
+      "role": "source"
+    },
+    {
+      "path": "demos/cases/teki-gg/demo/ruido.js",
+      "role": "source"
+    },
+    {
+      "path": "demos/cases/teki-gg/demo/stickers.js",
+      "role": "source"
+    },
+    {
+      "path": "demos/cases/teki-gg/demo/stickers.json",
+      "role": "context"
+    },
+    {
+      "path": "demos/cases/teki-gg/demo/street.js",
+      "role": "source"
+    },
+    {
+      "path": "demos/cases/teki-gg/demo/structure.js",
+      "role": "source"
+    },
+    {
+      "path": "demos/cases/teki-gg/demo/tooltips.js",
+      "role": "source"
+    },
+    {
+      "path": "demos/cases/teki-gg/demo/work.css",
+      "role": "source"
+    },
+    {
+      "path": "demos/cases/teki-gg/demo/work.js",
+      "role": "source"
+    },
+    {
+      "path": "demos/cases/teki-gg/demo/work.json",
+      "role": "context"
+    },
+    {
+      "path": "demos/cases/teki-gg/fidelity.md",
+      "role": "context"
+    },
+    {
+      "path": "demos/cases/teki-gg/fonts/1ce0dcbf49a4d2fc-s.0ec3e76flwb9j.woff2",
+      "role": "font"
+    },
+    {
+      "path": "demos/cases/teki-gg/fonts/234d9015b631dab9-s.p.10f31zp4gc5wb.woff2",
+      "role": "font"
+    },
+    {
+      "path": "demos/cases/teki-gg/fonts/2edaebbda2e96a79-s.3l17ub4npw-5z.woff2",
+      "role": "font"
+    },
+    {
+      "path": "demos/cases/teki-gg/fonts/3aa4d934eba90e8b-s.0lmgotk6waklk.woff2",
+      "role": "font"
+    },
+    {
+      "path": "demos/cases/teki-gg/fonts/704a14dc8309e245-s.3uevt14pmejer.woff2",
+      "role": "font"
+    },
+    {
+      "path": "demos/cases/teki-gg/fonts/a440747434783fbe-s.3ykghqjb5ppsz.woff2",
+      "role": "font"
+    },
+    {
+      "path": "demos/cases/teki-gg/fonts/bitcount-single-semibold.woff2",
+      "role": "font"
+    },
+    {
+      "path": "demos/cases/teki-gg/fonts/c88e89b5552bf96c-s.3xt4epvyjlv6l.woff2",
+      "role": "font"
+    },
+    {
+      "path": "demos/cases/teki-gg/fonts/gt-standard-l-medium.woff2",
+      "role": "font"
+    },
+    {
+      "path": "demos/cases/teki-gg/fonts/gt-standard-l-semibold.woff2",
+      "role": "font"
+    },
+    {
+      "path": "demos/cases/teki-gg/fonts/gt_standard-s.p.2w1w402a07oj1.woff2",
+      "role": "font"
+    },
+    {
+      "path": "demos/cases/teki-gg/fonts/gt_standard_mono-s.37d0v_u-l_xdk.woff2",
+      "role": "font"
+    },
+    {
+      "path": "demos/cases/teki-gg/index.html",
+      "role": "source"
+    },
+    {
+      "path": "demos/cases/teki-gg/licenses/bitcountsingle-OFL.txt",
+      "role": "license"
+    },
+    {
+      "path": "demos/cases/teki-gg/licenses/inter-OFL.txt",
+      "role": "license"
+    },
+    {
+      "path": "demos/cases/teki-gg/source/README.md",
+      "role": "process"
+    },
+    {
+      "path": "demos/cases/teki-gg/vendor/lottie-web@5.13.0/LICENSE.md",
+      "role": "license"
+    },
+    {
+      "path": "demos/cases/teki-gg/vendor/lottie-web@5.13.0/lottie_canvas.min.js",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/cases/teki-gg/vendor/three@0.186.0/BufferGeometryUtils.js",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/cases/teki-gg/vendor/three@0.186.0/DecalGeometry.js",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/cases/teki-gg/vendor/three@0.186.0/LICENSE",
+      "role": "license"
+    },
+    {
+      "path": "demos/cases/teki-gg/vendor/three@0.186.0/SVGLoader.js",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/cases/teki-gg/vendor/three@0.186.0/three.core.js",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/cases/teki-gg/vendor/three@0.186.0/three.module.js",
+      "role": "vendor"
+    },
+    {
+      "path": "docs/cases/teki-gg.md",
+      "role": "context"
+    },
+    {
+      "path": "entries/cases/teki-gg.json",
+      "role": "context"
+    },
+    {
+      "path": "previews/cases/teki-gg-mobile.jpg",
+      "role": "preview"
+    },
+    {
+      "path": "previews/cases/teki-gg-reference.png",
+      "role": "preview"
+    },
+    {
+      "path": "previews/cases/teki-gg.jpg",
+      "role": "preview"
+    },
+    {
+      "path": "prompts/cases/teki-gg.md",
+      "role": "context"
+    },
+    {
+      "path": "site/icons/favicon.svg",
+      "role": "asset"
+    },
+    {
+      "path": "site/runtime/asset-cache.js",
+      "role": "source"
+    },
+    {
+      "path": "site/runtime/asset-runtime.js",
+      "role": "source"
+    },
+    {
+      "path": "site/runtime/case-loading.css",
+      "role": "source"
+    },
+    {
+      "path": "site/runtime/case-loading.js",
+      "role": "source"
+    },
+    {
+      "path": "site/runtime/demo-scrollbars.css",
+      "role": "source"
+    },
+    {
+      "path": "site/runtime/embed-loading.js",
+      "role": "source"
+    }
+  ],
+  "webNotes": {
+    "format": "text/html",
+    "renderer": "scripts/detail-notes.mjs",
+    "content": "<section><h2>从要素看风格</h2><a class=\"element-lab-link\" href=\"https://web-atlas-library.mibxranime.chatgpt.site/#/tools/lab?style=teki-gg\">调配这个风格的设计要素</a><dl class=\"element-map\"><div class=\"\"><dt>配色角色</dt><dd>页面把鲜色集中在三块功能牌与贴纸上。灰白三角牌融入杆件，视线变化比颜色更先引起注意。</dd></div><div class=\"\"><dt>字体排版</dt><dd>标题里先亮出身份陈述，再用三处深色关键词带出专长。段落使用半透明黑色，Cyfrin 与 Kyodo 以黑字细线单独标识。</dd></div><div class=\"\"><dt>布局留白</dt><dd>桌面左半页用自述和工具清单隔开大段空白，右边蓝箭头可越过中线。窄屏将牌面放在上方，正文自然下推。</dd></div><div class=\"\"><dt>图像图标</dt><dd>白边贴纸贴在弧面和压铸牌面，灯罩下有深色点阵。作品页沿用原始比例的产品截面、品牌图、应用图标和影片。</dd></div><div class=\"\"><dt>线条形状</dt><dd>箭头、圆角三角、切角六边形与三连圆灯分别给出不同轮廓。摘要卡和返回按钮沿用圆角，帮助分辨可操作面。</dd></div><div class=\"\"><dt>信息层级</dt><dd>身份和工作入口最醒目，联络方式与状态可停留查看。进入作品页后，首张图和项目名靠左，公文包、编号数量与当前项固定在右。</dd></div><div class=\"\"><dt>动效反馈</dt><dd>线框着色、路柱右摆、自述旋入、公文包起飞和圆柱作品流依次交接。发丝、牌面和光标分别计算弹簧响应。</dd></div><div class=\"coherence\"><dt>协调逻辑</dt><dd>同一行人出现在加载、工作牌和目录转场里。灯面、浮卡、联络栏和相应外链使用同一组状态与身份。</dd></div><div class=\"\"><dt>滚动结构</dt><dd>桌面按项目纵向滚动，单组水平可拖，右侧目录固定。手机把联络栏接在正文末尾，作品页用吸顶的章节选择器。</dd></div></dl></section><section><h2>设计机制</h2><ul><li>让指向地点的符号承担导航。箭头指向站外账号，施工牌指向工作，灯面提示可以读取的状态。</li><li>让转场里仍可辨认的道具说明两种视图之间的关系。公文包起飞后加厚，返回时重新变成行人手里的黑色图形。</li><li>按屏幕比例改变物件之间的空间关系。手机一次让一块牌正对读者，两侧露出下一次滑动的目标。</li></ul><h3>设计重点</h3><p>让访客在同一屏里了解作者、选择联络方式、浏览作品。路牌上的字和图形直接对应下一步操作，滚动到作品集末尾仍可从目录回到任一项目。</p><h3>主题与情绪</h3><p>白底、薄灰描边和浅灰紫棋盘格。蓝色负责联系，琥珀色引向作品，紫色承载个人状态。</p></section><section><h2>页面交互</h2><ul><li>开场时三枚粉色指针在旋转的蓝色路牌线框上拉出选框，四角锚点和像素标签跟随框边。框内先露出材质，接着整根路柱转向右栏，自述从左侧旋入。</li><li>标题的 visuals、code、motion 前各有一个零宽槽。入场时圆与三角、尖括号与斜杠、播放与快进依次展开，悬停会接管当前词，选字时暂停让位。</li><li>移近三角牌，吉祥物会睁眼望向指针。顺着额头来回揉动会拨开局部发束，让它闭眼、歪头和呼吸，连续轻敲还会令牌面旋转。</li><li>蓝箭头下的一叠名片自动轮换 X、Discord、Kyodo 和邮件。地址栏和前景卡同步切换，移入卡片暂停，拖动可以换卡，Discord 可直接复制用户名。</li><li>紫色灯塔从上到下显示当地时间、天气和曲目。进入音乐浮卡试听时，曲名所在的点阵改按声音频带跳动，离开后回到曲名与节奏图案。</li><li>手机把四块牌沿圆弧循环排列，每次突出中心一块。拖动时近牌放大、远牌下沉转斜，松手结合划速吸附，点击边上的牌也能把它带到中央。</li><li>按住工作牌，牌面朝按压处缩入。松开时黄底从六边形向外铺开，行人的公文包离开手掌，旋转加厚后悬在项目目录上方，返回时沿反向路径收回。</li><li>每组作品沿同一条假想圆柱横向排开。首件靠左接近平面，右边的画幅顺着曲面转远，拖动时一件件转到面前，整列上下滚动时各行共享一个透视中心。</li><li>滚动作品页，右栏短竖线跟随当前项目，跨过章节便按固定音阶发出短音。向下浏览逐级降调，反向回看时升调，点击目录能直接到达对应章节。</li><li>桌面拖选文字后，选区首尾出现蓝色圆头手柄。拖动手柄跨行时，先找到最近的文字行，再按横坐标确定字符边界，另一端保持原位。</li><li>桌面指针以图形热点对准鼠标坐标，按下时收小，快速拖动时沿运动方向偏转，松开后带阻尼回正。底部扬声器开关记住用户选择。</li><li>作品视图按十组展示 73 件作品。手机滚过标题后，当前项目名称进入顶栏，点开即可按名称和件数跳转。</li></ul><div class=\"behavior-block\"><span class=\"behavior-label\">显示主题</span><h3>固定主题</h3><p>作品固定浅色，外层参考库的明暗选择独立生效。</p><p>白底让路牌白边在离开棋盘格时自然并入版面，强对比留给作品和操作目标。</p></div><div class=\"behavior-block\"><span class=\"behavior-label\">声音与交互</span><h3>操作／演奏声音</h3><p>宽屏精细指针下由用户手势解锁，底部扬声器记住开关。音乐卡有独立试听开关，移出和切后台时暂停。</p><p>短促敲击区别按压、松手、轮换和复制，章节按音高标记顺序。音乐浮卡将试听信号同时送往扬声器与频谱分析器。</p></div></section><section><h2>约束与适用场景</h2><ul><li>保留四块牌各自的正反面、支架、遮挡和独立运动中心，工作牌与文字铭牌共享局部坐标。</li><li>正文、联系链接和章节导航使用可选择、可聚焦的原生元素，保留移动端文末的 Explore work。</li><li>分别处理垂直阅读、水平拖动和轻触，离开作品视图时暂停视频，切到后台时暂停音频。</li><li>时钟从设备时间换算，天气、Discord 状态和曲目取自采集快照。保持视频、海报、试听、字体和运行库可在本地读取。</li></ul><h3>适合</h3><p>需要并列呈现设计、开发和动态作品的个人主页 / 希望把少数常用入口做成一件可直接操作的三维装置 / 项目组数适中、同组既有横片又有竖图的作品索引</p><h3>谨慎使用</h3><p>需要首屏立即查找数十条导航或完成交易的服务台 / 必须保证气象、在线状态和播放位置随服务器实时更新的仪表盘</p></section><section><h2>设计参数</h2><div class=\"swatches\"><span class=\"swatch\"><i style=\"background:#ffffff\"></i>#ffffff</span><span class=\"swatch\"><i style=\"background:#f9f9fb\"></i>#f9f9fb</span><span class=\"swatch\"><i style=\"background:#111111\"></i>#111111</span><span class=\"swatch\"><i style=\"background:#bcbcbc\"></i>#bcbcbc</span><span class=\"swatch\"><i style=\"background:#0d99ff\"></i>#0d99ff</span><span class=\"swatch\"><i style=\"background:#0676fc\"></i>#0676fc</span><span class=\"swatch\"><i style=\"background:#ffb900\"></i>#ffb900</span><span class=\"swatch\"><i style=\"background:#904cfb\"></i>#904cfb</span><span class=\"swatch\"><i style=\"background:#ff24bd\"></i>#ff24bd</span></div><p><b>字体</b> · Inter 可变字体承担标题和自述。标题字重 500，光学尺寸 32，字距 −0.0263 em。GT Standard L 用于路牌，Bitcount Single Semibold 进入灯面。<br><b>布局</b> · 宽屏主场各占一半，作品流与目录占 72% 和 28%。桌面外边距 clamp(48px, 5.2vw, 96px)，手机 24px。<br><b>动效</b> · 3.81 秒开始横摆，持续 1.58 秒。标题图形每步 0.4 秒，名片每 1.8 秒轮换。公文包飞出 1.3 秒，回程 0.64 秒。</p></section><section><div class=\"prompt-head\"><h2>可复用 Prompt</h2><button class=\"copy-button\" id=\"copy-prompt\">复制 Prompt</button></div><textarea class=\"prompt-box\" aria-label=\"可复用 Prompt\" readonly>为【设计工程师】制作一页英文作品集。白底左栏用 Inter 可变字体排两行标题、三段自述、三行工具和联络图标，1440 × 900 下外边距约 75px、标题约 33px。用零宽行内 SVG 槽依次图解三项专长，悬停接管，选字暂停。右边在透视棋盘格上建立有白边和灰色轮廓的立体街道路柱。先让粉色指针在蓝色模型线框上拉框揭示材质，再让路柱旋转右移，自述分行入场。三角牌受风和揉动影响，双眼跟随。蓝箭头展示轮换名片，琥珀色工作牌画斜纹与提包行人，紫色灯塔显示当地时间、天气动画和曲目，试听时以频谱接管点阵。按住工作牌并松开，让六边形铺开，包从手中飞到作品目录。作品占 72%，分组纵滚，组内沿圆柱投影横拖，支持查看大图与视频，右栏用当前竖线、件数和高低短音指示位置。紧凑布局上方用四牌循环圆弧，文末保留工作按钮，作品目录折入吸顶栏。使用固定浅色，精细指针设备在用户首次操作后启用可关闭的 Web Audio，后台暂停。保留所有项目原始画幅、署名和海报。</textarea><details><summary>负面约束 / Negative Prompt</summary><p>避免把整根路柱压成单张插画，避免用整页截图或视频替代交互。不要用全屏色块遮住指针拉框的过程，不要让点阵伪造试听频率，不要用水平滚动劫持纵向阅读。不能把快照标成在线实况。</p></details><h3>改造练习</h3><p>先在桌面观察蓝箭头穿过两栏分界线的幅度，再把窗口收至 390px，依次把灯、吉祥物和箭头滑到正中。进入作品页后，向左拖第一排至第二件，再下滚到 BattleChain，听章节短音并观察公文包转角。反向返回时确认标题仍可选字、媒体已暂停。</p></section><section class=\"case-patterns\" aria-labelledby=\"case-patterns-heading\"><div class=\"prompt-head\"><h2 id=\"case-patterns-heading\">关联巧思</h2><a href=\"https://web-atlas-library.mibxranime.chatgpt.site/#/patterns?source=teki-gg\">按来源浏览全部 10 项</a></div><p>这些机制可独立借用，触发条件、约束与组合建议见各项详情。</p><ul><li><a href=\"https://web-atlas-library.mibxranime.chatgpt.site/#/patterns/teki-selection-reveal?source=teki-gg\">用选框把材质拖进旋转线框</a><span>页面动效 · 视觉巧思</span></li><li><a href=\"https://web-atlas-library.mibxranime.chatgpt.site/#/patterns/teki-craft-slots?source=teki-gg\">关键词前的零宽图形槽</a><span>微动效 · 视觉巧思</span></li><li><a href=\"https://web-atlas-library.mibxranime.chatgpt.site/#/patterns/teki-pat?source=teki-gg\">往返揉动触发闭眼和呼吸</a><span>微动效 · 声音巧思</span></li><li><a href=\"https://web-atlas-library.mibxranime.chatgpt.site/#/patterns/teki-profile-deck?source=teki-gg\">地址和前景名片同步换位</a><span>内容与组织 · 微动效</span></li><li><a href=\"https://web-atlas-library.mibxranime.chatgpt.site/#/patterns/teki-lamp-spectrum?source=teki-gg\">用试听频谱接管曲名点阵</a><span>声音巧思 · 微动效 · 内容与组织</span></li><li><a href=\"https://web-atlas-library.mibxranime.chatgpt.site/#/patterns/teki-arc-rail?source=teki-gg\">把竖直路柱展开为触摸圆弧</a><span>页面动效 · 内容与组织</span></li><li><a href=\"https://web-atlas-library.mibxranime.chatgpt.site/#/patterns/teki-bag-flight?source=teki-gg\">行人手里的包飞到作品目录</a><span>页面动效 · 视觉巧思</span></li><li><a href=\"https://web-atlas-library.mibxranime.chatgpt.site/#/patterns/teki-cylinder-rows?source=teki-gg\">共享视口中心的圆柱作品流</a><span>视觉巧思 · 页面动效 · 内容与组织</span></li><li><a href=\"https://web-atlas-library.mibxranime.chatgpt.site/#/patterns/teki-index-scale?source=teki-gg\">用下降音阶标记项目深度</a><span>声音巧思 · 内容与组织</span></li><li><a href=\"https://web-atlas-library.mibxranime.chatgpt.site/#/patterns/teki-selection-handles?source=teki-gg\">把跨行选区的两端做成可拖手柄</a><span>微动效 · 内容与组织</span></li></ul></section><section><h2>来源与证据</h2><div class=\"source-item\"><span class=\"source-badge\">实例</span><a href=\"https://www.teki.gg/\" target=\"_blank\" rel=\"noopener noreferrer\">Teki 英文主页与作品视图 </a><small>About 自述常驻 Erbil。页面上的 Erbil 时钟与 Asia/Baghdad 时区提供交叉依据，按作者所在地归入伊拉克。双视口观察入口、名片、路牌和十组项目。</small></div><div class=\"source-item\"><span class=\"source-badge\">实例</span><a href=\"https://www.teki.gg/_next/static/immutable/chunks/0g8jsu-g_f_-q.js\" target=\"_blank\" rel=\"noopener noreferrer\">Teki 公开路牌与镜头参数 </a><small>用来核对三维单位、镜头、照明、板厚、灯面、支架和贴纸位置。</small></div><div class=\"source-item\"><span class=\"source-badge\">实例</span><a href=\"https://www.teki.gg/_next/static/immutable/chunks/3_ifbp_bopq9q.js\" target=\"_blank\" rel=\"noopener noreferrer\">Teki 公开场景与动画数据 </a><small>用来核对开场关键时间、吉祥物路径、灯面折射、手势和紧凑构图。</small></div><div class=\"source-item\"><span class=\"source-badge\">实例</span><a href=\"https://www.teki.gg/_next/static/immutable/chunks/34c4uc0pf77st.js\" target=\"_blank\" rel=\"noopener noreferrer\">Teki 项目分组与媒体说明 </a><small>核对分组次序、画幅和协作者署名。</small></div><div class=\"source-item\"><span class=\"source-badge\">实例</span><a href=\"https://www.teki.gg/_next/static/immutable/chunks/10zaff52c0ds8.js\" target=\"_blank\" rel=\"noopener noreferrer\">Teki 公开交互声部 </a><small>核对程序化音效的包络、频率、模态比例和混响参数。</small></div><p>参考站采集：2026-12-24。</p></section><section><h2>相关文档</h2><ul><li><a href=\"https://web-atlas-library.mibxranime.chatgpt.site/#/docs?path=docs%2Fcases%2Fteki-gg.md\" target=\"_blank\">调研记录</a></li><li><a href=\"https://web-atlas-library.mibxranime.chatgpt.site/#/docs?path=demos%2Fcases%2Fteki-gg%2Ffidelity.md\" target=\"_blank\">复现范围与差异</a></li><li><a href=\"demos/cases/teki-gg/assets-manifest.json\" target=\"_blank\">素材来源清单</a></li><li><a href=\"https://web-atlas-library.mibxranime.chatgpt.site/#/docs?path=demos%2Fcases%2Fteki-gg%2FLICENSES.md\" target=\"_blank\">许可原文索引</a></li></ul></section>"
+  }
+}
