@@ -1,25 +1,18 @@
 import { createScene } from './world.js';
 
+import { recipe, edits } from './recipes.js';
 const url = new URLSearchParams(location.search);
 const look = url.get('look') || 'rays';
-const sky = look === 'astralight';
-const cfg = {
-  word: sky ? 'Astralight' : 'Daylight',
-  nav: !sky,
-  line: 0.45,
-  waves: 1,
-  light: 1,
-  ink: 1,
-  quality: 'high',
-  pointer: [0, 0],
-  phase: '4',
-  composition: 'original',
-  angle: 0,
-  pitch: 0,
-  sun: -0.12,
-  brush: 1.25,
-};
-for (const key of ['phase', 'composition', 'word']) if (url.has(key)) cfg[key] = url.get(key);
+
+const cfg = recipe(look, {
+  ...edits[url.get('edit')],
+  ...(url.has('composition') && { composition: url.get('composition') }),
+});
+for (const [k, v] of url)
+  if (Object.hasOwn(cfg, k) && k !== 'pointer') {
+    cfg[k] =
+      typeof cfg[k] === 'number' ? Number(v) : typeof cfg[k] === 'boolean' ? v === '1' || v === 'true' : v;
+  }
 const draw = createScene(document.querySelector('canvas'), look);
 let time = Number(url.get('t')) || 0;
 let raf = 0,
@@ -51,7 +44,7 @@ function setConfig(patch) {
   Object.assign(cfg, patch);
   if (!raf) render();
 }
-window.__remake = { setConfig, setTime, setPlaying };
+window.__remake = { setConfig, setTime, setPlaying, cfg };
 window.addEventListener('resize', render);
 render();
 setPlaying(url.get('paused') !== '1');

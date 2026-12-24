@@ -36,21 +36,21 @@ vec3 nebula(vec2 p){
  vec2 q=(point-vec2(360,720))/vec2(162,126);
  if(arrangement==1.)q=mat2(.79,.61,-.61,.79)*q+vec2(.7,.1);
  if(arrangement==2.)q=q*.68-vec2(.83,-.14);
- vec2 drift=vec2(swell(q*1.25,time*1.18),swell(q+43.,-time*1.09))-.5;
+ vec2 drift=vec2(swell(q*1.25,time*cloudSpeed*1.18),swell(q+43.,-time*cloudSpeed*1.09))-.5;
  q+=.395*drift+.038*vec2(sin(time*.91+q.y),cos(time*.74+q.x));
  float n=cloud(q*1.5+drift*.38);
  float offset=.7*(n-.48);
- float arc=q.y-.70*q.x*q.x+.12+.83*offset;
+ float arc=q.y-.67*q.x*q.x+.09+.88*offset;
  float band=bell(arc/.36)+.64*bell((arc-1.26)/.45);
- float rose=bell((q.y+1.1+.28*cos(q.x*2.4)+offset)/.52)*(.57+.43*smoothstep(-.4,1.75,-q.x));
+ float rose=bell((q.y+1.05+.28*cos(q.x*2.4)+offset)/.52)*(.57+.43*smoothstep(-.4,1.75,-q.x));
  float rim=bell((q.x+1.97+.19*q.y+offset)/.5);
- float plume=bell((q.x-.03)/.57)*bell((arc-.06)/.28);
+ float plume=bell((q.x-.03)/.53)*bell((arc-.06)/.26);
  float dust=cloud(q*vec2(5.5,9.)+2.8*n+time*vec2(.17,.34));
  float light=sat(.24+.78*(n-.4)+.32*band+.24*rim+.25*rose+.23*plume);
  if(stepNo<1.5)return vec3(.045,.091,.19)+light*vec3(.36,.61,.79);
  vec3 c=mix(vec3(.067,.089,.226),vec3(.11,.273,.47),smoothstep(.14,.35,light));
  c=mix(c,vec3(.22,.54,.701),smoothstep(.32,.67,light));
- c+=vec3(.11,.16,.24)*(dust-.42)*1.68;
+ c+=vec3(.11,.16,.24)*(dust-.42)*2.04;
  c=mix(c,vec3(.64,.47,.764),sat(rose*(.52+n*.46)+.25*rim));
  c+=vec3(.27,.19,.135)*rose*smoothstep(.33,.74,n);
  c+=vec3(.31,.26,.21)*rim*bell((q.y+.8)/.63);
@@ -58,7 +58,7 @@ vec3 nebula(vec2 p){
  float contour=light+.36*(dust-.5);
  c=mix(c,vec3(.82,.895,.987),smoothstep(.91,.98,contour)*.74);
  if(painted) {
-   float pool=smoothstep(.713,.74,contour)*bell(q.x/.94);
+   float pool=smoothstep(.69,.714,contour)*bell(q.x/1.1);
    c=mix(c,vec3(.49,.79,.964),pool*.81);
    c+=vec3(.08,.143,.19)*smoothstep(.87,.9,contour);
    c+=vec3(.12,.053,.087)*band*bell((arc-1.26)/.3);
@@ -70,7 +70,7 @@ void main(){
  float depth=p.y-surfaceY(p);
  if(depth< -42.){gl_FragColor=vec4(1.);return;}
  vec2 ray=planeAt(p,3.);
- float t=time*2.28;
+ float t=time*waterSpeed*2.28;
  vec2 uv=vec2(ray.x*.013,ray.y*.069);
  uv.x+=.8*sin(ray.y*.023+time*.49);
  uv.y+=.71*sin(ray.x*.014+time*.7)+.4*cos(ray.x*.031-time);
@@ -105,7 +105,7 @@ vec3 stars(vec2 p,float cell,float seed,float radius){
  float rnd=hash(id+seed);
  vec2 offset=(uv-.09-.82*vec2(hash(id-seed),hash(id+seed*2.)))*cell;
  float d=length(offset)/radius;
- float flicker=.16+.84*pow(.5+.5*sin(rnd*60.+time*(4.+hash(id+15.)*6.)),2.);
+ float flicker=.14+.86*pow(.5+.5*sin(rnd*60.+time*(4.+hash(id+15.)*6.)),2.);
  float crossLight=smoothstep(1.,2.,radius)*exp(-min(abs(offset.x),abs(offset.y))*2.1-.23*d);
  return vec3(.72,.9,1.)*flicker*(exp(-d*d)*1.36+exp(-d*.52)*.38+.59*crossLight)*smoothstep(.49,.76,rnd);
 }
@@ -144,15 +144,15 @@ void main(){
   float edge=smoothstep(.10,.54,length(dx)+length(dy));
   c=mix(c,vec3(.075,.255,.488),sat(ink*edge*.71));
  }
- if(p.y>275.&&p.y<470.&&p.x>0.&&p.x<720.){
-  vec2 warp=p+wave*smoothstep(-34.,31.,depth)*(vec2(swell(p*vec2(.02,.146),time*2.8),noise(p*.086+time))-.5)*vec2(48.,12.);
+ if(showType>.5&&p.y>175.&&p.y<600.&&abs(p.x-360.-offset)<360.*wordScale){
+  vec2 warp=(p-vec2(360.+offset,413.+baseline))/wordScale+vec2(360.,413.)+bend*wave*smoothstep(-34.,31.,depth)*(vec2(swell(p*vec2(.02,.146),time*2.8),noise(p*.086+time))-.5)*vec2(48.,12.);
   vec2 mask=texture2D(letters,vec2(warp.x/720.,1.-(warp.y-280.)/180.)).rg;
-  float pigment=swell(p*.058,time*2.28)+.13*sin(p.y*.1+p.x*.016);
-  vec3 fill=mix(vec3(.49,.789,.941),vec3(.808,.653,.909),smoothstep(.47,.68,pigment));
+  float pigment=swell(p*.058,time*2.8)+.13*sin(p.y*.1+p.x*.016);
+  vec3 fill=mix(vec3(.457,.788,.946),vec3(.808,.653,.909),smoothstep(.47,.68,pigment));
   fill=mix(fill,vec3(1.,.959,.707),smoothstep(.69,.82,pigment));
   fill=mix(fill,vec3(.06,.42,.635),smoothstep(342.,423.,p.y)*.83);
   fill+=vec3(.07,.086,.089)*noise(p*.52);
-  c=mix(c,fill,mask.r*(1.-smoothstep(-8.,52.,depth)*.87));
+  c=mix(c,fill,mask.r*(1.-outline)*(1.-smoothstep(-8.,52.,depth)*.87));
   c=mix(c,vec3(.113,.388,.568),mask.g*sat(ink)*.94);
  }
  if(stepNo>3.5){
@@ -165,17 +165,17 @@ void main(){
    float arc=bell((dust.y-724.-.0035*(dust.x-381.)*(dust.x-381.))/56.);
    vec2 flow=vec2(dust.x*.041,dust.y*.032);
    vec2 curl=vec2(swell(flow,time*1.21),swell(flow+12.,-time*1.24))-.5;
-   vec2 sparks=planeAt(p,5.)+curl*9.5;
-   c+=wet*strength*stars(sparks,8.,63.,.74)*(.45+.63*arc);
-   c+=vec3(.59,.73,.85)*flecks*strength*wet*(.14+.28*arc);
+   vec2 sparks=planeAt(p,5.)+curl*15.;
+   c+=wet*strength*stars(sparks,8.,63.,.85)*(.58+.57*arc);
+   c+=vec3(.59,.73,.85)*flecks*starsGain*strength*wet*(.14+.28*arc);
    vec3 field=stars(dust,11.,12.,.89)*.98+stars(dust,6.,31.,.57)*.51+stars(planeAt(p,4.5),73.,19.,2.25);
-   c+=field*strength*wet;
+   c+=field*strength*starsGain*wet;
    vec2 flare=p+5.*vec2(sin(p.y*.06+time),sin(p.x*.07+time*.72));
    c+=strength*stars(flare,49.,48.,3.4)*bell((depth-44.)/65.);
    float focus=bell((p.x-354.-sun*174.)/128.)*bell((p.y-461.-level)/61.);
    c+=strength*focus*vec3(.092,.291,.315)*(.58+swell(p*.035,time*1.72));
   }
-  c=meteors(p,c,depth);
+  c=mix(c,meteors(p,c,depth),meteorsGain);
  }
- gl_FragColor=vec4(c,1.);
+ gl_FragColor=vec4(c*exposure,1.);
 }`;
