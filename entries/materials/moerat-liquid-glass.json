@@ -1,0 +1,257 @@
+{
+  "id": "moerat-liquid-glass",
+  "order": 49,
+  "title": "Liquid Glass (@moerat) · 23 控件与 iOS 组合场景液态玻璃库",
+  "type": "component-library",
+  "category": "界面组件",
+  "summary": "收录 unzoid 开源的 @moerat/liquid-glass（v0.1.0，MIT）全套源码与官方交互文档站离线复刻。它在 Glass-HQ 早期渲染器基础上融合 ktiays 的 UiUi / Respring / IPR 光学与动效研究，扩展出 23 个高阶 iOS 液态玻璃控件（含 GlassMorph、GlassDialog、GlassActionSheet、GlassSelect、GlassCallout、GlassSearchField、GlassComposer、GlassPageControl 等），并在官网内置 Photos、Lock Screen 与 Music 三个高度完整的组合交互场景。",
+  "tags": [
+    "Liquid Glass",
+    "iOS",
+    "WebGL2",
+    "Web Worker",
+    "实时折射",
+    "玻璃拟态",
+    "弹簧物理",
+    "React",
+    "场景范例",
+    "组件库"
+  ],
+  "demo": "demos/materials/moerat-liquid-glass/index.html",
+  "fidelity": "demos/materials/moerat-liquid-glass/fidelity.md",
+  "preview": "previews/materials/moerat-liquid-glass.png",
+  "research": "docs/materials/moerat-liquid-glass.md",
+  "demoNote": "左侧基于上游固定提交开源官网（apps/site）直接离线编译复刻：默认进入 Liquid Glass 总览，左侧栏可在 Components（19 个组件交互与实时代码页）与 Examples（Photos 相册、Lock Screen 锁屏壁纸编辑器、Music 唱片库含 16 首可播本地音频）之间自由切换；右上角支持带 View Transitions 淡切的深浅主题切换，也可通过上方样例菜单直达任意场景或核心组件。按收录边界移除了原站无关的个人简介与 Polarity 页面。",
+  "install": "npm install @moerat/liquid-glass",
+  "upstream": {
+    "url": "https://moerat.dev/liquid-glass",
+    "repository": "unzoid/liquid-glass",
+    "version": "0.1.0",
+    "commit": "918891dfcb25c3188a89564fd5b4bd54a060b05f",
+    "verifiedAt": "2026-12-24"
+  },
+  "license": {
+    "name": "MIT（@moerat/liquid-glass 与官网源码）；SIL OFL 1.1（Inter / Geist Mono）；CC BY / CC0 / Unsplash（示例音图）",
+    "url": "https://github.com/unzoid/liquid-glass/blob/918891dfcb25c3188a89564fd5b4bd54a060b05f/LICENSE",
+    "scope": "覆盖 @moerat/liquid-glass v0.1.0 核心库、官网 apps/site 源码、6 套舞台摄影图、Photos 相册图库、Lock Screen 深度壁纸与 Music 示例 16 首可播放音频。",
+    "notes": "上游 MIT 原文、字体与 @ui-sdk 许可及 16 首音频的逐曲署名均随运行体存放在 demos/materials/moerat-liquid-glass/licenses/，完整索引见 demos/materials/moerat-liquid-glass/LICENSES.md。"
+  },
+  "useCases": [
+    "在 React 19 项目中构建完整的 iOS 风格液态玻璃应用，直接取用 Dialog、ActionSheet、Select、Callout、SearchField、Composer、PageControl 与 GlassMorph 等高阶控件",
+    "研究多个液态玻璃控件在真实业务应用中的协同设计：参考官网 Photos（折起底栏与多选融合）、Lock Screen（深度时钟缩放）与 Music（随唱片取色与低音混响播放器）三大完整范例",
+    "对比 Web Worker 离屏 WebGL2 渲染管线（GlassScene）与主线程同帧瓦片渲染（@glass-hq/liquid-glass）的架构取舍"
+  ],
+  "avoid": [
+    "只包裹工具栏而遗漏下方内容（本库基于 GlassScene，玻璃与其折射的底层页面内容必须位于同一个 GlassScene 内）",
+    "在不支持 Web Worker + OffscreenCanvas + WebGL2 的旧环境中强依赖实时折射而不检查半透明 CSS 回退表现",
+    "混淆本库与上游重构后的 @glass-hq/liquid-glass v0.1.2 API（两者组件名与 GlassScene / GlassProvider 架构已有分化）"
+  ],
+  "constraints": [
+    "固定归档上游 unzoid/liquid-glass 提交 918891df（v0.1.0，2026-12-23），组件层要求 React 19+，无框架可使用 createGlassScene()。",
+    "渲染器在独立内联 Web Worker 中通过 OffscreenCanvas + WebGL2 运行，不支持时自动降级为半透明 CSS 外观并遵循 prefers-reduced-motion。",
+    "桌面端 Music 组合场景内置 16 首 CC BY / CC0 / Public Domain 本地 .m4a 音频（可交互播放与调节音效）；手机端 PhoneMusic 视图的部分专辑缩略图指向 Apple Music 公开外链，离线环境下仅该局部外图不显示。",
+    "source/upstream/ 保留上游字节原样，仅通过构建期 Vite 插件重写根绝对资源路径、桥接 embed-theme.js 与 embed-demo.js，并移除无关的 Polarity 项目页面。"
+  ],
+  "workflow": [
+    "先在左侧官网的「总览」体验交互面板与 6 套摄影背景切换，并点击右上角切换浅/深主题观察 View Transitions 过渡。",
+    "点击左侧栏 Examples 或上方样例菜单进入 Photos、Lock Screen、Music 三个完整组合场景，逐条尝试右侧「Try」清单中的手势（上滑折起底栏、Select 融合多选、拖拽缩放锁屏时钟、播放本地音乐并调节 Sound 混响）。",
+    "在 Components 分组中查阅任意高阶控件（如 Morph、Dialog、ActionSheet、Select、Search、Composer），调好参数后切至 Code 标签直接拷贝对应 JSX。",
+    "通过 npm install @moerat/liquid-glass 安装使用，确保将玻璃控件与其下方需要折射的页面主体放进同一个 <GlassScene> 中。"
+  ],
+  "relatedEntries": [
+    {
+      "kind": "material",
+      "id": "glass-hq-liquid-glass",
+      "note": "本库渲染器的直接上游来源（Glass-HQ/liquid-glass）：上游 v0.1.2 演进为主线程同帧零依赖引擎与 13 组基础组件，本条目则沿 GlassScene + Worker 路线结合 UiUi 研究拓展至 23 控件与 3 大组合应用场景。"
+    },
+    {
+      "kind": "material",
+      "id": "liquid-glass",
+      "note": "同为 WebGL2 实时折射玻璃组件库：bilalgursen/liquid-glass 为社区独立弹簧液滴风（React + Tailwind），可与本条目的 iOS 全套控件与组合场景形成风格对照。"
+    }
+  ],
+  "sources": [
+    {
+      "title": "unzoid/liquid-glass 固定提交源码与 MIT 许可",
+      "url": "https://github.com/unzoid/liquid-glass/tree/918891dfcb25c3188a89564fd5b4bd54a060b05f",
+      "note": "@moerat/liquid-glass v0.1.0 核心库、23 个控件源码、apps/site 官网源码、UIUI.md 对照说明与 MIT 许可的原始依据。",
+      "evidence": "source"
+    },
+    {
+      "title": "Moerat Liquid Glass 官方交互文档与组合场景站",
+      "url": "https://moerat.dev/liquid-glass",
+      "note": "本地离线复刻的对照基准，涵盖 19 个组件页与 Photos、Lock Screen、Music 三个组合场景。",
+      "evidence": "observed"
+    },
+    {
+      "title": "上游 UiUi / Respring / IPR 动效对照文档（UIUI.md）",
+      "url": "https://github.com/unzoid/liquid-glass/blob/918891dfcb25c3188a89564fd5b4bd54a060b05f/packages/liquid-glass/UIUI.md",
+      "note": "记录与 ktiays 开源 UIKit 复现项目的动效与光学对应关系，已随 source/upstream/ 归档。",
+      "evidence": "source"
+    },
+    {
+      "title": "Music 示例音频署名与开放许可清单（CREDITS.md）",
+      "url": "https://github.com/unzoid/liquid-glass/blob/918891dfcb25c3188a89564fd5b4bd54a060b05f/apps/site/public/examples/music/CREDITS.md",
+      "note": "16 首本地 .m4a 音乐的作者、来源与 CC BY / CC0 / Public Domain 许可依据，已随运行体 licenses/MUSIC-CREDITS.md 保存。",
+      "evidence": "source"
+    }
+  ],
+  "sourceFiles": [
+    "demos/materials/moerat-liquid-glass/index.html",
+    "demos/materials/moerat-liquid-glass/demo/runtime.js",
+    "demos/materials/moerat-liquid-glass/demo/runtime.css",
+    "demos/materials/moerat-liquid-glass/vendor/@moerat/liquid-glass@0.1.0/package.json",
+    "demos/materials/moerat-liquid-glass/vendor/@moerat/liquid-glass@0.1.0/LICENSE",
+    "demos/materials/moerat-liquid-glass/source/package.json",
+    "demos/materials/moerat-liquid-glass/source/vite.config.ts",
+    "demos/materials/moerat-liquid-glass/source/AppBridge.tsx",
+    "demos/materials/moerat-liquid-glass/source/theme-bridge.ts",
+    "demos/materials/moerat-liquid-glass/source/README.md",
+    "demos/materials/moerat-liquid-glass/source/upstream/packages/liquid-glass/UIUI.md",
+    "demos/materials/moerat-liquid-glass/fidelity.md",
+    "demos/materials/moerat-liquid-glass/LICENSES.md"
+  ],
+  "demos": [
+    {
+      "id": "overview",
+      "title": "官方总览 · 实时交互舞台",
+      "component": "Overview (23 Components)",
+      "group": "官网总览",
+      "summary": "离线复刻 moerat.dev/liquid-glass 首页，支持切换 6 张背景摄影图与浅/深外观，体验基础玻璃交互与代码生成。",
+      "entrypoint": "demos/materials/moerat-liquid-glass/index.html?demo=overview",
+      "parameters": [
+        {
+          "name": "渲染管线",
+          "value": "GlassScene + 内联 Web Worker + OffscreenCanvas WebGL2",
+          "note": "支持 23 个高阶 iOS 控件，不支持时回退半透明 CSS。"
+        },
+        {
+          "name": "组合场景",
+          "value": "Photos / Lock Screen / Music",
+          "note": "全部离线可交互，Music 含 16 首可播放开放许可本地音频。"
+        }
+      ]
+    },
+    {
+      "id": "photos",
+      "title": "组合场景 · iOS Photos 相册",
+      "component": "PhotosApp (TabBar + Segmented + Menu + ActionSheet)",
+      "group": "组合场景范例",
+      "summary": "完整重建 iOS 照片应用：上滑折起底栏并浮出年/月/全部切换、点击 Select 按钮融合多选、捏合或切换列数、看图下拉抛回、点击搜索按钮变形为搜索栏。",
+      "entrypoint": "demos/materials/moerat-liquid-glass/index.html?demo=photos"
+    },
+    {
+      "id": "lock-screen",
+      "title": "组合场景 · iOS Lock Screen 锁屏编辑",
+      "component": "LockScreen (Wallpapers + Clock Stretch + Glass/Solid)",
+      "group": "组合场景范例",
+      "summary": "iOS 锁屏壁纸画廊与编辑器：横滑壁纸时按钮自适应取光、进入 Customize 拖拽时钟四角自由拉伸字高字重并切换玻璃/实心材质、上推卡片触发删除。",
+      "entrypoint": "demos/materials/moerat-liquid-glass/index.html?demo=lock-screen"
+    },
+    {
+      "id": "music",
+      "title": "组合场景 · Music 唱片库与播放器",
+      "component": "MusicApp (Floating Player + Audio + Sound FX)",
+      "group": "组合场景范例",
+      "summary": "滚动唱片架令底部悬浮玻璃播放器实时采色，点开封面展开唱片页，播放 16 首本地开放许可音频并打开 Sound 面板调节低音增强与慢速混响。",
+      "entrypoint": "demos/materials/moerat-liquid-glass/index.html?demo=music"
+    },
+    {
+      "id": "materials",
+      "title": "材质对比 · Regular vs Clear",
+      "component": "GlassSurface (materials)",
+      "group": "核心与高阶组件",
+      "summary": "在同一摄影背景上对比标准磨砂（regular）与清晰边缘（clear）两种玻璃光学材质与着色强度。",
+      "entrypoint": "demos/materials/moerat-liquid-glass/index.html?demo=materials"
+    },
+    {
+      "id": "morph",
+      "title": "形态变形 · GlassMorph",
+      "component": "GlassMorph",
+      "group": "核心与高阶组件",
+      "summary": "演示一块液态玻璃在不同几何形状、尺寸与内容状态之间平滑融变的过程。",
+      "entrypoint": "demos/materials/moerat-liquid-glass/index.html?demo=morph"
+    },
+    {
+      "id": "tab-bar",
+      "title": "标签栏 · GlassTabBar",
+      "component": "GlassTabBar",
+      "group": "核心与高阶组件",
+      "summary": "iOS 浮动标签栏，按住拖动时选中胶囊抬升为放大折射透镜并随速度产生拉伸形变。",
+      "entrypoint": "demos/materials/moerat-liquid-glass/index.html?demo=tab-bar"
+    },
+    {
+      "id": "toolbar",
+      "title": "工具栏 · GlassToolbar",
+      "component": "GlassToolbar",
+      "group": "核心与高阶组件",
+      "summary": "共享单块或分段玻璃的操作栏，支持分隔、悬停胶囊与弹压形变。",
+      "entrypoint": "demos/materials/moerat-liquid-glass/index.html?demo=toolbar"
+    },
+    {
+      "id": "slider",
+      "title": "滑块 · GlassSlider",
+      "component": "GlassSlider",
+      "group": "核心与高阶组件",
+      "summary": "拖动时拇指化为清晰折射透镜并在背景摄影图上弯曲画面，松手后按弹簧回弹。",
+      "entrypoint": "demos/materials/moerat-liquid-glass/index.html?demo=slider"
+    },
+    {
+      "id": "select",
+      "title": "选择器 · GlassSelect",
+      "component": "GlassSelect",
+      "group": "核心与高阶组件",
+      "summary": "带搜索/分组列表的液态玻璃下拉选择控件，点击从触发按钮原位展开。",
+      "entrypoint": "demos/materials/moerat-liquid-glass/index.html?demo=select"
+    },
+    {
+      "id": "dialog",
+      "title": "对话框 · GlassDialog",
+      "component": "GlassDialog",
+      "group": "核心与高阶组件",
+      "summary": "iOS 风格磨砂液态玻璃模态对话框，保留焦点管理、键盘关闭与取消/确认操作。",
+      "entrypoint": "demos/materials/moerat-liquid-glass/index.html?demo=dialog"
+    },
+    {
+      "id": "action-sheet",
+      "title": "操作表 · GlassActionSheet",
+      "component": "GlassActionSheet",
+      "group": "核心与高阶组件",
+      "summary": "底部或锚点弹出的多选项液态玻璃操作表，支持危险操作高亮与取消分组。",
+      "entrypoint": "demos/materials/moerat-liquid-glass/index.html?demo=action-sheet"
+    },
+    {
+      "id": "callout",
+      "title": "气泡提示 · GlassCallout",
+      "component": "GlassCallout",
+      "group": "核心与高阶组件",
+      "summary": "带指向箭头的液态玻璃悬浮操作条与说明气泡。",
+      "entrypoint": "demos/materials/moerat-liquid-glass/index.html?demo=callout"
+    },
+    {
+      "id": "search",
+      "title": "搜索栏 · GlassSearchField",
+      "component": "GlassSearchField",
+      "group": "核心与高阶组件",
+      "summary": "可从图标胶囊展开为完整搜索框并析出清除/取消按钮的玻璃搜索控件。",
+      "entrypoint": "demos/materials/moerat-liquid-glass/index.html?demo=search"
+    },
+    {
+      "id": "composer",
+      "title": "输入编排器 · GlassComposer",
+      "component": "GlassComposer",
+      "group": "核心与高阶组件",
+      "summary": "消息/多行输入液态玻璃底栏，结合附件操作按钮与自适应发送态。",
+      "entrypoint": "demos/materials/moerat-liquid-glass/index.html?demo=composer"
+    },
+    {
+      "id": "page-control",
+      "title": "分页指示器 · GlassPageControl",
+      "component": "GlassPageControl",
+      "group": "核心与高阶组件",
+      "summary": "支持点击与按住连续滑动切页的 iOS 液态玻璃分页点条。",
+      "entrypoint": "demos/materials/moerat-liquid-glass/index.html?demo=page-control"
+    }
+  ],
+  "prompt": "在 React 19 项目中使用 MIT 开源组件库 @moerat/liquid-glass（v0.1.0，unzoid/liquid-glass）构建带真实 WebGL2 折射与弹簧动效的 iOS Liquid Glass 界面与组合应用场景。将需要折射的底层页面内容与悬浮其上的液态玻璃控件放进同一个 <GlassScene appearance=\"auto\"> 中，按需选用 23 个内置控件：基础层（GlassSurface、GlassGroup、GlassMorph、GlassHighlight）、操作控件（GlassButton、GlassSwitch、GlassSlider、GlassSegmented、GlassPageControl、GlassColorPicker）、导航栏（GlassToolbar、GlassTabBar）、浮层（GlassMenu、GlassContextMenu、GlassSelect、GlassDialog、GlassActionSheet、GlassPopover、GlassCallout）与输入反馈（GlassSearchField、GlassComposer、GlassNotice）；无 React 时使用 createGlassScene()。参考官网 Photos、Lock Screen 与 Music 组合场景，通过 GlassMorph 与折叠底栏组织多控件协作，保持文字与控件留在真实 DOM 中以确保键盘导航与无障碍支持，并保留无 WebGL2 Worker 环境下的半透明 CSS 回退与 prefers-reduced-motion 降级。"
+}

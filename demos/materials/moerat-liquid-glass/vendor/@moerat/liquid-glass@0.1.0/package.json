@@ -1,0 +1,76 @@
+{
+  "name": "@moerat/liquid-glass",
+  "version": "0.1.0",
+  "description": "Liquid Glass UI components for React and the web: WebGL2 refraction, frost, rim light and spring motion in a worker.",
+  "keywords": [
+    "components",
+    "electron",
+    "glassmorphism",
+    "liquid-glass",
+    "react",
+    "refraction",
+    "ui",
+    "webgl2"
+  ],
+  "homepage": "https://github.com/unzoid/liquid-glass#readme",
+  "bugs": {
+    "url": "https://github.com/unzoid/liquid-glass/issues"
+  },
+  "license": "MIT",
+  "author": "unzoid <mo@moerat.dev> (https://github.com/unzoid)",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/unzoid/liquid-glass.git",
+    "directory": "packages/liquid-glass"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "type": "module",
+  "sideEffects": false,
+  "main": "./dist/index.js",
+  "types": "./dist/types/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/types/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./react": {
+      "types": "./dist/types/react/index.d.ts",
+      "import": "./dist/react.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "build": "vp build && tsc -p tsconfig.build.json",
+    "dev": "vp build --watch --emptyOutDir false",
+    "typecheck": "tsc -p tsconfig.json",
+    "prepublishOnly": "bun run build && bun run typecheck"
+  },
+  "devDependencies": {
+    "@types/react": "catalog:",
+    "@types/react-dom": "catalog:",
+    "react": "catalog:",
+    "react-dom": "catalog:",
+    "typescript": "catalog:",
+    "vite": "catalog:",
+    "vite-plus": "catalog:"
+  },
+  "peerDependencies": {
+    "react": ">=19.0.0",
+    "react-dom": ">=19.0.0"
+  },
+  "peerDependenciesMeta": {
+    "react": {
+      "optional": true
+    },
+    "react-dom": {
+      "optional": true
+    }
+  }
+}

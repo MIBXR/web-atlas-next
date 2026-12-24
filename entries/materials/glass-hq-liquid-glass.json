@@ -1,0 +1,213 @@
+{
+  "id": "glass-hq-liquid-glass",
+  "order": 48,
+  "title": "Liquid Glass (@glass-hq) · iOS 27 实时折射液态玻璃引擎与组件库",
+  "type": "component-library",
+  "category": "界面组件",
+  "summary": "收录 Glass-HQ 开源的 @glass-hq/liquid-glass（v0.1.2，MIT）全套零依赖 WebGL2 实时折射引擎与 iOS 27 风格交互组件库。它按浏览器合成器思路分块捕获玻璃下方的真实页面（文本、图片、视频、Canvas、多层玻璃、原生弹窗），在主线程同帧单着色器完成折射、模糊、色散与自适应明暗计算，同时提供无框架 glass() API 与 React 19 绑定；交互演示忠实离线复刻官网展示页，并补充上游 apps/lab 的复杂背景穿透实验台。",
+  "tags": [
+    "Liquid Glass",
+    "iOS",
+    "WebGL2",
+    "实时折射",
+    "玻璃拟态",
+    "零依赖",
+    "无框架",
+    "React",
+    "渐进模糊",
+    "组件库"
+  ],
+  "demo": "demos/materials/glass-hq-liquid-glass/index.html",
+  "fidelity": "demos/materials/glass-hq-liquid-glass/fidelity.md",
+  "preview": "previews/materials/glass-hq-liquid-glass.png",
+  "research": "docs/materials/glass-hq-liquid-glass.md",
+  "demoNote": "左侧基于上游 @glass-hq/liquid-glass 真实引擎离线复刻官网展示页（含可拖拽 Now Playing 卡片、10 组组件实时场景、每卡片右上角液态玻璃演示设置菜单、19 专辑渐进模糊素材库与完整 API 参考），并补充上游 apps/lab 的「背景穿透实验」子样例（支持视频、60fps Canvas、长文、多层玻璃、原生 Dialog/Popover 与无框架 glass() 实时明暗检测）。已移除 glassapp.dev 主站营销导航与统计脚本。",
+  "install": "npm install @glass-hq/liquid-glass",
+  "upstream": {
+    "url": "https://glassapp.dev/liquid-glass",
+    "repository": "Glass-HQ/liquid-glass",
+    "version": "0.1.2",
+    "commit": "b8d0b60c23e2242df936cf95ad58a3bd627df31d",
+    "verifiedAt": "2026-12-24"
+  },
+  "license": {
+    "name": "MIT（@glass-hq/liquid-glass 核心库与 Lab 源码）；专辑封面仅作个人非商业展示参考",
+    "url": "https://github.com/Glass-HQ/liquid-glass/blob/b8d0b60c23e2242df936cf95ad58a3bd627df31d/LICENSE",
+    "scope": "覆盖 @glass-hq/liquid-glass v0.1.2 全套引擎、着色器、React/无框架控件源码及 apps/lab 开源素材；展示页所引用专辑封面缩略图版权归各自权利人所有。",
+    "notes": "上游 MIT 许可原文存放在运行体 licenses/MIT-glass-hq-liquid-glass.txt 与 vendor/@glass-hq/liquid-glass@0.1.2/LICENSE，完整素材归属索引见 demos/materials/glass-hq-liquid-glass/LICENSES.md。"
+  },
+  "useCases": [
+    "在任意 Web 应用（React 19 或无框架/Vue/Svelte）中以零第三方运行依赖还原 Apple iOS 27 原生 Liquid Glass 光学折射与弹簧手感",
+    "需要在真实滚动文本、视频、2D/WebGL Canvas、多层玻璃或原生 <dialog>/popover 之上悬浮具备实时折射与自适应明暗的控件",
+    "参考浏览器合成器式瓦片捕获（capture/tiles + walk）、同帧 WebGL2 合成渲染（render/renderer）及 iOS 27.2 UIKit 实测光学/动效参数（source/upstream/tools/reference/measured.md）"
+  ],
+  "avoid": [
+    "在需要兼容旧版浏览器（低于 Safari 17.5、Chrome 123、Firefox 128）且无法提供基础回退样式的场景强依赖实时折射",
+    "期望玻璃穿透渲染跨域无 CORS 图片或 <iframe> 内部画面（受浏览器同源安全策略限制无法捕获）",
+    "在玻璃元素自身设置非 visible 的 overflow 导致边缘高光与阴影被裁切"
+  ],
+  "constraints": [
+    "固定归档上游 Glass-HQ/liquid-glass 提交 b8d0b60c（v0.1.2，2026-12-22），零运行依赖，完整打包 gzip 约 36–53 KB。",
+    "运行环境需要 WebGL2、OffscreenCanvas、HTML Popover 与 CSS light-dark()（Safari 17.5+、Chrome 123+、Firefox 128+）；缺少能力时页面提示并回退可读基础外观。",
+    "桌面端默认按精细指针（mouse）自动采用更紧凑的尺寸与减半按压形变；在 html 上设置 data-lg-sizes=\"touch\" 可强制使用 iOS 触控尺寸。",
+    "离线复刻去除了 glassapp.dev 主站顶部导航、登录入口与营销页脚，并将原站背景摄影图与 19 张专辑封面全部本地化以消除跨域折射限制。"
+  ],
+  "workflow": [
+    "先在左侧离线复刻的官网展示页中体验 10 组真实组件舞台：拖动 Surface 的 Now Playing 卡片观察山脊折射，点击每个舞台右上角的「...」液态玻璃菜单切换标准/通透材质、8 种着色与浅/深外观。",
+    "切换至「渐进模糊」滚动 19 张本地专辑封面、切换网格/列表并点击切歌，体验 GlassProgressiveBlur 与底部悬浮玻璃播放条的协作。",
+    "跳转至「背景穿透实验」子样例，在实时视频、60fps 2D Canvas、长文、多层玻璃、原生 Dialog/Popover 与 iframe 边界之间切换，检验无框架 glass() 与多尺寸自适应明暗。",
+    "按需通过 npm install @glass-hq/liquid-glass 接入，或直接查阅 demos/materials/glass-hq-liquid-glass/source/upstream/ 中的核心引擎源码与 iOS 27.2 实测笔记 measured.md。"
+  ],
+  "relatedEntries": [
+    {
+      "kind": "material",
+      "id": "moerat-liquid-glass",
+      "note": "基于本库早期渲染器并融合 UiUi 动效研究进一步扩展的 23 控件液态玻璃库，内置 Photos、Lock Screen 与 Music 三个完整组合场景。"
+    },
+    {
+      "kind": "material",
+      "id": "liquid-glass",
+      "note": "同为 WebGL2 实时折射玻璃组件库：bilalgursen/liquid-glass 为社区风格化弹簧液滴 React+Tailwind 控件（非 iOS 复刻），本条目为对标 iOS 27 原生光学的零依赖/无框架可用实现，可互补对照选型。"
+    }
+  ],
+  "sources": [
+    {
+      "title": "Glass-HQ/liquid-glass 固定提交源码与 MIT 许可",
+      "url": "https://github.com/Glass-HQ/liquid-glass/tree/b8d0b60c23e2242df936cf95ad58a3bd627df31d",
+      "note": "v0.1.2 核心引擎（capture/render/optics/motion/controls/react）、apps/lab 测试台与 MIT 许可的原始依据。",
+      "evidence": "source"
+    },
+    {
+      "title": "Glass Liquid Glass 官方交互展示页",
+      "url": "https://glassapp.dev/liquid-glass",
+      "note": "本地离线复刻的页面结构、10 组组件交互场景、演示设置菜单、19 张专辑素材库与中文 API 文档的对照基准。",
+      "evidence": "observed"
+    },
+    {
+      "title": "上游 iOS 27.2 UIKit 光学与动效实测记录（measured.md）",
+      "url": "https://github.com/Glass-HQ/liquid-glass/blob/b8d0b60c23e2242df936cf95ad58a3bd627df31d/tools/reference/measured.md",
+      "note": "记录透镜放大尺寸、按压高光乘数、滑块刻度阻尼公式与菜单模糊参数，已随 source/upstream/ 归档。",
+      "evidence": "source"
+    },
+    {
+      "title": "npm 包 @glass-hq/liquid-glass@0.1.2",
+      "url": "https://www.npmjs.com/package/@glass-hq/liquid-glass",
+      "note": "核对公开包名、版本 0.1.2 与 exports 子路径（.、./react、./styles.css）。",
+      "evidence": "source"
+    }
+  ],
+  "sourceFiles": [
+    "demos/materials/glass-hq-liquid-glass/index.html",
+    "demos/materials/glass-hq-liquid-glass/demo/app.js",
+    "demos/materials/glass-hq-liquid-glass/demo/app.css",
+    "demos/materials/glass-hq-liquid-glass/vendor/@glass-hq/liquid-glass@0.1.2/package.json",
+    "demos/materials/glass-hq-liquid-glass/vendor/@glass-hq/liquid-glass@0.1.2/LICENSE",
+    "demos/materials/glass-hq-liquid-glass/source/package.json",
+    "demos/materials/glass-hq-liquid-glass/source/vite.config.ts",
+    "demos/materials/glass-hq-liquid-glass/source/README.md",
+    "demos/materials/glass-hq-liquid-glass/source/src/App.tsx",
+    "demos/materials/glass-hq-liquid-glass/source/src/Demos.tsx",
+    "demos/materials/glass-hq-liquid-glass/source/src/BackdropsLab.tsx",
+    "demos/materials/glass-hq-liquid-glass/source/upstream/packages/liquid-glass/src/index.ts",
+    "demos/materials/glass-hq-liquid-glass/source/upstream/packages/liquid-glass/src/render/renderer.ts",
+    "demos/materials/glass-hq-liquid-glass/source/upstream/packages/liquid-glass/src/optics/recipe.ts",
+    "demos/materials/glass-hq-liquid-glass/source/upstream/tools/reference/measured.md",
+    "demos/materials/glass-hq-liquid-glass/fidelity.md",
+    "demos/materials/glass-hq-liquid-glass/LICENSES.md"
+  ],
+  "demos": [
+    {
+      "id": "overview",
+      "title": "官方展示总览 · 安装与快速开始",
+      "component": "Overview & Quick Start",
+      "group": "官网展示页复刻",
+      "summary": "离线复刻 glassapp.dev/liquid-glass 完整展示页，顶部提供 npm/pnpm/bun/yarn 安装指令与 React/JavaScript/CSS 快速开始代码卡片，左侧目录可直达全部模块。",
+      "entrypoint": "demos/materials/glass-hq-liquid-glass/index.html?demo=overview",
+      "parameters": [
+        {
+          "name": "渲染引擎",
+          "value": "瓦片捕获 + 同帧 WebGL2 单着色器",
+          "note": "零第三方运行依赖；脏瓦片增量重绘，静止态零重绘。"
+        },
+        {
+          "name": "框架支持",
+          "value": "无框架 glass() + React 19",
+          "note": "自动遵循 prefers-reduced-motion 与页面明暗 color-scheme。"
+        }
+      ]
+    },
+    {
+      "id": "surface",
+      "title": "可拖拽表面 · Now Playing 卡片",
+      "component": "GlassSurface / GlassButton",
+      "group": "官网展示页复刻",
+      "summary": "在昼夜沙漠摄影图上拖拽（或用方向键移动）Instant Crush 播放卡片，实时观察背后山脊弯曲折射；点击右上角「...」菜单切换标准/通透、8 色着色与明暗外观。",
+      "entrypoint": "demos/materials/glass-hq-liquid-glass/index.html?demo=surface"
+    },
+    {
+      "id": "toolbar",
+      "title": "工具栏 · 四种布局与玻璃变形菜单",
+      "component": "GlassToolbar / Separator / Spacer / Menu",
+      "group": "官网展示页复刻",
+      "summary": "底部玻璃分段控件切换标准、分隔线、间隔分裂与嵌套菜单 4 种模式；点击右侧菜单按钮时整块工具栏玻璃直接变形展开为菜单。",
+      "entrypoint": "demos/materials/glass-hq-liquid-glass/index.html?demo=toolbar"
+    },
+    {
+      "id": "tab-bar",
+      "title": "标签栏 · GlassGroup 临近融合",
+      "component": "GlassGroup / GlassTabBar / GlassTab",
+      "group": "官网展示页复刻",
+      "summary": "iOS 浮动标签栏与独立圆形搜索按钮置于同一 GlassGroup（spacing=6）内，按压膨胀时两块玻璃平滑融合，选中胶囊如透镜般滑行。",
+      "entrypoint": "demos/materials/glass-hq-liquid-glass/index.html?demo=tab-bar"
+    },
+    {
+      "id": "controls",
+      "title": "基础控件 · 分段、开关与滑块",
+      "component": "GlassSegmented / GlassSwitch / GlassSlider",
+      "group": "官网展示页复刻",
+      "summary": "体验按住抬升为透明折射透镜的分段胶囊、开关旋钮与支持连续/25%分步刻度磁吸阻尼的水平滑块。",
+      "entrypoint": "demos/materials/glass-hq-liquid-glass/index.html?demo=controls"
+    },
+    {
+      "id": "menu",
+      "title": "菜单与上下文菜单 · 原位子菜单",
+      "component": "GlassMenu / GlassMenuSubmenu / GlassContextMenu",
+      "group": "官网展示页复刻",
+      "summary": "切换左/中/右对齐方式并展开下拉菜单，点击「添加至播放列表」体验原位覆盖式子菜单缩放交接；在舞台空白处右键可唤起上下文菜单。",
+      "entrypoint": "demos/materials/glass-hq-liquid-glass/index.html?demo=menu"
+    },
+    {
+      "id": "color-picker",
+      "title": "二维色轮选择器 · GlassPad",
+      "component": "GlassPad",
+      "group": "官网展示页复刻",
+      "summary": "在双 CSS 渐变色轮上沿二维平面自由拖动折射玻璃手柄，通过回调约束在圆形边界内并实时输出 HEX 色值。",
+      "entrypoint": "demos/materials/glass-hq-liquid-glass/index.html?demo=color-picker"
+    },
+    {
+      "id": "progressive-blur",
+      "title": "渐进模糊 · 19 专辑音乐素材库",
+      "component": "GlassProgressiveBlur / GlassSurface",
+      "group": "官网展示页复刻",
+      "summary": "19 张本地专辑封面在上下 88px 渐进模糊容器内滚动，支持网格/列表视图切换与点击切歌，底部悬浮整条液态玻璃迷你播放栏。",
+      "entrypoint": "demos/materials/glass-hq-liquid-glass/index.html?demo=progressive-blur"
+    },
+    {
+      "id": "backdrops-lab",
+      "title": "背景穿透实验 · Lab 补充",
+      "component": "glass() / Video / Canvas / Multi-Glass / Dialog",
+      "group": "上游 Lab 补充",
+      "summary": "基于上游 apps/lab 补充的底层捕获边界验证台：切换实时视频、60fps 2D Canvas、长文、多层玻璃、backdrop-filter、原生 Dialog/Popover 与 iframe，并实测无框架 glass() 的实时明暗 tone 与 Mouse/Touch 尺寸切换。",
+      "entrypoint": "demos/materials/glass-hq-liquid-glass/index.html?demo=backdrops-lab"
+    },
+    {
+      "id": "reference",
+      "title": "API 参考 · 组件、函数与 CSS 变量",
+      "component": "API & CSS Variables Reference",
+      "group": "官网展示页复刻",
+      "summary": "查阅全部 18 个 React 组件属性、6 个核心运行时函数、完整 --lg-* CSS 变量表与浏览器支持边界。",
+      "entrypoint": "demos/materials/glass-hq-liquid-glass/index.html?demo=reference"
+    }
+  ],
+  "prompt": "在 Web 项目中使用零依赖 MIT 开源库 @glass-hq/liquid-glass（v0.1.2，Glass-HQ/liquid-glass）实现贴近 Apple iOS 27 光学与动效的 Liquid Glass 界面。React 19 项目直接从 @glass-hq/liquid-glass/react 引入 GlassProvider、GlassSurface、GlassButton、GlassGroup、GlassToolbar、GlassTabBar、GlassSegmented、GlassMenu（含原位 GlassMenuSubmenu 与 GlassContextMenu）、GlassSwitch、GlassSlider、GlassPad 与 GlassProgressiveBlur；非 React 或无框架项目直接从 @glass-hq/liquid-glass 引入 glass(element, options)、refreshGlass()、glassDrawn() 与 animateGlass()。无需包裹底层页面，引擎按绘制顺序分块捕获真实文本、图片、视频、Canvas、多层玻璃与原生 dialog/popover 并在主线程同帧 WebGL2 合成；外层需避免对玻璃元素自身设置非 visible 的 overflow，外部图片需具备 CORS 头，使用 Tailwind 时声明 @layer theme, base, liquid-glass, components, utilities 确保工具类覆盖优先级，并按 Safari 17.5+ / Chrome 123+ / Firefox 128+ 能力边界提供降级样式与 prefers-reduced-motion 兼容。"
+}
