@@ -14,7 +14,6 @@ const PUBLISHED_ARCHIVE_PATHS = [
   /^demos\/(?:cases|patterns|materials)\/[^/]+\/assets-manifest\.json$/,
   /^demos\/(?:cases|patterns|materials)\/[^/]+\/vendor\/.+\/dependencies\.md$/,
   /^demos\/materials\/dots-engine\/vendor\/dots-engine@2026-12-01\/(?:src(?:\/|$)|registry\.json$)/,
-  /^demos\/materials\/kamon-crests\/vendor\/@johnmorrisdotca\/kamon-crests@1\.17\.0\/docs(?:\/|$)/,
   /^demos\/materials\/taste-skill\/assets\/(?:photos\/photos\.json|icons\/index\.json|starter\.html|.+\.mjs)$/,
 ];
 const REPO_SOURCE_PATH = /^(?:site\/(?:app|core|ui|lib|tools|registry|vite)|scripts)(?:\/|$)|^entries\/labels\.json$/;
@@ -70,7 +69,6 @@ function isDirectoryPath(path: string) {
   if (path.endsWith("/") || path.endsWith("/source")) return true;
   if (/^agent\/(?:cases|patterns|materials)$/.test(path)) return true;
   if (path === "demos/materials/dots-engine/vendor/dots-engine@2026-12-01/src") return true;
-  if (path === "demos/materials/kamon-crests/vendor/@johnmorrisdotca/kamon-crests@1.17.0/docs") return true;
   if (pureSnapshotPrefixes.some(prefix => path === prefix.slice(0, -1))) return true;
   if (path === TASTE_SKILL_ROOT || path === TASTE_SKILL_PREFIX + "library") return true;
   if (REPO_SOURCE_PATH.test(path)) {
