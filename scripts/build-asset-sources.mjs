@@ -12,7 +12,6 @@ const publishedArchivePaths = [
   /^demos\/(?:cases|patterns|materials)\/[^/]+\/assets-manifest\.json$/,
   /^demos\/(?:cases|patterns|materials)\/[^/]+\/vendor\/.+\/dependencies\.md$/,
   /^demos\/materials\/dots-engine\/vendor\/dots-engine@2026-12-01\/(?:src(?:\/|$)|registry\.json$)/,
-  /^demos\/materials\/kamon-crests\/vendor\/@johnmorrisdotca\/kamon-crests@1\.17\.0\/docs(?:\/|$)/,
   /^demos\/materials\/taste-skill\/assets\/(?:photos\/photos\.json|icons\/index\.json|starter\.html|.+\.mjs)$/,
 ];
 const nonBrowserArtifactPaths = [

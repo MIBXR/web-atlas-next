@@ -7,7 +7,7 @@ import ts from 'typescript';
 import {minifySync as minifyScriptSync} from 'rolldown/experimental';
 import {transform as transformStyleSync} from 'lightningcss';
 import {loadMaterials} from './build-materials.mjs';
-import {ASSET_THRESHOLD, buildAssetSources, contentPaths, isPublishedOmittedPath, pureSnapshotPrefixes, serializeAssetSources} from './build-asset-sources.mjs';
+import {ASSET_THRESHOLD, buildAssetSources, contentPaths, isPublishedOmittedPath, isSourceArchivePath, pureSnapshotPrefixes, serializeAssetSources} from './build-asset-sources.mjs';
 import {assertRepositoryLineEndings} from './check-line-endings.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -38,7 +38,7 @@ function stripMissingSourceMap(text, filename) {
 export function rewriteAssetURL(value, documentPath, sources) {
   const reference = localReference(value, documentPath);
   if (!reference) return value;
-  if (Object.hasOwn(sources.assets, reference.canonical)) {
+  if (Object.hasOwn(sources.assets, reference.canonical) || (sources.baseUrl && sources.archived?.(reference.canonical))) {
     return sources.baseUrl + reference.canonical.split('/').map(encodeURIComponent).join('/') + reference.suffix;
   }
   return sources.vendor?.(reference, documentPath) ?? value;
@@ -367,6 +367,9 @@ export function prepareStatic(assetsMode = 'local', commit) {
   }
   const snapshotPaths = loadMaterials({root}).filter(material => material.snapshotPath).map(material => material.snapshotPath);
   const pureSnapshots = pureSnapshotPrefixes(root);
+  if (assetsMode === 'github') {
+    sources.archived = canonical => isSourceArchivePath(canonical, pureSnapshots);
+  }
   for (const relative of contentPaths) {
     const filter = assetsMode === 'github' ? filename => {
       const canonical = repositoryPath(root, filename);
