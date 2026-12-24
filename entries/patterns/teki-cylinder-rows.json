@@ -1,0 +1,77 @@
+{
+  "id": "teki-cylinder-rows",
+  "order": 236,
+  "title": "共享视口中心的圆柱作品流",
+  "category": "内容组织",
+  "experienceTypes": [
+    "visual",
+    "page-motion",
+    "structure"
+  ],
+  "summary": "右侧的下一件作品保留原始画幅，又能沿弧面提示横向还有内容。",
+  "mechanism": "沿作品原始宽高比累加弧长，首件中心对齐圆柱切点。将每张作品分成窄条并逐顶点投影，纵向位置相对整个视口中心计算。滑出可见弧段后沿切线继续，避免远端画幅再次卷回屏幕。",
+  "trigger": "进入作品页，在同一组中横拖，再向下滚动到下一组。",
+  "effect": "每组首件接近平面，靠右的卡片向同一个视点弯去。上下两排的弯曲方向随滚动自然反转。",
+  "useCases": [
+    "图像与动态样片混排的多组作品库"
+  ],
+  "avoid": [
+    "要求所有缩略图严格等大的比对网格"
+  ],
+  "constraints": [
+    "点击区域、署名和画面用同一个投影函数，水平拖动不占用垂直滚动。"
+  ],
+  "composition": {
+    "role": "foundation",
+    "pairsWellWith": [
+      "teki-index-scale"
+    ],
+    "conflicts": []
+  },
+  "parameters": [
+    {
+      "name": "曲率半径与视距",
+      "value": "2.1 / 1.42 倍",
+      "note": "取自公开投影参数，基准长度由切点两侧空间和首图宽度共同决定。"
+    },
+    {
+      "name": "相邻间距",
+      "value": "20 px",
+      "note": "公开排布值沿未弯曲的弧长计算。"
+    }
+  ],
+  "prompt": "为【图像与动态样片混排的多组作品库】设计共享视口中心的圆柱作品流。沿作品原始宽高比累加弧长，首件中心对齐圆柱切点。将每张作品分成窄条并逐顶点投影，纵向位置相对整个视口中心计算。滑出可见弧段后沿切线继续，避免远端画幅再次卷回屏幕。以曲率半径与视距 2.1 / 1.42 倍 和相邻间距 20 px 为起点。点击区域、署名和画面用同一个投影函数，水平拖动不占用垂直滚动。每组首件接近平面，靠右的卡片向同一个视点弯去。上下两排的弯曲方向随滚动自然反转。",
+  "sources": [
+    {
+      "caseId": "teki-gg",
+      "locator": "entries/cases/teki-gg.json#interaction/7",
+      "observation": "每组作品沿同一条假想圆柱横向排开。首件靠左接近平面，右边的画幅顺着曲面转远，拖动时一件件转到面前，整列上下滚动时各行共享一个透视中心。",
+      "evidence": "observed",
+      "referenceUrl": "https://www.teki.gg/",
+      "capturedAt": "2026-12-24",
+      "focus": {
+        "target": "#row-0",
+        "label": "弧面画廊",
+        "instruction": "左右拖动第一排，比较中间与右侧作品的透视。纵向滚动，让同一张卡片跨过屏幕中线。",
+        "viewport": "wide",
+        "prepare": [
+          {
+            "click": "#home:not([inert]) [data-sign=\"workAhead\"]",
+            "waitFor": "#work.show #row-0"
+          }
+        ]
+      }
+    }
+  ],
+  "sourceFiles": [
+    "entries/cases/teki-gg.json",
+    "docs/cases/teki-gg.md",
+    "demos/cases/teki-gg/fidelity.md",
+    "demos/cases/teki-gg/index.html",
+    "demos/cases/teki-gg/demo/ribbon.js",
+    "demos/cases/teki-gg/demo/work.js",
+    "demos/cases/teki-gg/demo/work.css",
+    "demos/cases/teki-gg/demo/work.json"
+  ],
+  "preview": "previews/patterns/teki-cylinder-rows.jpg"
+}

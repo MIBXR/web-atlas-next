@@ -1,0 +1,562 @@
+.wash {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  backdrop-filter: grayscale(1);
+  background: rgb(255 255 255/0.46);
+  transition: opacity 0.32s;
+  opacity: 0;
+}
+#tooltip {
+  position: fixed;
+  z-index: 30;
+  top: 0;
+  left: 0;
+  color: white;
+  touch-action: none;
+}
+
+#tooltip {
+  transform-origin: 0 0;
+  filter: drop-shadow(0 5px 9px #0001) drop-shadow(0 20px 26px #0002);
+  font-family: GT, sans-serif;
+}
+#tooltip section {
+  width: 400px;
+  height: 300px;
+  position: relative;
+  background: #191919;
+  border-radius: 40px;
+  corner-shape: superellipse(1.36);
+}
+#tooltip section:not(.workAhead):after {
+  content: '';
+  position: absolute;
+  width: 16px;
+  height: 16px;
+  background: #191919;
+  rotate: 45deg;
+  border-radius: 3px;
+}
+#tooltip[data-side='top'] section:after {
+  top: -6px;
+  right: 66px;
+}
+#tooltip[data-side='bottom'] section:after {
+  bottom: -6px;
+  right: 49px;
+}
+#tooltip[data-side='right'] section:after {
+  right: -6px;
+  top: 72px;
+}
+#tooltip[data-side='left'] section:after {
+  left: -6px;
+  top: 72px;
+}
+#tooltip section.workAhead {
+  border-radius: 44px;
+  width: max-content;
+  background: #201c14c4;
+  color: white;
+  backdrop-filter: blur(18px);
+  height: auto;
+  font: 500 19px/1.2 Inter;
+  letter-spacing: -0.45px;
+  padding: 10px 16px;
+  cursor: pointer;
+}
+.deck {
+  position: absolute;
+  inset: 0;
+  perspective: 2400px;
+  perspective-origin: 50% 86px;
+  overflow: hidden;
+  border-radius: inherit;
+  corner-shape: inherit;
+  cursor: grab;
+}
+.deck:active {
+  cursor: grabbing;
+}
+.profile {
+  position: absolute;
+  width: 275px;
+  left: 62.5px;
+  top: 100px;
+  transform-origin: 50% 0;
+  transition:
+    transform 0.95s cubic-bezier(0.64, 0.04, 0, 1),
+    filter 0.52s,
+    opacity 0.38s;
+  pointer-events: none;
+}
+.profile > div {
+  position: relative;
+  font-family: Inter, sans-serif;
+  transform-origin: top left;
+  border-radius: 32px;
+  overflow: hidden;
+  box-shadow: 0 34px 79px #0008;
+}
+.profile img {
+  object-fit: cover;
+}
+.address {
+  position: absolute;
+  z-index: 20;
+  top: 28px;
+  left: 50%;
+  translate: -50%;
+  white-space: nowrap;
+  overflow: hidden;
+  background: #242424;
+  border-radius: 46px;
+}
+.address > * {
+  display: flex;
+  align-items: center;
+  font: 500 18.5px/28px GT;
+  letter-spacing: -0.35px;
+  padding: 12px 25px;
+  animation: roll-address 0.4s var(--snap);
+}
+.address img {
+  width: 20px;
+  height: 20px;
+  object-fit: contain;
+  margin-right: 8px;
+}
+.address span {
+  color: #888;
+}
+.address.copied {
+  background: #00aeff;
+}
+@keyframes roll-address {
+  from {
+    translate: 0 65%;
+    filter: blur(3px);
+    opacity: 0.3;
+  }
+}
+.profile .x {
+  width: 340px;
+  scale: 0.808824;
+  background: black;
+  color: #e7e9ea;
+  font: 15px/20px Inter;
+  letter-spacing: -0.3px;
+}
+.x .banner {
+  width: 100%;
+  aspect-ratio: 3;
+}
+.x .avatar {
+  position: absolute;
+  width: 104px;
+  height: 104px;
+  left: 16px;
+  top: 61px;
+  border-radius: 50%;
+  border: 4px solid black;
+}
+.x-links {
+  margin: 12px 16px;
+  display: flex;
+  justify-content: end;
+  gap: 10px;
+}
+.x-links img {
+  width: 36px;
+  height: 36px;
+  padding: 8px;
+  border: 1.3px solid #313639;
+  border-radius: 100%;
+}
+.x strong,
+.x small,
+.x p,
+.badges {
+  display: flex;
+  margin-inline: 16px;
+  align-items: center;
+  gap: 5px;
+}
+.x strong {
+  font-size: 20px;
+  font-weight: 900;
+  line-height: 24px;
+}
+.x strong img {
+  width: 17px;
+  height: 17px;
+}
+.x small {
+  font-size: 14px;
+  color: #71767b;
+}
+.x p {
+  margin-block: 14px;
+}
+.badges {
+  color: #71767b;
+  flex-wrap: wrap;
+  font-size: 13px;
+}
+.badges span {
+  display: flex;
+  gap: 3px;
+  align-items: center;
+}
+.badges img {
+  width: 16px;
+  height: 16px;
+}
+.profile .discord {
+  isolation: isolate;
+  background: #f7f7f7;
+  color: #312430;
+  width: 400px;
+  scale: 0.6875;
+  overflow: visible;
+  padding-bottom: 36px;
+  font-size: 14px;
+}
+.discord .banner {
+  border-radius: 32px 32px 0 0;
+  width: 100%;
+  height: 140px;
+}
+.discord .avatar {
+  position: absolute;
+  left: 26px;
+  top: 74px;
+  width: 132px;
+  height: 132px;
+  border-radius: 50%;
+  border: 5px solid white;
+}
+.discord .decoration {
+  position: absolute;
+  left: 20px;
+  top: 68px;
+  width: 144px;
+  height: 144px;
+}
+.frame {
+  position: absolute;
+  width: 437px;
+  height: 239px;
+  top: -101px;
+  left: -19px;
+  z-index: 2;
+  pointer-events: none;
+}
+.frame.behind {
+  z-index: -1;
+}
+.presence {
+  position: absolute;
+  background: #da3e44;
+  width: 27px;
+  height: 27px;
+  left: 116px;
+  top: 165px;
+  border-radius: 50%;
+  border: 4px solid white;
+}
+.presence:before {
+  content: '';
+  position: absolute;
+  inset: 7px 3px;
+  background: white;
+  border-radius: 4px;
+}
+.status {
+  position: absolute;
+  left: 172px;
+  width: 181px;
+  top: 132px;
+  background: #f7f7f7;
+  padding: 9px;
+  border-radius: 14px;
+  border: 1px solid #eee;
+  box-shadow: 0 1px 4px #0001;
+  font-size: 12px;
+}
+.status p {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.status img,
+.username img {
+  width: 16px;
+  height: 16px;
+}
+.discord strong {
+  display: block;
+  font: bold 24px/30px Inter;
+  color: white;
+  text-shadow:
+    1px 2px #d33,
+    -1px -1px #333;
+  margin: 73px 28px 2px;
+}
+.username {
+  display: flex;
+  gap: 5px;
+  padding: 0 28px;
+  font-size: 12px;
+}
+.message {
+  margin: 22px 28px;
+  text-align: center;
+  background: #5865f2;
+  color: white;
+  padding: 6px;
+  border-radius: 8px;
+}
+.emoji {
+  margin-inline: 28px;
+  width: 19px;
+}
+.discord h3 {
+  margin: 21px 28px 4px;
+  font-size: 12px;
+}
+.profile .kyodo {
+  width: 375px;
+  scale: 0.73333;
+  background: #260028;
+}
+.kyodo .banner {
+  width: 365px;
+  height: 156px;
+  margin: 5px;
+  mask-image: linear-gradient(black 45%, transparent);
+}
+.kyodo .avatar {
+  height: 112px;
+  width: 112px;
+  margin: -66px auto 8px;
+  border-radius: 50%;
+  position: relative;
+}
+.kyodo strong {
+  display: block;
+  text-align: center;
+  font: 600 24px/32px Inter;
+  padding-bottom: 12px;
+  border-bottom: 1px solid #fff3;
+}
+.kyodo p {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin: 8px 24px;
+  font-size: 14px;
+}
+.kyodo p img {
+  width: 14px;
+}
+.profile .mail {
+  background: black;
+  width: 402px;
+  scale: 0.6841;
+  padding: 16px;
+  color: white;
+}
+.mail:before {
+  content: '';
+  position: absolute;
+  top: 4px;
+  left: 43%;
+  width: 14%;
+  height: 4px;
+  background: #333;
+  border-radius: 3px;
+}
+.mail > div {
+  display: flex;
+  justify-content: space-between;
+}
+.mail img {
+  width: 44px;
+  height: 44px;
+}
+.mail strong {
+  display: block;
+  font: 800 32px/1.2 Inter;
+  margin: 18px 0;
+}
+.mail p {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: #ebebf5b3;
+  font: 15px/20px Inter;
+  letter-spacing: -0.23px;
+  height: 48px;
+  border-bottom: 1px solid #222;
+}
+.mail span {
+  color: #0091ff;
+}
+.mail p img {
+  width: 16px;
+  height: 16px;
+  margin-left: auto;
+}
+#tooltip section.clock {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  width: 374px;
+  height: 166px;
+  padding: 14px 28px 14px 14px;
+  border-radius: 36px;
+}
+.clock > canvas {
+  width: 138px;
+  height: 138px;
+  border-radius: 20px;
+  background: #222;
+}
+.clock p {
+  font: 500 23px/33px GT;
+  letter-spacing: -0.68px;
+  color: #939398;
+  white-space: nowrap;
+}
+.clock b {
+  color: white;
+  font-weight: 500;
+}
+.clock div canvas {
+  width: 185px;
+  height: 45px;
+  margin-top: 9px;
+  mask-image: linear-gradient(90deg, transparent, black 36% 64%, transparent);
+}
+.music {
+  isolation: isolate;
+}
+.music video,
+.veil,
+.music > a {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  corner-shape: inherit;
+  object-fit: cover;
+}
+.veil {
+  background: linear-gradient(transparent 34%, #1117 60%, #111c);
+}
+.music > a {
+  z-index: 1;
+}
+.music button {
+  position: absolute;
+  top: 16px;
+  left: 16px;
+  padding: 6px;
+  background: #0005;
+  border-radius: 50%;
+  z-index: 2;
+  transition: opacity 0.2s;
+  opacity: 0;
+}
+.music:is(:hover, :focus-within) button,
+.music.playing button {
+  opacity: 1;
+}
+.music button:not(.muted) path:last-child,
+.music .muted path:is(:nth-child(2), :nth-child(3)) {
+  display: none;
+}
+.track {
+  position: absolute;
+  bottom: 56px;
+  left: 20px;
+  right: 20px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  transition: bottom 0.42s var(--snap);
+}
+.track img {
+  width: 76px;
+  border-radius: 14px;
+  transition: width 0.42s var(--snap);
+}
+.track > div {
+  min-width: 0;
+  flex: 1;
+}
+.track strong,
+.track small {
+  display: block;
+  white-space: nowrap;
+  overflow: hidden;
+  mask-image: linear-gradient(90deg, black 87%, transparent);
+  font: 500 19px/1.35 GT;
+  letter-spacing: -0.34px;
+}
+.track small {
+  font-size: 17px;
+  color: #ffffffa6;
+  font-weight: 400;
+}
+.track span {
+  display: block;
+  width: max-content;
+  animation: ticker 13s linear infinite alternate;
+}
+@keyframes ticker {
+  0%,
+  15% {
+    translate: 0;
+  }
+  85%,
+  100% {
+    translate: min(0px, 242px - 100%) 0;
+  }
+}
+.progress {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  left: 20px;
+  right: 20px;
+  bottom: 19px;
+  gap: 14px;
+  color: #fff9;
+  font: 14px Mono;
+  transition: opacity 0.2s;
+}
+.progress i {
+  background: #ffffff36;
+  border-radius: 6px;
+  height: 7px;
+  flex: 1;
+}
+.music:is(:hover, .playing) .track {
+  bottom: 18px;
+}
+.music:is(:hover, .playing) .track img {
+  width: 46px;
+  border-radius: 9px;
+}
+.music:is(:hover, .playing) .progress {
+  opacity: 0;
+}
+@media (pointer: coarse) {
+  .music button {
+    opacity: 1;
+  }
+}

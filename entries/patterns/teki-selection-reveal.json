@@ -1,0 +1,70 @@
+{
+  "id": "teki-selection-reveal",
+  "order": 229,
+  "title": "用选框把材质拖进旋转线框",
+  "category": "加载与媒体",
+  "experienceTypes": [
+    "page-motion",
+    "visual"
+  ],
+  "summary": "把场景搭建过程做成开场，读者能看见颜色先落在何处、物件最后挪向哪里。",
+  "mechanism": "同一模型绘制两遍。先用白色实体遮住背面的蓝线，再在指针拉出的矩形内用完整材质重绘。选框使用屏幕坐标，角点和尺寸标签跟随矩形，转动中的物件从框内穿过。",
+  "trigger": "开场资源就绪后，观察三枚粉色指针分别到达灯塔、三角牌与蓝箭头。",
+  "effect": "当选框消失时，已经辨认出的三块牌保持位置关系，共同转到自述右边。",
+  "useCases": [
+    "三维作品集或建模工具的首次介绍"
+  ],
+  "avoid": [
+    "必须在第一秒完成操作的高频入口"
+  ],
+  "constraints": [
+    "同步两遍绘制的相机和动画时钟，选框尺寸使用 CSS 像素。"
+  ],
+  "composition": {
+    "role": "foundation",
+    "pairsWellWith": [
+      "teki-bag-flight"
+    ],
+    "conflicts": []
+  },
+  "parameters": [
+    {
+      "name": "三个起笔时刻",
+      "value": "1.13 / 1.45 / 1.63 秒",
+      "note": "公开动画表中的灯塔、吉祥物和社交牌起点。"
+    },
+    {
+      "name": "右摆",
+      "value": "3.81 秒起，持续 1.58 秒",
+      "note": "公开摆入曲线为 cubic-bezier(.63,.01,.15,1)。"
+    }
+  ],
+  "prompt": "为【三维作品集或建模工具的首次介绍】设计用选框把材质拖进旋转线框。同一模型绘制两遍。先用白色实体遮住背面的蓝线，再在指针拉出的矩形内用完整材质重绘。选框使用屏幕坐标，角点和尺寸标签跟随矩形，转动中的物件从框内穿过。以三个起笔时刻 1.13 / 1.45 / 1.63 秒 和右摆 3.81 秒起，持续 1.58 秒 为起点。同步两遍绘制的相机和动画时钟，选框尺寸使用 CSS 像素。当选框消失时，已经辨认出的三块牌保持位置关系，共同转到自述右边。",
+  "sources": [
+    {
+      "caseId": "teki-gg",
+      "locator": "entries/cases/teki-gg.json#interaction/0",
+      "observation": "开场时三枚粉色指针在旋转的蓝色路牌线框上拉出选框，四角锚点和像素标签跟随框边。框内先露出材质，接着整根路柱转向右栏，自述从左侧旋入。",
+      "evidence": "observed",
+      "referenceUrl": "https://www.teki.gg/",
+      "capturedAt": "2026-12-24",
+      "focus": {
+        "target": "#intro",
+        "label": "蓝色选框",
+        "instruction": "点重播，观察框内和框外的同一块牌怎样从线条变成有厚度的彩色物件。",
+        "viewport": "wide",
+        "phase": "loading"
+      }
+    }
+  ],
+  "sourceFiles": [
+    "entries/cases/teki-gg.json",
+    "docs/cases/teki-gg.md",
+    "demos/cases/teki-gg/fidelity.md",
+    "demos/cases/teki-gg/index.html",
+    "demos/cases/teki-gg/demo/intro.js",
+    "demos/cases/teki-gg/demo/geometry.js",
+    "demos/cases/teki-gg/demo/street.js"
+  ],
+  "preview": "previews/patterns/teki-selection-reveal.jpg"
+}

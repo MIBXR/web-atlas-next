@@ -19581,5 +19581,766 @@
       "prompt": "prompts/patterns/exat-stacked-color-curtains.md",
       "agent": "agent/patterns/exat-stacked-color-curtains.json"
     }
+  },
+  {
+    "id": "teki-selection-reveal",
+    "order": 229,
+    "title": "用选框把材质拖进旋转线框",
+    "category": "加载与媒体",
+    "experienceTypes": [
+      "page-motion",
+      "visual"
+    ],
+    "summary": "把场景搭建过程做成开场，读者能看见颜色先落在何处、物件最后挪向哪里。",
+    "mechanism": "同一模型绘制两遍。先用白色实体遮住背面的蓝线，再在指针拉出的矩形内用完整材质重绘。选框使用屏幕坐标，角点和尺寸标签跟随矩形，转动中的物件从框内穿过。",
+    "trigger": "开场资源就绪后，观察三枚粉色指针分别到达灯塔、三角牌与蓝箭头。",
+    "effect": "当选框消失时，已经辨认出的三块牌保持位置关系，共同转到自述右边。",
+    "useCases": [
+      "三维作品集或建模工具的首次介绍"
+    ],
+    "avoid": [
+      "必须在第一秒完成操作的高频入口"
+    ],
+    "constraints": [
+      "同步两遍绘制的相机和动画时钟，选框尺寸使用 CSS 像素。"
+    ],
+    "composition": {
+      "role": "foundation",
+      "pairsWellWith": [
+        "teki-bag-flight"
+      ],
+      "conflicts": []
+    },
+    "parameters": [
+      {
+        "name": "三个起笔时刻",
+        "value": "1.13 / 1.45 / 1.63 秒",
+        "note": "公开动画表中的灯塔、吉祥物和社交牌起点。"
+      },
+      {
+        "name": "右摆",
+        "value": "3.81 秒起，持续 1.58 秒",
+        "note": "公开摆入曲线为 cubic-bezier(.63,.01,.15,1)。"
+      }
+    ],
+    "prompt": "为【三维作品集或建模工具的首次介绍】设计用选框把材质拖进旋转线框。同一模型绘制两遍。先用白色实体遮住背面的蓝线，再在指针拉出的矩形内用完整材质重绘。选框使用屏幕坐标，角点和尺寸标签跟随矩形，转动中的物件从框内穿过。以三个起笔时刻 1.13 / 1.45 / 1.63 秒 和右摆 3.81 秒起，持续 1.58 秒 为起点。同步两遍绘制的相机和动画时钟，选框尺寸使用 CSS 像素。当选框消失时，已经辨认出的三块牌保持位置关系，共同转到自述右边。",
+    "sources": [
+      {
+        "caseId": "teki-gg",
+        "locator": "entries/cases/teki-gg.json#interaction/0",
+        "observation": "开场时三枚粉色指针在旋转的蓝色路牌线框上拉出选框，四角锚点和像素标签跟随框边。框内先露出材质，接着整根路柱转向右栏，自述从左侧旋入。",
+        "evidence": "observed",
+        "referenceUrl": "https://www.teki.gg/",
+        "capturedAt": "2026-12-24",
+        "focus": {
+          "target": "#intro",
+          "label": "蓝色选框",
+          "instruction": "点重播，观察框内和框外的同一块牌怎样从线条变成有厚度的彩色物件。",
+          "viewport": "wide",
+          "phase": "loading"
+        }
+      }
+    ],
+    "sourceFiles": [
+      "entries/cases/teki-gg.json",
+      "docs/cases/teki-gg.md",
+      "demos/cases/teki-gg/fidelity.md",
+      "demos/cases/teki-gg/index.html",
+      "demos/cases/teki-gg/demo/intro.js",
+      "demos/cases/teki-gg/demo/geometry.js",
+      "demos/cases/teki-gg/demo/street.js"
+    ],
+    "preview": "previews/patterns/teki-selection-reveal.jpg",
+    "$": {
+      "preview": "previews/patterns/teki-selection-reveal.jpg",
+      "prompt": "prompts/patterns/teki-selection-reveal.md",
+      "agent": "agent/patterns/teki-selection-reveal.json"
+    }
+  },
+  {
+    "id": "teki-craft-slots",
+    "order": 230,
+    "title": "关键词前的零宽图形槽",
+    "category": "交互反馈",
+    "experienceTypes": [
+      "micro-motion",
+      "visual"
+    ],
+    "summary": "用句子内部的少量水平空间演示作者的三种专长。",
+    "mechanism": "在关键词前各放一个行内 SVG。用两个进度分别控制槽宽和路径形态，圆让出三角的位置，左右尖括号分开容纳斜杠，播放键从中间分成两片。选区触及整句时暂停宽度变化。",
+    "trigger": "先看第二行标题自动演示，再移向三个词并尝试拖选。",
+    "effect": "展开时句子仍在原行，收回后关键词保持深色，尚未读完的字不会被图标遮住。",
+    "useCases": [
+      "个人简介和短句内的概念解释"
+    ],
+    "avoid": [
+      "宽度无法预留、需要频繁复制的长段代码"
+    ],
+    "constraints": [
+      "先按最长展开状态核对断行，指针退出时从当前槽宽接续。"
+    ],
+    "composition": {
+      "role": "accent",
+      "pairsWellWith": [
+        "teki-selection-handles"
+      ],
+      "conflicts": []
+    },
+    "parameters": [
+      {
+        "name": "基准宽度",
+        "value": "27.6→57.6、39→55、26→48",
+        "note": "来自公开图形路径，以 38 个单位对应 1em。"
+      },
+      {
+        "name": "自动和悬停",
+        "value": "400 / 360 ms",
+        "note": "两条公开缓动曲线分别控制轮播与指针接管。"
+      }
+    ],
+    "prompt": "为【个人简介和短句内的概念解释】设计关键词前的零宽图形槽。在关键词前各放一个行内 SVG。用两个进度分别控制槽宽和路径形态，圆让出三角的位置，左右尖括号分开容纳斜杠，播放键从中间分成两片。选区触及整句时暂停宽度变化。以基准宽度 27.6→57.6、39→55、26→48 和自动和悬停 400 / 360 ms 为起点。先按最长展开状态核对断行，指针退出时从当前槽宽接续。展开时句子仍在原行，收回后关键词保持深色，尚未读完的字不会被图标遮住。",
+    "sources": [
+      {
+        "caseId": "teki-gg",
+        "locator": "entries/cases/teki-gg.json#interaction/1",
+        "observation": "标题的 visuals、code、motion 前各有一个零宽槽。入场时圆与三角、尖括号与斜杠、播放与快进依次展开，悬停会接管当前词，选字时暂停让位。",
+        "evidence": "observed",
+        "referenceUrl": "https://www.teki.gg/",
+        "capturedAt": "2026-12-24",
+        "focus": {
+          "target": "#craft",
+          "label": "行内图形槽",
+          "instruction": "把指针移到 visuals、code 和 motion 上，再拖选整句，比较图形与文字的相对位置。",
+          "viewport": "wide"
+        }
+      }
+    ],
+    "sourceFiles": [
+      "entries/cases/teki-gg.json",
+      "docs/cases/teki-gg.md",
+      "demos/cases/teki-gg/fidelity.md",
+      "demos/cases/teki-gg/index.html",
+      "demos/cases/teki-gg/demo/craft.js",
+      "demos/cases/teki-gg/demo/page.css"
+    ],
+    "preview": "previews/patterns/teki-craft-slots.jpg",
+    "$": {
+      "preview": "previews/patterns/teki-craft-slots.jpg",
+      "prompt": "prompts/patterns/teki-craft-slots.md",
+      "agent": "agent/patterns/teki-craft-slots.json"
+    }
+  },
+  {
+    "id": "teki-pat",
+    "order": 231,
+    "title": "往返揉动触发闭眼和呼吸",
+    "category": "交互反馈",
+    "experienceTypes": [
+      "micro-motion",
+      "sound"
+    ],
+    "summary": "让一张小脸区分经过、停留、揉动与敲击。",
+    "mechanism": "按指针到各根发束尖端的距离施加不同冲量。额头区域积累横移和转向次数，达到阈值后让眼睑、眉毛、嘴和头部依次响应。停手后让呼吸和发束分别复位。",
+    "trigger": "指针移近眼睛，再在额头左右短距离来回移动，最后停手。",
+    "effect": "路过时只有视线改变，持续揉动才出现放松的表情，连续敲击会带来转圈和眩晕反馈。",
+    "useCases": [
+      "角色驱动的欢迎页、个人头像区"
+    ],
+    "avoid": [
+      "无法容纳误触或需要快速反复点击的操作区"
+    ],
+    "constraints": [
+      "限定可揉区域并区分水平往返与一次点击。"
+    ],
+    "composition": {
+      "role": "accent",
+      "pairsWellWith": [
+        "teki-selection-reveal"
+      ],
+      "conflicts": []
+    },
+    "parameters": [
+      {
+        "name": "揉动阈值",
+        "value": "80 / 2 次",
+        "note": "公开配置的累积距离和换向数，本地用头像局部坐标测量距离。"
+      },
+      {
+        "name": "发束回弹",
+        "value": "周期 0.6 秒，阻尼比 0.35",
+        "note": "公开交互参数，发根固定。"
+      }
+    ],
+    "prompt": "为【角色驱动的欢迎页、个人头像区】设计往返揉动触发闭眼和呼吸。按指针到各根发束尖端的距离施加不同冲量。额头区域积累横移和转向次数，达到阈值后让眼睑、眉毛、嘴和头部依次响应。停手后让呼吸和发束分别复位。以揉动阈值 80 / 2 次 和发束回弹 周期 0.6 秒，阻尼比 0.35 为起点。限定可揉区域并区分水平往返与一次点击。路过时只有视线改变，持续揉动才出现放松的表情，连续敲击会带来转圈和眩晕反馈。",
+    "sources": [
+      {
+        "caseId": "teki-gg",
+        "locator": "entries/cases/teki-gg.json#interaction/2",
+        "observation": "移近三角牌，吉祥物会睁眼望向指针。顺着额头来回揉动会拨开局部发束，让它闭眼、歪头和呼吸，连续轻敲还会令牌面旋转。",
+        "evidence": "observed",
+        "referenceUrl": "https://www.teki.gg/",
+        "capturedAt": "2026-12-24",
+        "focus": {
+          "target": "[data-sign=\"mascot\"]",
+          "label": "揉动额头",
+          "instruction": "先靠近眼睛，再沿两耳之间来回揉动，停手看表情如何松开。连续点三下可观察翻转。",
+          "viewport": "wide"
+        }
+      }
+    ],
+    "sourceFiles": [
+      "entries/cases/teki-gg.json",
+      "docs/cases/teki-gg.md",
+      "demos/cases/teki-gg/fidelity.md",
+      "demos/cases/teki-gg/index.html",
+      "demos/cases/teki-gg/demo/mascot.js",
+      "demos/cases/teki-gg/demo/mascot.json",
+      "demos/cases/teki-gg/demo/artwork.js",
+      "demos/cases/teki-gg/demo/street.js",
+      "demos/cases/teki-gg/demo/ruido.js"
+    ],
+    "preview": "previews/patterns/teki-pat.jpg",
+    "$": {
+      "preview": "previews/patterns/teki-pat.jpg",
+      "prompt": "prompts/patterns/teki-pat.md",
+      "agent": "agent/patterns/teki-pat.json"
+    }
+  },
+  {
+    "id": "teki-profile-deck",
+    "order": 232,
+    "title": "地址和前景名片同步换位",
+    "category": "导航与状态",
+    "experienceTypes": [
+      "structure",
+      "micro-motion"
+    ],
+    "summary": "用一个联系方式入口展示四种不同的目标和操作。",
+    "mechanism": "在黑色浮层上方保留唯一一条可操作地址。把四张应用名片围绕当前项旋转，侧卡略暗并露出边缘。切换前景的同时替换平台标识、地址与动作，Discord 使用复制。",
+    "trigger": "移到蓝色社交箭头，等待自动换卡，再进入浮层横拖。",
+    "effect": "访客从卡片外观知道将前往哪里，按地址就能打开对应站点、撰写邮件或复制账号。",
+    "useCases": [
+      "跨平台的个人联系区"
+    ],
+    "avoid": [
+      "用户必须同时比较所有账号信息的后台"
+    ],
+    "constraints": [
+      "地址、图标和动作共用当前下标，指针进入卡堆后停止自动轮换。"
+    ],
+    "composition": {
+      "role": "support",
+      "pairsWellWith": [
+        "teki-arc-rail"
+      ],
+      "conflicts": []
+    },
+    "parameters": [
+      {
+        "name": "轮换间隔",
+        "value": "1.8 秒",
+        "note": "公开的资料卡周期。"
+      },
+      {
+        "name": "卡片位置",
+        "value": "间距 89、后退 176、侧转 50°",
+        "note": "公开设计坐标，整个 400 × 300 浮层按 0.85 显示。"
+      }
+    ],
+    "prompt": "为【跨平台的个人联系区】设计地址和前景名片同步换位。在黑色浮层上方保留唯一一条可操作地址。把四张应用名片围绕当前项旋转，侧卡略暗并露出边缘。切换前景的同时替换平台标识、地址与动作，Discord 使用复制。以轮换间隔 1.8 秒 和卡片位置 间距 89、后退 176、侧转 50° 为起点。地址、图标和动作共用当前下标，指针进入卡堆后停止自动轮换。访客从卡片外观知道将前往哪里，按地址就能打开对应站点、撰写邮件或复制账号。",
+    "sources": [
+      {
+        "caseId": "teki-gg",
+        "locator": "entries/cases/teki-gg.json#interaction/3",
+        "observation": "蓝箭头下的一叠名片自动轮换 X、Discord、Kyodo 和邮件。地址栏和前景卡同步切换，移入卡片暂停，拖动可以换卡，Discord 可直接复制用户名。",
+        "evidence": "observed",
+        "referenceUrl": "https://www.teki.gg/",
+        "capturedAt": "2026-12-24",
+        "focus": {
+          "target": "[data-sign=\"socials\"]",
+          "label": "社交名片",
+          "instruction": "悬停等待换卡，进入黑色浮层拖动。让 Discord 转到最前，点地址栏复制用户名。",
+          "viewport": "wide"
+        }
+      }
+    ],
+    "sourceFiles": [
+      "entries/cases/teki-gg.json",
+      "docs/cases/teki-gg.md",
+      "demos/cases/teki-gg/fidelity.md",
+      "demos/cases/teki-gg/index.html",
+      "demos/cases/teki-gg/demo/tooltips.js",
+      "demos/cases/teki-gg/demo/popovers.css",
+      "demos/cases/teki-gg/demo/street.js"
+    ],
+    "preview": "previews/patterns/teki-profile-deck.jpg",
+    "$": {
+      "preview": "previews/patterns/teki-profile-deck.jpg",
+      "prompt": "prompts/patterns/teki-profile-deck.md",
+      "agent": "agent/patterns/teki-profile-deck.json"
+    }
+  },
+  {
+    "id": "teki-lamp-spectrum",
+    "order": 233,
+    "title": "用试听频谱接管曲名点阵",
+    "category": "加载与媒体",
+    "experienceTypes": [
+      "sound",
+      "micro-motion",
+      "structure"
+    ],
+    "summary": "把动态播放状态直接写回打开播放器的那盏灯。",
+    "mechanism": "曲名与频谱共享一个 38 格灯面。音频从分析器分到九个对数频带，比较瞬时峰值、各带基线和全带平均，使用快起慢落的包络驱动柱高。球冠按色道折射下方的点阵。",
+    "trigger": "移入第三盏灯，再进入音乐卡并启用试听。",
+    "effect": "浮卡显示曲目与短片，柱形随声音快速跳起，离开播放器后灯面继续滚动曲名。",
+    "useCases": [
+      "音乐作品集、桌面状态小工具"
+    ],
+    "avoid": [
+      "要求精确读数的测量仪表"
+    ],
+    "constraints": [
+      "避免以固定节拍伪装播放中的音频分析，切后台或关闭卡片应停止试听。"
+    ],
+    "composition": {
+      "role": "support",
+      "pairsWellWith": [
+        "teki-arc-rail"
+      ],
+      "conflicts": []
+    },
+    "parameters": [
+      {
+        "name": "灯面",
+        "value": "38 × 38，间隙 0.16",
+        "note": "来自公开 LED 配置。"
+      },
+      {
+        "name": "实时分析",
+        "value": "1024 点，50 Hz 到 14 kHz",
+        "note": "公开试听分析器按对数拆为九个频带。"
+      }
+    ],
+    "prompt": "为【音乐作品集、桌面状态小工具】设计用试听频谱接管曲名点阵。曲名与频谱共享一个 38 格灯面。音频从分析器分到九个对数频带，比较瞬时峰值、各带基线和全带平均，使用快起慢落的包络驱动柱高。球冠按色道折射下方的点阵。以灯面 38 × 38，间隙 0.16 和实时分析 1024 点，50 Hz 到 14 kHz 为起点。避免以固定节拍伪装播放中的音频分析，切后台或关闭卡片应停止试听。浮卡显示曲目与短片，柱形随声音快速跳起，离开播放器后灯面继续滚动曲名。",
+    "sources": [
+      {
+        "caseId": "teki-gg",
+        "locator": "entries/cases/teki-gg.json#interaction/4",
+        "observation": "紫色灯塔从上到下显示当地时间、天气和曲目。进入音乐浮卡试听时，曲名所在的点阵改按声音频带跳动，离开后回到曲名与节奏图案。",
+        "evidence": "observed",
+        "referenceUrl": "https://www.teki.gg/",
+        "capturedAt": "2026-12-24",
+        "focus": {
+          "target": "[data-sign=\"music\"]",
+          "label": "音乐点阵",
+          "instruction": "移入最下面一盏灯，再移到封面上。若没有声音，点左上角的扬声器，比较点阵和音乐节拍。",
+          "viewport": "wide"
+        }
+      }
+    ],
+    "sourceFiles": [
+      "entries/cases/teki-gg.json",
+      "docs/cases/teki-gg.md",
+      "demos/cases/teki-gg/fidelity.md",
+      "demos/cases/teki-gg/index.html",
+      "demos/cases/teki-gg/demo/lamps.js",
+      "demos/cases/teki-gg/demo/ruido.js",
+      "demos/cases/teki-gg/demo/tooltips.js",
+      "demos/cases/teki-gg/demo/structure.js"
+    ],
+    "preview": "previews/patterns/teki-lamp-spectrum.jpg",
+    "$": {
+      "preview": "previews/patterns/teki-lamp-spectrum.jpg",
+      "prompt": "prompts/patterns/teki-lamp-spectrum.md",
+      "agent": "agent/patterns/teki-lamp-spectrum.json"
+    }
+  },
+  {
+    "id": "teki-arc-rail",
+    "order": 234,
+    "title": "把竖直路柱展开为触摸圆弧",
+    "category": "导航与状态",
+    "experienceTypes": [
+      "page-motion",
+      "structure"
+    ],
+    "summary": "在手机上保留原有四个入口的体积，并给当前目标留出可触面积。",
+    "mechanism": "用循环下标差决定圆弧角度，正弦控制水平位置，余弦控制下沉。按到中心的距离缩小并淡化邻牌，沿中心牌的轮廓再画一条衰减带。松手后把近期滑速计入目标下标。",
+    "trigger": "窄屏上横划工作牌，观察两侧牌面随拖动接近或退后。",
+    "effect": "中央内容最大，两侧只露出下一块牌的一部分。轻触边牌与横划会到达同一位置，纵向仍可继续阅读。",
+    "useCases": [
+      "需要保留少量实体入口的手机首屏"
+    ],
+    "avoid": [
+      "长列表、需要同时看全所有标签的导航"
+    ],
+    "constraints": [
+      "保留纵向滚动优先权，为主要动作提供正文中的第二入口。"
+    ],
+    "composition": {
+      "role": "foundation",
+      "pairsWellWith": [
+        "teki-lamp-spectrum"
+      ],
+      "conflicts": []
+    },
+    "parameters": [
+      {
+        "name": "弧度和纵深",
+        "value": "每步 0.27 rad，深度差 0.9",
+        "note": "来自公开窄屏布局。"
+      },
+      {
+        "name": "近远缩放",
+        "value": "0.6 至 1，近区宽度 0.62",
+        "note": "公开配置使用高斯函数控制中心放大。"
+      }
+    ],
+    "prompt": "为【需要保留少量实体入口的手机首屏】设计把竖直路柱展开为触摸圆弧。用循环下标差决定圆弧角度，正弦控制水平位置，余弦控制下沉。按到中心的距离缩小并淡化邻牌，沿中心牌的轮廓再画一条衰减带。松手后把近期滑速计入目标下标。以弧度和纵深 每步 0.27 rad，深度差 0.9 和近远缩放 0.6 至 1，近区宽度 0.62 为起点。保留纵向滚动优先权，为主要动作提供正文中的第二入口。中央内容最大，两侧只露出下一块牌的一部分。轻触边牌与横划会到达同一位置，纵向仍可继续阅读。",
+    "sources": [
+      {
+        "caseId": "teki-gg",
+        "locator": "entries/cases/teki-gg.json#interaction/5",
+        "observation": "手机把四块牌沿圆弧循环排列，每次突出中心一块。拖动时近牌放大、远牌下沉转斜，松手结合划速吸附，点击边上的牌也能把它带到中央。",
+        "evidence": "observed",
+        "referenceUrl": "https://www.teki.gg/",
+        "capturedAt": "2026-12-24",
+        "focus": {
+          "target": "#street",
+          "label": "圆弧路牌",
+          "instruction": "向左划过行人牌，依次查看灯、三角牌和社交牌，再点旁边露出的牌返回。",
+          "viewport": "mobile"
+        }
+      }
+    ],
+    "sourceFiles": [
+      "entries/cases/teki-gg.json",
+      "docs/cases/teki-gg.md",
+      "demos/cases/teki-gg/fidelity.md",
+      "demos/cases/teki-gg/index.html",
+      "demos/cases/teki-gg/demo/street.js",
+      "demos/cases/teki-gg/demo/structure.js",
+      "demos/cases/teki-gg/demo/geometry.js",
+      "demos/cases/teki-gg/demo/page.css"
+    ],
+    "preview": "previews/patterns/teki-arc-rail.jpg",
+    "$": {
+      "preview": "previews/patterns/teki-arc-rail.jpg",
+      "prompt": "prompts/patterns/teki-arc-rail.md",
+      "agent": "agent/patterns/teki-arc-rail.json"
+    }
+  },
+  {
+    "id": "teki-bag-flight",
+    "order": 235,
+    "title": "行人手里的包飞到作品目录",
+    "category": "导航与状态",
+    "experienceTypes": [
+      "page-motion",
+      "visual"
+    ],
+    "summary": "用一件前后场景都认识的道具交代页面切换。",
+    "mechanism": "把手提包在牌面上的局部中心投影为屏幕起点。移除行人手里的平面包，在同一位置起飞立体包，边转边增厚。六边形向外铺白，作品流从侧面进入，包落到索引上方。",
+    "trigger": "按住黄色工作牌，再松开，返回时看公文包重新落回手边。",
+    "effect": "入口和目的地由同一轮廓串起，进入目录后公文包仍随滚动转动。",
+    "useCases": [
+      "作品集、展品目录与地图详情的跨视图过渡"
+    ],
+    "avoid": [
+      "两个视图缺少共同物件的普通路由切换"
+    ],
+    "constraints": [
+      "投影起点随镜头变化，包在手上和空中只显示一份。"
+    ],
+    "composition": {
+      "role": "support",
+      "pairsWellWith": [
+        "teki-cylinder-rows"
+      ],
+      "conflicts": []
+    },
+    "parameters": [
+      {
+        "name": "飞行与回程",
+        "value": "1.30 / 0.64 秒",
+        "note": "来自公开公文包动画参数。"
+      },
+      {
+        "name": "落位与自转",
+        "value": "目录居中，22°/秒",
+        "note": "公开旋转速度。宽屏目录位于最右的 28%。"
+      }
+    ],
+    "prompt": "为【作品集、展品目录与地图详情的跨视图过渡】设计行人手里的包飞到作品目录。把手提包在牌面上的局部中心投影为屏幕起点。移除行人手里的平面包，在同一位置起飞立体包，边转边增厚。六边形向外铺白，作品流从侧面进入，包落到索引上方。以飞行与回程 1.30 / 0.64 秒 和落位与自转 目录居中，22°/秒 为起点。投影起点随镜头变化，包在手上和空中只显示一份。入口和目的地由同一轮廓串起，进入目录后公文包仍随滚动转动。",
+    "sources": [
+      {
+        "caseId": "teki-gg",
+        "locator": "entries/cases/teki-gg.json#interaction/6",
+        "observation": "按住工作牌，牌面朝按压处缩入。松开时黄底从六边形向外铺开，行人的公文包离开手掌，旋转加厚后悬在项目目录上方，返回时沿反向路径收回。",
+        "evidence": "observed",
+        "referenceUrl": "https://www.teki.gg/",
+        "capturedAt": "2026-12-24",
+        "focus": {
+          "target": "[data-sign=\"workAhead\"]",
+          "label": "公文包起点",
+          "instruction": "按住黄色行人牌，松手后追踪黑色小包。进入作品页后点返回箭头。",
+          "viewport": "wide"
+        }
+      }
+    ],
+    "sourceFiles": [
+      "entries/cases/teki-gg.json",
+      "docs/cases/teki-gg.md",
+      "demos/cases/teki-gg/fidelity.md",
+      "demos/cases/teki-gg/index.html",
+      "demos/cases/teki-gg/demo/artwork.js",
+      "demos/cases/teki-gg/demo/street.js",
+      "demos/cases/teki-gg/demo/bag.js",
+      "demos/cases/teki-gg/demo/work.js",
+      "demos/cases/teki-gg/demo/work.css"
+    ],
+    "preview": "previews/patterns/teki-bag-flight.jpg",
+    "$": {
+      "preview": "previews/patterns/teki-bag-flight.jpg",
+      "prompt": "prompts/patterns/teki-bag-flight.md",
+      "agent": "agent/patterns/teki-bag-flight.json"
+    }
+  },
+  {
+    "id": "teki-cylinder-rows",
+    "order": 236,
+    "title": "共享视口中心的圆柱作品流",
+    "category": "内容组织",
+    "experienceTypes": [
+      "visual",
+      "page-motion",
+      "structure"
+    ],
+    "summary": "右侧的下一件作品保留原始画幅，又能沿弧面提示横向还有内容。",
+    "mechanism": "沿作品原始宽高比累加弧长，首件中心对齐圆柱切点。将每张作品分成窄条并逐顶点投影，纵向位置相对整个视口中心计算。滑出可见弧段后沿切线继续，避免远端画幅再次卷回屏幕。",
+    "trigger": "进入作品页，在同一组中横拖，再向下滚动到下一组。",
+    "effect": "每组首件接近平面，靠右的卡片向同一个视点弯去。上下两排的弯曲方向随滚动自然反转。",
+    "useCases": [
+      "图像与动态样片混排的多组作品库"
+    ],
+    "avoid": [
+      "要求所有缩略图严格等大的比对网格"
+    ],
+    "constraints": [
+      "点击区域、署名和画面用同一个投影函数，水平拖动不占用垂直滚动。"
+    ],
+    "composition": {
+      "role": "foundation",
+      "pairsWellWith": [
+        "teki-index-scale"
+      ],
+      "conflicts": []
+    },
+    "parameters": [
+      {
+        "name": "曲率半径与视距",
+        "value": "2.1 / 1.42 倍",
+        "note": "取自公开投影参数，基准长度由切点两侧空间和首图宽度共同决定。"
+      },
+      {
+        "name": "相邻间距",
+        "value": "20 px",
+        "note": "公开排布值沿未弯曲的弧长计算。"
+      }
+    ],
+    "prompt": "为【图像与动态样片混排的多组作品库】设计共享视口中心的圆柱作品流。沿作品原始宽高比累加弧长，首件中心对齐圆柱切点。将每张作品分成窄条并逐顶点投影，纵向位置相对整个视口中心计算。滑出可见弧段后沿切线继续，避免远端画幅再次卷回屏幕。以曲率半径与视距 2.1 / 1.42 倍 和相邻间距 20 px 为起点。点击区域、署名和画面用同一个投影函数，水平拖动不占用垂直滚动。每组首件接近平面，靠右的卡片向同一个视点弯去。上下两排的弯曲方向随滚动自然反转。",
+    "sources": [
+      {
+        "caseId": "teki-gg",
+        "locator": "entries/cases/teki-gg.json#interaction/7",
+        "observation": "每组作品沿同一条假想圆柱横向排开。首件靠左接近平面，右边的画幅顺着曲面转远，拖动时一件件转到面前，整列上下滚动时各行共享一个透视中心。",
+        "evidence": "observed",
+        "referenceUrl": "https://www.teki.gg/",
+        "capturedAt": "2026-12-24",
+        "focus": {
+          "target": "#row-0",
+          "label": "弧面画廊",
+          "instruction": "左右拖动第一排，比较中间与右侧作品的透视。纵向滚动，让同一张卡片跨过屏幕中线。",
+          "viewport": "wide",
+          "prepare": [
+            {
+              "click": "#home:not([inert]) [data-sign=\"workAhead\"]",
+              "waitFor": "#work.show #row-0"
+            }
+          ]
+        }
+      }
+    ],
+    "sourceFiles": [
+      "entries/cases/teki-gg.json",
+      "docs/cases/teki-gg.md",
+      "demos/cases/teki-gg/fidelity.md",
+      "demos/cases/teki-gg/index.html",
+      "demos/cases/teki-gg/demo/ribbon.js",
+      "demos/cases/teki-gg/demo/work.js",
+      "demos/cases/teki-gg/demo/work.css",
+      "demos/cases/teki-gg/demo/work.json"
+    ],
+    "preview": "previews/patterns/teki-cylinder-rows.jpg",
+    "$": {
+      "preview": "previews/patterns/teki-cylinder-rows.jpg",
+      "prompt": "prompts/patterns/teki-cylinder-rows.md",
+      "agent": "agent/patterns/teki-cylinder-rows.json"
+    }
+  },
+  {
+    "id": "teki-index-scale",
+    "order": 237,
+    "title": "用下降音阶标记项目深度",
+    "category": "交互反馈",
+    "experienceTypes": [
+      "sound",
+      "structure"
+    ],
+    "summary": "把长目录中的跨章动作转换为能分辨方向的声音。",
+    "mechanism": "曲目表按章节位置索引半音差。只有当前章节改变时触发一个下滑低音和一组短促木质泛音，竖线同时移动。滚动至末尾时将观察位置向底部移动，使末章也能点亮。",
+    "trigger": "从作品页第一组向下滚动多个章节，再向上返回。",
+    "effect": "同一组内滚动保持安静，越往后声音越低，反向返回时调高。",
+    "useCases": [
+      "固定章节导航、分级作品档案"
+    ],
+    "avoid": [
+      "频繁刷新或无清晰章节的无限信息流"
+    ],
+    "constraints": [
+      "用户操作后发声，保留静音控制和视觉指示，避免按每个滚轮事件发声。"
+    ],
+    "composition": {
+      "role": "accent",
+      "pairsWellWith": [
+        "teki-cylinder-rows"
+      ],
+      "conflicts": []
+    },
+    "parameters": [
+      {
+        "name": "十级音高",
+        "value": "+12、+10、+7、+5、+3、0、−2、−5、−7、−9 半音",
+        "note": "公开项目音阶，按目录从上到下读取。"
+      },
+      {
+        "name": "章节观察线",
+        "value": "通常 40%，末尾渐移到 100%",
+        "note": "公开滚动逻辑在最后半个视口内移动观察线。"
+      }
+    ],
+    "prompt": "为【固定章节导航、分级作品档案】设计用下降音阶标记项目深度。曲目表按章节位置索引半音差。只有当前章节改变时触发一个下滑低音和一组短促木质泛音，竖线同时移动。滚动至末尾时将观察位置向底部移动，使末章也能点亮。以十级音高 +12、+10、+7、+5、+3、0、−2、−5、−7、−9 半音 和章节观察线 通常 40%，末尾渐移到 100% 为起点。用户操作后发声，保留静音控制和视觉指示，避免按每个滚轮事件发声。同一组内滚动保持安静，越往后声音越低，反向返回时调高。",
+    "sources": [
+      {
+        "caseId": "teki-gg",
+        "locator": "entries/cases/teki-gg.json#interaction/8",
+        "observation": "滚动作品页，右栏短竖线跟随当前项目，跨过章节便按固定音阶发出短音。向下浏览逐级降调，反向回看时升调，点击目录能直接到达对应章节。",
+        "evidence": "observed",
+        "referenceUrl": "https://www.teki.gg/",
+        "capturedAt": "2026-12-24",
+        "focus": {
+          "target": "#work aside nav",
+          "label": "目录音阶",
+          "instruction": "点击目录中的不同项目，听音高随位置变化。返回首页后可用底部扬声器关闭音效。",
+          "viewport": "wide",
+          "prepare": [
+            {
+              "click": "#home:not([inert]) [data-sign=\"workAhead\"]",
+              "waitFor": "#work.show #row-0"
+            }
+          ]
+        }
+      }
+    ],
+    "sourceFiles": [
+      "entries/cases/teki-gg.json",
+      "docs/cases/teki-gg.md",
+      "demos/cases/teki-gg/fidelity.md",
+      "demos/cases/teki-gg/index.html",
+      "demos/cases/teki-gg/demo/work.js",
+      "demos/cases/teki-gg/demo/ruido.js",
+      "demos/cases/teki-gg/demo/work.css"
+    ],
+    "preview": "previews/patterns/teki-index-scale.jpg",
+    "$": {
+      "preview": "previews/patterns/teki-index-scale.jpg",
+      "prompt": "prompts/patterns/teki-index-scale.md",
+      "agent": "agent/patterns/teki-index-scale.json"
+    }
+  },
+  {
+    "id": "teki-selection-handles",
+    "order": 238,
+    "title": "把跨行选区的两端做成可拖手柄",
+    "category": "交互反馈",
+    "experienceTypes": [
+      "micro-motion",
+      "structure"
+    ],
+    "summary": "给已选文字留下可微调的首尾位置。",
+    "mechanism": "先读取原生选区首尾矩形，在边界绘制圆头手柄。拖动一端时固定另一端，按纵向距离选出最近的行，把横坐标限制到该行文字范围，再从浏览器取得插入点。",
+    "trigger": "在介绍段落内拖选两行文字，再拖动蓝色圆点跨过行间空白。",
+    "effect": "越过行间距和短行末尾时，光标仍落到实际字符边界。选择结果保留在原生选区中，可以直接复制。",
+    "useCases": [
+      "有行内链接和动态文字的阅读页"
+    ],
+    "avoid": [
+      "已有系统长按选字菜单的触屏界面"
+    ],
+    "constraints": [
+      "测量文字节点时排除装饰图标，重排和滚动后重新读取选区。"
+    ],
+    "composition": {
+      "role": "accent",
+      "pairsWellWith": [
+        "teki-craft-slots"
+      ],
+      "conflicts": []
+    },
+    "parameters": [
+      {
+        "name": "圆点直径",
+        "value": "8–13 px",
+        "note": "原站用行高的 30% 限幅。"
+      },
+      {
+        "name": "竖线宽度",
+        "value": "1.75–2.5 px",
+        "note": "原站用行高的 5.5% 限幅。"
+      }
+    ],
+    "prompt": "为【有行内链接和动态文字的阅读页】设计把跨行选区的两端做成可拖手柄。先读取原生选区首尾矩形，在边界绘制圆头手柄。拖动一端时固定另一端，按纵向距离选出最近的行，把横坐标限制到该行文字范围，再从浏览器取得插入点。以圆点直径 8–13 px 和竖线宽度 1.75–2.5 px 为起点。测量文字节点时排除装饰图标，重排和滚动后重新读取选区。越过行间距和短行末尾时，光标仍落到实际字符边界。选择结果保留在原生选区中，可以直接复制。",
+    "sources": [
+      {
+        "caseId": "teki-gg",
+        "locator": "entries/cases/teki-gg.json#interaction/9",
+        "observation": "桌面拖选文字后，选区首尾出现蓝色圆头手柄。拖动手柄跨行时，先找到最近的文字行，再按横坐标确定字符边界，另一端保持原位。",
+        "evidence": "observed",
+        "referenceUrl": "https://www.teki.gg/",
+        "capturedAt": "2026-12-24",
+        "focus": {
+          "target": ".bio .copy",
+          "label": "可调整的选区",
+          "instruction": "拖选 About 中两行介绍，抓住蓝色圆头向上或向下移动，再复制选中的内容。",
+          "viewport": "wide"
+        }
+      }
+    ],
+    "sourceFiles": [
+      "entries/cases/teki-gg.json",
+      "docs/cases/teki-gg.md",
+      "demos/cases/teki-gg/fidelity.md",
+      "demos/cases/teki-gg/index.html",
+      "demos/cases/teki-gg/demo/desktop.js",
+      "demos/cases/teki-gg/demo/page.css",
+      "demos/cases/teki-gg/demo/craft.js"
+    ],
+    "preview": "previews/patterns/teki-selection-handles.jpg",
+    "$": {
+      "preview": "previews/patterns/teki-selection-handles.jpg",
+      "prompt": "prompts/patterns/teki-selection-handles.md",
+      "agent": "agent/patterns/teki-selection-handles.json"
+    }
   }
 ]
