@@ -4,9 +4,9 @@
   "title": "Waterlight Footer · 光水与星海浸字页脚",
   "type": "poster",
   "category": "图像与海报",
-  "summary": "合并收录 Putri Karunia（@putrikarunian）的《Daylight》三套光水页脚探索（光柱、柔光、水彩）与 Murasaki 紫（@murasaki54188）的《Astralight》星河坠星衍生变体。四个场景均采用 100% 离线纯代码独立实现（单场景仅 36–45 KB，零外部依赖、零原片像素贴图）：通过手绘 Path2D 赛璐珞/水彩底稿、WebGL2 多频域扭曲清透水面、实例化丁达尔光柱/星闪与贯通针状流星，在 4:5 竖幅下实测帧间时间导数相关性达 0.841–0.884（纵向能量分布 0.987–0.992），并进一步完成远处礁石接地优化与 2160px 1:1 零拉伸全景宽屏延展；默认进入与原作 60 FPS 同步的「并排对照」布局。",
-  "install": "将 demos/materials/waterlight-footer/demo/scenes/ 下所需场景目录（daylight-rays、daylight-bloom、daylight-mist 或 astralight）完整拷贝至项目即可独立离线运行；每个场景均暴露 window.__remake = { setTime, setPlaying, setConfig } 与 ?t=<秒>&paused=1 接口，支持自定义品牌字标、浸水线高度、波浪起伏、光束星芒、赛璐珞墨线、清晰度与 1:1 等比全景宽屏自适应且零外部依赖。两则 X 原帖与 demo/media/ 下的对照 MP4 未声明开放许可，仅作个人非商业学习与视觉对照参考。",
-  "demoNote": "默认进入与原作 60 FPS 同步播放的「并排对照」布局，顶栏支持 4 场景分段切换与「并排对照 / 仅看复刻 / 仅看原作」三态视图、暂停、源码弹窗与重置；右侧参数栏完整支持字标示例/自定义英文品牌字标、原作竖幅与宽幅页脚切换、页脚导航开关、浸水线高度/波浪起伏/光束与星芒/赛璐珞墨线/动画流速 5 项实时滑块以及标准/高清与 30/60 FPS 档位。",
+  "summary": "七个可编辑的水面页脚。光柱、柔光、水彩和星海可同步对照原片、反向复刻与正向制作。荷花与鱼对照作者的操作录屏，绿松石浅滩和暮色狭谷展示新构图。支持逐层查看，并在同一时刻比较自然语言指令对应的改稿。",
+  "install": "从 demos/materials/waterlight-footer/ 取材。复制 demo/scenes/forward/ 与 vendor/three@0.180.0/，保留相对路径，用本地 HTTP 服务访问 demo/scenes/forward/index.html?look=pond。七个 look 为 rays、bloom、mist、astralight、pond、lagoon、nocturne。反向单景只需复制 demo/scenes/ 下对应目录。两条路线都可脱离播放器运行。",
+  "demoNote": "选「荷花与鱼 → 改稿」看鱼群位置不变时水流与光线的变化。暂停后可拖动时间。单看支持分层与宽屏。原片只在有对应影像的场景中提供。",
   "tags": [
     "网页页脚",
     "WebGL2",
@@ -21,52 +21,116 @@
     "全景宽屏",
     "帧间导数验收",
     "Putri Karunia",
-    "Murasaki"
+    "Murasaki",
+    "Three.js",
+    "Kuwahara",
+    "正向制作",
+    "反向复刻",
+    "场景迁移",
+    "鱼池",
+    "荷花",
+    "星河",
+    "对话改稿",
+    "Lunagraph"
   ],
   "useCases": [
-    "为设计工具、创意工作室或编辑型产品打造兼具插画艺术质感与 60 FPS 轻量性能的网页底部 Footer 主视觉",
-    "学习如何用极精炼的 Canvas 2D Path2D 手绘底稿 + WebGL2 屏幕空间多频域扭曲着色器 + 实例化粒子，在 36–45 KB 纯代码内还原手绘赛璐珞/水彩光水与星海动效",
-    "参考 2160px 全景礁石延展与 1:1 等比世界坐标系设计，在移动端 4:5 竖幅与桌面宽屏页脚之间实现零拉伸自然铺展",
-    "复用本条目沉淀的「帧间时间导数 |dI/dt| 热力图 + 纵向能量曲线 E(y) + 纯代码防作弊审计」视频复刻方法论（见 fidelity.md）"
+    "用同一条时间轴判断字脚折射、焦散与流星的节奏",
+    "为新品牌调整水道宽度、岩岸遮挡、云带走向和页脚比例",
+    "从单段成片提取构图、动静分区与轨迹，复刻没有制作资料的网页动效",
+    "从同一构图派生明暗、水深或生物变体，把改稿要求保存成可重放的配置。"
   ],
   "avoid": [
-    "把手绘赛璐珞/水彩插画风动效硬套成重型 3D 流体或通用四合一框架，导致水面黏稠、礁石像塑料球、动态能量分布与原作倒挂",
-    "在宽屏页脚中对竖幅画布做简单 X 轴拉伸或夹边涂抹，造成字标变形、岩石横拉或边缘重复镜像",
-    "仅靠单帧截图评估动态复刻质量，忽略相邻帧导数分布、波纹间距频率与各图层动静比例",
-    "从参考视频抽帧抠图或把原片均值图以 base64 塞入代码冒充实时前端实现，或将原作对照视频用于商业分发"
+    "将 Astralight 的正向推演当成 Murasaki 紫公开的工程或教程",
+    "用平均帧差或单张截图代替对运动位置、方向和节奏的检查",
+    "把原片抽帧或均值图当作场景贴图，或将原片随项目分发"
   ],
   "constraints": [
     "实时渲染依赖浏览器 WebGL2；不支持 WebGL2 时工作台显示可读降级提示，仍可查阅源码与原作对照。",
-    "集成核显（Intel Iris Xe / Direct3D 11）在 720×900 竖幅与 1440×640 全景宽屏下四景实测均稳定 59.55–59.95 FPS，零控制台错误与零 WebGL 错误。",
-    "两则 X 原帖的 4 段 10 秒 60fps 无声 MP4 原字节归档于 demo/media/，仅用于「并排对照 / 仅看原作」与 fidelity.md 核验；为统一四场景与画廊比例，Daylight 在 4:5 对照框内保留主体裁切并补齐原片顶部静态导航条，不修改原视频字节。",
-    "四个场景的字标、三列页脚、落地礁石、水面、光柱、星云与流星均为 100% 纯代码实时生成（零外部字体/CDN/位图贴图依赖）。"
+    "所有正向场景使用本地 Three.js，反向单景使用原生 WebGL2。两条路线共用字标轮廓。帧率设置是播放目标，实际流畅度取决于设备。",
+    "Daylight 对照使用 720×1018 原片底部 720×900 并叠放原片导航，Astralight 使用完整 720×900。四段无声 MP4 各 10 秒，60 fps。",
+    "星海正向版由本库推演，水面和星云按深度分层投影，流星位置不与原片逐颗对应。",
+    "作者录屏会改变机位，鱼池只能对照构图与层次。浅滩和暮色没有参考成片。改稿演示使用预先编写的参数变体，页面本身不调用生成模型。"
   ],
   "upstream": {
     "url": "https://x.com/putrikarunian/status/2133619347646239157",
     "verifiedAt": "2026-12-21"
   },
   "license": {
-    "name": "原作未声明开放许可（个人非商业学习与视觉对照参考）；纯代码复刻实现归属本仓库",
-    "scope": "覆盖 Putri Karunia（@putrikarunian）的 3 段《Daylight》原作 MP4 与 Murasaki 紫（@murasaki54188）的 1 段《Astralight》原作 MP4；四个场景的 WebGL2/Path2D 纯代码实现均为本库零依赖独立编写。",
-    "notes": "两则 X 原帖均未附独立开源协议文件，本仓库仅作个人非商业学习与视觉对照参考并完整保留两位作者署名；详细许可索引见 demos/materials/waterlight-footer/LICENSES.md。"
+    "name": "原作未声明开放许可 · 本库独立实现 · Three.js MIT",
+    "scope": "原作、作者的制作录屏与参考板归各自权利人。几何、着色与演示由本库独立实现。Three.js 采用 MIT 许可，锦鲤造型参考照片为 CC BY-SA 3.0，睡莲参考照片为 CC0。",
+    "notes": "原片保留作者署名，仅作个人非商业学习和对照。依赖许可见素材许可索引。"
   },
   "workflow": [
-    "进入工作台默认即为「并排对照」模式（左原作 MP4 / 右 100% 纯代码实时复刻 60 FPS 同步播放），可通过顶栏分段控件依次切换「Daylight · 光柱」「Daylight · 柔光」「Daylight · 水彩」「Astralight · 星海」4 个统一 4:5 画幅场景。",
-    "在右侧参数栏切换字标示例或输入任意英文品牌字标、开关页脚导航，并实时调节浸水线高度、波浪起伏、光束与星芒、赛璐珞墨线、动画流速 5 项参数及清晰度/帧率档位；划过水面还可微调光束与波光方向。",
-    "点击顶栏「仅看复刻」并在右侧切至「宽幅页脚」，即可展开 1:1 零拉伸的 2160px 手绘全景落地礁石与宽幅星河画卷，以及已消除悬浮感的远处阶梯岩台。",
-    "点击顶栏源码按钮即可浏览并复制当前场景的全部纯代码文件，亦可查阅 fidelity.md 获取完整视频复刻方法论、纵向导数曲线与帧间导数实测报告。"
+    "先判断输入。只有视频时从反向单景拆分动静层和轨迹，有参考图或创作意图时从正向场景开始，两者都有时先搭空间，再锁定镜头以成片校准。",
+    "在 recipes.js 找到最接近的场景。保留原稿和随机种子，按指令区分应改变的属性和必须保持的属性。只将前者写入改稿对象。",
+    "按相同时间分别调用 setTime 和 setConfig，检查光照、色阶、笔触与描线。星海检查空间、色带、笔触与流星。切换到宽屏检查两翼和字标。",
+    "有原片时比较关键时刻、运动分布与事件连续性。没有原片时换视角、换光源、换字和画幅，验证遮挡及留白。将采用的配置与运行依赖一起取走。"
   ],
   "sources": [
     {
       "title": "Putri Karunia · Footer explorations on light & water effects（2026-12-17）",
       "url": "https://x.com/putrikarunian/status/2133619347646239157",
-      "note": "源头母题帖：包含 3 段 2160×3056、10 秒 60fps 无声《Daylight》光水页脚探索视频（光柱、柔光、水彩）。",
+      "note": "光柱、柔光、水彩三种 Daylight 页脚的构图与运动参考。",
       "evidence": "source"
     },
     {
       "title": "Murasaki 紫 · Astralight 致敬衍生变体（2026-12-18）",
       "url": "https://x.com/murasaki54188/status/2134055691195486470",
-      "note": "Quote Putri Karunia 原帖的社区衍生作：1 段 1080×1350、10 秒 60fps 无声《Astralight》星河坠星与虹彩浸字变体。",
+      "note": "星海原片和视觉参考。本库的正向星海为独立推演。",
+      "evidence": "source"
+    },
+    {
+      "title": "Putri Karunia · Daylight 制作分解与提示词",
+      "url": "https://x.com/putrikarunian/status/2135428177573150853",
+      "note": "作者展示 React、Three.js、分区参考、镜头和外观参数。四个风格化阶段适用于 Daylight。",
+      "evidence": "source"
+    },
+    {
+      "title": "Putri Karunia · 光照、色阶、笔触与描线",
+      "url": "https://x.com/putrikarunian/status/2135428826675184017",
+      "note": "四阶段局部对照及 Kuwahara 滤镜说明。",
+      "evidence": "source"
+    },
+    {
+      "title": "Putri Karunia · 三维页脚组件",
+      "url": "https://x.com/putrikarunian/status/2135428366987825650",
+      "note": "React、Three.js 与相机演示。",
+      "evidence": "source"
+    },
+    {
+      "title": "Putri Karunia · 工具环境",
+      "url": "https://x.com/putrikarunian/status/2135428378853601392",
+      "note": "Lunagraph、Claude Code 与 Pinterest。",
+      "evidence": "source"
+    },
+    {
+      "title": "Putri Karunia · 基础水体探索",
+      "url": "https://x.com/putrikarunian/status/2135428567647522948",
+      "note": "不同水体和光影方向的画布录屏。",
+      "evidence": "source"
+    },
+    {
+      "title": "Putri Karunia · 光水情绪板",
+      "url": "https://x.com/putrikarunian/status/2135428586589024272",
+      "note": "参考图与高光、色阶、辉光的观察。",
+      "evidence": "source"
+    },
+    {
+      "title": "Putri Karunia · 分区提示",
+      "url": "https://x.com/putrikarunian/status/2135428604150550873",
+      "note": "岩石、岸草与浮叶的标注及修改意图。",
+      "evidence": "source"
+    },
+    {
+      "title": "Putri Karunia · DaylightPond 参数演示",
+      "url": "https://x.com/putrikarunian/status/2135428806517395958",
+      "note": "荷花与游鱼出现在操作录屏中，未标注物种与版本先后。",
+      "evidence": "source"
+    },
+    {
+      "title": "Lunagraph · 组件与参数面板",
+      "url": "https://www.lunagraph.com/features",
+      "note": "组件属性与代理协作的工具说明。运行本库场景无需安装。",
       "evidence": "source"
     }
   ],
@@ -75,19 +139,19 @@
       "id": "daylight-rays",
       "group": "Daylight · 原作三态",
       "title": "Daylight · 光柱",
-      "component": "2160px 全景手绘落地礁石 + 多频赛璐珞水面 + 实例化丁达尔光柱与十字星闪",
-      "summary": "默认并排对照 Putri Karunia 变体 1（统一 4:5 构图，44.6 KB 纯代码）：手绘 Path2D 字标、浮叶与阶梯落地全景礁石结合 WebGL2 多频域扭曲细碎水面、动态砂底焦散及实例化放射光柱与青白十字星闪，2D 帧间导数相关 0.841、纵向能量曲线相关 0.988；宽屏模式下无拉伸展开两侧延绵礁石岸壁。",
+      "component": "放射光柱与焦散",
+      "summary": "反向版按水线和灭点布置光柱。正向版用透视相机、岩石网格与太阳方向组织水道，观察光束掠过前后岸的差别。",
       "entrypoint": "demos/materials/waterlight-footer/index.html?demo=daylight-rays",
       "parameters": [
         {
-          "name": "纯源码与动态导数",
-          "value": "44.6 KB（4 文件）· 2D r=0.841 · E(y) r=0.988 · 59.95 FPS",
-          "note": "零外部依赖与零位图贴图，远处两块中景石已补齐沉水岩台与接地阴影。"
+          "name": "正向制作",
+          "value": "光照 → 色阶 → 笔触 → 描线",
+          "note": "原构图、狭谷水道、开阔浅滩。可调环绕角、俯仰角、太阳方位与笔触半径。"
         },
         {
-          "name": "实时调参接口",
-          "value": "字标预设/自定义 · 浸水线 0.35–0.55 · 波浪 0.30–1.80 · 光束 0.20–1.80 · 墨线 0.00–1.60 · 流速 0.25–2.00",
-          "note": "默认参数严格对齐原作实测指标；支持导航开关、宽幅页脚、标准/高清与 30/60 FPS 实时调节。"
+          "name": "反向复刻",
+          "value": "demo/scenes/daylight-rays/",
+          "note": "固定视角下重建动态层。暂停后拖动时间，观察原片与复刻的变化区域。"
         }
       ]
     },
@@ -95,14 +159,19 @@
       "id": "daylight-bloom",
       "group": "Daylight · 原作三态",
       "title": "Daylight · 柔光",
-      "component": "共享全景落地礁石 + 去光柱宽域焦散 + 岩面奶油暖光曝光",
-      "summary": "默认并排对照 Putri Karunia 变体 2（44.7 KB 纯代码）：基于光柱高分基底做精准减法，彻底移除所有斜向光柱与条状投影，强化水面青白星点柔光绽放与礁石顶面温润奶油色焦散受光，2D 帧间导数相关 0.844、纵向相关 0.987，并与光柱/水彩共享统一落地礁石拓扑。",
+      "component": "柔光与岩面受光",
+      "summary": "反向版用手绘岩面组织宽域反光。正向版从连续光照切到有限色阶，调节笔触半径，观察暖白光斑如何连成片。",
       "entrypoint": "demos/materials/waterlight-footer/index.html?demo=daylight-bloom",
       "parameters": [
         {
-          "name": "纯源码与动态导数",
-          "value": "44.7 KB（4 文件）· 2D r=0.844 · E(y) r=0.987 · 59.95 FPS",
-          "note": "平均帧差 3.687 对齐原作 3.765（97.9%），热力图零光柱条纹残留。"
+          "name": "正向制作",
+          "value": "光照 → 色阶 → 笔触 → 描线",
+          "note": "原构图、狭谷水道、开阔浅滩。可调环绕角、俯仰角、太阳方位与笔触半径。"
+        },
+        {
+          "name": "反向复刻",
+          "value": "demo/scenes/daylight-bloom/",
+          "note": "固定视角下重建动态层。暂停后拖动时间，观察原片与复刻的变化区域。"
         }
       ]
     },
@@ -110,14 +179,19 @@
       "id": "daylight-mist",
       "group": "Daylight · 原作三态",
       "title": "Daylight · 水彩",
-      "component": "淡青灰水彩调色板 + 细墨线勾边 + 低幅舒缓呼吸感微澜",
-      "summary": "默认并排对照 Putri Karunia 变体 3（40.2 KB 纯代码）：剥离光柱与高饱和珊瑚色，转向清雅水彩留白、淡灰青蓝水体与米白日照晕染，精准匹配原作舒缓低幅的水面与岩底动态速率（水面帧差 99.3%、岩底 100.3%），2D 帧间导数相关高达 0.884、纵向相关 0.988。",
+      "component": "浅色水面与细墨线",
+      "summary": "反向版用慢速水纹和低幅焦散表现水彩。正向版用低饱和调色、分区平滑和冷色边线控制留白。",
       "entrypoint": "demos/materials/waterlight-footer/index.html?demo=daylight-mist",
       "parameters": [
         {
-          "name": "纯源码与动态导数",
-          "value": "40.2 KB（4 文件）· 2D r=0.884 · E(y) r=0.988 · 59.95 FPS",
-          "note": "水彩慢速波动与柔和焦散呼吸感与原作节奏高度同频。"
+          "name": "正向制作",
+          "value": "光照 → 色阶 → 笔触 → 描线",
+          "note": "在原构图、独立布景与不同宽度的岩岸之间切换。"
+        },
+        {
+          "name": "反向复刻",
+          "value": "demo/scenes/daylight-mist/",
+          "note": "固定视角下重建动态层。暂停后拖动时间，观察原片与复刻的变化区域。"
         }
       ]
     },
@@ -125,14 +199,79 @@
       "id": "astralight",
       "group": "Astralight · 衍生态",
       "title": "Astralight · 星海",
-      "component": "虹彩浸水字标 + 有机流动星云 + 独立深空星尘 + 贯通针状流星",
-      "summary": "默认并排对照 Murasaki 紫衍生作（36.2 KB 纯代码）：手绘 Path2D 虹彩浸水字标保留 i 顶空心四芒星，顶部水面呈清透赛璐珞细波，深海星云整体柔和舒展且局部微散、星尘独立闪烁，纤细针状流星自纯白顶区下落穿越字标与水线直入星云消散；2D 帧间导数相关 0.860、纵向相关 0.992，宽屏下 1:1 等比全景铺展且字标绝不拉伸。",
+      "component": "星云、水面与贯通流星",
+      "summary": "反向版按原片安排星云和坠星轨迹。正向版是本库对光水流程的迁移，用分层投影、星河色带、笔触和入水流星构成夜景。",
       "entrypoint": "demos/materials/waterlight-footer/index.html?demo=astralight",
       "parameters": [
         {
-          "name": "纯源码与动态导数",
-          "value": "36.2 KB（5 文件）· 2D r=0.860 · E(y) r=0.992 · 59.85 FPS",
-          "note": "顶部留白 286px、水线均高 406.9px、星云亮度峰与原片精确对齐，宽屏无拉伸。"
+          "name": "正向制作",
+          "value": "空间 → 色带 → 笔触 → 流星",
+          "note": "原构图、斜向星带、远眺星云。为本库推演。"
+        },
+        {
+          "name": "反向复刻",
+          "value": "demo/scenes/astralight/",
+          "note": "固定视角下重建动态层。暂停后拖动时间，观察原片与复刻的变化区域。"
+        }
+      ]
+    },
+    {
+      "id": "daylight-pond",
+      "group": "作者探索变体",
+      "title": "Daylight · 荷花与鱼",
+      "component": "水生花、浮叶与游鱼",
+      "summary": "观察作者改变机位时的前后遮挡。切到改稿，比较同一鱼群在不同水流和光线下的表现。",
+      "entrypoint": "demos/materials/waterlight-footer/index.html?demo=daylight-pond",
+      "parameters": [
+        {
+          "name": "场景配方",
+          "value": "look=pond",
+          "note": "两朵花与三条鱼独立建模。录屏只用于空间与层次对照。"
+        },
+        {
+          "name": "改稿示例",
+          "value": "暖光静水",
+          "note": "选择「改稿」或使用 mode=edit&edit=quiet，同一时刻比较两栏。"
+        }
+      ]
+    },
+    {
+      "id": "lagoon",
+      "group": "本库原创迁移",
+      "title": "Lagoon · 绿松石浅滩",
+      "component": "低岸与浅色砂底",
+      "summary": "拉开岩岸，压低岩台，在绿松石色的浅水中保留宽阔的砂底。",
+      "entrypoint": "demos/materials/waterlight-footer/index.html?demo=lagoon",
+      "parameters": [
+        {
+          "name": "场景配方",
+          "value": "look=lagoon",
+          "note": "视场角 86°，水面距离 1.6，水面速度倍率 0.58。"
+        },
+        {
+          "name": "改稿示例",
+          "value": "暖色侧光",
+          "note": "选择「改稿」或使用 mode=edit&edit=golden，同一时刻比较两栏。"
+        }
+      ]
+    },
+    {
+      "id": "nocturne",
+      "group": "本库原创迁移",
+      "title": "Nocturne · 暮色狭谷",
+      "component": "狭谷与暮色侧光",
+      "summary": "收窄两岸，转动视角，用深蓝水体衬托琥珀色字标。",
+      "entrypoint": "demos/materials/waterlight-footer/index.html?demo=nocturne",
+      "parameters": [
+        {
+          "name": "场景配方",
+          "value": "look=nocturne",
+          "note": "狭谷构图，夜色调色，水面速度倍率 0.66。"
+        },
+        {
+          "name": "改稿示例",
+          "value": "减缓水面",
+          "note": "选择「改稿」或使用 mode=edit&edit=calm，同一时刻比较两栏。"
         }
       ]
     }
@@ -142,46 +281,114 @@
   "gallery": [
     {
       "path": "previews/materials/waterlight-footer/daylight-rays.jpg",
-      "caption": "Daylight · 光柱（Putri Karunia 变体 1 · 落地礁石纯代码实时复刻）",
+      "caption": "Daylight · 光柱 · 反向复刻",
       "kind": "work",
       "width": 720,
       "height": 900,
       "sourceUrl": "https://x.com/putrikarunian/status/2133619347646239157",
-      "replicaPage": "demos/materials/waterlight-footer/index.html?demo=daylight-rays",
+      "replicaPage": "demos/materials/waterlight-footer/index.html?demo=daylight-rays&mode=code&route=reverse",
       "license": "原作构想归 Putri Karunia（@putrikarunian）；本图为本库 WebGL2 纯代码实时复刻实拍。"
     },
     {
       "path": "previews/materials/waterlight-footer/daylight-bloom.jpg",
-      "caption": "Daylight · 柔光（Putri Karunia 变体 2 · 去光柱柔和焦散实时复刻）",
+      "caption": "Daylight · 柔光 · 反向复刻",
       "kind": "style",
       "width": 720,
       "height": 900,
       "sourceUrl": "https://x.com/putrikarunian/status/2133619347646239157",
-      "replicaPage": "demos/materials/waterlight-footer/index.html?demo=daylight-bloom",
+      "replicaPage": "demos/materials/waterlight-footer/index.html?demo=daylight-bloom&mode=code&route=reverse",
       "license": "原作构想归 Putri Karunia（@putrikarunian）；本图为本库 WebGL2 纯代码实时复刻实拍。"
     },
     {
       "path": "previews/materials/waterlight-footer/daylight-mist.jpg",
-      "caption": "Daylight · 水彩（Putri Karunia 变体 3 · 淡雅水彩慢速微澜实时复刻）",
+      "caption": "Daylight · 水彩 · 反向复刻",
       "kind": "style",
       "width": 720,
       "height": 900,
       "sourceUrl": "https://x.com/putrikarunian/status/2133619347646239157",
-      "replicaPage": "demos/materials/waterlight-footer/index.html?demo=daylight-mist",
+      "replicaPage": "demos/materials/waterlight-footer/index.html?demo=daylight-mist&mode=code&route=reverse",
       "license": "原作构想归 Putri Karunia（@putrikarunian）；本图为本库 WebGL2 纯代码实时复刻实拍。"
     },
     {
       "path": "previews/materials/waterlight-footer/astralight.jpg",
-      "caption": "Astralight · 星海（Murasaki 紫衍生变体 · 贯通针状流星与有机星云复刻）",
+      "caption": "Astralight · 星海 · 反向复刻",
       "kind": "work",
       "width": 720,
       "height": 900,
       "sourceUrl": "https://x.com/murasaki54188/status/2134055691195486470",
-      "replicaPage": "demos/materials/waterlight-footer/index.html?demo=astralight",
+      "replicaPage": "demos/materials/waterlight-footer/index.html?demo=astralight&mode=code&route=reverse",
       "license": "原作构想归 Murasaki 紫（@murasaki54188）；本图为本库 WebGL2 纯代码实时复刻实拍。"
+    },
+    {
+      "path": "previews/materials/waterlight-footer/forward-rays.jpg",
+      "caption": "Daylight · 光柱 · 正向制作",
+      "kind": "work",
+      "width": 720,
+      "height": 900,
+      "sourceUrl": "https://x.com/putrikarunian/status/2133619347646239157",
+      "replicaPage": "demos/materials/waterlight-footer/index.html?demo=daylight-rays&mode=code&route=forward",
+      "license": "视觉构想归原作者，本图为本库正向场景实时渲染。"
+    },
+    {
+      "path": "previews/materials/waterlight-footer/forward-bloom.jpg",
+      "caption": "Daylight · 柔光 · 正向制作",
+      "kind": "style",
+      "width": 720,
+      "height": 900,
+      "sourceUrl": "https://x.com/putrikarunian/status/2133619347646239157",
+      "replicaPage": "demos/materials/waterlight-footer/index.html?demo=daylight-bloom&mode=code&route=forward",
+      "license": "视觉构想归原作者，本图为本库正向场景实时渲染。"
+    },
+    {
+      "path": "previews/materials/waterlight-footer/forward-mist.jpg",
+      "caption": "Daylight · 水彩 · 正向制作",
+      "kind": "style",
+      "width": 720,
+      "height": 900,
+      "sourceUrl": "https://x.com/putrikarunian/status/2133619347646239157",
+      "replicaPage": "demos/materials/waterlight-footer/index.html?demo=daylight-mist&mode=code&route=forward",
+      "license": "视觉构想归原作者，本图为本库正向场景实时渲染。"
+    },
+    {
+      "path": "previews/materials/waterlight-footer/forward-astralight.jpg",
+      "caption": "Astralight · 星海 · 正向制作（本库推演）",
+      "kind": "work",
+      "width": 720,
+      "height": 900,
+      "sourceUrl": "https://x.com/murasaki54188/status/2134055691195486470",
+      "replicaPage": "demos/materials/waterlight-footer/index.html?demo=astralight&mode=code&route=forward",
+      "license": "视觉构想归原作者，本图为本库正向场景实时渲染。"
+    },
+    {
+      "path": "previews/materials/waterlight-footer/forward-pond.jpg",
+      "caption": "Daylight · 荷花与鱼 · 作者探索变体",
+      "kind": "work",
+      "width": 720,
+      "height": 900,
+      "replicaPage": "demos/materials/waterlight-footer/index.html?demo=daylight-pond",
+      "license": "构想来自 Putri Karunia 的录屏，画面为本库独立实现。",
+      "sourceUrl": "https://x.com/putrikarunian/status/2135428806517395958"
+    },
+    {
+      "path": "previews/materials/waterlight-footer/forward-lagoon.jpg",
+      "caption": "Lagoon · 绿松石浅滩 · 本库原创迁移",
+      "kind": "work",
+      "width": 720,
+      "height": 900,
+      "replicaPage": "demos/materials/waterlight-footer/index.html?demo=lagoon",
+      "license": "本库原创迁移，基于光水页脚的正向场景。"
+    },
+    {
+      "path": "previews/materials/waterlight-footer/forward-nocturne.jpg",
+      "caption": "Nocturne · 暮色狭谷 · 本库原创迁移",
+      "kind": "work",
+      "width": 720,
+      "height": 900,
+      "replicaPage": "demos/materials/waterlight-footer/index.html?demo=nocturne",
+      "license": "本库原创迁移，基于光水页脚的正向场景。"
     }
   ],
-  "prompt": "使用零外部依赖的 Canvas 2D Path2D 手绘矢量底稿 + 原生 WebGL2 屏幕空间多频域扭曲着色器 + 实例化粒子，独立构建 4 个精炼的「光水与星海浸字页脚」纯代码场景（参考 demos/materials/waterlight-footer/demo/scenes/，每景 36–45 KB、零 base64/原片贴图）。三个 Daylight 场景（光柱、柔光、水彩）共享统一 2160px 全景手绘落地礁石拓扑（远处中景石配阶梯沉水岩台与接地阴影消除悬浮感），分别以实例化放射丁达尔光柱+青白十字闪点、去光柱宽域奶油柔光焦散、淡青灰水彩细墨线与慢速微澜驱动画面；Astralight 场景以 1:1 等比世界坐标渲染虹彩浸水字标（含 i 顶空心四芒星）、细碎赛璐珞水面、有机舒展星云、独立闪烁星尘以及自白区穿越字标与水线直入星云消散的纤细针状流星。四场景均暴露 window.__remake = { setTime, setPlaying } 与 ?t=&paused=1，工作台默认以 4:5 统一比例与原作 MP4 60 FPS 同步并排对照，切至「仅看复刻」可展开 1:1 零拉伸全景宽屏页脚，并满足 2D 帧间时间导数 Pearson r >= 0.84、纵向能量曲线 r >= 0.987 与核显 60 FPS 实测标准。注意两则 X 原作未声明商业开源许可，仅作个人非商业学习对照。",
+  "prompt": "制作实时可编辑的光水页脚，优先取用 demos/materials/waterlight-footer/demo/scenes/forward/。只有视频时先按帧拆解动静层与跨水线事件，选对应反向单景，保持字标、水线、运动位置与节奏。只有创意时先写观察点、空间遮挡和留白，再用参考板分区规定岩面、岸草和受光浮叶，搭三维空间，分明暗色阶，做 Kuwahara 笔触和冷色边线。星海用分层投影与贯通坠星。鱼池用独立鱼体、花瓣与叶片。浅滩和暮色从不同岸线和光色迁移。改稿先锁定机位、种子和时间，只覆盖指令要求的属性，保存两份可并排回放的结果。竖幅和宽屏都要检查字脚折射与边缘接缝。参考录像只供对照。",
   "demo": "demos/materials/waterlight-footer/index.html",
   "fidelity": "demos/materials/waterlight-footer/fidelity.md",
   "preview": "previews/materials/waterlight-footer.jpg",
@@ -210,6 +417,20 @@
     "demos/materials/waterlight-footer/fidelity.md",
     "demos/materials/waterlight-footer/LICENSES.md",
     "demos/materials/waterlight-footer/licenses/UPSTREAM-NOTICE.txt",
-    "demos/materials/waterlight-footer/source/README.md"
+    "demos/materials/waterlight-footer/source/README.md",
+    "demos/materials/waterlight-footer/demo/scenes/forward/galaxy.js",
+    "demos/materials/waterlight-footer/demo/scenes/forward/index.html",
+    "demos/materials/waterlight-footer/demo/scenes/forward/main.js",
+    "demos/materials/waterlight-footer/demo/scenes/forward/rocks.js",
+    "demos/materials/waterlight-footer/demo/scenes/forward/shaders.js",
+    "demos/materials/waterlight-footer/demo/scenes/forward/type.js",
+    "demos/materials/waterlight-footer/demo/scenes/forward/world.js",
+    "demos/materials/waterlight-footer/vendor/three@0.180.0/BufferGeometryUtils.js",
+    "demos/materials/waterlight-footer/vendor/three@0.180.0/LICENSE",
+    "demos/materials/waterlight-footer/vendor/three@0.180.0/three.core.min.js",
+    "demos/materials/waterlight-footer/vendor/three@0.180.0/three.module.min.js",
+    "demos/materials/waterlight-footer/demo/scenes/forward/recipes.js",
+    "demos/materials/waterlight-footer/demo/scenes/forward/banks.js",
+    "demos/materials/waterlight-footer/demo/scenes/forward/life.js"
   ]
 }

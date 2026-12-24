@@ -1,15 +1,21 @@
-# Waterlight Footer 制作溯源
+# 046 · 制作资料
 
-- **采集日期**：2026-12-21
-- **源头母题**：Putri Karunia（`@putrikarunian`）· [Footer explorations on light & water effects](https://x.com/putrikarunian/status/2133619347646239157)（2026-12-17）
-- **衍生变体**：Murasaki 紫（`@murasaki54188`）· [Astralight 致敬帖](https://x.com/murasaki54188/status/2134055691195486470)（2026-12-18）
+原作者公开的是成片、步骤与操作录屏。本库保存原文件，用独立代码搭建场景。各文件的署名和许可见[许可索引](../LICENSES.md)。
 
-## 采集、复刻与演进记录
+| 资料 | 本地位置 | 观察用途 |
+| --- | --- | --- |
+| [Daylight](https://x.com/putrikarunian/status/2133619347646239157) 与 [Astralight](https://x.com/murasaki54188/status/2134055691195486470) | `demo/media/daylight-{rays,bloom,mist}.mp4`、`demo/media/astralight.mp4` | 10 秒无声对照，日景 720×1018、星海 720×900 |
+| [三态画布](https://x.com/putrikarunian/status/2135428177573150853) | `demo/media/daylight-canvas.mp4` | 查看白昼三套设计和页面尺度 |
+| [第 1 章](https://x.com/putrikarunian/status/2135428366987825650) | `source/daylight-component.mp4` | 组件与三维空间演示 |
+| [第 2 章](https://x.com/putrikarunian/status/2135428378853601392) | 文字说明见[复刻手册](../fidelity.md) | Lunagraph、Claude Code 与参考板的分工 |
+| [第 3 章](https://x.com/putrikarunian/status/2135428567647522948) | `demo/media/water-studies.mp4` | 基础水体方向 |
+| [第 4 章](https://x.com/putrikarunian/status/2135428586589024272)、[第 5 章](https://x.com/putrikarunian/status/2135428604150550873) | `notes/author-board.jpg`、`notes/author-regions.jpg` | 参考图、区域标注和视觉约束 |
+| [第 6 章](https://x.com/putrikarunian/status/2135428806517395958) | `demo/media/daylight-pond.mp4` | 约 64 秒的 DaylightPond 操作录屏。工作台支持画布局部与完整界面两种视图 |
+| [第 7 章](https://x.com/putrikarunian/status/2135428826675184017) | `notes/author-stages.jpg` | 光照、色阶、笔触、描线 |
+| 本库补充参考 | `source/carp.jpg`、`source/lily.jpg` | 观察鱼鳍与尾柄、花瓣与叶形。渲染不读取照片 |
 
-1. **原作对照媒体与 4:5 统一裁齐**：从上述两则公开 X 帖子提取 4 段 10 秒 60fps 无声 720p MP4（`720×1018` × 3 + `720×900` × 1，共 2,400 帧），按原始字节归档至 `demo/media/`；工作台与画廊统一采用 `4:5`（`720×900`）比例，Daylight 对照框裁齐主体并从原片动态提取静态顶部导航条补齐，不改动原视频字节。
-2. **四景独立纯代码架构（`demo/scenes/`）**：
-   - 早期曾尝试“四合一共享引擎 + 2D 浅水波 PDE”路线，经帧间导数 $|\partial I/\partial t|$ 分析证实其动态能量分布与原作倒挂且受路径依赖拖累；最终全面切换为**单场景解耦 + 零依赖纯代码手绘赛璐珞/水彩架构**（四景合计约 166 KB，0 base64、0 原片贴图、0 外部字体）。
-   - `daylight-rays`、`daylight-bloom`、`daylight-mist` 共享统一 2160px 手绘全景落地礁石拓扑，并分别以实例化丁达尔光柱、去光柱奶油柔光焦散、淡青灰水彩细墨线与慢速微澜呈现三种光影气质。
-   - `astralight` 以 1:1 等比世界坐标实现虹彩浸水字标（含 `i` 顶空心四芒星）、细碎赛璐珞水面、有机舒展星云、独立闪烁星尘与贯通针状流星，宽屏下自然延展不拉伸。
-3. **方法论沉淀与交付预览**：完整的踩坑复盘、High/Ultra 消融实验、帧间导数验收方法、纯代码防作弊审计 SOP 及附图归档于 `fidelity.md` 与 `notes/`；`previews/materials/waterlight-footer.jpg`（`1600×1000` 昼夜双拼）与 `previews/materials/waterlight-footer/*.jpg`（4 张 `720×900` 4:5 纯舞台图）均取自定稿纯代码画布实拍。
-4. 本目录不参与运行态加载，在线发布时由构建流程自动剥离。
+正向渲染使用 npm 发布包 `three@0.180.0`。从 `build/` 取 `three.module.min.js`、`three.core.min.js`，从 `examples/jsm/utils/` 取 `BufferGeometryUtils.js`，与包根目录的 `LICENSE` 一并保存到 `vendor/three@0.180.0/`。入口用 import map 指向本地模块。
+
+画廊在 720×900、DPR 1 下取独立场景第 2 秒。正向用 `?look=pond&paused=1&t=2&phase=4` 并替换 look。素面三图使用 `pool`、`stream`、`cove`。鱼池改稿在同一时间应用 `edit=quiet`。帧差图只用于分析，采样和色阶见复刻手册。
+
+[取用与改稿](../../../../docs/materials/waterlight-footer.md)
