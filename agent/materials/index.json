@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "repository": "https://github.com/MIBXR/web-atlas-next",
-  "materialCount": 47,
+  "materialCount": 49,
   "materials": [
     {
       "id": "shaders",
@@ -1935,6 +1935,88 @@
         "demo": "demos/materials/reyk/index.html",
         "entry": "entries/materials/reyk.json",
         "preview": "previews/materials/reyk.png"
+      }
+    },
+    {
+      "id": "glass-hq-liquid-glass",
+      "title": "Liquid Glass (@glass-hq) · iOS 27 实时折射液态玻璃引擎与组件库",
+      "type": "component-library",
+      "category": "界面组件",
+      "summary": "收录 Glass-HQ 开源的 @glass-hq/liquid-glass（v0.1.2，MIT）全套零依赖 WebGL2 实时折射引擎与 iOS 27 风格交互组件库。它按浏览器合成器思路分块捕获玻璃下方的真实页面（文本、图片、视频、Canvas、多层玻璃、原生弹窗），在主线程同帧单着色器完成折射、模糊、色散与自适应明暗计算，同时提供无框架 glass() API 与 React 19 绑定；交互演示忠实离线复刻官网展示页，并补充上游 apps/lab 的复杂背景穿透实验台。",
+      "tags": [
+        "Liquid Glass",
+        "iOS",
+        "WebGL2",
+        "实时折射",
+        "玻璃拟态",
+        "零依赖",
+        "无框架",
+        "React",
+        "渐进模糊",
+        "组件库"
+      ],
+      "useCases": [
+        "在任意 Web 应用（React 19 或无框架/Vue/Svelte）中以零第三方运行依赖还原 Apple iOS 27 原生 Liquid Glass 光学折射与弹簧手感",
+        "需要在真实滚动文本、视频、2D/WebGL Canvas、多层玻璃或原生 <dialog>/popover 之上悬浮具备实时折射与自适应明暗的控件",
+        "参考浏览器合成器式瓦片捕获（capture/tiles + walk）、同帧 WebGL2 合成渲染（render/renderer）及 iOS 27.2 UIKit 实测光学/动效参数（source/upstream/tools/reference/measured.md）"
+      ],
+      "avoid": [
+        "在需要兼容旧版浏览器（低于 Safari 17.5、Chrome 123、Firefox 128）且无法提供基础回退样式的场景强依赖实时折射",
+        "期望玻璃穿透渲染跨域无 CORS 图片或 <iframe> 内部画面（受浏览器同源安全策略限制无法捕获）",
+        "在玻璃元素自身设置非 visible 的 overflow 导致边缘高光与阴影被裁切"
+      ],
+      "constraints": [
+        "固定归档上游 Glass-HQ/liquid-glass 提交 b8d0b60c（v0.1.2，2026-12-22），零运行依赖，完整打包 gzip 约 36–53 KB。",
+        "运行环境需要 WebGL2、OffscreenCanvas、HTML Popover 与 CSS light-dark()（Safari 17.5+、Chrome 123+、Firefox 128+）；缺少能力时页面提示并回退可读基础外观。",
+        "桌面端默认按精细指针（mouse）自动采用更紧凑的尺寸与减半按压形变；在 html 上设置 data-lg-sizes=\"touch\" 可强制使用 iOS 触控尺寸。",
+        "离线复刻去除了 glassapp.dev 主站顶部导航、登录入口与营销页脚，并将原站背景摄影图与 19 张专辑封面全部本地化以消除跨域折射限制。"
+      ],
+      "paths": {
+        "bundle": "agent/materials/glass-hq-liquid-glass.json",
+        "demo": "demos/materials/glass-hq-liquid-glass/index.html",
+        "entry": "entries/materials/glass-hq-liquid-glass.json",
+        "preview": "previews/materials/glass-hq-liquid-glass.png"
+      }
+    },
+    {
+      "id": "moerat-liquid-glass",
+      "title": "Liquid Glass (@moerat) · 23 控件与 iOS 组合场景液态玻璃库",
+      "type": "component-library",
+      "category": "界面组件",
+      "summary": "收录 unzoid 开源的 @moerat/liquid-glass（v0.1.0，MIT）全套源码与官方交互文档站离线复刻。它在 Glass-HQ 早期渲染器基础上融合 ktiays 的 UiUi / Respring / IPR 光学与动效研究，扩展出 23 个高阶 iOS 液态玻璃控件（含 GlassMorph、GlassDialog、GlassActionSheet、GlassSelect、GlassCallout、GlassSearchField、GlassComposer、GlassPageControl 等），并在官网内置 Photos、Lock Screen 与 Music 三个高度完整的组合交互场景。",
+      "tags": [
+        "Liquid Glass",
+        "iOS",
+        "WebGL2",
+        "Web Worker",
+        "实时折射",
+        "玻璃拟态",
+        "弹簧物理",
+        "React",
+        "场景范例",
+        "组件库"
+      ],
+      "useCases": [
+        "在 React 19 项目中构建完整的 iOS 风格液态玻璃应用，直接取用 Dialog、ActionSheet、Select、Callout、SearchField、Composer、PageControl 与 GlassMorph 等高阶控件",
+        "研究多个液态玻璃控件在真实业务应用中的协同设计：参考官网 Photos（折起底栏与多选融合）、Lock Screen（深度时钟缩放）与 Music（随唱片取色与低音混响播放器）三大完整范例",
+        "对比 Web Worker 离屏 WebGL2 渲染管线（GlassScene）与主线程同帧瓦片渲染（@glass-hq/liquid-glass）的架构取舍"
+      ],
+      "avoid": [
+        "只包裹工具栏而遗漏下方内容（本库基于 GlassScene，玻璃与其折射的底层页面内容必须位于同一个 GlassScene 内）",
+        "在不支持 Web Worker + OffscreenCanvas + WebGL2 的旧环境中强依赖实时折射而不检查半透明 CSS 回退表现",
+        "混淆本库与上游重构后的 @glass-hq/liquid-glass v0.1.2 API（两者组件名与 GlassScene / GlassProvider 架构已有分化）"
+      ],
+      "constraints": [
+        "固定归档上游 unzoid/liquid-glass 提交 918891df（v0.1.0，2026-12-23），组件层要求 React 19+，无框架可使用 createGlassScene()。",
+        "渲染器在独立内联 Web Worker 中通过 OffscreenCanvas + WebGL2 运行，不支持时自动降级为半透明 CSS 外观并遵循 prefers-reduced-motion。",
+        "桌面端 Music 组合场景内置 16 首 CC BY / CC0 / Public Domain 本地 .m4a 音频（可交互播放与调节音效）；手机端 PhoneMusic 视图的部分专辑缩略图指向 Apple Music 公开外链，离线环境下仅该局部外图不显示。",
+        "source/upstream/ 保留上游字节原样，仅通过构建期 Vite 插件重写根绝对资源路径、桥接 embed-theme.js 与 embed-demo.js，并移除无关的 Polarity 项目页面。"
+      ],
+      "paths": {
+        "bundle": "agent/materials/moerat-liquid-glass.json",
+        "demo": "demos/materials/moerat-liquid-glass/index.html",
+        "entry": "entries/materials/moerat-liquid-glass.json",
+        "preview": "previews/materials/moerat-liquid-glass.png"
       }
     }
   ]

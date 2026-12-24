@@ -1,0 +1,805 @@
+{
+  "schemaVersion": 1,
+  "id": "glass-hq-liquid-glass",
+  "material": {
+    "id": "glass-hq-liquid-glass",
+    "order": 48,
+    "title": "Liquid Glass (@glass-hq) · iOS 27 实时折射液态玻璃引擎与组件库",
+    "type": "component-library",
+    "category": "界面组件",
+    "summary": "收录 Glass-HQ 开源的 @glass-hq/liquid-glass（v0.1.2，MIT）全套零依赖 WebGL2 实时折射引擎与 iOS 27 风格交互组件库。它按浏览器合成器思路分块捕获玻璃下方的真实页面（文本、图片、视频、Canvas、多层玻璃、原生弹窗），在主线程同帧单着色器完成折射、模糊、色散与自适应明暗计算，同时提供无框架 glass() API 与 React 19 绑定；交互演示忠实离线复刻官网展示页，并补充上游 apps/lab 的复杂背景穿透实验台。",
+    "tags": [
+      "Liquid Glass",
+      "iOS",
+      "WebGL2",
+      "实时折射",
+      "玻璃拟态",
+      "零依赖",
+      "无框架",
+      "React",
+      "渐进模糊",
+      "组件库"
+    ],
+    "demo": "demos/materials/glass-hq-liquid-glass/index.html",
+    "fidelity": "demos/materials/glass-hq-liquid-glass/fidelity.md",
+    "preview": "previews/materials/glass-hq-liquid-glass.png",
+    "research": "docs/materials/glass-hq-liquid-glass.md",
+    "demoNote": "左侧基于上游 @glass-hq/liquid-glass 真实引擎离线复刻官网展示页（含可拖拽 Now Playing 卡片、10 组组件实时场景、每卡片右上角液态玻璃演示设置菜单、19 专辑渐进模糊素材库与完整 API 参考），并补充上游 apps/lab 的「背景穿透实验」子样例（支持视频、60fps Canvas、长文、多层玻璃、原生 Dialog/Popover 与无框架 glass() 实时明暗检测）。已移除 glassapp.dev 主站营销导航与统计脚本。",
+    "install": "npm install @glass-hq/liquid-glass",
+    "upstream": {
+      "url": "https://glassapp.dev/liquid-glass",
+      "repository": "Glass-HQ/liquid-glass",
+      "version": "0.1.2",
+      "commit": "b8d0b60c23e2242df936cf95ad58a3bd627df31d",
+      "verifiedAt": "2026-12-24"
+    },
+    "license": {
+      "name": "MIT（@glass-hq/liquid-glass 核心库与 Lab 源码）；专辑封面仅作个人非商业展示参考",
+      "url": "https://github.com/Glass-HQ/liquid-glass/blob/b8d0b60c23e2242df936cf95ad58a3bd627df31d/LICENSE",
+      "scope": "覆盖 @glass-hq/liquid-glass v0.1.2 全套引擎、着色器、React/无框架控件源码及 apps/lab 开源素材；展示页所引用专辑封面缩略图版权归各自权利人所有。",
+      "notes": "上游 MIT 许可原文存放在运行体 licenses/MIT-glass-hq-liquid-glass.txt 与 vendor/@glass-hq/liquid-glass@0.1.2/LICENSE，完整素材归属索引见 demos/materials/glass-hq-liquid-glass/LICENSES.md。"
+    },
+    "useCases": [
+      "在任意 Web 应用（React 19 或无框架/Vue/Svelte）中以零第三方运行依赖还原 Apple iOS 27 原生 Liquid Glass 光学折射与弹簧手感",
+      "需要在真实滚动文本、视频、2D/WebGL Canvas、多层玻璃或原生 <dialog>/popover 之上悬浮具备实时折射与自适应明暗的控件",
+      "参考浏览器合成器式瓦片捕获（capture/tiles + walk）、同帧 WebGL2 合成渲染（render/renderer）及 iOS 27.2 UIKit 实测光学/动效参数（source/upstream/tools/reference/measured.md）"
+    ],
+    "avoid": [
+      "在需要兼容旧版浏览器（低于 Safari 17.5、Chrome 123、Firefox 128）且无法提供基础回退样式的场景强依赖实时折射",
+      "期望玻璃穿透渲染跨域无 CORS 图片或 <iframe> 内部画面（受浏览器同源安全策略限制无法捕获）",
+      "在玻璃元素自身设置非 visible 的 overflow 导致边缘高光与阴影被裁切"
+    ],
+    "constraints": [
+      "固定归档上游 Glass-HQ/liquid-glass 提交 b8d0b60c（v0.1.2，2026-12-22），零运行依赖，完整打包 gzip 约 36–53 KB。",
+      "运行环境需要 WebGL2、OffscreenCanvas、HTML Popover 与 CSS light-dark()（Safari 17.5+、Chrome 123+、Firefox 128+）；缺少能力时页面提示并回退可读基础外观。",
+      "桌面端默认按精细指针（mouse）自动采用更紧凑的尺寸与减半按压形变；在 html 上设置 data-lg-sizes=\"touch\" 可强制使用 iOS 触控尺寸。",
+      "离线复刻去除了 glassapp.dev 主站顶部导航、登录入口与营销页脚，并将原站背景摄影图与 19 张专辑封面全部本地化以消除跨域折射限制。"
+    ],
+    "workflow": [
+      "先在左侧离线复刻的官网展示页中体验 10 组真实组件舞台：拖动 Surface 的 Now Playing 卡片观察山脊折射，点击每个舞台右上角的「...」液态玻璃菜单切换标准/通透材质、8 种着色与浅/深外观。",
+      "切换至「渐进模糊」滚动 19 张本地专辑封面、切换网格/列表并点击切歌，体验 GlassProgressiveBlur 与底部悬浮玻璃播放条的协作。",
+      "跳转至「背景穿透实验」子样例，在实时视频、60fps 2D Canvas、长文、多层玻璃、原生 Dialog/Popover 与 iframe 边界之间切换，检验无框架 glass() 与多尺寸自适应明暗。",
+      "按需通过 npm install @glass-hq/liquid-glass 接入，或直接查阅 demos/materials/glass-hq-liquid-glass/source/upstream/ 中的核心引擎源码与 iOS 27.2 实测笔记 measured.md。"
+    ],
+    "relatedEntries": [
+      {
+        "kind": "material",
+        "id": "moerat-liquid-glass",
+        "note": "基于本库早期渲染器并融合 UiUi 动效研究进一步扩展的 23 控件液态玻璃库，内置 Photos、Lock Screen 与 Music 三个完整组合场景。"
+      },
+      {
+        "kind": "material",
+        "id": "liquid-glass",
+        "note": "同为 WebGL2 实时折射玻璃组件库：bilalgursen/liquid-glass 为社区风格化弹簧液滴 React+Tailwind 控件（非 iOS 复刻），本条目为对标 iOS 27 原生光学的零依赖/无框架可用实现，可互补对照选型。"
+      }
+    ],
+    "sources": [
+      {
+        "title": "Glass-HQ/liquid-glass 固定提交源码与 MIT 许可",
+        "url": "https://github.com/Glass-HQ/liquid-glass/tree/b8d0b60c23e2242df936cf95ad58a3bd627df31d",
+        "note": "v0.1.2 核心引擎（capture/render/optics/motion/controls/react）、apps/lab 测试台与 MIT 许可的原始依据。",
+        "evidence": "source"
+      },
+      {
+        "title": "Glass Liquid Glass 官方交互展示页",
+        "url": "https://glassapp.dev/liquid-glass",
+        "note": "本地离线复刻的页面结构、10 组组件交互场景、演示设置菜单、19 张专辑素材库与中文 API 文档的对照基准。",
+        "evidence": "observed"
+      },
+      {
+        "title": "上游 iOS 27.2 UIKit 光学与动效实测记录（measured.md）",
+        "url": "https://github.com/Glass-HQ/liquid-glass/blob/b8d0b60c23e2242df936cf95ad58a3bd627df31d/tools/reference/measured.md",
+        "note": "记录透镜放大尺寸、按压高光乘数、滑块刻度阻尼公式与菜单模糊参数，已随 source/upstream/ 归档。",
+        "evidence": "source"
+      },
+      {
+        "title": "npm 包 @glass-hq/liquid-glass@0.1.2",
+        "url": "https://www.npmjs.com/package/@glass-hq/liquid-glass",
+        "note": "核对公开包名、版本 0.1.2 与 exports 子路径（.、./react、./styles.css）。",
+        "evidence": "source"
+      }
+    ],
+    "sourceFiles": [
+      "demos/materials/glass-hq-liquid-glass/index.html",
+      "demos/materials/glass-hq-liquid-glass/demo/app.js",
+      "demos/materials/glass-hq-liquid-glass/demo/app.css",
+      "demos/materials/glass-hq-liquid-glass/vendor/@glass-hq/liquid-glass@0.1.2/package.json",
+      "demos/materials/glass-hq-liquid-glass/vendor/@glass-hq/liquid-glass@0.1.2/LICENSE",
+      "demos/materials/glass-hq-liquid-glass/source/package.json",
+      "demos/materials/glass-hq-liquid-glass/source/vite.config.ts",
+      "demos/materials/glass-hq-liquid-glass/source/README.md",
+      "demos/materials/glass-hq-liquid-glass/source/src/App.tsx",
+      "demos/materials/glass-hq-liquid-glass/source/src/Demos.tsx",
+      "demos/materials/glass-hq-liquid-glass/source/src/BackdropsLab.tsx",
+      "demos/materials/glass-hq-liquid-glass/source/upstream/packages/liquid-glass/src/index.ts",
+      "demos/materials/glass-hq-liquid-glass/source/upstream/packages/liquid-glass/src/render/renderer.ts",
+      "demos/materials/glass-hq-liquid-glass/source/upstream/packages/liquid-glass/src/optics/recipe.ts",
+      "demos/materials/glass-hq-liquid-glass/source/upstream/tools/reference/measured.md",
+      "demos/materials/glass-hq-liquid-glass/fidelity.md",
+      "demos/materials/glass-hq-liquid-glass/LICENSES.md"
+    ],
+    "demos": [
+      {
+        "id": "overview",
+        "title": "官方展示总览 · 安装与快速开始",
+        "component": "Overview & Quick Start",
+        "group": "官网展示页复刻",
+        "summary": "离线复刻 glassapp.dev/liquid-glass 完整展示页，顶部提供 npm/pnpm/bun/yarn 安装指令与 React/JavaScript/CSS 快速开始代码卡片，左侧目录可直达全部模块。",
+        "entrypoint": "demos/materials/glass-hq-liquid-glass/index.html?demo=overview",
+        "parameters": [
+          {
+            "name": "渲染引擎",
+            "value": "瓦片捕获 + 同帧 WebGL2 单着色器",
+            "note": "零第三方运行依赖；脏瓦片增量重绘，静止态零重绘。"
+          },
+          {
+            "name": "框架支持",
+            "value": "无框架 glass() + React 19",
+            "note": "自动遵循 prefers-reduced-motion 与页面明暗 color-scheme。"
+          }
+        ]
+      },
+      {
+        "id": "surface",
+        "title": "可拖拽表面 · Now Playing 卡片",
+        "component": "GlassSurface / GlassButton",
+        "group": "官网展示页复刻",
+        "summary": "在昼夜沙漠摄影图上拖拽（或用方向键移动）Instant Crush 播放卡片，实时观察背后山脊弯曲折射；点击右上角「...」菜单切换标准/通透、8 色着色与明暗外观。",
+        "entrypoint": "demos/materials/glass-hq-liquid-glass/index.html?demo=surface"
+      },
+      {
+        "id": "toolbar",
+        "title": "工具栏 · 四种布局与玻璃变形菜单",
+        "component": "GlassToolbar / Separator / Spacer / Menu",
+        "group": "官网展示页复刻",
+        "summary": "底部玻璃分段控件切换标准、分隔线、间隔分裂与嵌套菜单 4 种模式；点击右侧菜单按钮时整块工具栏玻璃直接变形展开为菜单。",
+        "entrypoint": "demos/materials/glass-hq-liquid-glass/index.html?demo=toolbar"
+      },
+      {
+        "id": "tab-bar",
+        "title": "标签栏 · GlassGroup 临近融合",
+        "component": "GlassGroup / GlassTabBar / GlassTab",
+        "group": "官网展示页复刻",
+        "summary": "iOS 浮动标签栏与独立圆形搜索按钮置于同一 GlassGroup（spacing=6）内，按压膨胀时两块玻璃平滑融合，选中胶囊如透镜般滑行。",
+        "entrypoint": "demos/materials/glass-hq-liquid-glass/index.html?demo=tab-bar"
+      },
+      {
+        "id": "controls",
+        "title": "基础控件 · 分段、开关与滑块",
+        "component": "GlassSegmented / GlassSwitch / GlassSlider",
+        "group": "官网展示页复刻",
+        "summary": "体验按住抬升为透明折射透镜的分段胶囊、开关旋钮与支持连续/25%分步刻度磁吸阻尼的水平滑块。",
+        "entrypoint": "demos/materials/glass-hq-liquid-glass/index.html?demo=controls"
+      },
+      {
+        "id": "menu",
+        "title": "菜单与上下文菜单 · 原位子菜单",
+        "component": "GlassMenu / GlassMenuSubmenu / GlassContextMenu",
+        "group": "官网展示页复刻",
+        "summary": "切换左/中/右对齐方式并展开下拉菜单，点击「添加至播放列表」体验原位覆盖式子菜单缩放交接；在舞台空白处右键可唤起上下文菜单。",
+        "entrypoint": "demos/materials/glass-hq-liquid-glass/index.html?demo=menu"
+      },
+      {
+        "id": "color-picker",
+        "title": "二维色轮选择器 · GlassPad",
+        "component": "GlassPad",
+        "group": "官网展示页复刻",
+        "summary": "在双 CSS 渐变色轮上沿二维平面自由拖动折射玻璃手柄，通过回调约束在圆形边界内并实时输出 HEX 色值。",
+        "entrypoint": "demos/materials/glass-hq-liquid-glass/index.html?demo=color-picker"
+      },
+      {
+        "id": "progressive-blur",
+        "title": "渐进模糊 · 19 专辑音乐素材库",
+        "component": "GlassProgressiveBlur / GlassSurface",
+        "group": "官网展示页复刻",
+        "summary": "19 张本地专辑封面在上下 88px 渐进模糊容器内滚动，支持网格/列表视图切换与点击切歌，底部悬浮整条液态玻璃迷你播放栏。",
+        "entrypoint": "demos/materials/glass-hq-liquid-glass/index.html?demo=progressive-blur"
+      },
+      {
+        "id": "backdrops-lab",
+        "title": "背景穿透实验 · Lab 补充",
+        "component": "glass() / Video / Canvas / Multi-Glass / Dialog",
+        "group": "上游 Lab 补充",
+        "summary": "基于上游 apps/lab 补充的底层捕获边界验证台：切换实时视频、60fps 2D Canvas、长文、多层玻璃、backdrop-filter、原生 Dialog/Popover 与 iframe，并实测无框架 glass() 的实时明暗 tone 与 Mouse/Touch 尺寸切换。",
+        "entrypoint": "demos/materials/glass-hq-liquid-glass/index.html?demo=backdrops-lab"
+      },
+      {
+        "id": "reference",
+        "title": "API 参考 · 组件、函数与 CSS 变量",
+        "component": "API & CSS Variables Reference",
+        "group": "官网展示页复刻",
+        "summary": "查阅全部 18 个 React 组件属性、6 个核心运行时函数、完整 --lg-* CSS 变量表与浏览器支持边界。",
+        "entrypoint": "demos/materials/glass-hq-liquid-glass/index.html?demo=reference"
+      }
+    ],
+    "prompt": "在 Web 项目中使用零依赖 MIT 开源库 @glass-hq/liquid-glass（v0.1.2，Glass-HQ/liquid-glass）实现贴近 Apple iOS 27 光学与动效的 Liquid Glass 界面。React 19 项目直接从 @glass-hq/liquid-glass/react 引入 GlassProvider、GlassSurface、GlassButton、GlassGroup、GlassToolbar、GlassTabBar、GlassSegmented、GlassMenu（含原位 GlassMenuSubmenu 与 GlassContextMenu）、GlassSwitch、GlassSlider、GlassPad 与 GlassProgressiveBlur；非 React 或无框架项目直接从 @glass-hq/liquid-glass 引入 glass(element, options)、refreshGlass()、glassDrawn() 与 animateGlass()。无需包裹底层页面，引擎按绘制顺序分块捕获真实文本、图片、视频、Canvas、多层玻璃与原生 dialog/popover 并在主线程同帧 WebGL2 合成；外层需避免对玻璃元素自身设置非 visible 的 overflow，外部图片需具备 CORS 头，使用 Tailwind 时声明 @layer theme, base, liquid-glass, components, utilities 确保工具类覆盖优先级，并按 Safari 17.5+ / Chrome 123+ / Firefox 128+ 能力边界提供降级样式与 prefers-reduced-motion 兼容。"
+  },
+  "documents": [
+    {
+      "path": "docs/materials/glass-hq-liquid-glass.md",
+      "role": "research",
+      "content": "# Liquid Glass (@glass-hq) · iOS 27 实时折射液态玻璃引擎与组件库\n\n[打开离线交互展示页](../../demos/materials/glass-hq-liquid-glass/index.html) · [背景穿透实验台](../../demos/materials/glass-hq-liquid-glass/index.html?demo=backdrops-lab) · [素材条目](../../entries/materials/glass-hq-liquid-glass.json) · [复刻对照](../../demos/materials/glass-hq-liquid-glass/fidelity.md) · [许可索引](../../demos/materials/glass-hq-liquid-glass/LICENSES.md)\n\n`@glass-hq/liquid-glass`（上游仓库 `Glass-HQ/liquid-glass`，v0.1.2，MIT 许可）是一套**零运行依赖、跨浏览器、框架无关**的 WebGL2 实时折射液态玻璃引擎与 iOS 27 交互组件库。它在不要求用户重写页面结构的前提下，读取玻璃背后的真实 DOM、图片、视频、Canvas 与其他玻璃层，在主线程同帧以单着色器完成折射、多级模糊、边缘色散与自适应明暗计算。\n\n## 与库内 `liquid-glass`（社区弹簧版）的选型对照\n\n本库同时收录了两套不同路线的 WebGL2 液态玻璃组件库，可按项目目标直接对照选用：\n\n| 维度 | `@glass-hq/liquid-glass`（本条目） | `bilalgursen/liquid-glass`（[liquid-glass](liquid-glass.md)） |\n| --- | --- | --- |\n| **设计定位** | 严格对标 Apple iOS 27 原生 Liquid Glass 光学配方与 UIKit 动效（附带 iOS 模拟器像素对照与实测数据） | 社区独立设计的风格化弹簧玻璃控件（按单一动词划分、强调夸张液滴融合、弹性颈部与整页彩带转场） |\n| **框架与依赖** | **零第三方运行依赖**（~36–53 KB gzip）；同时提供无框架 `glass(el)` 与 React 19 组件 | React 19 + Tailwind CSS v4 + `@ui-sdk/core` / `@ui-sdk/react`（源码拷贝模式） |\n| **背景捕获机制** | 浏览器合成器式瓦片捕获（`capture/tiles.ts` + `walk.ts`），脏块增量重绘，直接穿透视频、Canvas、多层玻璃与原生 `<dialog>`/`popover` | 共享 WebGL2 上下文 + DOM 快照（`dom-snapshot.ts`），适合纯色块、线条与排版背景 |\n| **自适应明暗与尺寸** | 短边 ≤ 88px 的未着色玻璃自动随背后画面切换明暗（`useGlassTone()`）；桌面鼠标端自动紧凑且按压形变减半 | 跟随站点主题切换，控件尺寸固定 |\n| **代表独有能力** | `GlassProgressiveBlur` 渐进模糊、`GlassPad` 二维滑板、`GlassToolbar` 整块玻璃变形成菜单、原位覆盖式子菜单 | `GlassActionButton` 异步液滴融合、`GlassSlideToConfirm`、`GlassSelect` 弹性颈部、`sweepPage` 彩带翻页 |\n\n## 核心架构与渲染管线\n\n上游固定提交 `b8d0b60c` 的核心源码已原样归档于 `demos/materials/glass-hq-liquid-glass/source/upstream/packages/liquid-glass/src/`，分为 7 个职责清晰的模块：\n\n1. **`capture/`（页面绘制序瓦片捕获）**：沿真实绘制顺序遍历 DOM，把文本、CSS 渐变、图片、播放中的 `<video>`（仅在新视频帧到达时拷贝，暂停态零开销）、Canvas 与其他玻璃层分别记录为分层瓦片，且仅在对应区域内容变更时重绘脏瓦片。\n2. **`render/`（同帧单着色器合成）**：在主线程完成页面变更与布局后的**同一帧**直接执行 WebGL2 绘制（v0.1.2 主动移除 Worker 渲染，彻底根治 Safari 下 Worker 画面超前 1 帧导致的控件残影闪烁），先拼合背后瓦片与多级模糊链（`blur.frag` / `frost.frag`），再由 `glass.frag` 一次性计算折射偏移、边缘色散与高光；静止态完全停止重绘。\n3. **`optics/`（iOS 27 尺寸分级光学配方）**：不同尺寸的玻璃并非同一套固定参数——小按钮与大菜单的模糊半径、弯折强度、阴影与明暗阈值随短边长度连续插值；短边 ≤ 88px 且无 `tint` 的玻璃会通过 GPU 亮度回读自动翻转自身与文字颜色。\n4. **`motion/`（弹簧与触控/鼠标双档阻尼）**：按压膨胀、拖拽倾斜、透镜抬升与回弹统一由弹簧系统驱动；在精细指针（鼠标/触控板）下形变幅度减半并启用更紧凑控件尺寸，同时遵守 `prefers-reduced-motion`。\n5. **`controls/` & `react/`**：无框架交互逻辑（开关、滑块、分段、标签栏、菜单、原位子菜单、右键菜单）与轻量 React 19 封装分离，原生 HTML 内容始终保留在玻璃之上，不破坏可访问性、焦点与文字选中。\n\n## 来自上游 `measured.md` 的关键 iOS 27.2 实测观察\n\n上游 `source/upstream/tools/reference/measured.md` 记录了作者通过 Xcode iOS 27.2 模拟器对照 UIKit 图层树测得的若干关键数值，极具设计研究参考价值：\n\n- **透镜抬升尺寸**：`Switch` 旋钮从 `37 × 24` 抬升至 `58 × 38.33`；`Slider` 滑块从 `37 × 24` 抬升至 `57.35 × 37.2`；`Segmented` 胶囊扩大 `+24 × +16`；`Tab` 透镜扩大 `+16 × +16`。\n- **落回时的模糊过渡**：滑块或开关松手落回时并非保持透明缩回，而是伴随最高 `6pt` 的快速模糊并恢复实体白色，在约 `0.13s` 时中心已达 3/4 不透明、`0.3s` 完全回白。\n- **步进滑块磁吸曲线**：带 `step` 拖动时，拇指在相邻刻度间按逻辑斯蒂曲线 `1 / (1 + e^(-16(t - 0.5)))` 产生吸附手感。\n- **菜单无“通透”态**：即使从 `clear` 玻璃触发按钮打开菜单，菜单本身仍为深色磨砂（regular）以保障列表可读性；原位打开子菜单时，底层主菜单缩小至 `0.97` 并淡化至 50% 不透明度。\n\n## 安装与接入方式\n\n### 安装\n\n```sh\nnpm install @glass-hq/liquid-glass\n```\n\n### React 19 用法\n\n```tsx\nimport { GlassButton, GlassProvider, GlassSurface } from '@glass-hq/liquid-glass/react';\n\nexport function PlayerDock() {\n  return (\n    <GlassProvider material=\"regular\" appearance=\"auto\">\n      <GlassSurface className=\"dock\" radius={32}>\n        <GlassButton onClick={() => console.log('play')}>Play</GlassButton>\n      </GlassSurface>\n    </GlassProvider>\n  );\n}\n```\n\n### 无框架 / 任意前端框架用法\n\n```ts\nimport { glass, refreshGlass } from '@glass-hq/liquid-glass';\n\nconst handle = glass(document.querySelector('.card')!, {\n  radius: 28,\n  interactive: true,\n});\n\n// 监听背后画面明暗变化，动态调整内部文字或图标样式\nconst stop = handle.onTone(() => {\n  console.log('current glass tone:', handle.tone);\n});\n\n// 手动绘制 2D Canvas 后通知引擎刷新\nrefreshGlass();\n```\n\n### 与 Tailwind CSS 配合\n\n库内样式声明在 CSS `@layer liquid-glass` 中，接入 Tailwind v4 时建议显式声明层序，确保工具类自然覆盖默认样式：\n\n```css\n@layer theme, base, liquid-glass, components, utilities;\n@import \"tailwindcss\";\n@import \"@glass-hq/liquid-glass/styles.css\";\n```\n\n## 使用边界与注意事项\n\n- **浏览器要求**：需要 WebGL2、`OffscreenCanvas`、HTML Popover 与 CSS `light-dark()`（Safari 17.5+、Chrome 123+、Firefox 128+）。\n- **`overflow` 裁切约束**：切勿在玻璃元素自身设置 `overflow: hidden` 等非 `visible` 值，否则会裁掉边缘高光与投影；需要裁切内容时应放在子元素上。\n- **跨域图片与 `iframe`**：跨站图片需提供 CORS 响应头才能穿透玻璃显示；`<iframe>` 内部受浏览器同源安全策略限制无法被捕获（可在[背景穿透实验台](../../demos/materials/glass-hq-liquid-glass/index.html?demo=backdrops-lab)中切换到「iframe 边界」直观观察）。\n- **离线重建**：本地展示页的打包配置与重建方法见 [source/README.md](../../demos/materials/glass-hq-liquid-glass/source/README.md)，与官网 `https://glassapp.dev/liquid-glass` 的逐模块对照见 [fidelity.md](../../demos/materials/glass-hq-liquid-glass/fidelity.md)。\n"
+    },
+    {
+      "path": "prompts/materials/glass-hq-liquid-glass.md",
+      "role": "prompt",
+      "content": "# Liquid Glass (@glass-hq) · iOS 27 实时折射液态玻璃引擎与组件库 · 复用 Prompt\n\n[结构化条目](../../entries/materials/glass-hq-liquid-glass.json)\n\n在 Web 项目中使用零依赖 MIT 开源库 @glass-hq/liquid-glass（v0.1.2，Glass-HQ/liquid-glass）实现贴近 Apple iOS 27 光学与动效的 Liquid Glass 界面。React 19 项目直接从 @glass-hq/liquid-glass/react 引入 GlassProvider、GlassSurface、GlassButton、GlassGroup、GlassToolbar、GlassTabBar、GlassSegmented、GlassMenu（含原位 GlassMenuSubmenu 与 GlassContextMenu）、GlassSwitch、GlassSlider、GlassPad 与 GlassProgressiveBlur；非 React 或无框架项目直接从 @glass-hq/liquid-glass 引入 glass(element, options)、refreshGlass()、glassDrawn() 与 animateGlass()。无需包裹底层页面，引擎按绘制顺序分块捕获真实文本、图片、视频、Canvas、多层玻璃与原生 dialog/popover 并在主线程同帧 WebGL2 合成；外层需避免对玻璃元素自身设置非 visible 的 overflow，外部图片需具备 CORS 头，使用 Tailwind 时声明 @layer theme, base, liquid-glass, components, utilities 确保工具类覆盖优先级，并按 Safari 17.5+ / Chrome 123+ / Firefox 128+ 能力边界提供降级样式与 prefers-reduced-motion 兼容。\n\n## 制作约束\n\n- 固定归档上游 Glass-HQ/liquid-glass 提交 b8d0b60c（v0.1.2，2026-12-22），零运行依赖，完整打包 gzip 约 36–53 KB。\n- 运行环境需要 WebGL2、OffscreenCanvas、HTML Popover 与 CSS light-dark()（Safari 17.5+、Chrome 123+、Firefox 128+）；缺少能力时页面提示并回退可读基础外观。\n- 桌面端默认按精细指针（mouse）自动采用更紧凑的尺寸与减半按压形变；在 html 上设置 data-lg-sizes=\"touch\" 可强制使用 iOS 触控尺寸。\n- 离线复刻去除了 glassapp.dev 主站顶部导航、登录入口与营销页脚，并将原站背景摄影图与 19 张专辑封面全部本地化以消除跨域折射限制。\n"
+    },
+    {
+      "path": "demos/materials/glass-hq-liquid-glass/LICENSES.md",
+      "role": "license",
+      "content": "# 许可与署名索引 · @glass-hq/liquid-glass\n\n本目录仅作个人学习与设计技术参考归档，保留上游开源协议原文与原站素材署名。\n\n## 开源软件许可\n\n| 组件 / 依赖 | 版本 | 许可协议 | 运行体许可原文 |\n| --- | --- | --- | --- |\n| `@glass-hq/liquid-glass` | `0.1.2`（提交 `b8d0b60c`） | MIT License | [MIT-glass-hq-liquid-glass.txt](licenses/MIT-glass-hq-liquid-glass.txt) · [vendor LICENSE](vendor/@glass-hq/liquid-glass@0.1.2/LICENSE) |\n| `react` / `react-dom`（打包进 `demo/app.js`） | `19.3.1` | MIT License | 见根目录 `package-lock.json` 与 Meta Platforms MIT 许可 |\n\n## 演示素材归属\n\n- **背景摄影图与测试视频**：`demo/assets/photo-day.webp`、`demo/assets/photo-night.webp` 取自官方展示页 `https://glassapp.dev/liquid-glass`；`demo/assets/lab-day.webp`、`demo/assets/lab-night.webp`、`demo/assets/lab-clip.mp4` 取自上游 MIT 仓库 `Glass-HQ/liquid-glass`（`apps/lab/public/`）。\n- **专辑封面缩略图**：`demo/assets/albums/01-random-access-memories.jpg` 至 `19-abbey-road.jpg` 为原站 `https://glassapp.dev/liquid-glass` 在 Surface 与 Progressive Blur（素材库）演示中引用的 400×400 唱片封面缩略图，版权归各自唱片公司与艺人所有；本库仅作离线复刻原站展示效果的个人非商业参考保留，不作商业再分发用途。\n"
+    },
+    {
+      "path": "demos/materials/glass-hq-liquid-glass/fidelity.md",
+      "role": "fidelity",
+      "content": "# 复刻对照记录 · Glass-HQ Liquid Glass\n\n- **对照原站**：`https://glassapp.dev/liquid-glass`（中文界面版本，采集日期 `2026-12-24`）\n- **上游仓库**：`https://github.com/Glass-HQ/liquid-glass`（固定提交 `b8d0b60c23e2242df936cf95ad58a3bd627df31d`，`@glass-hq/liquid-glass@0.1.2`）\n- **复刻范围**：完整离线复刻官网展示页的 13 个核心内容模块（左侧吸顶目录、安装、快速开始、10 组交互舞台与代码卡片、完整 API 参考），并补充上游 `apps/lab` 的「背景穿透实验」子样例。按方案约定移除 `glassapp.dev` 主站顶栏营销导航、登录入口、底部主站页脚及外部统计，并将原站两张背景摄影图与 19 张专辑封面全部本地化保存。\n\n## 逐模块对照表\n\n| 模块 / 状态 | 原站定位 | 起始条件与触发 | 原站可见响应与先后 | 本地对应 | 证据与判定 |\n| --- | --- | --- | --- | --- | --- |\n| 整体布局与双栏目录 | `glassapp.dev/liquid-glass` 桌面 1440px | 首屏载入、浅/深主题切换、页面滚动 | 左侧 180px 吸顶目录随滚动高亮当前章节，右侧 640px 单列正文与 640×390 圆角 24px 舞台；移除顶栏营销导航与底部页脚 | `source/src/App.tsx` + `styles.css`，接入 `embed-theme.js` 与 `embed-demo.js` 双向同步 | 浏览器观察与源码核对；**已对照通过**（按约定省略主站营销导航与页脚） |\n| 安装 & 快速开始 | `#installation`、`#quick-start` | 切换 `npm/pnpm/bun/yarn` 与 `React/JavaScript/CSS` 标签、点击复制 | 标签切换对应代码片段与文件名注释，点击复制切换对勾反馈 | `source/src/CodeBlock.tsx` + `data.ts` | 原文代码 1:1 保留；**已对照通过** |\n| 演示设置菜单（全舞台右上角） | 各舞台右上角圆形 `...` 按钮 | 点击展开 `GlassMenu` 并进入材质/着色/外观子菜单 | 原位覆盖式子菜单切换 `regular/clear`、8 色 `tint` 与 `light/dark`（自动切 `photo-day.webp` / `photo-night.webp`） | `source/src/DemoFrame.tsx` | 同引擎真机渲染；**已对照通过** |\n| 表面（Now Playing） | `#surface` | 指针拖动卡片、方向键移动、点红心收藏、点播放/暂停 | 卡片滑过山脊与天空时背景实时弯曲折射；播放时进度条与时间每秒递增 | `source/src/Demos.tsx` (`SurfaceDemo`)，本地 `01-random-access-memories.jpg` | 浏览器观察；**已对照通过** |\n| 按钮 & 工具栏 | `#button`、`#toolbar` | 按压膨胀/拖拽倾斜；切换标准/分隔线/间隔/带菜单 4 种布局 | 工具栏按布局插入分隔线或分裂为两块玻璃；点击带菜单项整块玻璃变形展开菜单 | `source/src/Demos.tsx` (`ButtonDemo`, `ToolbarDemo`) | 浏览器观察；**已对照通过** |\n| 标签栏 & 分段控件 | `#tab-bar`、`#segmented-control` | 点击切换标签或分段、按住拖动 | `GlassGroup(spacing=6)` 令标签栏与搜索按钮按压融合；分段胶囊按住抬升为透明折射透镜 | `source/src/Demos.tsx` (`TabBarDemo`, `SegmentedDemo`) | 浏览器观察；**已对照通过** |\n| 菜单 & 上下文菜单 | `#menu` | 切换左/中/右对齐并点击展开，进入「添加至播放列表」子菜单，或右键空白区 | 下拉菜单按所选对齐展开，子菜单原位覆盖并缩小底层菜单；右键舞台弹出同款玻璃菜单 | `source/src/Demos.tsx` (`MenuDemo`) | 浏览器观察；**已对照通过** |\n| 开关 & 滑块 | `#switch`、`#slider` | 按住拨动开关；切换连续/分步（step=25, ticks）拖动滑块 | 旋钮与滑块在按住瞬间抬升为透明透镜，松手回弹；分步模式显示刻度并带阻尼吸附 | `source/src/Demos.tsx` (`SwitchDemo`, `SliderDemo`) | 浏览器观察；**已对照通过** |\n| 颜色选择器（GlassPad） | `#color-picker` | 在圆形双渐变色轮上二维拖拽玻璃手柄 | 手柄被 `insideCircle` 约束在圆内，实时更新手柄内色与下方 `#HEX` 读数 | `source/src/Demos.tsx` (`ColorPickerDemo`) | 浏览器观察；**已对照通过** |\n| 渐进模糊（素材库） | `#progressive-blur` | 滚动 19 张专辑封面、切换网格/列表、点击任意专辑切歌与播控 | 封面在上下 88px 边缘渐进模糊并在底部悬浮玻璃播放条后实时折射 | `source/src/Demos.tsx` (`ProgressiveBlurDemo`)，19 张本地专辑封面 | 浏览器观察；**已对照通过** |\n| 背景穿透实验（Lab 补充） | 本地新增 `#backdrops-lab`（源自 `apps/lab`） | 顶部液态玻璃菜单切换 9 种底层背景、4 种测试样本、材质与 Mouse/Touch 尺寸 | 完整验证 `<video>`、60fps 2D Canvas、长文、多层玻璃、`backdrop-filter`、原生 `<dialog>`/`popover`、无框架 `glass()` 及 `iframe` 边界 | `source/src/BackdropsLab.tsx`，本地 `lab-clip.mp4`、`lab-day.webp`、`lab-night.webp` | **本地补充**（按用户确认方案 C + Lab 补充纳入） |\n| API 参考 | `#reference` | 滚动阅读组件、函数、CSS 变量与限制说明 | 完整呈现 18 个 React 组件属性表、核心函数、全部 `--lg-*` CSS 变量与浏览器能力要求 | `source/src/App.tsx` + `data.ts` | 对照原站中文 DOM 原文；**已对照通过** |\n| 手机端适配（390px） | 桌面/手机响应式 | 390×844 视口浏览、横向滚动快速跳转条、操作控件 | 隐藏左侧目录并呈现顶部快速跳转胶囊条，舞台自适应宽度且无横向溢出 | `source/src/styles.css` `@media (max-width: 960px)` | 浏览器观察；**已对照通过** |\n\n## 与原站的已知差异说明\n\n1. **去除了主站营销壳体**：省略 `glassapp.dev` 顶栏（产品/资源/价格/下载/开始使用）和底部主站页脚，使页面聚焦于 `@glass-hq/liquid-glass` 组件本身，适合在 Web Atlas 详情舞台与独立新标签页内阅读体验。\n2. **所有远程图片本地化**：原站专辑封面直连 `is1-ssl.mzstatic.com`，本地复刻将全部 19 张 400×400 缩略图与昼夜摄影图离线保存在 `demo/assets/`，既保证完全离线体验，也避免了跨域图片无法穿透 WebGL2 折射的问题。\n3. **补充 Lab 复杂背景穿透模块**：原站仅以昼夜静态摄影图和专辑列表作为舞台背景；本地按方案额外增加「背景穿透实验」章节，使用 `@glass-hq/liquid-glass` 自身控件构建顶部玻璃菜单，补齐上游 `apps/lab` 中的视频、Canvas、多层玻璃、原生弹窗与无框架 `glass()` 演示。\n"
+    },
+    {
+      "path": "demos/materials/glass-hq-liquid-glass/source/README.md",
+      "role": "process",
+      "content": "# Glass-HQ Liquid Glass 离线展示页重建说明\n\n本目录保存 `@glass-hq/liquid-glass`（上游提交 `b8d0b60c23e2242df936cf95ad58a3bd627df31d`，v0.1.2）的原始源码归档及离线展示页源码，零运行依赖，线上发布时不会打入 `dist/`。\n\n## 目录内容\n\n- `upstream/packages/liquid-glass/`：上游固定提交的完整核心库源码（`capture/`、`render/`、`optics/`、`scene/`、`motion/`、`controls/`、`react/`）与原始 `LICENSE`、`README.md`。\n- `upstream/apps/lab/`：上游官方交互测试台源码（`src/` 与 `page.html`），作为本库「背景穿透实验」子样例的参考依据。\n- `upstream/tools/reference/measured.md`：作者在 iOS 27.2 UIKit 模拟器上实测的透镜尺寸、高光乘数、滑块阻尼与菜单参数记录。\n- `src/`：对照 `https://glassapp.dev/liquid-glass` 编写的离线复刻展示页源码，外加「背景穿透实验」子样例与 `embed-theme.js` / `embed-demo.js` 桥接层。\n\n## 重建步骤\n\n在仓库根目录已执行 `npm install`（或在当前 `source/` 目录执行 `npm install`）后，运行：\n\n```sh\nnpx vite build --config demos/materials/glass-hq-liquid-glass/source/vite.config.ts\n```\n\n构建产物输出至 `demos/materials/glass-hq-liquid-glass/demo/app.js` 与 `demo/app.css`（不生成 `.map` 文件）。上游仓库根目录默认使用 `bun` + `vite-plus`，本重建配置使用标准 `vite` + React 19 直接编译 `upstream/packages/liquid-glass/src`，无需额外安装非标准工具链。\n"
+    },
+    {
+      "path": "demos/materials/glass-hq-liquid-glass/source/upstream/CHANGELOG.md",
+      "role": "process",
+      "content": "# Changelog\n\n## 0.1.2\n\n- No more flashes on iPhone and iPad. Glass was drawn in a worker, whose pictures Safari put on screen\n  a frame or more before the page was ready for them: a small copy of a switch, a tab or a menu showed\n  up beside it on the first touch. Glass is now drawn in the same frame as the page around it.\n- Glass doesn't stop until the page is loaded again. An element that grew from almost nothing, a video,\n  canvas or redirected image of another site, or a GPU that went away could end it for good, and leave\n  moving glass at the size it had. What can't be shown under glass is now left out and named in the\n  console, with the reason.\n- A menu that opens from a toolbar's button is made of the whole piece of glass the button is on, as on\n  iOS. In a `GlassGroup`, a button turns into its menu as well.\n- A menu's rows no longer stick out of its glass while it opens and closes.\n- A WebGL canvas that the page draws after the glass is no longer missing under it.\n- About a sixth of the GPU memory for the page under the glass.\n\n## 0.1.1\n\n- Glass no longer stops for good when a video starts, changes source or closes under it. It threw\n  \"Failed to construct 'VideoFrame': Invalid source state\".\n- A video that is paused costs nothing, and one that plays is copied once for each of its pictures,\n  no longer for each frame of the screen.\n\n## 0.1.0\n\nWritten from the start, from Apple's own numbers: the optics of every size of glass, light and dark,\nregular and clear, and the motion of iOS's controls and menus.\n\n- **Nothing to set up.** Glass sees the whole page: text, images, videos, canvases, other glass, and\n  modal dialogs, popovers and blurred bars as the page shows them.\n- **Every control of iOS** in `@glass-hq/liquid-glass/react`: surfaces, buttons, toolbars, tab bars,\n  switches, sliders, segmented controls, menus with submenus in place, context menus, a pad (a slider\n  in two directions) and progressive blur. `glass(element, options)` for any other framework or none.\n- **The motion of iOS.** Buttons and bars grow and lean under a finger, menus grow out of their button\n  and choose in the same gesture, and selections lift into a lens. `animateGlass(step)` runs your own\n  motion in step with the glass.\n- **Readable by itself.** Small glass turns dark or light with what is behind it, and its label with it.\n- **For a mouse too.** Where the main pointer is a mouse, controls are smaller and give half as much.\n  `data-lg-sizes=\"touch\"` on the root keeps iOS's sizes.\n- **Everywhere.** The same in Chrome, Safari, Firefox, Electron and on Android, and right to left where\n  the page is.\n- **Small.** No dependencies, and about 50 KB for everything.\n\n### Coming from 0.0\n\n- `GlassScene`, `useGlassScene`, `preloadGlassEngine` and `createGlassScene` are gone. Remove the\n  scene; use `GlassProvider` where it set `material` or `appearance`.\n- `floating`, `specular`, `tintAmount`, `adaptive`, `labelsInGlass` and `bleed` are gone.\n- `GlassColorPicker` is gone. Use `GlassPad` over a colour wheel of your own.\n- Submenus open over their menu, not to the side; `side`, `offset` and `radius` on menu popups are gone.\n  For other corners, give them a `border-radius`.\n- An open menu's trigger has `data-popup-open`.\n- `GlassSlider` calls `onValueCommitted` when it is let go.\n- CSS variables have new names; see the\n  [README](https://github.com/Glass-HQ/liquid-glass/blob/main/packages/liquid-glass/README.md#styling).\n"
+    },
+    {
+      "path": "demos/materials/glass-hq-liquid-glass/source/upstream/LICENSE",
+      "role": "license",
+      "content": "MIT License\n\nCopyright (c) 2026 Glass HQ\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n"
+    },
+    {
+      "path": "demos/materials/glass-hq-liquid-glass/source/upstream/README.md",
+      "role": "process",
+      "content": "# Liquid Glass\n\nApple's Liquid Glass for the web: it bends, blurs and lights the real page behind it, with the\noptics and the motion of iOS 27, in every browser.\n\n```sh\nnpm install @glass-hq/liquid-glass\n```\n\n```tsx\nimport { GlassButton, GlassSurface } from \"@glass-hq/liquid-glass/react\";\n\n<GlassSurface className=\"card\" radius={32}>\n  <GlassButton onClick={save}>Save</GlassButton>\n</GlassSurface>;\n```\n\nThe package's [README](packages/liquid-glass/README.md) covers every component and option, and\n[glassapp.dev/liquid-glass](https://glassapp.dev/liquid-glass) shows them live.\n\n## Repository\n\n- `packages/liquid-glass`: the library.\n- `apps/lab`: any component over any backdrop.\n- `tools/reference`: Apple's own controls, and how ours compare. [AGENTS.md](AGENTS.md) says how to work\n  with it.\n\n```sh\nbun install\nbun run dev      # the lab, against the library's source\nbun run build    # the library and the lab\nbun run check    # format, lint and types\n```\n\n## How it works\n\n| Folder in `src` | What it does                                                                                                                           |\n| --------------- | -------------------------------------------------------------------------------------------------------------------------------------- |\n| `capture`       | Reads the page in the order it paints and draws what lies under glass into tiles. A tile is only drawn again when its content changes. |\n| `render`        | Puts the tiles behind each surface together, blurs them, and draws the glass in one shader, in the same frame as the page.             |\n| `optics`        | Apple's recipes: how much each size of glass bends, blurs, tints and shines, in light and dark.                                        |\n| `scene`         | The engine that ties them together, the surfaces, and the CSS.                                                                         |\n| `motion`        | Springs, and how glass gives under a finger.                                                                                           |\n| `controls`      | What each control does, without a framework.                                                                                           |\n| `react`         | The components.                                                                                                                        |\n\n## Releases\n\nSet the version in `packages/liquid-glass/package.json`, add its section to\n[CHANGELOG.md](CHANGELOG.md), commit, and push the tag `liquid-glass@<version>`. A prerelease\n(`0.2.0-beta.0`) is published under `next` with the notes of the version it leads to.\n\n## Thanks\n\n[UiUi](https://github.com/ktiays/UiUi) by ktiays, a rebuild of UIKit in C++, showed where to look for\nhow Apple's controls move.\n\n## License\n\n[MIT](LICENSE)\n"
+    },
+    {
+      "path": "demos/materials/glass-hq-liquid-glass/source/upstream/packages/liquid-glass/LICENSE",
+      "role": "license",
+      "content": "MIT License\n\nCopyright (c) 2026 Glass HQ\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n"
+    },
+    {
+      "path": "demos/materials/glass-hq-liquid-glass/source/upstream/packages/liquid-glass/README.md",
+      "role": "process",
+      "content": "# @glass-hq/liquid-glass\n\nApple's Liquid Glass for the web. It bends, blurs and lights the real page behind it, with the\noptics and the motion of iOS 27, and looks the same in Chrome, Safari, Firefox, Electron and on\nAndroid.\n\n- **The page itself is behind the glass**: text, images, videos, canvases, other glass. Nothing to\n  wrap and nothing to register.\n- **Every control of iOS**: buttons that lean when pulled, menus that grow out of their button,\n  switches, sliders, segmented controls and a tab bar whose selection lifts into a lens.\n- **Real elements on top.** What people read, click and hear stays HTML; the glass is a picture\n  behind it, drawn in the same frame.\n- **No dependencies**, and about 36 KB for the first piece of glass or 53 KB for everything\n  (gzip, with its CSS).\n\n[See it live](https://glassapp.dev/liquid-glass)\n\n## Install\n\n```sh\nnpm install @glass-hq/liquid-glass\n```\n\nReact 19 is optional; the components need it, `glass()` doesn't. There is nothing to configure.\n\n## React\n\n```tsx\nimport { GlassButton, GlassSurface } from \"@glass-hq/liquid-glass/react\";\n\nexport function App() {\n  return (\n    <>\n      <main>Your page</main>\n      <GlassSurface className=\"card\" radius={32}>\n        <GlassButton onClick={save}>Save</GlassButton>\n      </GlassSurface>\n    </>\n  );\n}\n```\n\nComponents pass on every prop of the element they are (`className`, `style`, `ref`, handlers), and\nthose that take `render` can be another element: `<GlassButton render={<a href=\"/new\" />}>`.\n\n## Any other framework, or none\n\n```ts\nimport { glass } from \"@glass-hq/liquid-glass\";\n\nconst card = glass(document.querySelector(\".card\")!, { radius: 32, interactive: true });\ncard.update({ radius: 32, tint: \"#0088ff\" });\ncard.remove();\n```\n\n## Glass\n\n`GlassSurface`, `GlassButton`, `GlassToolbar`, `GlassTabBar`, `GlassGroup`, the menus and `glass()`\nshare these options:\n\n| Option       | Values                                                 | Default                                          |\n| ------------ | ------------------------------------------------------ | ------------------------------------------------ |\n| `material`   | `\"regular\"`, `\"clear\"`                                 | `\"regular\"`: frosted. Clear bends without frost. |\n| `appearance` | `\"auto\"`, `\"light\"`, `\"dark\"`                          | `\"auto\"`: the page's own `color-scheme`          |\n| `tint`       | a CSS colour                                           | none. Its alpha is the strength.                 |\n| `radius`     | pixels, `\"capsule\"`, or four numbers from the top left | the element's `border-radius`                    |\n\nWith `appearance=\"auto\"` and no tint, glass up to 88 px on its shorter side turns dark or light with\nwhat is behind it, as on iOS, and its label turns with it. `useGlassTone()` tells which it is.\n\n`interactive` on a `GlassSurface` makes it grow when pressed and lean when pulled, as buttons do.\n\n`GlassProvider` sets the `material` and `appearance` for all glass in it. Its `backdrop` is the\ncolour behind a page that paints none, as in an Electron window that shows the desktop (`setGlassBackdrop()`\nwithout React). Glass works without a provider.\n\n## Components\n\n### Buttons and bars\n\n```tsx\n<GlassToolbar aria-label=\"Playback\">\n  <GlassToolbarButton aria-label=\"Play\"><PlayIcon /></GlassToolbarButton>\n  <GlassToolbarButton aria-label=\"Next\"><NextIcon /></GlassToolbarButton>\n  <GlassToolbarSpacer /> {/* splits the glass; a GlassToolbarSeparator draws a line */}\n  <GlassToolbarButton aria-label=\"Search\"><SearchIcon /></GlassToolbarButton>\n</GlassToolbar>\n\n<GlassTabBar value={tab} onValueChange={setTab} aria-label=\"Tabs\">\n  <GlassTab value=\"home\" icon={<HomeIcon />} label=\"Home\" />\n  <GlassTab value=\"you\" icon={<UserIcon />} label=\"You\" />\n</GlassTabBar>\n```\n\n`GlassGroup` draws the glass in it as one piece, so that buttons and bars melt together when they\ncome closer than `spacing` (8 px). A tab bar with a search button beside it is a group with a\n`spacing` of 6, and 8 px between them, or 6 px at the sizes for a mouse. Keep its pieces within the group's box, or no more than 16 px outside.\n\n### Controls\n\n```tsx\n<GlassSwitch checked={on} onCheckedChange={setOn} aria-label=\"Wi-Fi\" />\n\n<GlassSlider value={volume} onValueChange={setVolume} aria-label=\"Volume\" />\n\n<GlassSegmented value={period} onValueChange={setPeriod} aria-label=\"Period\">\n  <GlassSegmentedItem value=\"day\">Day</GlassSegmentedItem>\n  <GlassSegmentedItem value=\"week\">Week</GlassSegmentedItem>\n</GlassSegmented>\n```\n\nAll of them also work uncontrolled with `defaultValue` or `defaultChecked`. A switch and a slider\nwith a `name` are part of a form.\n\n- `GlassSlider`: `min`, `max`, `step` (0 for any value; the thumb holds on to each step), `ticks`,\n  `tint`, `jumps={false}` to only move from the thumb, and `onValueCommitted` for when it is let go.\n- `GlassPad`: a slider in two directions, such as a colour wheel. You draw what it lies on and keep\n  its `value`, `{ x, y }` from 0 to 1; `--lg-pad-fill` is the colour inside its handle.\n- `GlassSegmented`: `kind=\"tabs\"` when it switches panels, and `glass` for one that floats over\n  content.\n- `GlassSegmented` and `GlassTabBar`: `onReselect` for choosing what is chosen already, usually to\n  scroll back up.\n\n### Menus\n\n```tsx\n<GlassMenu>\n  <GlassMenuTrigger aria-label=\"More\">\n    <MoreIcon />\n  </GlassMenuTrigger>\n  <GlassMenuPopup>\n    <GlassMenuItem icon={<ShareIcon />} onSelect={share}>\n      Share\n    </GlassMenuItem>\n    <GlassMenuItem checked={pinned} onSelect={togglePin}>\n      Pinned\n    </GlassMenuItem>\n    <GlassMenuSubmenu>\n      <GlassMenuSubmenuTrigger>Add to</GlassMenuSubmenuTrigger>\n      <GlassMenuSubmenuPopup>\n        <GlassMenuItem onSelect={addToLibrary}>Library</GlassMenuItem>\n      </GlassMenuSubmenuPopup>\n    </GlassMenuSubmenu>\n    <GlassMenuSeparator />\n    <GlassMenuItem destructive onSelect={remove}>\n      Delete\n    </GlassMenuItem>\n  </GlassMenuPopup>\n</GlassMenu>\n```\n\nA menu opens on press, so one gesture can open it, slide to a row and choose it. It covers the\nwhole page and stays inside the window. Submenus open in place, over the menu they are in. From a\ntoolbar's button, the whole piece of glass that the button is on turns into the menu, as on iOS.\nArrow keys, Home, End, Escape and typing a row's first letters work too.\n\nFor a right-click or a long press, put a `GlassContextMenuTrigger` around the area and use\n`GlassContextMenu` in place of `GlassMenu`. Its `ignore` is a selector for what keeps the browser's\nown menu.\n\n`GlassMenuItem` also takes `detail` (a smaller second line), `current`, `disabled` and\n`closeOnSelect={false}`. An open menu's trigger has `data-popup-open`.\n\nAs on iOS, no menu is clear: one opened from clear glass is dark, frosted glass, so it can be read over\nanything.\n\n### Under bars\n\n```tsx\n<GlassProgressiveBlur top={96}>\n  <div className=\"scroller\">…</div>\n</GlassProgressiveBlur>\n```\n\nWhat scrolls blurs more and more towards the edges given (`top`, `right`, `bottom`, `left`), up to\n`max` (64 px). For a page that scrolls as a whole, render `<GlassProgressiveBlur page top={96} />`\nwithout children.\n\nWhere what scrolls lies on a see-through surface, give that surface its background outside of\n`GlassProgressiveBlur`, not on it or on the scroller: the blur would show the colour twice.\n\n`GlassHighlight` is the pill that slides under the row pointed at, for lists of your own: give it\nthe row as `target`.\n\n## Styling\n\nSizes and colours are CSS variables, set on the control or anywhere above it. The rest of a\ncomponent's look is in the cascade layer `liquid-glass`, so any CSS of yours outside a layer wins.\n\nOn a phone or tablet the sizes are iOS's. Where the main pointer is a mouse or trackpad, everything is\nsmaller. To keep iOS's sizes there too:\n\n```html\n<html data-lg-sizes=\"touch\">\n```\n\nText and icons of your own keep their size; change them with `@media (pointer: fine)`. A round button\nis one with `padding: 0` and `aspect-ratio: 1`.\n\n| Variable                                                         | What it sets                                                                              |\n| ---------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |\n| `--lg-button-height`, `--lg-button-padding`                      | A button's height and side padding                                                        |\n| `--lg-toolbar-item-size`, `--lg-toolbar-item-padding`            | A toolbar's buttons                                                                       |\n| `--lg-toolbar-gap`, `--lg-toolbar-padding`, `--lg-toolbar-space` | The room between and around them, and a spacer's                                          |\n| `--lg-tab-bar-height`, `--lg-tab-icon-size`, `--lg-tab-tint`     | A tab bar's height, its icons, and the chosen tab's colour                                |\n| `--lg-segmented-height`                                          | A segmented control's height                                                              |\n| `--lg-switch-height`, `--lg-switch-on`                           | A switch's height, and its colour when on                                                 |\n| `--lg-slider-height`, `--lg-slider-fill`, `--lg-slider-track`    | A slider's height and its two colours                                                     |\n| `--lg-menu-font`                                                 | A menu's text size, which the rest of the menu follows: 17px, or 13px with a mouse        |\n| `--lg-menu-row`, `--lg-menu-padding`, `--lg-menu-width`          | A menu's rows, the room around them, and its width. Its corners follow from the first two |\n| `--lg-highlight`, `--lg-row-radius`                              | The highlight pill                                                                        |\n| `--lg-focus-ring`                                                | The outline around what the keyboard is on                                                |\n\nThe library adds its CSS itself when the first glass mounts. If you render on a server, import\n`@glass-hq/liquid-glass/styles.css` as well, so controls have their size before that.\n\n## Good to know\n\n- `overflow` other than `visible` on a glass element cuts off its shadow and rim. Clip a child\n  instead. The console names elements that do this.\n- Images from another website need CORS headers to show through glass. The console names those that\n  don't have them.\n- `data-lg-ignore` on an element keeps it out of what glass shows.\n- What is inside an `iframe` can't be seen through glass. What a CSS mask hides still can.\n- `refreshGlass()` draws the glass again after a change it can't notice. `glassDrawn()` resolves\n  once all glass shows the page as it is now, for example before a window is shown.\n- `animateGlass(step)` runs `step` just before each frame of glass until it returns false, for glass\n  you move or resize with your own springs. Inside a `GlassGroup` of a fixed size, a piece can\n  change size without the glass falling behind what is on it.\n- With a mouse, glass gives half as much as under a finger: it grows less when pressed, and leans\n  less when pulled.\n- A finger that rests on a control has it; a quick swipe over one scrolls the page, as on iOS.\n- Motion follows `prefers-reduced-motion`, and controls read right to left where the page does.\n\nIt needs WebGL2, `OffscreenCanvas`, popovers and `light-dark()`: Safari 17.5, Chrome 123,\nFirefox 128 or later.\n\n## License\n\n[MIT](LICENSE)\n"
+    },
+    {
+      "path": "demos/materials/glass-hq-liquid-glass/source/upstream/tools/reference/README.md",
+      "role": "process",
+      "content": "# Reference\n\nApple's controls and ours, given the same touches and held against each other. It needs a Mac with Xcode\nand the iOS 27 simulator, and Chrome.\n\n```sh\nnode ios.mjs build                  # once, and after a change in ios/\nnode compare.mjs                    # every still\nnode compare.mjs lens-switch        # one: numbers, and out/lens-switch.png\nnode compare.mjs film submenu       # motion: out/film-submenu.png, Apple's frames over ours\nnode tree.mjs lens-switch           # the layers Apple draws it with, and their filters\n```\n\n- `ios/` is an app of plain UIKit controls. It is told what to show, and which touches to play, by the\n  keys in `scenes.mjs`. The touches go in where the system's own do.\n- `web/` is the same page made with the library.\n- `scenes.mjs` lists what is compared. A new control starts here: add it to both sides, then a scene.\n- `measured.md` holds the numbers read from iOS.\n\n`mean` is how far off a part is on average and `p99` how far 99% of it stays under, both of 255. Glass\nstays under 1.1 and 12. Higher numbers have a known cause: text and icons are drawn by another\nengine (`lens-tab`, `bar-*`), and 1 px lines bleed differently (`regular-grid`). Look at the picture\nbefore you trust either. Run one comparison at a time: two disturb each other's timing.\n\nTo give our own page real touches in WebKit, for scrolling, text selection and who has the finger:\n\n```sh\nnode ios.mjs web touch \"URL=http://localhost:5310/?component=Slider\" \\\n  \"TOUCH=down 172 301; move 232 180 200; up; wait 500\" \"RESULT=return scrollY\"\n```\n"
+    },
+    {
+      "path": "demos/materials/glass-hq-liquid-glass/source/upstream/tools/reference/measured.md",
+      "role": "process",
+      "content": "# Measured on iOS 27.2\n\nRead from the reference app: its layer trees (`tree.mjs`), its stills and its films. Points, seconds,\n0 to 255 for colours.\n\n## Lens\n\n| Lifts from                                     | To           | Grows by |\n| ---------------------------------------------- | ------------ | -------- |\n| Switch, 37 × 24                                | 58 × 38.33   |          |\n| Slider, 37 × 24                                | 57.35 × 37.2 |          |\n| Segment, plain (32 high) or on glass (48 high) |              | 24 × 16  |\n| Tab                                            |              | 16 × 16  |\n\n- It shows a little of what is around it: at the rim the page is sampled up to 9 pt further out\n  (height 36), never outside the lens's own box. The slider's lens does not.\n- What is on the control (a label, an icon) is bent by its own, stronger lens: -17.5 over 11.2 pt.\n- Coloured fringes run along the edge only.\n- Going down, a thumb doesn't stay clear: what it shows blurs, by 6 pt at the end, while the white\n  comes back over it. The centre of a slider's is three quarters white after .13 s and white after\n  .3 s, long before it is done shrinking. A switch's also draws in what is around it, up to 50 pt.\n\n## Light under a finger\n\n- The little glow multiplies by 1 / (1 - white): 1.67 in light, 4 in dark, held at full white. Its\n  strength in the centre is .393. The big glow adds .05.\n- A button's label fades to about 60% while pressed. That is the button's highlight, not the light.\n- A highlighted menu row is about 12% black in light and 15% white in dark.\n\n## Bars\n\n- A search tab on its own: 62 × 62, 8 from the bar, one group of glass with a smoothness of 6. It\n  touches the bar only as it grows under a finger.\n- Segments in a navigation bar: 48 high, 15 pt text of the same weight whether chosen or not, and the\n  same selection as a tab bar's, 4 from the edge: darker than the glass in light and in dark.\n  Pressed, the bar grows as a button does.\n\n## Slider\n\n- With steps, it does hold on to them while dragged: between two, the thumb is at\n  `1 / (1 + e^(-16 (t - 1/2)))` of the way. Apple's waits for 10 pt of movement first; ours doesn't.\n\n## Menus\n\n- A menu opened from clear glass is dark, frosted glass, over a white page too. There is no clear menu.\n- While it opens, the button and the menu are one shape because their distance field is blurred (0, 20,\n  0), not because of a melting radius. The list itself is bent as well, which a page can't do to its\n  elements.\n- From a bar's button, all of the glass that the button shares turns into the menu, and the bar's other\n  glass stays. The menu keeps to that glass: centred on its button if the glass is wider than the\n  menu, else at the edge it opens from. What was on it shrinks slower than the glass, which cuts it\n  off.\n- A submenu is as wide as its menu. Its title keeps the layout of the row it came from, whatever the\n  rows below it make room for. The menu behind it shrinks to .97 and fades to half.\n\n## Touch\n\n- A control has the finger once it has rested on it for about .15 s; a swipe that starts at once\n  scrolls. A finger on a slider's thumb always has the thumb.\n"
+    },
+    {
+      "path": "demos/materials/glass-hq-liquid-glass/vendor/@glass-hq/liquid-glass@0.1.2/LICENSE",
+      "role": "license",
+      "content": "MIT License\n\nCopyright (c) 2026 Glass HQ\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n"
+    }
+  ],
+  "files": [
+    {
+      "path": "demos/materials/glass-hq-liquid-glass/LICENSES.md",
+      "role": "license"
+    },
+    {
+      "path": "demos/materials/glass-hq-liquid-glass/demo/app.css",
+      "role": "source"
+    },
+    {
+      "path": "demos/materials/glass-hq-liquid-glass/demo/app.js",
+      "role": "source"
+    },
+    {
+      "path": "demos/materials/glass-hq-liquid-glass/demo/assets/albums/01-random-access-memories.jpg",
+      "role": "asset"
+    },
+    {
+      "path": "demos/materials/glass-hq-liquid-glass/demo/assets/albums/02-sos.jpg",
+      "role": "asset"
+    },
+    {
+      "path": "demos/materials/glass-hq-liquid-glass/demo/assets/albums/03-currents.jpg",
+      "role": "asset"
+    },
+    {
+      "path": "demos/materials/glass-hq-liquid-glass/demo/assets/albums/04-short-n-sweet.jpg",
+      "role": "asset"
+    },
+    {
+      "path": "demos/materials/glass-hq-liquid-glass/demo/assets/albums/05-in-rainbows.jpg",
+      "role": "asset"
+    },
+    {
+      "path": "demos/materials/glass-hq-liquid-glass/demo/assets/albums/06-melodrama.jpg",
+      "role": "asset"
+    },
+    {
+      "path": "demos/materials/glass-hq-liquid-glass/demo/assets/albums/07-to-pimp-a-butterfly.jpg",
+      "role": "asset"
+    },
+    {
+      "path": "demos/materials/glass-hq-liquid-glass/demo/assets/albums/08-hit-me-hard-and-soft.jpg",
+      "role": "asset"
+    },
+    {
+      "path": "demos/materials/glass-hq-liquid-glass/demo/assets/albums/09-rumours.jpg",
+      "role": "asset"
+    },
+    {
+      "path": "demos/materials/glass-hq-liquid-glass/demo/assets/albums/10-renaissance.jpg",
+      "role": "asset"
+    },
+    {
+      "path": "demos/materials/glass-hq-liquid-glass/demo/assets/albums/11-folklore.jpg",
+      "role": "asset"
+    },
+    {
+      "path": "demos/materials/glass-hq-liquid-glass/demo/assets/albums/12-after-hours.jpg",
+      "role": "asset"
+    },
+    {
+      "path": "demos/materials/glass-hq-liquid-glass/demo/assets/albums/13-discovery.jpg",
+      "role": "asset"
+    },
+    {
+      "path": "demos/materials/glass-hq-liquid-glass/demo/assets/albums/14-gnx.jpg",
+      "role": "asset"
+    },
+    {
+      "path": "demos/materials/glass-hq-liquid-glass/demo/assets/albums/15-am.jpg",
+      "role": "asset"
+    },
+    {
+      "path": "demos/materials/glass-hq-liquid-glass/demo/assets/albums/16-sour.jpg",
+      "role": "asset"
+    },
+    {
+      "path": "demos/materials/glass-hq-liquid-glass/demo/assets/albums/17-kid-a.jpg",
+      "role": "asset"
+    },
+    {
+      "path": "demos/materials/glass-hq-liquid-glass/demo/assets/albums/18-thriller.jpg",
+      "role": "asset"
+    },
+    {
+      "path": "demos/materials/glass-hq-liquid-glass/demo/assets/albums/19-abbey-road.jpg",
+      "role": "asset"
+    },
+    {
+      "path": "demos/materials/glass-hq-liquid-glass/demo/assets/lab-clip.mp4",
+      "role": "asset"
+    },
+    {
+      "path": "demos/materials/glass-hq-liquid-glass/demo/assets/lab-day.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/materials/glass-hq-liquid-glass/demo/assets/lab-night.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/materials/glass-hq-liquid-glass/demo/assets/photo-day.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/materials/glass-hq-liquid-glass/demo/assets/photo-night.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/materials/glass-hq-liquid-glass/fidelity.md",
+      "role": "source"
+    },
+    {
+      "path": "demos/materials/glass-hq-liquid-glass/index.html",
+      "role": "source"
+    },
+    {
+      "path": "demos/materials/glass-hq-liquid-glass/licenses/MIT-glass-hq-liquid-glass.txt",
+      "role": "context"
+    },
+    {
+      "path": "demos/materials/glass-hq-liquid-glass/source/README.md",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/glass-hq-liquid-glass/source/package.json",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/glass-hq-liquid-glass/source/src/App.tsx",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/glass-hq-liquid-glass/source/src/BackdropsLab.tsx",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/glass-hq-liquid-glass/source/src/CodeBlock.tsx",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/glass-hq-liquid-glass/source/src/DemoFrame.tsx",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/glass-hq-liquid-glass/source/src/Demos.tsx",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/glass-hq-liquid-glass/source/src/data.ts",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/glass-hq-liquid-glass/source/src/icons.tsx",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/glass-hq-liquid-glass/source/src/main.tsx",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/glass-hq-liquid-glass/source/src/styles.css",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/glass-hq-liquid-glass/source/tsconfig.json",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/glass-hq-liquid-glass/source/upstream/CHANGELOG.md",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/glass-hq-liquid-glass/source/upstream/LICENSE",
+      "role": "license"
+    },
+    {
+      "path": "demos/materials/glass-hq-liquid-glass/source/upstream/README.md",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/glass-hq-liquid-glass/source/upstream/apps/lab/page.html",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/glass-hq-liquid-glass/source/upstream/apps/lab/src/backdrops.tsx",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/glass-hq-liquid-glass/source/upstream/apps/lab/src/components.tsx",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/glass-hq-liquid-glass/source/upstream/apps/lab/src/icon.tsx",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/glass-hq-liquid-glass/source/upstream/apps/lab/src/main.tsx",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/glass-hq-liquid-glass/source/upstream/apps/lab/src/page.ts",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/glass-hq-liquid-glass/source/upstream/apps/lab/src/style.css",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/glass-hq-liquid-glass/source/upstream/package.json",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/glass-hq-liquid-glass/source/upstream/packages/liquid-glass/LICENSE",
+      "role": "license"
+    },
+    {
+      "path": "demos/materials/glass-hq-liquid-glass/source/upstream/packages/liquid-glass/README.md",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/glass-hq-liquid-glass/source/upstream/packages/liquid-glass/package.json",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/glass-hq-liquid-glass/source/upstream/packages/liquid-glass/src/assets.d.ts",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/glass-hq-liquid-glass/source/upstream/packages/liquid-glass/src/capture/css.ts",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/glass-hq-liquid-glass/source/upstream/packages/liquid-glass/src/capture/gradient.ts",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/glass-hq-liquid-glass/source/upstream/packages/liquid-glass/src/capture/live.ts",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/glass-hq-liquid-glass/source/upstream/packages/liquid-glass/src/capture/pictures.ts",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/glass-hq-liquid-glass/source/upstream/packages/liquid-glass/src/capture/spaces.ts",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/glass-hq-liquid-glass/source/upstream/packages/liquid-glass/src/capture/text.ts",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/glass-hq-liquid-glass/source/upstream/packages/liquid-glass/src/capture/tiles.ts",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/glass-hq-liquid-glass/source/upstream/packages/liquid-glass/src/capture/walk.ts",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/glass-hq-liquid-glass/source/upstream/packages/liquid-glass/src/controls/cut.ts",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/glass-hq-liquid-glass/source/upstream/packages/liquid-glass/src/controls/highlight.ts",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/glass-hq-liquid-glass/source/upstream/packages/liquid-glass/src/controls/menu.ts",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/glass-hq-liquid-glass/source/upstream/packages/liquid-glass/src/controls/morph.ts",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/glass-hq-liquid-glass/source/upstream/packages/liquid-glass/src/controls/pad.ts",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/glass-hq-liquid-glass/source/upstream/packages/liquid-glass/src/controls/panel.ts",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/glass-hq-liquid-glass/source/upstream/packages/liquid-glass/src/controls/pick.ts",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/glass-hq-liquid-glass/source/upstream/packages/liquid-glass/src/controls/pieces.ts",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/glass-hq-liquid-glass/source/upstream/packages/liquid-glass/src/controls/press.ts",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/glass-hq-liquid-glass/source/upstream/packages/liquid-glass/src/controls/segmented.ts",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/glass-hq-liquid-glass/source/upstream/packages/liquid-glass/src/controls/slider.ts",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/glass-hq-liquid-glass/source/upstream/packages/liquid-glass/src/controls/switch.ts",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/glass-hq-liquid-glass/source/upstream/packages/liquid-glass/src/controls/tabs.ts",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/glass-hq-liquid-glass/source/upstream/packages/liquid-glass/src/index.ts",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/glass-hq-liquid-glass/source/upstream/packages/liquid-glass/src/motion/drag.ts",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/glass-hq-liquid-glass/source/upstream/packages/liquid-glass/src/motion/flex.ts",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/glass-hq-liquid-glass/source/upstream/packages/liquid-glass/src/motion/lens.ts",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/glass-hq-liquid-glass/source/upstream/packages/liquid-glass/src/motion/spring.ts",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/glass-hq-liquid-glass/source/upstream/packages/liquid-glass/src/optics/area.ts",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/glass-hq-liquid-glass/source/upstream/packages/liquid-glass/src/optics/color.ts",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/glass-hq-liquid-glass/source/upstream/packages/liquid-glass/src/optics/recipe.ts",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/glass-hq-liquid-glass/source/upstream/packages/liquid-glass/src/react/base.tsx",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/glass-hq-liquid-glass/source/upstream/packages/liquid-glass/src/react/blur.tsx",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/glass-hq-liquid-glass/source/upstream/packages/liquid-glass/src/react/controls.tsx",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/glass-hq-liquid-glass/source/upstream/packages/liquid-glass/src/react/index.ts",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/glass-hq-liquid-glass/source/upstream/packages/liquid-glass/src/react/menu.tsx",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/glass-hq-liquid-glass/source/upstream/packages/liquid-glass/src/react/surface.tsx",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/glass-hq-liquid-glass/source/upstream/packages/liquid-glass/src/react/toolbar.tsx",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/glass-hq-liquid-glass/source/upstream/packages/liquid-glass/src/render/blur.frag",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/glass-hq-liquid-glass/source/upstream/packages/liquid-glass/src/render/frost.frag",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/glass-hq-liquid-glass/source/upstream/packages/liquid-glass/src/render/gl.ts",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/glass-hq-liquid-glass/source/upstream/packages/liquid-glass/src/render/glass.frag",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/glass-hq-liquid-glass/source/upstream/packages/liquid-glass/src/render/glass.vert",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/glass-hq-liquid-glass/source/upstream/packages/liquid-glass/src/render/page.ts",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/glass-hq-liquid-glass/source/upstream/packages/liquid-glass/src/render/renderer.ts",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/glass-hq-liquid-glass/source/upstream/packages/liquid-glass/src/render/tile.frag",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/glass-hq-liquid-glass/source/upstream/packages/liquid-glass/src/scene/engine.ts",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/glass-hq-liquid-glass/source/upstream/packages/liquid-glass/src/scene/loop.ts",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/glass-hq-liquid-glass/source/upstream/packages/liquid-glass/src/scene/styles.css",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/glass-hq-liquid-glass/source/upstream/packages/liquid-glass/src/scene/styles.ts",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/glass-hq-liquid-glass/source/upstream/packages/liquid-glass/src/scene/surface.ts",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/glass-hq-liquid-glass/source/upstream/packages/liquid-glass/tsconfig.build.json",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/glass-hq-liquid-glass/source/upstream/packages/liquid-glass/tsconfig.json",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/glass-hq-liquid-glass/source/upstream/packages/liquid-glass/vite.config.ts",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/glass-hq-liquid-glass/source/upstream/tools/reference/README.md",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/glass-hq-liquid-glass/source/upstream/tools/reference/measured.md",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/glass-hq-liquid-glass/source/vite.config.ts",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/glass-hq-liquid-glass/vendor/@glass-hq/liquid-glass@0.1.2/LICENSE",
+      "role": "license"
+    },
+    {
+      "path": "demos/materials/glass-hq-liquid-glass/vendor/@glass-hq/liquid-glass@0.1.2/dist/engine-BdOUkh8E.js",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/glass-hq-liquid-glass/vendor/@glass-hq/liquid-glass@0.1.2/dist/index.js",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/glass-hq-liquid-glass/vendor/@glass-hq/liquid-glass@0.1.2/dist/react.js",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/glass-hq-liquid-glass/vendor/@glass-hq/liquid-glass@0.1.2/dist/styles.css",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/glass-hq-liquid-glass/vendor/@glass-hq/liquid-glass@0.1.2/package.json",
+      "role": "source"
+    },
+    {
+      "path": "docs/materials/glass-hq-liquid-glass.md",
+      "role": "context"
+    },
+    {
+      "path": "entries/materials/glass-hq-liquid-glass.json",
+      "role": "context"
+    },
+    {
+      "path": "previews/materials/glass-hq-liquid-glass.png",
+      "role": "preview"
+    },
+    {
+      "path": "prompts/materials/glass-hq-liquid-glass.md",
+      "role": "context"
+    },
+    {
+      "path": "site/runtime/demo-scrollbars.css",
+      "role": "source"
+    },
+    {
+      "path": "site/runtime/embed-demo.js",
+      "role": "source"
+    },
+    {
+      "path": "site/runtime/embed-theme.js",
+      "role": "source"
+    }
+  ],
+  "sourceFiles": [
+    "demos/materials/glass-hq-liquid-glass/index.html",
+    "demos/materials/glass-hq-liquid-glass/demo/app.js",
+    "demos/materials/glass-hq-liquid-glass/demo/app.css",
+    "demos/materials/glass-hq-liquid-glass/vendor/@glass-hq/liquid-glass@0.1.2/package.json",
+    "demos/materials/glass-hq-liquid-glass/vendor/@glass-hq/liquid-glass@0.1.2/LICENSE",
+    "demos/materials/glass-hq-liquid-glass/source/package.json",
+    "demos/materials/glass-hq-liquid-glass/source/vite.config.ts",
+    "demos/materials/glass-hq-liquid-glass/source/README.md",
+    "demos/materials/glass-hq-liquid-glass/source/src/App.tsx",
+    "demos/materials/glass-hq-liquid-glass/source/src/Demos.tsx",
+    "demos/materials/glass-hq-liquid-glass/source/src/BackdropsLab.tsx",
+    "demos/materials/glass-hq-liquid-glass/source/upstream/packages/liquid-glass/src/index.ts",
+    "demos/materials/glass-hq-liquid-glass/source/upstream/packages/liquid-glass/src/render/renderer.ts",
+    "demos/materials/glass-hq-liquid-glass/source/upstream/packages/liquid-glass/src/optics/recipe.ts",
+    "demos/materials/glass-hq-liquid-glass/source/upstream/tools/reference/measured.md",
+    "demos/materials/glass-hq-liquid-glass/fidelity.md",
+    "demos/materials/glass-hq-liquid-glass/LICENSES.md"
+  ]
+}
