@@ -4,8 +4,10 @@ import {execFileSync} from 'node:child_process';
 import {createHash} from 'node:crypto';
 import {fileURLToPath} from 'node:url';
 import ts from 'typescript';
+import {minifySync as minifyScriptSync} from 'rolldown/experimental';
+import {transform as transformStyleSync} from 'lightningcss';
 import {loadMaterials} from './build-materials.mjs';
-import {ASSET_THRESHOLD, buildAssetSources, contentPaths, isSourceArchivePath, pureSnapshotPrefixes, serializeAssetSources} from './build-asset-sources.mjs';
+import {ASSET_THRESHOLD, buildAssetSources, contentPaths, isPublishedOmittedPath, pureSnapshotPrefixes, serializeAssetSources} from './build-asset-sources.mjs';
 import {assertRepositoryLineEndings} from './check-line-endings.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -324,6 +326,33 @@ function compactJSON(target, canonical, commit) {
 
 const catalogSource = commit => ({repository:'MIBXR/web-atlas-next', commit, baseUrl:`https://raw.githubusercontent.com/MIBXR/web-atlas-next/${commit}/`});
 
+const isMinifiableDemoAsset = canonical => canonical.startsWith('demos/') || canonical.startsWith('site/vendor-shared/');
+
+function minifyPublishedJS(text, canonical) {
+  try {
+    const result = minifyScriptSync(canonical, text, {compress:true, mangle:true});
+    if (result?.code && !result.errors?.length && Buffer.byteLength(result.code, 'utf8') < Buffer.byteLength(text, 'utf8')) {
+      return result.code;
+    }
+  } catch {
+    // Keep original bytes if a vendor script uses non-standard syntax.
+  }
+  return text;
+}
+
+function minifyPublishedCSS(text, canonical) {
+  try {
+    const {code} = transformStyleSync({filename:canonical, code:Buffer.from(text, 'utf8'), minify:true});
+    const minified = Buffer.from(code).toString('utf8');
+    if (minified && Buffer.byteLength(minified, 'utf8') < Buffer.byteLength(text, 'utf8')) {
+      return minified;
+    }
+  } catch {
+    // Keep original bytes if a stylesheet uses non-standard syntax.
+  }
+  return text;
+}
+
 export function prepareStatic(assetsMode = 'local', commit) {
   assertRepositoryLineEndings(root);
   if (!['local', 'github'].includes(assetsMode)) throw new Error('Asset mode must be local or github.');
@@ -341,7 +370,7 @@ export function prepareStatic(assetsMode = 'local', commit) {
   for (const relative of contentPaths) {
     const filter = assetsMode === 'github' ? filename => {
       const canonical = repositoryPath(root, filename);
-      return !sources.assets[canonical] && !isSourceArchivePath(canonical, pureSnapshots, {includeRuntimeParents:true});
+      return !sources.assets[canonical] && !isPublishedOmittedPath(canonical, pureSnapshots, {includeRuntimeParents:true});
     } : undefined;
     fs.cpSync(path.join(root, relative), path.join(output, relative), {recursive:true, filter});
   }
@@ -356,6 +385,7 @@ export function prepareStatic(assetsMode = 'local', commit) {
     fs.copyFileSync(path.join(root, 'data/asset-sources.js'), path.join(output, 'data/asset-sources.js'));
   }
   let rewrittenDocuments = 0;
+  let minifiedSavedBytes = 0;
   function finalize(directory) {
     for (const item of fs.readdirSync(directory, {withFileTypes:true})) {
       const target = path.join(directory, item.name);
@@ -368,8 +398,13 @@ export function prepareStatic(assetsMode = 'local', commit) {
         }
         if (/\.m?js$/i.test(item.name)) {
           const original = fs.readFileSync(target, 'utf8');
-          const text = stripMissingSourceMap(original, canonical);
-          if (text !== original) fs.writeFileSync(target, text);
+          let text = stripMissingSourceMap(original, canonical);
+          if (assetsMode === 'github' && isMinifiableDemoAsset(canonical)) {
+            const before = Buffer.byteLength(text, 'utf8');
+            text = minifyPublishedJS(text, canonical);
+            minifiedSavedBytes += before - Buffer.byteLength(text, 'utf8');
+          }
+          if (text !== original) fs.writeFileSync(target, text, 'utf8');
           continue;
         }
         if (snapshotPaths.some(prefix => canonical.startsWith(prefix)) && !/\.(?:html|css)$/.test(item.name)) continue;
@@ -377,6 +412,11 @@ export function prepareStatic(assetsMode = 'local', commit) {
           const original = fs.readFileSync(target, 'utf8');
           let text = item.name.endsWith('.css') ? stripMissingSourceMap(original, canonical) : original;
           if (assetsMode === 'github') text = item.name.endsWith('.html') ? rewriteHTML(text, canonical, sources) : rewriteCSS(text, canonical, sources);
+          if (assetsMode === 'github' && item.name.endsWith('.css') && isMinifiableDemoAsset(canonical)) {
+            const before = Buffer.byteLength(text, 'utf8');
+            text = minifyPublishedCSS(text, canonical);
+            minifiedSavedBytes += before - Buffer.byteLength(text, 'utf8');
+          }
           if (item.name.endsWith('.html') && /<head\b[^>]*>/i.test(text)) {
             text = injectAssets(expandImportMapPaths(text), canonical, assetsMode);
           }
@@ -406,8 +446,8 @@ export function prepareStatic(assetsMode = 'local', commit) {
     assertDistPublishContract(output, pureSnapshots, commit, totalBytes);
   }
   console.log(`Prepared dist (${assetsMode} assets): ${totalBytes} bytes (${(totalBytes / 1000000).toFixed(3)} MB).`);
-  console.log(`Omitted ${omitted.length} media assets (${omittedBytes} bytes); rewrote ${rewrittenDocuments} HTML/CSS documents.`);
-  return {assetsMode, totalBytes, omittedAssets:omitted.length, omittedBytes, rewrittenDocuments};
+  console.log(`Omitted ${omitted.length} media assets (${omittedBytes} bytes); minified JS/CSS saved ${minifiedSavedBytes} bytes (${(minifiedSavedBytes / 1000000).toFixed(3)} MB); rewrote ${rewrittenDocuments} HTML/CSS documents.`);
+  return {assetsMode, totalBytes, omittedAssets:omitted.length, omittedBytes, minifiedSavedBytes, rewrittenDocuments};
 }
 
 export function assertDistPublishContract(distDir, pureSnapshots, expectedCommit, totalBytes, sourceRoot = root) {
@@ -433,8 +473,8 @@ export function assertDistPublishContract(distDir, pureSnapshots, expectedCommit
           if (pureSnapshots.some(prefix => rel.startsWith(prefix))) {
             violations.push(`dist/demos contains forbidden pure-snapshot file: ${rel}`);
           }
-          if (rel.startsWith('demos/materials/taste-skill/') && isSourceArchivePath(rel, pureSnapshots)) {
-            violations.push(`dist/demos contains forbidden taste-skill non-runtime file: ${rel}`);
+          if (isPublishedOmittedPath(rel, pureSnapshots)) {
+            violations.push(`dist/demos contains forbidden omitted publish file: ${rel}`);
           }
         }
       }
@@ -451,6 +491,11 @@ export function assertDistPublishContract(distDir, pureSnapshots, expectedCommit
   const dataEntries = fs.existsSync(distDataDir) ? fs.readdirSync(distDataDir).sort() : [];
   if (dataEntries.length !== 1 || dataEntries[0] !== 'asset-sources.js') {
     violations.push(`dist/data/ must contain only ["asset-sources.js"], found ${JSON.stringify(dataEntries)}`);
+  }
+  const distAgentDir = path.join(distDir, 'agent');
+  const agentEntries = fs.existsSync(distAgentDir) ? fs.readdirSync(distAgentDir).sort() : [];
+  if (agentEntries.length !== 1 || agentEntries[0] !== 'catalog.json') {
+    violations.push(`dist/agent/ must contain only ["catalog.json"], found ${JSON.stringify(agentEntries)}`);
   }
   const catalogPath = path.join(distDir, 'agent/catalog.json');
   const assetSourcesPath = path.join(distDir, 'data/asset-sources.js');
@@ -478,7 +523,7 @@ export function assertDistPublishContract(distDir, pureSnapshots, expectedCommit
     if (!assetData?.assets || typeof assetData.assets !== 'object' || Array.isArray(assetData.assets)) {
       violations.push('Missing or invalid assets map');
     } else if (Object.values(assetData.assets).some(bytes => !Number.isSafeInteger(bytes) || bytes < ASSET_THRESHOLD)) {
-      violations.push('Mapped media sizes must be integers at least 32 KiB');
+      violations.push(`Mapped media sizes must be integers at least ${ASSET_THRESHOLD / 1024} KiB`);
     }
     if (expectedCommit && /^[0-9a-f]{40}$/i.test(expectedCommit)) {
       let commitExists = false;

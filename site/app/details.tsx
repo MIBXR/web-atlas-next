@@ -13,7 +13,7 @@ import { Columns2, Crosshair, ExternalLink, Pause, Play, RotateCcw, Volume2, Vol
 import { StageNote, StageToolbar } from "@/ui/StageToolbar";
 import { href, navigate, useRoute, withParams } from "@/core/router";
 import { openText, TEXT_FILE } from "@/core/open-text";
-import { publishedSourceRepositoryUrl } from "@/core/markdown";
+import { publishedRawOrLocal, publishedSourceRepositoryUrl } from "@/core/markdown";
 import type { Entry } from "@/core/types";
 import { awaitMediaFirstFrame, retryVideo as reloadVideo, watchMediaBuffering } from "@/runtime/embed-loading.js";
 import { Bullets, CodeLine, DocLinks, EntryLinks, has, SourceList, useEvidenceLabel, KV, Palette, ParamTable, PromptBlock, Prose, RelatedEntries, Section, Sources } from "@/ui/blocks";
@@ -195,7 +195,7 @@ export function CaseDetail({ e }: { e: Entry }) {
       <Section id="sources" title="来源"><Sources items={e.sources} /></Section>
       <Section id="docs" title="研究文档与资料">
         <DocLinks docs={[{ label: "研究拆解", path: e.$.research }, { label: "复刻对照", path: e.$.fidelity }, { label: "许可说明", path: e.$.licenses }, { label: "Prompt 原文", path: e.$.prompt }]} />
-        {e.assetManifest ? <p><LinkButton variant="ghost" size="sm"  href={e.assetManifest} target="_blank" rel="noopener" onClick={openText}>素材来源清单 JSON <ExternalLink aria-hidden="true" /></LinkButton></p> : null}
+        {e.assetManifest ? <p><LinkButton variant="ghost" size="sm"  href={publishedRawOrLocal(e.assetManifest)} target="_blank" rel="noopener" onClick={openText}>素材来源清单 JSON <ExternalLink aria-hidden="true" /></LinkButton></p> : null}
       </Section>
     </DetailLayout>
   );

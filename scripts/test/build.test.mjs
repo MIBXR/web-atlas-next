@@ -30,19 +30,19 @@ test('a skill bundle keeps the gallery reference without packaging another mater
   assert.ok(!files.some(file => file.path === page));
 });
 
-test('the media map includes files starting at 32 KiB and stores numeric byte counts', t => {
+test('the media map includes files starting at 4 KiB and stores numeric byte counts', t => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'atlas-assets-'));
   t.after(() => fs.rmSync(root, { recursive: true, force: true }));
   for (const relative of contentPaths) {
     if (relative.endsWith('.js')) fs.writeFileSync(path.join(root, relative), '');
     else fs.mkdirSync(path.join(root, relative), { recursive: true });
   }
-  for (const bytes of [32767, 32768, 32769]) {
+  for (const bytes of [4095, 4096, 4097]) {
     fs.writeFileSync(path.join(root, 'previews', bytes + '.png'), Buffer.alloc(bytes));
   }
   const commit = 'a'.repeat(40);
   assert.deepEqual(buildAssetSources(root, commit), {
     commit, baseUrl: 'https://raw.githubusercontent.com/MIBXR/web-atlas-next/' + commit + '/',
-    assets: { 'previews/32768.png': 32768, 'previews/32769.png': 32769 },
+    assets: { 'previews/4096.png': 4096, 'previews/4097.png': 4097 },
   });
 });

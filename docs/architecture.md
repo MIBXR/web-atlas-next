@@ -19,7 +19,7 @@ Web Atlas 是一个**面向网页与网页应用的设计参考库**。它解决
 
 1. **单点内容真源（File-as-Database）**：所有条目元数据、可运行 Demo、研究笔记与许可原文直接作为普通文件存在 Git 仓库中，无数据库、无运行时后端服务。
 2. **双态体验自洽**：同一个 Demo 既可在工作台舞台内通过 `<iframe>` 协同运行，也可在新标签页或导出目录中脱离工作台独立运行，两种形态都完整、无报错。
-3. **离线完整与线上轻量兼得**：仓库本地保留全量原始媒体（约 3.1 GB），而面向公网部署的静态包（约 116 MiB）自动剥离 `>= 32 KiB` 媒体与非运行态 `source/`／纯快照归档至固定 Git Commit 的不可变镜像，兼顾部署体量与长期可复现性。
+3. **离线完整与线上轻量兼得**：仓库本地保留全量原始媒体（约 3.3 GB），而面向公网部署的静态包（约 115 MB）自动剥离 `>= 4 KiB` 媒体、`agent/` 单条资料包与非运行态 `source/`／纯快照归档至固定 Git Commit 的不可变镜像，并对发布态 JS/CSS 执行无损压缩，兼顾部署体量与长期可复现性。
 4. **低闪烁与低打扰交互**：视口切换、深浅色同步、多样例热切与加载过渡由统一运行时托管，避免首帧闪白、无谓的 `iframe` 重载与浏览器后退栈污染。
 5. **人机双通道消费**：同一份内容真源在构建期同时派生出面向人类的工作台数据与面向 AI Agent 的结构化索引、Prompt 文档和离线资料包。
 
@@ -65,7 +65,7 @@ Web Atlas 采用自底向上的**四层纯静态架构**，每一层的职责与
    - 在 LF 换行、忽略文件与 50 MiB 单文件上限之外，执行 8 项零例外静态门禁：`no-runtime-source-ref`、`no-license-only-in-source`、`demo-tree-hygiene`、`entry-and-orphan-parity`、`html-css-and-markdown-links`、`no-stale-generated-artifacts`、`no-monkey-patch-or-whitelist`、`repro-script-inputs`。
 3. **双模式静态打包（`scripts/build-static.mjs`）**：
    - **本地全量模式（`--assets=local`）**：将工作台打包产物与全部 `demos/`、`previews/` 等内容目录完整拷贝到 `dist/`，零外网依赖。
-   - **线上轻量模式（`--assets=github --commit <40位SHA>`）**：剔除所有 `demos/*/*/source/`、纯快照素材目录、`taste-skill` 非运行上游文件以及已内联的 `data/*.json` 与 `entries/`（`dist/data/` 仅保留 `asset-sources.js`）；扫描保留目录中 `>= 32 KiB` 的媒体文件（排除工作区未提交改动），从 `dist/` 中剥离并改写 HTML/CSS 指向该不可变 Git Commit 的 `raw.githubusercontent.com` 地址，注入 `site/runtime/asset-runtime.js`，收尾执行第 9 项门禁 `dist-publish-contract` 硬断言。
+   - **线上轻量模式（`--assets=github --commit <40位SHA>`）**：剔除所有 `demos/*/*/source/`、纯快照素材目录、`taste-skill` 非运行上游文件、非运行态清单与非浏览器构建产物（`assets-manifest.json`、`vendor/**/dependencies.md`、`*.d.ts`/`*.cjs` 等）、`agent/` 除 `catalog.json` 外的资料包以及已内联的 `data/*.json` 与 `entries/`（`dist/data/` 仅保留 `asset-sources.js`）；扫描保留目录中 `>= 4 KiB` 的媒体文件（排除工作区未提交改动），从 `dist/` 中剥离并改写 HTML/CSS 指向该不可变 Git Commit 的 `raw.githubusercontent.com` 地址，注入 `site/runtime/asset-runtime.js`，对 `dist/demos/` 与 `dist/site/vendor-shared/` 中的 JS/CSS 执行无损压缩，收尾执行第 9 项门禁 `dist-publish-contract` 硬断言。
 4. **运行期双源回退、远端文档路由与 Service Worker 缓存**：
    - `site/runtime/asset-runtime.js` 同步拦截 `fetch`、`Image`、`HTMLMediaElement`、`FontFace`、`Element.setAttribute`、`innerHTML`、`a[href]` 以及行内 `style`／`CSSStyleDeclaration`（通过同源根窗口共享的双向 `WeakMap` 透明 `Proxy` 保证 WebIDL 原型透明性，跨文档写入一律按接收元素所属文档 `baseURI` 解析相对路径），并对映射到 GitHub Raw 的图片和音视频自动补齐 `crossOrigin="anonymous"` 以保障 Canvas/WebGL 像素读取（无需条目白名单或源码热补丁）；本地模式默认 `auto` 策略优先读本地并在失败时切至固定 Commit 镜像（保留视频播放进度），线上 `build:site` 模式注入 `github` 策略直连固定 Commit 镜像消除本地 404，均支持 `?assets=local|github|auto` 按需覆盖。
    - `site/core/markdown.ts` 在发布模式下将指向 `source/`、纯快照归档与 `site/`/`scripts/` 仓库源码的相对链接自动路由至固定 Commit 的 GitHub Raw/Blob/Tree 地址，文档页“原文”按钮直接链接对应远端地址。
@@ -130,7 +130,7 @@ Web Atlas 最具工程特色的部分是工作台宿主与内嵌 `<iframe>` 之�
 | --- | --- | --- | --- |
 | **数据存储** | Git 仓库文件（JSON + 静态 Demo）+ 构建期生成派生 JSON | 后端 API + 数据库 / CMS | 零部署成本、天然版本化、便于 Agent 与人类离线直读和整体导出；代价是更新内容需执行一次 `npm run build`。 |
 | **前端路由** | 纯 Hash 路由（`#/...`）+ 兼容 HTML 入口 | Browser History API 路由 | 在任意静态托管路径（包括子目录或纯本地静态服务器）下刷新深链接都不会 404，无需服务端 rewrite 配置。 |
-| **大媒体与归档分发** | 仓库存全量原件，线上构建剥离 `source/` 与纯快照并按 `>= 32 KiB` 将媒体映射至固定 Git Commit 镜像 + 统一 `asset-runtime.js` CORS 拦截 + SW 缓存 | 全部打进站点包，或维护逐条目白名单 / 第三方对象存储 | 线上 `dist/` 稳定控制在 ~116 MiB 内，锁死 40 位 SHA 保证内容不可变、零额外付费存储运维且零特例补丁；缺点是公网首次访问大媒体或远端文档需拉取 GitHub Raw。 |
+| **大媒体与归档分发** | 仓库存全量原件，线上构建剥离 `source/`、纯快照与非运行态归档/资料包，按 `>= 4 KiB` 将媒体映射至固定 Git Commit 镜像 + 统一 `asset-runtime.js` CORS 拦截 + SW 缓存 + 发布态 JS/CSS 无损压缩 | 全部打进站点包，或维护逐条目白名单 / 第三方对象存储 | 线上 `dist/` 稳定控制在 ~115 MB 内，锁死 40 位 SHA 保证内容不可变、零额外付费存储运维且零特例补丁；缺点是公网首次访问大媒体或远端文档需拉取 GitHub Raw。 |
 | **多样例同步** | 物理加载与逻辑样例解耦 + 显式 `v: 1` 双向协议 + 极简 `?demo=` + `replaceState` | 每次切换重写 `iframe.src`，或让子页直接操作 `window.parent` | 消除 WebGL / 大画廊切换时的重载闪烁，彻底解耦父子窗口，避免污染浏览器后退栈；未收录子页路径不写入父 URL，换取清晰简洁的链接语义。 |
 | **内嵌与独立双态** | 共享运行时按直接父 `iframe` 工牌自动区分 `hosted` 状态 | 维护两套入口 HTML，或假设页面总在 iframe 内运行 | 保证任意 Demo 点“新标签页”或被 `atlas.mjs export` 导出后依然自洽可用，不因缺少父窗口报错。 |
 
