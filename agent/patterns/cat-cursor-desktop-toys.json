@@ -1,0 +1,443 @@
+{
+  "schemaVersion": 1,
+  "id": "cat-cursor-desktop-toys",
+  "pattern": {
+    "id": "cat-cursor-desktop-toys",
+    "order": 242,
+    "title": "伪装桌面文件与毛线球微玩具",
+    "category": "交互反馈",
+    "experienceTypes": [
+      "micro-motion",
+      "visual",
+      "sound"
+    ],
+    "summary": "在留白舞台上仅放两件低门槛物件——毛线球和仿 macOS 文件，用高保真右键菜单与物理碰球立刻建立桌面陪伴感。",
+    "mechanism": "在空旷舞台右下角用 Canvas 绘制带尾线、弹性速度与边界回弹的毛线球（支持拖拽、抛掷并吸引角色扑抓）；右上角用纯 DOM/SVG 还原 macOS 桌面文件 meow.txt，支持拖动排位、蓝底选中与右键弹出含磨砂玻璃、二级子菜单、7 色标签圆点的 Finder 菜单，点选 Open/Get Info/Rename/Duplicate/Compress/Move to Trash 均可真实响应。",
+    "trigger": "拖动右下角毛线球抛给小动物，再右键点击右上角 meow.txt 尝试 Open、Get Info、色标或 Duplicate。",
+    "effect": "空旷的试玩页瞬间有了“真实桌面一角”的叙事语境，右键菜单的意外完成度成为访客最乐于探索的隐藏惊喜。",
+    "useCases": [
+      "面向 macOS / 桌面端软件的产品体验页与桌宠落地页",
+      "希望在极简留白界面里埋藏高完成度彩蛋的个人主页"
+    ],
+    "avoid": [
+      "本身需要真实右键浏览器菜单完成复制、保存或审查的文档与工具页"
+    ],
+    "constraints": [
+      "仅在桌面文件元素自身拦截 contextmenu，保留页面其余区域的正常行为；自定义弹窗和右键菜单保持明确关闭路径与边界钳制。"
+    ],
+    "composition": {
+      "role": "accent",
+      "pairsWellWith": [
+        "cat-cursor-character-pointer",
+        "teki-pat"
+      ],
+      "conflicts": []
+    },
+    "parameters": [
+      {
+        "name": "Finder 菜单样式",
+        "value": "min-width 200px，blur(30px) saturate(1.8)",
+        "note": "含 14 项菜单、2 级延迟 120ms 子菜单与 7 色标签圆点。"
+      },
+      {
+        "name": "文件与弹窗字体",
+        "value": "SF Pro Text / Mac Inter 13px",
+        "note": "与外层圆润的 Figtree 形成明确的系统 UI 质感区分。"
+      }
+    ],
+    "prompt": "为【桌面软件或桌宠产品的试玩页】设计伪装桌面文件与毛线球微玩具。在空旷舞台右下角用 Canvas 绘制带尾线、弹性速度与边界回弹的毛线球，支持拖拽抛掷并吸引角色扑抓；右上角用纯 DOM/SVG 还原 macOS 桌面文件，支持拖动排位、蓝底选中与右键弹出含磨砂玻璃（blur(30px) saturate(1.8)）、二级子菜单、7 色标签圆点的 Finder 菜单，点选 Open、Get Info、Rename、Duplicate、Compress 与 Move to Trash 均可真实响应。仅在文件元素自身拦截 contextmenu，并确保弹窗与菜单位置始终钳制在可视舞台内。",
+    "sources": [
+      {
+        "caseId": "cat-cursor",
+        "locator": "entries/cases/cat-cursor.json#interaction/3",
+        "observation": "舞台留白处只放置右下角可拖拽抛掷与被扑击弹跳的金色毛线球，以及右上角高仿 macOS 桌面文件 meow.txt；右键文件呼出带磨砂玻璃、二级子菜单和 7 色标签点的 Finder 菜单，支持 Open（弹出 TextEdit 窗口展示待办文案）、Get Info、Rename、Duplicate、Compress 与 Move to Trash。",
+        "evidence": "observed",
+        "referenceUrl": "https://cat-cursor-xi.vercel.app/#play",
+        "capturedAt": "2026-12-25",
+        "focus": {
+          "target": ".file",
+          "label": "高仿 macOS 桌面文件",
+          "instruction": "右键点击 meow.txt 打开仿 Finder 菜单，体验 Open、Get Info、色标与复制；也可以拖动右下角毛线球让角色扑抓。",
+          "viewport": "wide"
+        }
+      }
+    ],
+    "sourceFiles": [
+      "entries/cases/cat-cursor.json",
+      "docs/cases/cat-cursor.md",
+      "demos/cases/cat-cursor/fidelity.md",
+      "demos/cases/cat-cursor/index.html",
+      "demos/cases/cat-cursor/demo/desktop.js",
+      "demos/cases/cat-cursor/demo/yarn.js",
+      "demos/cases/cat-cursor/demo/styles.css"
+    ],
+    "preview": "previews/patterns/cat-cursor-desktop-toys.jpg"
+  },
+  "sourceCases": [
+    {
+      "id": "cat-cursor",
+      "title": "Cat cursor · 用 2.5D 程序化动物接管桌面指针的产品试玩页",
+      "paths": {
+        "bundle": "agent/cases/cat-cursor.json",
+        "demo": "demos/cases/cat-cursor/index.html"
+      }
+    }
+  ],
+  "documents": [
+    {
+      "path": "prompts/patterns/cat-cursor-desktop-toys.md",
+      "role": "prompt",
+      "content": "# 伪装桌面文件与毛线球微玩具 · 复用 Prompt\n\n[结构化条目](../../entries/patterns/cat-cursor-desktop-toys.json)\n\n为【桌面软件或桌宠产品的试玩页】设计伪装桌面文件与毛线球微玩具。在空旷舞台右下角用 Canvas 绘制带尾线、弹性速度与边界回弹的毛线球，支持拖拽抛掷并吸引角色扑抓；右上角用纯 DOM/SVG 还原 macOS 桌面文件，支持拖动排位、蓝底选中与右键弹出含磨砂玻璃（blur(30px) saturate(1.8)）、二级子菜单、7 色标签圆点的 Finder 菜单，点选 Open、Get Info、Rename、Duplicate、Compress 与 Move to Trash 均可真实响应。仅在文件元素自身拦截 contextmenu，并确保弹窗与菜单位置始终钳制在可视舞台内。\n\n## 制作约束\n\n- 仅在桌面文件元素自身拦截 contextmenu，保留页面其余区域的正常行为；自定义弹窗和右键菜单保持明确关闭路径与边界钳制。\n"
+    }
+  ],
+  "files": [
+    {
+      "path": "asset-cache-worker.js",
+      "role": "source"
+    },
+    {
+      "path": "data/asset-sources.js",
+      "role": "source"
+    },
+    {
+      "path": "demos/cases/cat-cursor/assets-manifest.json",
+      "role": "context"
+    },
+    {
+      "path": "demos/cases/cat-cursor/assets/cat-cursor-logo-mark.png",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/cat-cursor/assets/cat-cursor-og.png",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/cat-cursor/assets/sound/arf1.mp3",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/cat-cursor/assets/sound/arf2.mp3",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/cat-cursor/assets/sound/arf3.mp3",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/cat-cursor/assets/sound/bark1.mp3",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/cat-cursor/assets/sound/bark2.mp3",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/cat-cursor/assets/sound/bark3.mp3",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/cat-cursor/assets/sound/bark4.mp3",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/cat-cursor/assets/sound/boof1.mp3",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/cat-cursor/assets/sound/boof2.mp3",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/cat-cursor/assets/sound/dogsleep.mp3",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/cat-cursor/assets/sound/drop.mp3",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/cat-cursor/assets/sound/fall.mp3",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/cat-cursor/assets/sound/hamsleep.mp3",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/cat-cursor/assets/sound/meow1.mp3",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/cat-cursor/assets/sound/meow2.mp3",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/cat-cursor/assets/sound/meow3.mp3",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/cat-cursor/assets/sound/meow4.mp3",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/cat-cursor/assets/sound/mew1.mp3",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/cat-cursor/assets/sound/mew2.mp3",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/cat-cursor/assets/sound/munch.mp3",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/cat-cursor/assets/sound/nibble.mp3",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/cat-cursor/assets/sound/pant.mp3",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/cat-cursor/assets/sound/pat.mp3",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/cat-cursor/assets/sound/pats.mp3",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/cat-cursor/assets/sound/peep1.mp3",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/cat-cursor/assets/sound/peep2.mp3",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/cat-cursor/assets/sound/purr.mp3",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/cat-cursor/assets/sound/rabbitsleep.mp3",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/cat-cursor/assets/sound/roll.mp3",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/cat-cursor/assets/sound/rub.mp3",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/cat-cursor/assets/sound/ruff1.mp3",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/cat-cursor/assets/sound/ruff2.mp3",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/cat-cursor/assets/sound/ruff3.mp3",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/cat-cursor/assets/sound/sleep.mp3",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/cat-cursor/assets/sound/squeak1.mp3",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/cat-cursor/assets/sound/squeak2.mp3",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/cat-cursor/assets/sound/squeak3.mp3",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/cat-cursor/assets/sound/squeak4.mp3",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/cat-cursor/assets/sound/thump1.mp3",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/cat-cursor/assets/sound/thump2.mp3",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/cat-cursor/assets/sound/thump3.mp3",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/cat-cursor/assets/sound/thumplow1.mp3",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/cat-cursor/assets/sound/thumplow2.mp3",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/cat-cursor/demo/animals-dog.js",
+      "role": "source"
+    },
+    {
+      "path": "demos/cases/cat-cursor/demo/animals-hamster.js",
+      "role": "source"
+    },
+    {
+      "path": "demos/cases/cat-cursor/demo/animals-rabbit.js",
+      "role": "source"
+    },
+    {
+      "path": "demos/cases/cat-cursor/demo/audio.js",
+      "role": "source"
+    },
+    {
+      "path": "demos/cases/cat-cursor/demo/clips.js",
+      "role": "source"
+    },
+    {
+      "path": "demos/cases/cat-cursor/demo/controller.js",
+      "role": "source"
+    },
+    {
+      "path": "demos/cases/cat-cursor/demo/desktop.js",
+      "role": "source"
+    },
+    {
+      "path": "demos/cases/cat-cursor/demo/main.js",
+      "role": "source"
+    },
+    {
+      "path": "demos/cases/cat-cursor/demo/pose.js",
+      "role": "source"
+    },
+    {
+      "path": "demos/cases/cat-cursor/demo/rig.js",
+      "role": "source"
+    },
+    {
+      "path": "demos/cases/cat-cursor/demo/styles.css",
+      "role": "source"
+    },
+    {
+      "path": "demos/cases/cat-cursor/demo/yarn.js",
+      "role": "source"
+    },
+    {
+      "path": "demos/cases/cat-cursor/fidelity.md",
+      "role": "context"
+    },
+    {
+      "path": "demos/cases/cat-cursor/fonts/figtree-latin-ext.woff2",
+      "role": "font"
+    },
+    {
+      "path": "demos/cases/cat-cursor/fonts/figtree-latin.woff2",
+      "role": "font"
+    },
+    {
+      "path": "demos/cases/cat-cursor/fonts/figtree-OFL.txt",
+      "role": "license"
+    },
+    {
+      "path": "demos/cases/cat-cursor/fonts/fonts.css",
+      "role": "font"
+    },
+    {
+      "path": "demos/cases/cat-cursor/fonts/inter-OFL.txt",
+      "role": "license"
+    },
+    {
+      "path": "demos/cases/cat-cursor/fonts/mac-inter-400.woff2",
+      "role": "font"
+    },
+    {
+      "path": "demos/cases/cat-cursor/fonts/mac-inter-600.woff2",
+      "role": "font"
+    },
+    {
+      "path": "demos/cases/cat-cursor/index.html",
+      "role": "source"
+    },
+    {
+      "path": "demos/cases/cat-cursor/LICENSES.md",
+      "role": "license"
+    },
+    {
+      "path": "demos/cases/cat-cursor/source/README.md",
+      "role": "process"
+    },
+    {
+      "path": "docs/cases/cat-cursor.md",
+      "role": "context"
+    },
+    {
+      "path": "entries/cases/cat-cursor.json",
+      "role": "context"
+    },
+    {
+      "path": "entries/patterns/cat-cursor-desktop-toys.json",
+      "role": "context"
+    },
+    {
+      "path": "previews/cases/cat-cursor-mobile.jpg",
+      "role": "preview"
+    },
+    {
+      "path": "previews/cases/cat-cursor-reference.png",
+      "role": "preview"
+    },
+    {
+      "path": "previews/cases/cat-cursor.jpg",
+      "role": "preview"
+    },
+    {
+      "path": "previews/patterns/cat-cursor-desktop-toys.jpg",
+      "role": "preview"
+    },
+    {
+      "path": "prompts/cases/cat-cursor.md",
+      "role": "context"
+    },
+    {
+      "path": "prompts/patterns/cat-cursor-desktop-toys.md",
+      "role": "context"
+    },
+    {
+      "path": "site/icons/favicon.svg",
+      "role": "asset"
+    },
+    {
+      "path": "site/runtime/asset-cache.js",
+      "role": "source"
+    },
+    {
+      "path": "site/runtime/asset-runtime.js",
+      "role": "source"
+    },
+    {
+      "path": "site/runtime/case-loading.css",
+      "role": "source"
+    },
+    {
+      "path": "site/runtime/case-loading.js",
+      "role": "source"
+    },
+    {
+      "path": "site/runtime/demo-scrollbars.css",
+      "role": "source"
+    },
+    {
+      "path": "site/runtime/embed-loading.js",
+      "role": "source"
+    }
+  ]
+}

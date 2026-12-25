@@ -1,0 +1,73 @@
+{
+  "id": "cat-cursor-character-pointer",
+  "order": 239,
+  "title": "角色化桌面指针与多输入响应",
+  "category": "交互反馈",
+  "experienceTypes": [
+    "micro-motion",
+    "visual",
+    "sound"
+  ],
+  "summary": "用实时绘制的 2.5D 小动物接管精细指针，把移动、点击、滚轮和晃动全部翻译成角色动作与叫声。",
+  "mechanism": "在精细指针设备上隐藏原生鼠标，通过全屏 2D Canvas 以 22° 斜俯视投影、双骨解析 IK 和椭圆协方差 SDF 融合实时绘制带白色贴纸描边的角色。状态机根据指针速度平滑切换走/跑/坐，将左/右/中键拍爪、滚轮翻滚、音量冒泡、轻晃呼噜、剧烈晃动摔倒和静止入睡映射到 16 组循环，并同步触发对应物种的 Web Audio 多变体音效。",
+  "trigger": "在舞台中移动指针，尝试左/右/中键点击、滚动滚轮、调节音量或快速左右晃动鼠标。",
+  "effect": "访客无需阅读一句说明即可立刻感知光标产品的全部手感；切换不同物种时步态、骨骼比例、漫画拟声词和声音库同步变化。",
+  "useCases": [
+    "桌面光标、桌宠或系统小工具产品的直接试玩首屏",
+    "需要以角色陪伴感和多输入反馈建立记忆点的创意作品页"
+  ],
+  "avoid": [
+    "需要亚像素精准定位、文字批量编辑或密集表格操作的生产力工具"
+  ],
+  "constraints": [
+    "仅在 any-pointer: fine 下隐藏原生指针，触控设备自动回退为点按走动与手势控制；指针层必须 pointer-events: none 不阻挡交互。"
+  ],
+  "composition": {
+    "role": "foundation",
+    "pairsWellWith": [
+      "cat-cursor-live-move-dock",
+      "cat-cursor-desktop-toys"
+    ],
+    "conflicts": []
+  },
+  "parameters": [
+    {
+      "name": "投影仰角与轮廓",
+      "value": "22° / #f6f6f3 白边贴纸",
+      "note": "椭圆 SDF 融合经 Marching Squares 与 Chaikin 平滑后统一描边。"
+    },
+    {
+      "name": "声音素材规模",
+      "value": "43 段原生 MP3（7 物种）",
+      "note": "含发声随机变体与呼噜、喘气、咀嚼、打盹循环声部。"
+    }
+  ],
+  "prompt": "为【桌面光标或桌宠产品的试玩首屏】设计角色化桌面指针与多输入响应。在精细指针设备上隐藏原生鼠标，通过全屏 2D Canvas 以 22° 斜俯视投影、双骨解析 IK 和椭圆协方差 SDF 融合实时绘制带白色贴纸描边的角色。状态机根据指针速度平滑切换走/跑/坐，将左/右/中键拍爪、滚轮翻滚、音量冒泡、轻晃呼噜、剧烈晃动摔倒和静止入睡映射到 16 组循环，并同步触发对应物种的 Web Audio 多变体音效。以投影仰角 22° / #f6f6f3 白边贴纸与 43 段分物种 MP3 为起点。仅在 any-pointer: fine 下隐藏原生指针，触控设备自动回退为点按走动与手势控制；指针层必须 pointer-events: none 不阻挡交互。",
+  "sources": [
+    {
+      "caseId": "cat-cursor",
+      "locator": "entries/cases/cat-cursor.json#interaction/1",
+      "observation": "角色按移动速度在站立、小跑与疾奔间连续过渡，并将左/右/中键拍爪、滚轮缩成球翻滚、音量调节发声冒泡、轻晃呼噜冒爱心、剧烈晃动旋转摔倒、久置打盹入睡映射为完整状态机，同时触发对应物种的多变体 Web Audio 音效。",
+      "evidence": "observed",
+      "referenceUrl": "https://cat-cursor-xi.vercel.app/#play",
+      "capturedAt": "2026-12-25",
+      "focus": {
+        "target": "#cats",
+        "label": "切换角色与舞台互动",
+        "instruction": "先在中央舞台移动指针、点击或按底部动作，再从右上角切换 7 只已解锁动物，对比形态、叫声气泡与动作差异。",
+        "viewport": "wide"
+      }
+    }
+  ],
+  "sourceFiles": [
+    "entries/cases/cat-cursor.json",
+    "docs/cases/cat-cursor.md",
+    "demos/cases/cat-cursor/fidelity.md",
+    "demos/cases/cat-cursor/index.html",
+    "demos/cases/cat-cursor/demo/rig.js",
+    "demos/cases/cat-cursor/demo/clips.js",
+    "demos/cases/cat-cursor/demo/controller.js",
+    "demos/cases/cat-cursor/demo/audio.js"
+  ],
+  "preview": "previews/patterns/cat-cursor-character-pointer.jpg"
+}

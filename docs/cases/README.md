@@ -1,6 +1,6 @@
 # 案例索引
 
-由 entries/cases/ 自动生成，共 49 项。真实网站案例按原始网址与采集日期固定归档。国家/地区按具体机构与创作来源收录。详细比较见 [国别案例比较](../country-comparison.md)。
+由 entries/cases/ 自动生成，共 50 项。真实网站案例按原始网址与采集日期固定归档。国家/地区按具体机构与创作来源收录。详细比较见 [国别案例比较](../country-comparison.md)。
 
 | 顺序 | 案例 | 分类 | 国家/地区 | 类型 | 采集日期 | 可查询资料 |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -53,3 +53,4 @@
 | 47 | [Orchestrated · 会发光、可触碰、能演奏的动态设计作品集](https://web-atlas-library.mibxranime.chatgpt.site/#/cases/orchestrated) | 艺术/文化 | 荷兰 | 原站局部复现 | 2026-12-17 | [原始案例](https://orchestrated.nl/) · [研究](orchestrated.md) · [Prompt数据](../../entries/cases/orchestrated.json) · [Demo](../../demos/cases/orchestrated/index.html) |
 | 48 | [Exat · 致敬 EXAT 51 的现代主义可变字体微站](https://web-atlas-library.mibxranime.chatgpt.site/#/cases/exat) | 产品 | 克罗地亚 | 原站局部复现 | 2026-12-21 | [原始案例](https://exat.hottype.co/) · [研究](exat.md) · [Prompt数据](../../entries/cases/exat.json) · [Demo](../../demos/cases/exat/index.html) |
 | 49 | [Teki · 街道路牌上的设计工程师作品集](https://web-atlas-library.mibxranime.chatgpt.site/#/cases/teki-gg) | 艺术/文化 | 伊拉克 | 原站局部复现 | 2026-12-24 | [原始案例](https://www.teki.gg/) · [研究](teki-gg.md) · [Prompt数据](../../entries/cases/teki-gg.json) · [Demo](../../demos/cases/teki-gg/index.html) |
+| 50 | [Cat cursor · 用 2.5D 程序化动物接管桌面指针的产品试玩页](https://web-atlas-library.mibxranime.chatgpt.site/#/cases/cat-cursor) | 产品 | 未确认 | 原站局部复现 | 2026-12-25 | [原始案例](https://cat-cursor-xi.vercel.app/#play) · [研究](cat-cursor.md) · [Prompt数据](../../entries/cases/cat-cursor.json) · [Demo](../../demos/cases/cat-cursor/index.html) |

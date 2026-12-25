@@ -20342,5 +20342,318 @@
       "prompt": "prompts/patterns/teki-selection-handles.md",
       "agent": "agent/patterns/teki-selection-handles.json"
     }
+  },
+  {
+    "id": "cat-cursor-character-pointer",
+    "order": 239,
+    "title": "角色化桌面指针与多输入响应",
+    "category": "交互反馈",
+    "experienceTypes": [
+      "micro-motion",
+      "visual",
+      "sound"
+    ],
+    "summary": "用实时绘制的 2.5D 小动物接管精细指针，把移动、点击、滚轮和晃动全部翻译成角色动作与叫声。",
+    "mechanism": "在精细指针设备上隐藏原生鼠标，通过全屏 2D Canvas 以 22° 斜俯视投影、双骨解析 IK 和椭圆协方差 SDF 融合实时绘制带白色贴纸描边的角色。状态机根据指针速度平滑切换走/跑/坐，将左/右/中键拍爪、滚轮翻滚、音量冒泡、轻晃呼噜、剧烈晃动摔倒和静止入睡映射到 16 组循环，并同步触发对应物种的 Web Audio 多变体音效。",
+    "trigger": "在舞台中移动指针，尝试左/右/中键点击、滚动滚轮、调节音量或快速左右晃动鼠标。",
+    "effect": "访客无需阅读一句说明即可立刻感知光标产品的全部手感；切换不同物种时步态、骨骼比例、漫画拟声词和声音库同步变化。",
+    "useCases": [
+      "桌面光标、桌宠或系统小工具产品的直接试玩首屏",
+      "需要以角色陪伴感和多输入反馈建立记忆点的创意作品页"
+    ],
+    "avoid": [
+      "需要亚像素精准定位、文字批量编辑或密集表格操作的生产力工具"
+    ],
+    "constraints": [
+      "仅在 any-pointer: fine 下隐藏原生指针，触控设备自动回退为点按走动与手势控制；指针层必须 pointer-events: none 不阻挡交互。"
+    ],
+    "composition": {
+      "role": "foundation",
+      "pairsWellWith": [
+        "cat-cursor-live-move-dock",
+        "cat-cursor-desktop-toys"
+      ],
+      "conflicts": []
+    },
+    "parameters": [
+      {
+        "name": "投影仰角与轮廓",
+        "value": "22° / #f6f6f3 白边贴纸",
+        "note": "椭圆 SDF 融合经 Marching Squares 与 Chaikin 平滑后统一描边。"
+      },
+      {
+        "name": "声音素材规模",
+        "value": "43 段原生 MP3（7 物种）",
+        "note": "含发声随机变体与呼噜、喘气、咀嚼、打盹循环声部。"
+      }
+    ],
+    "prompt": "为【桌面光标或桌宠产品的试玩首屏】设计角色化桌面指针与多输入响应。在精细指针设备上隐藏原生鼠标，通过全屏 2D Canvas 以 22° 斜俯视投影、双骨解析 IK 和椭圆协方差 SDF 融合实时绘制带白色贴纸描边的角色。状态机根据指针速度平滑切换走/跑/坐，将左/右/中键拍爪、滚轮翻滚、音量冒泡、轻晃呼噜、剧烈晃动摔倒和静止入睡映射到 16 组循环，并同步触发对应物种的 Web Audio 多变体音效。以投影仰角 22° / #f6f6f3 白边贴纸与 43 段分物种 MP3 为起点。仅在 any-pointer: fine 下隐藏原生指针，触控设备自动回退为点按走动与手势控制；指针层必须 pointer-events: none 不阻挡交互。",
+    "sources": [
+      {
+        "caseId": "cat-cursor",
+        "locator": "entries/cases/cat-cursor.json#interaction/1",
+        "observation": "角色按移动速度在站立、小跑与疾奔间连续过渡，并将左/右/中键拍爪、滚轮缩成球翻滚、音量调节发声冒泡、轻晃呼噜冒爱心、剧烈晃动旋转摔倒、久置打盹入睡映射为完整状态机，同时触发对应物种的多变体 Web Audio 音效。",
+        "evidence": "observed",
+        "referenceUrl": "https://cat-cursor-xi.vercel.app/#play",
+        "capturedAt": "2026-12-25",
+        "focus": {
+          "target": "#cats",
+          "label": "切换角色与舞台互动",
+          "instruction": "先在中央舞台移动指针、点击或按底部动作，再从右上角切换 7 只已解锁动物，对比形态、叫声气泡与动作差异。",
+          "viewport": "wide"
+        }
+      }
+    ],
+    "sourceFiles": [
+      "entries/cases/cat-cursor.json",
+      "docs/cases/cat-cursor.md",
+      "demos/cases/cat-cursor/fidelity.md",
+      "demos/cases/cat-cursor/index.html",
+      "demos/cases/cat-cursor/demo/rig.js",
+      "demos/cases/cat-cursor/demo/clips.js",
+      "demos/cases/cat-cursor/demo/controller.js",
+      "demos/cases/cat-cursor/demo/audio.js"
+    ],
+    "preview": "previews/patterns/cat-cursor-character-pointer.jpg",
+    "$": {
+      "preview": "previews/patterns/cat-cursor-character-pointer.jpg",
+      "prompt": "prompts/patterns/cat-cursor-character-pointer.md",
+      "agent": "agent/patterns/cat-cursor-character-pointer.json"
+    }
+  },
+  {
+    "id": "cat-cursor-live-move-dock",
+    "order": 240,
+    "title": "同步实时缩略动作栏",
+    "category": "交互反馈",
+    "experienceTypes": [
+      "micro-motion",
+      "visual"
+    ],
+    "summary": "用 11 格实时微缩动画替代文字说明书，既是当前状态指示灯，也是可一键演练的动作触发器。",
+    "mechanism": "底部网格内每个动作按钮包含一块低分辨率独立 Canvas，直接调用主角色同一套程序化骨骼引擎循环绘制对应姿态。当用户通过真实输入或点击按钮触发某一动作时，对应格子底部点亮倾斜 22° 比例的琥珀色椭圆光斑；切换物种或桌面/触控模式时，全部缩略画布与标签文案同步更新。",
+    "trigger": "依次点击底部 11 格动作按钮，或在舞台自由互动后观察底部光斑随之移动，再从顶栏切换其他物种。",
+    "effect": "把原本藏在各种隐蔽手势里的 11 种彩蛋一次性摊开在底部视野中，降低发现成本，同时形成高识别度的视觉基座。",
+    "useCases": [
+      "包含多种隐蔽手势、键盘或物理彩蛋的互动展示页",
+      "需要实时反映当前角色换装或皮肤状态的功能面板"
+    ],
+    "avoid": [
+      "动作条目过多（超过 12 项）或低端机无法承担多画布实时重绘的页面"
+    ],
+    "constraints": [
+      "窄屏（≤720px）从单行 11 列折为 6×2 网格，触控设备将鼠标文案替换为 Tap / Long press / Two fingers 等对应手势词。"
+    ],
+    "composition": {
+      "role": "support",
+      "pairsWellWith": [
+        "cat-cursor-character-pointer",
+        "cat-cursor-playground-spritesheet"
+      ],
+      "conflicts": []
+    },
+    "parameters": [
+      {
+        "name": "微缩画布与网格",
+        "value": "124×92 px / 11 列（方形 6×2）",
+        "note": "桌面总宽 min(100%-32px, 1240px)，小屏缩小为 80×64 px。"
+      },
+      {
+        "name": "地面激活光斑",
+        "value": "84 px 宽，纵横比 0.4，#e9b53a",
+        "note": "椭圆比例贴合 22° 俯视地平线，按下缩放至 0.86。"
+      }
+    ],
+    "prompt": "为【含多种隐藏手势的角色互动页】设计同步实时缩略动作栏。底部网格内每个动作按钮包含一块低分辨率独立 Canvas，直接调用主角色同一套程序化骨骼引擎循环绘制对应姿态。当用户通过真实输入或点击按钮触发某一动作时，对应格子底部点亮倾斜 22° 比例的琥珀色椭圆光斑；切换物种或桌面/触控模式时，全部缩略画布与标签文案同步更新。以微缩画布 124×92 px、11 列网格和 84 px 宽琥珀色椭圆光斑为起点。窄屏（≤720px）从单行 11 列折为 6×2 网格，触控设备将鼠标文案替换为对应手势词。",
+    "sources": [
+      {
+        "caseId": "cat-cursor",
+        "locator": "entries/cases/cat-cursor.json#interaction/2",
+        "observation": "底部 11 格实时动作栏（方形模式下扩展为 12 格含动物循环切换按钮）的每个按钮都由独立小画布实时渲染同一套骨骼动画；点击按钮可立即演练对应动作，当前活跃状态在底部点亮琥珀色椭圆光斑，切换任意物种时所有微缩动画和触控/桌面文案同步更新。",
+        "evidence": "observed",
+        "referenceUrl": "https://cat-cursor-xi.vercel.app/#play",
+        "capturedAt": "2026-12-25",
+        "focus": {
+          "target": "#moves",
+          "label": "底部 11 格实时动作栏",
+          "instruction": "点击任意动作格子触发对应演出并查看琥珀光斑切换，再从右上角换一只动物看 11 格缩略动画同步变化。",
+          "viewport": "wide"
+        }
+      }
+    ],
+    "sourceFiles": [
+      "entries/cases/cat-cursor.json",
+      "docs/cases/cat-cursor.md",
+      "demos/cases/cat-cursor/fidelity.md",
+      "demos/cases/cat-cursor/index.html",
+      "demos/cases/cat-cursor/demo/main.js",
+      "demos/cases/cat-cursor/demo/styles.css"
+    ],
+    "preview": "previews/patterns/cat-cursor-live-move-dock.jpg",
+    "$": {
+      "preview": "previews/patterns/cat-cursor-live-move-dock.jpg",
+      "prompt": "prompts/patterns/cat-cursor-live-move-dock.md",
+      "agent": "agent/patterns/cat-cursor-live-move-dock.json"
+    }
+  },
+  {
+    "id": "cat-cursor-playground-spritesheet",
+    "order": 241,
+    "title": "试玩舞台与精灵表骨骼检视双视图",
+    "category": "导航与状态",
+    "experienceTypes": [
+      "visual",
+      "structure",
+      "micro-motion"
+    ],
+    "summary": "同一套程序化渲染内核既服务轻松试玩，也向专业访客敞开 16 组精灵表、8 方向朝向与 3D 骨骼透视。",
+    "mechanism": "在顶栏并置 Play、Sprite sheet 与解锁的 1:1 Square 入口，共享同一套实时角色实例。进入 #sheet 后，上方双栏播放器提供 16 组动画按钮、8 方向朝向盘、逐帧拖条、0.25x/0.5x/1x 倍速及 Show bones 彩色 3D 骨骼叠加；下方 16 条全宽帧带用 IntersectionObserver 按需渲染，同时 #x-sheet 支持 2×8 总览与点击钻取 4×4 单动作表。",
+    "trigger": "点击顶栏 Sprite sheet 进入播放器，打开 Show bones 切换动作和方向，再切换至 Square 查看方形展板。",
+    "effect": "普通用户留在无界面游乐场玩得开心，而同行与挑剔买家只需点一下即可逐帧检验动画质量和程序化骨骼真实性。",
+    "useCases": [
+      "以动效或程序化图形为核心卖点的工具产品页与设计工程作品集",
+      "需要同步展示成品体验与底层骨骼/精灵表资产的开源演示站"
+    ],
+    "avoid": [
+      "不包含可检视动画资产或无需对外公开实现工艺的内容型网站"
+    ],
+    "constraints": [
+      "下方 16 条长帧带必须按视口惰性绘制并在切物种或开关骨骼时只重绘可见条，避免首屏卡顿；iframe 嵌入时用 replaceState 同步哈希。"
+    ],
+    "composition": {
+      "role": "foundation",
+      "pairsWellWith": [
+        "cat-cursor-live-move-dock",
+        "cat-cursor-character-pointer"
+      ],
+      "conflicts": []
+    },
+    "parameters": [
+      {
+        "name": "动作循环与帧带",
+        "value": "16 组动作 × 16 帧（8 朝向）",
+        "note": "播放器支持 0.25x / 0.5x / 1x 倍速与逐帧拖动，帧带支持悬停点选。"
+      },
+      {
+        "name": "方形展板子视图",
+        "value": "#x / #x-sheet / #x-mechanism",
+        "note": "同一套组件按 1:1 比例重排，支持社媒发帖展示与 4×4 单动作展开。"
+      }
+    ],
+    "prompt": "为【程序化动效产品或设计工程作品集】设计试玩舞台与精灵表骨骼检视双视图。在顶栏并置 Play、Sprite sheet 与 1:1 方形展板入口，共享同一套实时角色内核。进入检视页后，上方双栏播放器提供 16 组动画按钮、8 方向朝向盘、逐帧拖条、0.25x/0.5x/1x 倍速及 Show bones 彩色 3D 骨骼叠加；下方 16 条全宽帧带按视口惰性绘制，并支持 2×8 总览钻取 4×4 单动作表。以 16 组动作 × 16 帧、8 方向朝向盘和按需绘制帧带为起点。iframe 嵌入时用 replaceState 同步视图状态，避免污染外层浏览历史。",
+    "sources": [
+      {
+        "caseId": "cat-cursor",
+        "locator": "entries/cases/cat-cursor.json#interaction/5",
+        "observation": "点击顶栏 Sprite sheet（#sheet）进入同引擎驱动的精灵表与骨骼检视器：上方播放器支持 16 组完整动作循环、8 方向朝向盘、逐帧拖动条、0.25x/0.5x/1x 变速与 Show bones 分色 3D 骨骼透视，下方 16 条长帧带按视口惰性渲染；点击顶栏 Square（1:1）还可切入隐藏的 1:1 方形发帖视图（#x、#x-sheet 2×8 全览及 4×4 单动作钻取、#x-mechanism）。",
+        "evidence": "observed",
+        "referenceUrl": "https://cat-cursor-xi.vercel.app/#sheet",
+        "capturedAt": "2026-12-25",
+        "focus": {
+          "entrypoint": "demos/cases/cat-cursor/index.html#sheet",
+          "target": "#player",
+          "label": "精灵表与 3D 骨骼播放器",
+          "instruction": "在播放器中切换 16 组动作、8 方向与变速，点击 Show bones 叠加分色骨骼，向下滚动可查看 16 条完整帧带。",
+          "viewport": "wide",
+          "prepare": [
+            {
+              "click": "#bones"
+            }
+          ]
+        }
+      }
+    ],
+    "sourceFiles": [
+      "entries/cases/cat-cursor.json",
+      "docs/cases/cat-cursor.md",
+      "demos/cases/cat-cursor/fidelity.md",
+      "demos/cases/cat-cursor/index.html",
+      "demos/cases/cat-cursor/demo/main.js",
+      "demos/cases/cat-cursor/demo/rig.js",
+      "demos/cases/cat-cursor/demo/clips.js"
+    ],
+    "preview": "previews/patterns/cat-cursor-playground-spritesheet.jpg",
+    "$": {
+      "preview": "previews/patterns/cat-cursor-playground-spritesheet.jpg",
+      "prompt": "prompts/patterns/cat-cursor-playground-spritesheet.md",
+      "agent": "agent/patterns/cat-cursor-playground-spritesheet.json"
+    }
+  },
+  {
+    "id": "cat-cursor-desktop-toys",
+    "order": 242,
+    "title": "伪装桌面文件与毛线球微玩具",
+    "category": "交互反馈",
+    "experienceTypes": [
+      "micro-motion",
+      "visual",
+      "sound"
+    ],
+    "summary": "在留白舞台上仅放两件低门槛物件——毛线球和仿 macOS 文件，用高保真右键菜单与物理碰球立刻建立桌面陪伴感。",
+    "mechanism": "在空旷舞台右下角用 Canvas 绘制带尾线、弹性速度与边界回弹的毛线球（支持拖拽、抛掷并吸引角色扑抓）；右上角用纯 DOM/SVG 还原 macOS 桌面文件 meow.txt，支持拖动排位、蓝底选中与右键弹出含磨砂玻璃、二级子菜单、7 色标签圆点的 Finder 菜单，点选 Open/Get Info/Rename/Duplicate/Compress/Move to Trash 均可真实响应。",
+    "trigger": "拖动右下角毛线球抛给小动物，再右键点击右上角 meow.txt 尝试 Open、Get Info、色标或 Duplicate。",
+    "effect": "空旷的试玩页瞬间有了“真实桌面一角”的叙事语境，右键菜单的意外完成度成为访客最乐于探索的隐藏惊喜。",
+    "useCases": [
+      "面向 macOS / 桌面端软件的产品体验页与桌宠落地页",
+      "希望在极简留白界面里埋藏高完成度彩蛋的个人主页"
+    ],
+    "avoid": [
+      "本身需要真实右键浏览器菜单完成复制、保存或审查的文档与工具页"
+    ],
+    "constraints": [
+      "仅在桌面文件元素自身拦截 contextmenu，保留页面其余区域的正常行为；自定义弹窗和右键菜单保持明确关闭路径与边界钳制。"
+    ],
+    "composition": {
+      "role": "accent",
+      "pairsWellWith": [
+        "cat-cursor-character-pointer",
+        "teki-pat"
+      ],
+      "conflicts": []
+    },
+    "parameters": [
+      {
+        "name": "Finder 菜单样式",
+        "value": "min-width 200px，blur(30px) saturate(1.8)",
+        "note": "含 14 项菜单、2 级延迟 120ms 子菜单与 7 色标签圆点。"
+      },
+      {
+        "name": "文件与弹窗字体",
+        "value": "SF Pro Text / Mac Inter 13px",
+        "note": "与外层圆润的 Figtree 形成明确的系统 UI 质感区分。"
+      }
+    ],
+    "prompt": "为【桌面软件或桌宠产品的试玩页】设计伪装桌面文件与毛线球微玩具。在空旷舞台右下角用 Canvas 绘制带尾线、弹性速度与边界回弹的毛线球，支持拖拽抛掷并吸引角色扑抓；右上角用纯 DOM/SVG 还原 macOS 桌面文件，支持拖动排位、蓝底选中与右键弹出含磨砂玻璃（blur(30px) saturate(1.8)）、二级子菜单、7 色标签圆点的 Finder 菜单，点选 Open、Get Info、Rename、Duplicate、Compress 与 Move to Trash 均可真实响应。仅在文件元素自身拦截 contextmenu，并确保弹窗与菜单位置始终钳制在可视舞台内。",
+    "sources": [
+      {
+        "caseId": "cat-cursor",
+        "locator": "entries/cases/cat-cursor.json#interaction/3",
+        "observation": "舞台留白处只放置右下角可拖拽抛掷与被扑击弹跳的金色毛线球，以及右上角高仿 macOS 桌面文件 meow.txt；右键文件呼出带磨砂玻璃、二级子菜单和 7 色标签点的 Finder 菜单，支持 Open（弹出 TextEdit 窗口展示待办文案）、Get Info、Rename、Duplicate、Compress 与 Move to Trash。",
+        "evidence": "observed",
+        "referenceUrl": "https://cat-cursor-xi.vercel.app/#play",
+        "capturedAt": "2026-12-25",
+        "focus": {
+          "target": ".file",
+          "label": "高仿 macOS 桌面文件",
+          "instruction": "右键点击 meow.txt 打开仿 Finder 菜单，体验 Open、Get Info、色标与复制；也可以拖动右下角毛线球让角色扑抓。",
+          "viewport": "wide"
+        }
+      }
+    ],
+    "sourceFiles": [
+      "entries/cases/cat-cursor.json",
+      "docs/cases/cat-cursor.md",
+      "demos/cases/cat-cursor/fidelity.md",
+      "demos/cases/cat-cursor/index.html",
+      "demos/cases/cat-cursor/demo/desktop.js",
+      "demos/cases/cat-cursor/demo/yarn.js",
+      "demos/cases/cat-cursor/demo/styles.css"
+    ],
+    "preview": "previews/patterns/cat-cursor-desktop-toys.jpg",
+    "$": {
+      "preview": "previews/patterns/cat-cursor-desktop-toys.jpg",
+      "prompt": "prompts/patterns/cat-cursor-desktop-toys.md",
+      "agent": "agent/patterns/cat-cursor-desktop-toys.json"
+    }
   }
 ]
