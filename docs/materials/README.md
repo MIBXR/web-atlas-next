@@ -53,3 +53,4 @@
 | Reyk 可变无衬线字体 | 字体与排版 | [Reyk 可变无衬线字体](reyk.md) |
 | Liquid Glass (@glass-hq) · iOS 27 实时折射液态玻璃引擎与组件库 | 界面组件 | [iOS 27 实时折射液态玻璃引擎与组件库](glass-hq-liquid-glass.md) |
 | Liquid Glass (@moerat) · 23 控件与 iOS 组合场景液态玻璃库 | 界面组件 | [23 控件与 iOS 组合场景液态玻璃库](moerat-liquid-glass.md) |
+| Paper Shaders · 零依赖 WebGL2 着色器库 | 动效与图形 | [零依赖 WebGL2 着色器库](paper-shaders.md) |

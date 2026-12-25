@@ -1,0 +1,434 @@
+{
+  "id": "paper-shaders",
+  "order": 50,
+  "title": "Paper Shaders · 零依赖 WebGL2 着色器库",
+  "type": "component-library",
+  "category": "动效与图形",
+  "summary": "完整收录 Paper Shaders 0.0.84 的零依赖 WebGL2 渲染底座、Vanilla JS 与 React 封装及全部 30 个着色器，本地 1:1 复刻官网总览目录、悬停预览、官方预设、Leva 实时调参、JSX 代码生成与 Props 文档。",
+  "install": "npm i @paper-design/shaders-react@0.0.84",
+  "demoNote": "默认展示官网首页总览（30 张卡片悬停实时预览）；点任意卡片或从上方样例菜单直达单着色器页，可切换官方预设、实时调参、点击画布更换示例图/SVG 并复制对应 JSX 代码。",
+  "tags": [
+    "WebGL2",
+    "GLSL",
+    "Shader",
+    "React",
+    "JavaScript",
+    "零依赖",
+    "渐变",
+    "抖动",
+    "半调网点",
+    "液态金属",
+    "纸张纹理",
+    "长虹玻璃",
+    "图像滤镜",
+    "背景动效"
+  ],
+  "useCases": [
+    "产品首屏与品牌卡片的轻量级动态渐变、颗粒、噪点与光线背景",
+    "对摄影图与插画施加纸张纤维、长虹玻璃、水面焦散、半调网点与像素抖动滤镜",
+    "给品牌 Logo 或几何轮廓叠加液态金属、热力图流光与宝石烟雾动效",
+    "无需 Three.js 等重型三维引擎即可在桌面与移动端高兼容性落地的程序化视觉层"
+  ],
+  "avoid": [
+    "在同一页面同时让十余个全屏动态着色器画布全速运行而不限制 maxPixelCount 或暂停离屏动画",
+    "直接把核心正文、表单控件或关键信息绘制进 Canvas 导致无法选中与无障碍读取",
+    "未锁定精确版本号直接升级 0.0.x 导致参数名或预设默认效果变动"
+  ],
+  "constraints": [
+    "底层依赖 WebGL2 上下文；浏览器不支持 WebGL2 时演示页原位展示静态预览图与重试入口。",
+    "上游当前处于 0.0.x 阶段，本条目锁定 0.0.84 与完整提交 6a745ab；生产项目应锁定精确版本号。",
+    "遵循 Apache-2.0 许可：在终端产品中使用无需强制署名；若作为着色器库、插件或工具二次分发源码，须保留随附 LICENSE 与 NOTICE。",
+    "本地化保存的 Matter 字体与示例品牌 SVG 仅作官网复刻学习参考，不随开源软件代码授予商标或商用字体许可。"
+  ],
+  "upstream": {
+    "repository": "paper-design/shaders",
+    "url": "https://shaders.paper.design/",
+    "version": "0.0.84",
+    "commit": "6a745ab08e96aadab785e52923bab84d41a5f9fe",
+    "verifiedAt": "2026-12-25"
+  },
+  "license": {
+    "name": "Apache-2.0",
+    "url": "https://github.com/paper-design/shaders/blob/6a745ab08e96aadab785e52923bab84d41a5f9fe/LICENSE",
+    "scope": "@paper-design/shaders、@paper-design/shaders-react 源码、全部 30 个片元着色器及 docs/ 官网交互源码均采用 Apache License 2.0，并附官方 NOTICE。",
+    "notes": "官网复刻所用的 React、Leva、Culori、clsx 采用 MIT 许可，原文位于 demos/materials/paper-shaders/licenses/；Matter 字体与示例品牌 SVG 仅保留作学习参考，详见 LICENSES.md。"
+  },
+  "relatedEntries": [
+    {
+      "kind": "material",
+      "id": "shaders",
+      "note": "同为着色器组件库，Shaders 基于 WebGPU 图层组合，Paper Shaders 基于零依赖 WebGL2 且自带全量开源预设"
+    },
+    {
+      "kind": "material",
+      "id": "libraries-dev",
+      "note": "其 Metal 组件底层采用 Paper Shaders 实现液态金属效果"
+    }
+  ],
+  "sources": [
+    {
+      "title": "Paper Shaders 官方仓库（固定提交）",
+      "url": "https://github.com/paper-design/shaders/tree/6a745ab08e96aadab785e52923bab84d41a5f9fe",
+      "note": "核对 @paper-design/shaders 0.0.84、@paper-design/shaders-react 0.0.84、30 个着色器源码、docs 官网源码与 Apache-2.0 / NOTICE 许可。",
+      "evidence": "source"
+    },
+    {
+      "title": "Paper Shaders 官方交互文档站",
+      "url": "https://shaders.paper.design/",
+      "note": "首页三类 30 卡片布局、悬停实时预览、单着色器可调尺寸舞台、Leva 预设调参面板与 Props 表格的复刻对照基准。",
+      "evidence": "observed"
+    },
+    {
+      "title": "ShaderMount 核心渲染器源码",
+      "url": "https://github.com/paper-design/shaders/blob/6a745ab08e96aadab785e52923bab84d41a5f9fe/packages/shaders/src/shader-mount.ts",
+      "note": "确认 WebGL2 上下文初始化、ResizeObserver 物理像素适配、maxPixelCount 上限与 IntersectionObserver / visibilitychange 自动暂停机制。",
+      "evidence": "source"
+    },
+    {
+      "title": "官方 30 个着色器参数定义",
+      "url": "https://github.com/paper-design/shaders/tree/6a745ab08e96aadab785e52923bab84d41a5f9fe/docs/src/shader-defs",
+      "note": "全部 30 个着色器的属性名、类型、数值范围、推荐区间与说明来源。",
+      "evidence": "source"
+    }
+  ],
+  "demos": [
+    {
+      "id": "overview",
+      "title": "官网总览目录（30 效果）",
+      "summary": "复刻 shaders.paper.design 首页，按 Image Filters（7）、Logo Animations（3）、Effects（20）三组陈列全部 30 个着色器，桌面端悬停卡片即渐入实时 WebGL2 预览。",
+      "entrypoint": "demos/materials/paper-shaders/index.html"
+    },
+    {
+      "id": "paper-texture",
+      "title": "纸张质感",
+      "component": "PaperTexture",
+      "summary": "结合颗粒、纤维、水渍、折痕与褶皱构建真实纸面纹理，可叠加照片作图像滤镜或独立成底。点击画布可循环切换 18 张示例图。",
+      "entrypoint": "demos/materials/paper-shaders/index.html?demo=paper-texture",
+      "parameters": [
+        { "name": "roughness / fiber", "value": "0–1", "note": "控制纸面颗粒粗糙度与纤维纹理强度。" },
+        { "name": "folds / wrinkles / crumples", "value": "0–1", "note": "分别调节折痕、褶皱与揉皱层次。" }
+      ]
+    },
+    {
+      "id": "fluted-glass",
+      "title": "长虹玻璃",
+      "component": "FlutedGlass",
+      "summary": "模拟条纹压花玻璃的折射扭曲、高光与边缘柔化，可调节条纹密度、角度与形状，点击画布切换底图。",
+      "entrypoint": "demos/materials/paper-shaders/index.html?demo=fluted-glass",
+      "parameters": [
+        { "name": "size / distortion", "value": "0–1", "note": "调节玻璃棱纹尺度与折射形变强度。" },
+        { "name": "shape / distortionShape", "value": "enum", "note": "切换棱柱、波形、斜纹等压花截面。" }
+      ]
+    },
+    {
+      "id": "water",
+      "title": "水面焦散",
+      "component": "Water",
+      "summary": "带自然焦散高光与动态波纹的水面折射效果，既可作为图像滤镜也可作为独立水纹纹理运行。",
+      "entrypoint": "demos/materials/paper-shaders/index.html?demo=water",
+      "parameters": [
+        { "name": "caustic / highlights", "value": "0–1", "note": "控制焦散光网与水面高光亮度。" },
+        { "name": "waves / speed", "value": "0–1 / 0–2", "note": "调节水波起伏幅度与流动速度。" }
+      ]
+    },
+    {
+      "id": "image-dithering",
+      "title": "图像抖动",
+      "component": "ImageDithering",
+      "summary": "支持 4 种抖动算法与双色、三色、多色调色板的像素化图像滤镜，可保留或重绘原始照片色彩。",
+      "entrypoint": "demos/materials/paper-shaders/index.html?demo=image-dithering",
+      "parameters": [
+        { "name": "type", "value": "random / 2x2 / 4x4 / 8x8", "note": "切换随机抖动或不同阶数的 Bayer 矩阵。" },
+        { "name": "pxSize / originalColors", "value": "1–20 / boolean", "note": "控制抖动像素块大小与是否沿用原图色彩。" }
+      ]
+    },
+    {
+      "id": "halftone-dots",
+      "title": "半调网点",
+      "component": "HalftoneDots",
+      "summary": "可定制网格排列、网点形态与颗粒质感的印刷半调图像滤镜，支持前景色与底色自由配色。",
+      "entrypoint": "demos/materials/paper-shaders/index.html?demo=halftone-dots",
+      "parameters": [
+        { "name": "grid / type", "value": "square / hex · classic / gooey / holes / soft", "note": "切换网点排列方式与点形轮廓。" },
+        { "name": "size / radius", "value": "0–1 / 0–2", "note": "调节网点密度与单点半径。" }
+      ]
+    },
+    {
+      "id": "halftone-cmyk",
+      "title": "CMYK 四色网点",
+      "component": "HalftoneCmyk",
+      "summary": "还原胶印青、品红、黄、黑四色分版错网套印效果，支持自定义油墨颜色、纸面底色与颗粒噪点。",
+      "entrypoint": "demos/materials/paper-shaders/index.html?demo=halftone-cmyk",
+      "parameters": [
+        { "name": "colorC / colorM / colorY / colorK", "value": "color", "note": "分别调整四色油墨通道颜色。" },
+        { "name": "gridNoise / floodC..K", "value": "0–1", "note": "控制套印偏差噪点与各通道油墨饱和度。" }
+      ]
+    },
+    {
+      "id": "lens-distortion",
+      "title": "镜头畸变",
+      "component": "LensDistortion",
+      "summary": "模拟光学镜头径向折射畸变与 RGB 色散分离，可围绕底图调节弯曲强度与边缘过渡。",
+      "entrypoint": "demos/materials/paper-shaders/index.html?demo=lens-distortion",
+      "parameters": [
+        { "name": "distortion / dispersion", "value": "number", "note": "控制镜头曲率形变与色散位移。" }
+      ]
+    },
+    {
+      "id": "heatmap",
+      "title": "热力图流光",
+      "component": "Heatmap",
+      "summary": "让多色热力渐变波沿品牌 Logo 或自定义图形轮廓流动。点击画布可循环切换 27 枚内置 SVG 标志。",
+      "entrypoint": "demos/materials/paper-shaders/index.html?demo=heatmap",
+      "parameters": [
+        { "name": "colors / contour", "value": "string[] / 0–1", "note": "定义热力色带与轮廓贴合锐度。" },
+        { "name": "angle / noise", "value": "0–360 / 0–1", "note": "调节热浪扫过角度与边缘扰动。" }
+      ]
+    },
+    {
+      "id": "liquid-metal",
+      "title": "液态金属",
+      "component": "LiquidMetal",
+      "summary": "在内置几何造型或上传的自定义 Logo 上渲染流动铬金属高光与红蓝色散反射。",
+      "entrypoint": "demos/materials/paper-shaders/index.html?demo=liquid-metal",
+      "parameters": [
+        { "name": "shape / contour", "value": "enum / 0–1", "note": "切换内置造型并调节金属边缘倒角。" },
+        { "name": "repetition / shiftRed / shiftBlue", "value": "1–10 / -1–1", "note": "调节条纹重复密度与色散偏移。" }
+      ]
+    },
+    {
+      "id": "gem-smoke",
+      "title": "宝石烟雾",
+      "component": "GemSmoke",
+      "summary": "在输入标志或内置形状背后流动并受轮廓折射扭曲的彩色流体烟雾，点击画布切换内置 SVG 标志。",
+      "entrypoint": "demos/materials/paper-shaders/index.html?demo=gem-smoke",
+      "parameters": [
+        { "name": "colors / shape", "value": "string[] / enum", "note": "设置烟雾色组与默认折射几何形状。" },
+        { "name": "distortion / speed", "value": "0–1 / 0–2", "note": "调节轮廓扭曲幅度与烟雾流速。" }
+      ]
+    },
+    {
+      "id": "mesh-gradient",
+      "title": "网格渐变",
+      "component": "MeshGradient",
+      "summary": "多色光斑沿有机轨迹流动融合，支持扭曲、旋涡与颗粒叠加，适合作为柔和动态英雄区底图。",
+      "entrypoint": "demos/materials/paper-shaders/index.html?demo=mesh-gradient",
+      "parameters": [
+        { "name": "colors", "value": "string[] (最多 10 色)", "note": "增减参与混合的渐变色点。" },
+        { "name": "distortion / swirl / grainOverlay", "value": "0–1", "note": "调节有机变形、旋涡力度与表面颗粒。" }
+      ]
+    },
+    {
+      "id": "static-mesh-gradient",
+      "title": "静态网格渐变",
+      "component": "StaticMeshGradient",
+      "summary": "最多支持 10 色点的静态双向扭曲网格渐变，无持续动画循环开销，适合高保真静态背景。",
+      "entrypoint": "demos/materials/paper-shaders/index.html?demo=static-mesh-gradient",
+      "parameters": [
+        { "name": "positions / waveX / waveY", "value": "0–100 / 0–1", "note": "控制色点布局种子与横纵方向波形扭曲。" },
+        { "name": "mixing / grainMixer", "value": "0–1", "note": "调节色块过渡锐度与颗粒融合度。" }
+      ]
+    },
+    {
+      "id": "static-radial-gradient",
+      "title": "静态径向渐变",
+      "component": "StaticRadialGradient",
+      "summary": "支持多达 10 色混合、焦点偏移、形态扭曲与颗粒叠加的静态径向渐变着色器。",
+      "entrypoint": "demos/materials/paper-shaders/index.html?demo=static-radial-gradient",
+      "parameters": [
+        { "name": "radius / focalDistance / focalAngle", "value": "0–3 / 0–3 / 0–360", "note": "控制径向扩散半径与焦点偏心位置。" }
+      ]
+    },
+    {
+      "id": "dithering",
+      "title": "程序化抖动",
+      "component": "Dithering",
+      "summary": "在噪点、波浪、旋涡、球体等 7 种程序化动态形状上叠加复古双色像素抖动，风格辨识度极高。",
+      "entrypoint": "demos/materials/paper-shaders/index.html?demo=dithering",
+      "parameters": [
+        { "name": "shape / type", "value": "enum", "note": "组合 7 种底图形态与 4 种抖动矩阵。" },
+        { "name": "size / speed", "value": "1–20 / 0–2", "note": "控制抖动像素尺寸与运动速率。" }
+      ]
+    },
+    {
+      "id": "grain-gradient",
+      "title": "颗粒渐变",
+      "component": "GrainGradient",
+      "summary": "在波浪、圆点、球体、圆环等 7 种抽象动态形态上叠加细腻胶片颗粒质感的多色渐变。",
+      "entrypoint": "demos/materials/paper-shaders/index.html?demo=grain-gradient",
+      "parameters": [
+        { "name": "shape / softness", "value": "enum / 0–1", "note": "切换 7 种抽象形态与边缘柔和度。" },
+        { "name": "intensity / noise", "value": "0–1", "note": "调节形态变形强度与颗粒噪点量。" }
+      ]
+    },
+    {
+      "id": "dot-orbit",
+      "title": "轨道点阵",
+      "component": "DotOrbit",
+      "summary": "多色圆点在各自网格单元内绕中心轨道旋转，支持扩散度、点径与多色板配置。",
+      "entrypoint": "demos/materials/paper-shaders/index.html?demo=dot-orbit",
+      "parameters": [
+        { "name": "size / sizeRange / spreading", "value": "0–1", "note": "调节圆点尺寸、大小落差与轨道扩散范围。" }
+      ]
+    },
+    {
+      "id": "dot-grid",
+      "title": "静态点阵",
+      "component": "DotGrid",
+      "summary": "由圆形、菱形、方形或三角形构成的 crisp 静态几何点阵，支持描边模式与像素级间距控制。",
+      "entrypoint": "demos/materials/paper-shaders/index.html?demo=dot-grid",
+      "parameters": [
+        { "name": "shape / size / gapX / gapY", "value": "enum / px", "note": "切换点形并精确控制大小与横纵间距。" }
+      ]
+    },
+    {
+      "id": "warp",
+      "title": "流体扭曲",
+      "component": "Warp",
+      "summary": "将棋盘格、条纹或分界底图经噪点与旋涡强烈扭曲，形成富有张力的液态抽象色场。",
+      "entrypoint": "demos/materials/paper-shaders/index.html?demo=warp",
+      "parameters": [
+        { "name": "shape / proportion / softness", "value": "checks / stripes / edge · 0–1", "note": "选择基础图案并调节色带比例与过渡柔度。" },
+        { "name": "distortion / swirl / swirlIterations", "value": "0–1 / 0–20", "note": "调节扭曲强度与旋涡迭代次数。" }
+      ]
+    },
+    {
+      "id": "spiral",
+      "title": "螺旋线",
+      "component": "Spiral",
+      "summary": "单色动态螺旋着色器，可从锐利几何同心线条平滑变化为有机扭曲的流体纹理。",
+      "entrypoint": "demos/materials/paper-shaders/index.html?demo=spiral",
+      "parameters": [
+        { "name": "density / distortion / strokeWidth", "value": "0–1", "note": "调节螺旋圈数密度、形变与线宽。" }
+      ]
+    },
+    {
+      "id": "swirl",
+      "title": "旋涡色带",
+      "component": "Swirl",
+      "summary": "多色色带在中心扭转弯曲，生成持续旋转的螺旋弧线与流动圆环图案。",
+      "entrypoint": "demos/materials/paper-shaders/index.html?demo=swirl",
+      "parameters": [
+        { "name": "bandCount / twist / center", "value": "0–15 / 0–1", "note": "控制色带数量、扭曲强度与中心旋涡收束。" }
+      ]
+    },
+    {
+      "id": "waves",
+      "title": "波浪线条",
+      "component": "Waves",
+      "summary": "静态程序化线条纹理，可从尖锐几何锯齿连续调节至柔和流畅的波浪曲线。",
+      "entrypoint": "demos/materials/paper-shaders/index.html?demo=waves",
+      "parameters": [
+        { "name": "shape / frequency / amplitude", "value": "0–3 / 0–2 / 0–1", "note": "控制波形尖锐度、频率与振幅。" }
+      ]
+    },
+    {
+      "id": "neuro-noise",
+      "title": "神经网纹",
+      "component": "NeuroNoise",
+      "summary": "发光丝线在暗底或浅底上有机交织流动，适合科技感与生物流体氛围背景。",
+      "entrypoint": "demos/materials/paper-shaders/index.html?demo=neuro-noise",
+      "parameters": [
+        { "name": "brightness / contrast", "value": "0–2 / 0–1", "note": "控制发光丝线亮度与暗部对比度。" }
+      ]
+    },
+    {
+      "id": "perlin-noise",
+      "title": "柏林噪点",
+      "component": "PerlinNoise",
+      "summary": "经典的动态 3D Perlin 噪点纹理，开放八度、比例与软硬阈值控制。",
+      "entrypoint": "demos/materials/paper-shaders/index.html?demo=perlin-noise",
+      "parameters": [
+        { "name": "octaveCount / persistence / lacunarity", "value": "1–8 / 0–1 / 1.5–3", "note": "控制分形噪点层数与细节衰减。" }
+      ]
+    },
+    {
+      "id": "simplex-noise",
+      "title": "单纯形噪点",
+      "component": "SimplexNoise",
+      "summary": "由双层 Simplex 噪点驱动的多色平滑等高曲线色场，过渡圆润自然。",
+      "entrypoint": "demos/materials/paper-shaders/index.html?demo=simplex-noise",
+      "parameters": [
+        { "name": "stepsPerColor / softness", "value": "1–10 / 0–1", "note": "调节色彩阶梯密度与曲线过渡柔和度。" }
+      ]
+    },
+    {
+      "id": "voronoi",
+      "title": "沃罗诺伊晶胞",
+      "component": "Voronoi",
+      "summary": "抗锯齿动态 Voronoi 细胞晶格，支持多色填充、柔和发光边界与扭曲变形。",
+      "entrypoint": "demos/materials/paper-shaders/index.html?demo=voronoi",
+      "parameters": [
+        { "name": "stepsPerColor / glow / gap", "value": "1–5 / 0–1", "note": "调节晶胞色彩层次、边缘发光与缝隙宽度。" }
+      ]
+    },
+    {
+      "id": "pulsing-border",
+      "title": "脉冲边框",
+      "component": "PulsingBorder",
+      "summary": "多道发光色彩沿圆角矩形外框流动汇聚，适合 AI 输入框、聚焦卡片与状态容器的高亮描边。",
+      "entrypoint": "demos/materials/paper-shaders/index.html?demo=pulsing-border",
+      "parameters": [
+        { "name": "roundness / thickness / bloom", "value": "0–1", "note": "匹配宿主卡片圆角、边框粗细与光晕溢出。" },
+        { "name": "spots / spotSize / pulse", "value": "1–10 / 0–1", "note": "调节光斑数量、长度与呼吸脉冲力度。" }
+      ]
+    },
+    {
+      "id": "metaballs",
+      "title": "元球融合",
+      "component": "Metaballs",
+      "summary": "最多 20 颗彩色液滴围绕中心运动并在靠近时平滑粘连融合，呈现有机的液态块面。",
+      "entrypoint": "demos/materials/paper-shaders/index.html?demo=metaballs",
+      "parameters": [
+        { "name": "count / size", "value": "1–20 / 0–1", "note": "控制液滴数量与单球半径。" }
+      ]
+    },
+    {
+      "id": "color-panels",
+      "title": "立体色板",
+      "component": "ColorPanels",
+      "summary": "多片半透明发光 3D 色板绕中轴缓缓旋转，呈现近似玻璃折片的光影层次。",
+      "entrypoint": "demos/materials/paper-shaders/index.html?demo=color-panels",
+      "parameters": [
+        { "name": "density / angle1 / angle2 / length", "value": "0–7 / -1–1 / 0–3", "note": "控制色片密度、双轴倾角与延伸长度。" }
+      ]
+    },
+    {
+      "id": "smoke-ring",
+      "title": "烟雾光环",
+      "component": "SmokeRing",
+      "summary": "多层噪点塑造的径向多色烟雾圆环，可调节内外半径、厚度与烟气翻涌尺度。",
+      "entrypoint": "demos/materials/paper-shaders/index.html?demo=smoke-ring",
+      "parameters": [
+        { "name": "radius / thickness / noiseScale", "value": "0–1 / 0.01–5", "note": "控制光环半径、环壁厚度与烟雾细节频率。" }
+      ]
+    },
+    {
+      "id": "god-rays",
+      "title": "体积光线",
+      "component": "GodRays",
+      "summary": "最多 5 色混合的中心辐射动态光束，可调光束密度、偏移中心与泛光强度。",
+      "entrypoint": "demos/materials/paper-shaders/index.html?demo=god-rays",
+      "parameters": [
+        { "name": "density / spotty / bloom", "value": "0–1", "note": "控制光线疏密、斑驳感与中心泛光。" }
+      ]
+    }
+  ],
+  "prompt": "在网页项目中使用固定版本的 Paper Shaders（@paper-design/shaders@0.0.84 或 @paper-design/shaders-react@0.0.84，Apache-2.0），按场景从全部 30 个 WebGL2 着色器中选择合适效果（如 MeshGradient、GrainGradient、Dithering、PulsingBorder、LiquidMetal、PaperTexture、HalftoneCmyk 或 FlutedGlass）。先读取 demos/materials/paper-shaders/ 中对应着色器的官方预设与参数范围；核心正文与交互控件保留在真实 DOM 中，仅将着色器作为背景、材质层或图形遮罩。静态纹理直接将 speed 设为 0 以关闭持续 rAF；动态画布按容器大小设置合理的 maxPixelCount 与 minPixelRatio，并保留 WebGL2 不可用时的静态后备。若作为着色器库或工具二次分发，保留随附的 LICENSE 与 NOTICE 文件。",
+  "demo": "demos/materials/paper-shaders/index.html",
+  "defaultViewport": "wide",
+  "fidelity": "demos/materials/paper-shaders/fidelity.md",
+  "preview": "previews/materials/paper-shaders.jpg",
+  "research": "docs/materials/paper-shaders.md",
+  "sourceFiles": [
+    "demos/materials/paper-shaders/index.html",
+    "demos/materials/paper-shaders/demo/app.css",
+    "demos/materials/paper-shaders/vendor/@paper-design/shaders@0.0.84/index.js",
+    "demos/materials/paper-shaders/vendor/@paper-design/shaders-react@0.0.84/index.js",
+    "demos/materials/paper-shaders/vendor/paper-shaders-docs@0.0.84/app.js",
+    "demos/materials/paper-shaders/fidelity.md",
+    "demos/materials/paper-shaders/LICENSES.md",
+    "demos/materials/paper-shaders/source/README.md",
+    "demos/materials/paper-shaders/source/build.mjs"
+  ]
+}

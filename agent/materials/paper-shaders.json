@@ -1,0 +1,1929 @@
+{
+  "schemaVersion": 1,
+  "id": "paper-shaders",
+  "material": {
+    "id": "paper-shaders",
+    "order": 50,
+    "title": "Paper Shaders · 零依赖 WebGL2 着色器库",
+    "type": "component-library",
+    "category": "动效与图形",
+    "summary": "完整收录 Paper Shaders 0.0.84 的零依赖 WebGL2 渲染底座、Vanilla JS 与 React 封装及全部 30 个着色器，本地 1:1 复刻官网总览目录、悬停预览、官方预设、Leva 实时调参、JSX 代码生成与 Props 文档。",
+    "install": "npm i @paper-design/shaders-react@0.0.84",
+    "demoNote": "默认展示官网首页总览（30 张卡片悬停实时预览）；点任意卡片或从上方样例菜单直达单着色器页，可切换官方预设、实时调参、点击画布更换示例图/SVG 并复制对应 JSX 代码。",
+    "tags": [
+      "WebGL2",
+      "GLSL",
+      "Shader",
+      "React",
+      "JavaScript",
+      "零依赖",
+      "渐变",
+      "抖动",
+      "半调网点",
+      "液态金属",
+      "纸张纹理",
+      "长虹玻璃",
+      "图像滤镜",
+      "背景动效"
+    ],
+    "useCases": [
+      "产品首屏与品牌卡片的轻量级动态渐变、颗粒、噪点与光线背景",
+      "对摄影图与插画施加纸张纤维、长虹玻璃、水面焦散、半调网点与像素抖动滤镜",
+      "给品牌 Logo 或几何轮廓叠加液态金属、热力图流光与宝石烟雾动效",
+      "无需 Three.js 等重型三维引擎即可在桌面与移动端高兼容性落地的程序化视觉层"
+    ],
+    "avoid": [
+      "在同一页面同时让十余个全屏动态着色器画布全速运行而不限制 maxPixelCount 或暂停离屏动画",
+      "直接把核心正文、表单控件或关键信息绘制进 Canvas 导致无法选中与无障碍读取",
+      "未锁定精确版本号直接升级 0.0.x 导致参数名或预设默认效果变动"
+    ],
+    "constraints": [
+      "底层依赖 WebGL2 上下文；浏览器不支持 WebGL2 时演示页原位展示静态预览图与重试入口。",
+      "上游当前处于 0.0.x 阶段，本条目锁定 0.0.84 与完整提交 6a745ab；生产项目应锁定精确版本号。",
+      "遵循 Apache-2.0 许可：在终端产品中使用无需强制署名；若作为着色器库、插件或工具二次分发源码，须保留随附 LICENSE 与 NOTICE。",
+      "本地化保存的 Matter 字体与示例品牌 SVG 仅作官网复刻学习参考，不随开源软件代码授予商标或商用字体许可。"
+    ],
+    "upstream": {
+      "repository": "paper-design/shaders",
+      "url": "https://shaders.paper.design/",
+      "version": "0.0.84",
+      "commit": "6a745ab08e96aadab785e52923bab84d41a5f9fe",
+      "verifiedAt": "2026-12-25"
+    },
+    "license": {
+      "name": "Apache-2.0",
+      "url": "https://github.com/paper-design/shaders/blob/6a745ab08e96aadab785e52923bab84d41a5f9fe/LICENSE",
+      "scope": "@paper-design/shaders、@paper-design/shaders-react 源码、全部 30 个片元着色器及 docs/ 官网交互源码均采用 Apache License 2.0，并附官方 NOTICE。",
+      "notes": "官网复刻所用的 React、Leva、Culori、clsx 采用 MIT 许可，原文位于 demos/materials/paper-shaders/licenses/；Matter 字体与示例品牌 SVG 仅保留作学习参考，详见 LICENSES.md。"
+    },
+    "relatedEntries": [
+      {
+        "kind": "material",
+        "id": "shaders",
+        "note": "同为着色器组件库，Shaders 基于 WebGPU 图层组合，Paper Shaders 基于零依赖 WebGL2 且自带全量开源预设"
+      },
+      {
+        "kind": "material",
+        "id": "libraries-dev",
+        "note": "其 Metal 组件底层采用 Paper Shaders 实现液态金属效果"
+      }
+    ],
+    "sources": [
+      {
+        "title": "Paper Shaders 官方仓库（固定提交）",
+        "url": "https://github.com/paper-design/shaders/tree/6a745ab08e96aadab785e52923bab84d41a5f9fe",
+        "note": "核对 @paper-design/shaders 0.0.84、@paper-design/shaders-react 0.0.84、30 个着色器源码、docs 官网源码与 Apache-2.0 / NOTICE 许可。",
+        "evidence": "source"
+      },
+      {
+        "title": "Paper Shaders 官方交互文档站",
+        "url": "https://shaders.paper.design/",
+        "note": "首页三类 30 卡片布局、悬停实时预览、单着色器可调尺寸舞台、Leva 预设调参面板与 Props 表格的复刻对照基准。",
+        "evidence": "observed"
+      },
+      {
+        "title": "ShaderMount 核心渲染器源码",
+        "url": "https://github.com/paper-design/shaders/blob/6a745ab08e96aadab785e52923bab84d41a5f9fe/packages/shaders/src/shader-mount.ts",
+        "note": "确认 WebGL2 上下文初始化、ResizeObserver 物理像素适配、maxPixelCount 上限与 IntersectionObserver / visibilitychange 自动暂停机制。",
+        "evidence": "source"
+      },
+      {
+        "title": "官方 30 个着色器参数定义",
+        "url": "https://github.com/paper-design/shaders/tree/6a745ab08e96aadab785e52923bab84d41a5f9fe/docs/src/shader-defs",
+        "note": "全部 30 个着色器的属性名、类型、数值范围、推荐区间与说明来源。",
+        "evidence": "source"
+      }
+    ],
+    "demos": [
+      {
+        "id": "overview",
+        "title": "官网总览目录（30 效果）",
+        "summary": "复刻 shaders.paper.design 首页，按 Image Filters（7）、Logo Animations（3）、Effects（20）三组陈列全部 30 个着色器，桌面端悬停卡片即渐入实时 WebGL2 预览。",
+        "entrypoint": "demos/materials/paper-shaders/index.html"
+      },
+      {
+        "id": "paper-texture",
+        "title": "纸张质感",
+        "component": "PaperTexture",
+        "summary": "结合颗粒、纤维、水渍、折痕与褶皱构建真实纸面纹理，可叠加照片作图像滤镜或独立成底。点击画布可循环切换 18 张示例图。",
+        "entrypoint": "demos/materials/paper-shaders/index.html?demo=paper-texture",
+        "parameters": [
+          {
+            "name": "roughness / fiber",
+            "value": "0–1",
+            "note": "控制纸面颗粒粗糙度与纤维纹理强度。"
+          },
+          {
+            "name": "folds / wrinkles / crumples",
+            "value": "0–1",
+            "note": "分别调节折痕、褶皱与揉皱层次。"
+          }
+        ]
+      },
+      {
+        "id": "fluted-glass",
+        "title": "长虹玻璃",
+        "component": "FlutedGlass",
+        "summary": "模拟条纹压花玻璃的折射扭曲、高光与边缘柔化，可调节条纹密度、角度与形状，点击画布切换底图。",
+        "entrypoint": "demos/materials/paper-shaders/index.html?demo=fluted-glass",
+        "parameters": [
+          {
+            "name": "size / distortion",
+            "value": "0–1",
+            "note": "调节玻璃棱纹尺度与折射形变强度。"
+          },
+          {
+            "name": "shape / distortionShape",
+            "value": "enum",
+            "note": "切换棱柱、波形、斜纹等压花截面。"
+          }
+        ]
+      },
+      {
+        "id": "water",
+        "title": "水面焦散",
+        "component": "Water",
+        "summary": "带自然焦散高光与动态波纹的水面折射效果，既可作为图像滤镜也可作为独立水纹纹理运行。",
+        "entrypoint": "demos/materials/paper-shaders/index.html?demo=water",
+        "parameters": [
+          {
+            "name": "caustic / highlights",
+            "value": "0–1",
+            "note": "控制焦散光网与水面高光亮度。"
+          },
+          {
+            "name": "waves / speed",
+            "value": "0–1 / 0–2",
+            "note": "调节水波起伏幅度与流动速度。"
+          }
+        ]
+      },
+      {
+        "id": "image-dithering",
+        "title": "图像抖动",
+        "component": "ImageDithering",
+        "summary": "支持 4 种抖动算法与双色、三色、多色调色板的像素化图像滤镜，可保留或重绘原始照片色彩。",
+        "entrypoint": "demos/materials/paper-shaders/index.html?demo=image-dithering",
+        "parameters": [
+          {
+            "name": "type",
+            "value": "random / 2x2 / 4x4 / 8x8",
+            "note": "切换随机抖动或不同阶数的 Bayer 矩阵。"
+          },
+          {
+            "name": "pxSize / originalColors",
+            "value": "1–20 / boolean",
+            "note": "控制抖动像素块大小与是否沿用原图色彩。"
+          }
+        ]
+      },
+      {
+        "id": "halftone-dots",
+        "title": "半调网点",
+        "component": "HalftoneDots",
+        "summary": "可定制网格排列、网点形态与颗粒质感的印刷半调图像滤镜，支持前景色与底色自由配色。",
+        "entrypoint": "demos/materials/paper-shaders/index.html?demo=halftone-dots",
+        "parameters": [
+          {
+            "name": "grid / type",
+            "value": "square / hex · classic / gooey / holes / soft",
+            "note": "切换网点排列方式与点形轮廓。"
+          },
+          {
+            "name": "size / radius",
+            "value": "0–1 / 0–2",
+            "note": "调节网点密度与单点半径。"
+          }
+        ]
+      },
+      {
+        "id": "halftone-cmyk",
+        "title": "CMYK 四色网点",
+        "component": "HalftoneCmyk",
+        "summary": "还原胶印青、品红、黄、黑四色分版错网套印效果，支持自定义油墨颜色、纸面底色与颗粒噪点。",
+        "entrypoint": "demos/materials/paper-shaders/index.html?demo=halftone-cmyk",
+        "parameters": [
+          {
+            "name": "colorC / colorM / colorY / colorK",
+            "value": "color",
+            "note": "分别调整四色油墨通道颜色。"
+          },
+          {
+            "name": "gridNoise / floodC..K",
+            "value": "0–1",
+            "note": "控制套印偏差噪点与各通道油墨饱和度。"
+          }
+        ]
+      },
+      {
+        "id": "lens-distortion",
+        "title": "镜头畸变",
+        "component": "LensDistortion",
+        "summary": "模拟光学镜头径向折射畸变与 RGB 色散分离，可围绕底图调节弯曲强度与边缘过渡。",
+        "entrypoint": "demos/materials/paper-shaders/index.html?demo=lens-distortion",
+        "parameters": [
+          {
+            "name": "distortion / dispersion",
+            "value": "number",
+            "note": "控制镜头曲率形变与色散位移。"
+          }
+        ]
+      },
+      {
+        "id": "heatmap",
+        "title": "热力图流光",
+        "component": "Heatmap",
+        "summary": "让多色热力渐变波沿品牌 Logo 或自定义图形轮廓流动。点击画布可循环切换 27 枚内置 SVG 标志。",
+        "entrypoint": "demos/materials/paper-shaders/index.html?demo=heatmap",
+        "parameters": [
+          {
+            "name": "colors / contour",
+            "value": "string[] / 0–1",
+            "note": "定义热力色带与轮廓贴合锐度。"
+          },
+          {
+            "name": "angle / noise",
+            "value": "0–360 / 0–1",
+            "note": "调节热浪扫过角度与边缘扰动。"
+          }
+        ]
+      },
+      {
+        "id": "liquid-metal",
+        "title": "液态金属",
+        "component": "LiquidMetal",
+        "summary": "在内置几何造型或上传的自定义 Logo 上渲染流动铬金属高光与红蓝色散反射。",
+        "entrypoint": "demos/materials/paper-shaders/index.html?demo=liquid-metal",
+        "parameters": [
+          {
+            "name": "shape / contour",
+            "value": "enum / 0–1",
+            "note": "切换内置造型并调节金属边缘倒角。"
+          },
+          {
+            "name": "repetition / shiftRed / shiftBlue",
+            "value": "1–10 / -1–1",
+            "note": "调节条纹重复密度与色散偏移。"
+          }
+        ]
+      },
+      {
+        "id": "gem-smoke",
+        "title": "宝石烟雾",
+        "component": "GemSmoke",
+        "summary": "在输入标志或内置形状背后流动并受轮廓折射扭曲的彩色流体烟雾，点击画布切换内置 SVG 标志。",
+        "entrypoint": "demos/materials/paper-shaders/index.html?demo=gem-smoke",
+        "parameters": [
+          {
+            "name": "colors / shape",
+            "value": "string[] / enum",
+            "note": "设置烟雾色组与默认折射几何形状。"
+          },
+          {
+            "name": "distortion / speed",
+            "value": "0–1 / 0–2",
+            "note": "调节轮廓扭曲幅度与烟雾流速。"
+          }
+        ]
+      },
+      {
+        "id": "mesh-gradient",
+        "title": "网格渐变",
+        "component": "MeshGradient",
+        "summary": "多色光斑沿有机轨迹流动融合，支持扭曲、旋涡与颗粒叠加，适合作为柔和动态英雄区底图。",
+        "entrypoint": "demos/materials/paper-shaders/index.html?demo=mesh-gradient",
+        "parameters": [
+          {
+            "name": "colors",
+            "value": "string[] (最多 10 色)",
+            "note": "增减参与混合的渐变色点。"
+          },
+          {
+            "name": "distortion / swirl / grainOverlay",
+            "value": "0–1",
+            "note": "调节有机变形、旋涡力度与表面颗粒。"
+          }
+        ]
+      },
+      {
+        "id": "static-mesh-gradient",
+        "title": "静态网格渐变",
+        "component": "StaticMeshGradient",
+        "summary": "最多支持 10 色点的静态双向扭曲网格渐变，无持续动画循环开销，适合高保真静态背景。",
+        "entrypoint": "demos/materials/paper-shaders/index.html?demo=static-mesh-gradient",
+        "parameters": [
+          {
+            "name": "positions / waveX / waveY",
+            "value": "0–100 / 0–1",
+            "note": "控制色点布局种子与横纵方向波形扭曲。"
+          },
+          {
+            "name": "mixing / grainMixer",
+            "value": "0–1",
+            "note": "调节色块过渡锐度与颗粒融合度。"
+          }
+        ]
+      },
+      {
+        "id": "static-radial-gradient",
+        "title": "静态径向渐变",
+        "component": "StaticRadialGradient",
+        "summary": "支持多达 10 色混合、焦点偏移、形态扭曲与颗粒叠加的静态径向渐变着色器。",
+        "entrypoint": "demos/materials/paper-shaders/index.html?demo=static-radial-gradient",
+        "parameters": [
+          {
+            "name": "radius / focalDistance / focalAngle",
+            "value": "0–3 / 0–3 / 0–360",
+            "note": "控制径向扩散半径与焦点偏心位置。"
+          }
+        ]
+      },
+      {
+        "id": "dithering",
+        "title": "程序化抖动",
+        "component": "Dithering",
+        "summary": "在噪点、波浪、旋涡、球体等 7 种程序化动态形状上叠加复古双色像素抖动，风格辨识度极高。",
+        "entrypoint": "demos/materials/paper-shaders/index.html?demo=dithering",
+        "parameters": [
+          {
+            "name": "shape / type",
+            "value": "enum",
+            "note": "组合 7 种底图形态与 4 种抖动矩阵。"
+          },
+          {
+            "name": "size / speed",
+            "value": "1–20 / 0–2",
+            "note": "控制抖动像素尺寸与运动速率。"
+          }
+        ]
+      },
+      {
+        "id": "grain-gradient",
+        "title": "颗粒渐变",
+        "component": "GrainGradient",
+        "summary": "在波浪、圆点、球体、圆环等 7 种抽象动态形态上叠加细腻胶片颗粒质感的多色渐变。",
+        "entrypoint": "demos/materials/paper-shaders/index.html?demo=grain-gradient",
+        "parameters": [
+          {
+            "name": "shape / softness",
+            "value": "enum / 0–1",
+            "note": "切换 7 种抽象形态与边缘柔和度。"
+          },
+          {
+            "name": "intensity / noise",
+            "value": "0–1",
+            "note": "调节形态变形强度与颗粒噪点量。"
+          }
+        ]
+      },
+      {
+        "id": "dot-orbit",
+        "title": "轨道点阵",
+        "component": "DotOrbit",
+        "summary": "多色圆点在各自网格单元内绕中心轨道旋转，支持扩散度、点径与多色板配置。",
+        "entrypoint": "demos/materials/paper-shaders/index.html?demo=dot-orbit",
+        "parameters": [
+          {
+            "name": "size / sizeRange / spreading",
+            "value": "0–1",
+            "note": "调节圆点尺寸、大小落差与轨道扩散范围。"
+          }
+        ]
+      },
+      {
+        "id": "dot-grid",
+        "title": "静态点阵",
+        "component": "DotGrid",
+        "summary": "由圆形、菱形、方形或三角形构成的 crisp 静态几何点阵，支持描边模式与像素级间距控制。",
+        "entrypoint": "demos/materials/paper-shaders/index.html?demo=dot-grid",
+        "parameters": [
+          {
+            "name": "shape / size / gapX / gapY",
+            "value": "enum / px",
+            "note": "切换点形并精确控制大小与横纵间距。"
+          }
+        ]
+      },
+      {
+        "id": "warp",
+        "title": "流体扭曲",
+        "component": "Warp",
+        "summary": "将棋盘格、条纹或分界底图经噪点与旋涡强烈扭曲，形成富有张力的液态抽象色场。",
+        "entrypoint": "demos/materials/paper-shaders/index.html?demo=warp",
+        "parameters": [
+          {
+            "name": "shape / proportion / softness",
+            "value": "checks / stripes / edge · 0–1",
+            "note": "选择基础图案并调节色带比例与过渡柔度。"
+          },
+          {
+            "name": "distortion / swirl / swirlIterations",
+            "value": "0–1 / 0–20",
+            "note": "调节扭曲强度与旋涡迭代次数。"
+          }
+        ]
+      },
+      {
+        "id": "spiral",
+        "title": "螺旋线",
+        "component": "Spiral",
+        "summary": "单色动态螺旋着色器，可从锐利几何同心线条平滑变化为有机扭曲的流体纹理。",
+        "entrypoint": "demos/materials/paper-shaders/index.html?demo=spiral",
+        "parameters": [
+          {
+            "name": "density / distortion / strokeWidth",
+            "value": "0–1",
+            "note": "调节螺旋圈数密度、形变与线宽。"
+          }
+        ]
+      },
+      {
+        "id": "swirl",
+        "title": "旋涡色带",
+        "component": "Swirl",
+        "summary": "多色色带在中心扭转弯曲，生成持续旋转的螺旋弧线与流动圆环图案。",
+        "entrypoint": "demos/materials/paper-shaders/index.html?demo=swirl",
+        "parameters": [
+          {
+            "name": "bandCount / twist / center",
+            "value": "0–15 / 0–1",
+            "note": "控制色带数量、扭曲强度与中心旋涡收束。"
+          }
+        ]
+      },
+      {
+        "id": "waves",
+        "title": "波浪线条",
+        "component": "Waves",
+        "summary": "静态程序化线条纹理，可从尖锐几何锯齿连续调节至柔和流畅的波浪曲线。",
+        "entrypoint": "demos/materials/paper-shaders/index.html?demo=waves",
+        "parameters": [
+          {
+            "name": "shape / frequency / amplitude",
+            "value": "0–3 / 0–2 / 0–1",
+            "note": "控制波形尖锐度、频率与振幅。"
+          }
+        ]
+      },
+      {
+        "id": "neuro-noise",
+        "title": "神经网纹",
+        "component": "NeuroNoise",
+        "summary": "发光丝线在暗底或浅底上有机交织流动，适合科技感与生物流体氛围背景。",
+        "entrypoint": "demos/materials/paper-shaders/index.html?demo=neuro-noise",
+        "parameters": [
+          {
+            "name": "brightness / contrast",
+            "value": "0–2 / 0–1",
+            "note": "控制发光丝线亮度与暗部对比度。"
+          }
+        ]
+      },
+      {
+        "id": "perlin-noise",
+        "title": "柏林噪点",
+        "component": "PerlinNoise",
+        "summary": "经典的动态 3D Perlin 噪点纹理，开放八度、比例与软硬阈值控制。",
+        "entrypoint": "demos/materials/paper-shaders/index.html?demo=perlin-noise",
+        "parameters": [
+          {
+            "name": "octaveCount / persistence / lacunarity",
+            "value": "1–8 / 0–1 / 1.5–3",
+            "note": "控制分形噪点层数与细节衰减。"
+          }
+        ]
+      },
+      {
+        "id": "simplex-noise",
+        "title": "单纯形噪点",
+        "component": "SimplexNoise",
+        "summary": "由双层 Simplex 噪点驱动的多色平滑等高曲线色场，过渡圆润自然。",
+        "entrypoint": "demos/materials/paper-shaders/index.html?demo=simplex-noise",
+        "parameters": [
+          {
+            "name": "stepsPerColor / softness",
+            "value": "1–10 / 0–1",
+            "note": "调节色彩阶梯密度与曲线过渡柔和度。"
+          }
+        ]
+      },
+      {
+        "id": "voronoi",
+        "title": "沃罗诺伊晶胞",
+        "component": "Voronoi",
+        "summary": "抗锯齿动态 Voronoi 细胞晶格，支持多色填充、柔和发光边界与扭曲变形。",
+        "entrypoint": "demos/materials/paper-shaders/index.html?demo=voronoi",
+        "parameters": [
+          {
+            "name": "stepsPerColor / glow / gap",
+            "value": "1–5 / 0–1",
+            "note": "调节晶胞色彩层次、边缘发光与缝隙宽度。"
+          }
+        ]
+      },
+      {
+        "id": "pulsing-border",
+        "title": "脉冲边框",
+        "component": "PulsingBorder",
+        "summary": "多道发光色彩沿圆角矩形外框流动汇聚，适合 AI 输入框、聚焦卡片与状态容器的高亮描边。",
+        "entrypoint": "demos/materials/paper-shaders/index.html?demo=pulsing-border",
+        "parameters": [
+          {
+            "name": "roundness / thickness / bloom",
+            "value": "0–1",
+            "note": "匹配宿主卡片圆角、边框粗细与光晕溢出。"
+          },
+          {
+            "name": "spots / spotSize / pulse",
+            "value": "1–10 / 0–1",
+            "note": "调节光斑数量、长度与呼吸脉冲力度。"
+          }
+        ]
+      },
+      {
+        "id": "metaballs",
+        "title": "元球融合",
+        "component": "Metaballs",
+        "summary": "最多 20 颗彩色液滴围绕中心运动并在靠近时平滑粘连融合，呈现有机的液态块面。",
+        "entrypoint": "demos/materials/paper-shaders/index.html?demo=metaballs",
+        "parameters": [
+          {
+            "name": "count / size",
+            "value": "1–20 / 0–1",
+            "note": "控制液滴数量与单球半径。"
+          }
+        ]
+      },
+      {
+        "id": "color-panels",
+        "title": "立体色板",
+        "component": "ColorPanels",
+        "summary": "多片半透明发光 3D 色板绕中轴缓缓旋转，呈现近似玻璃折片的光影层次。",
+        "entrypoint": "demos/materials/paper-shaders/index.html?demo=color-panels",
+        "parameters": [
+          {
+            "name": "density / angle1 / angle2 / length",
+            "value": "0–7 / -1–1 / 0–3",
+            "note": "控制色片密度、双轴倾角与延伸长度。"
+          }
+        ]
+      },
+      {
+        "id": "smoke-ring",
+        "title": "烟雾光环",
+        "component": "SmokeRing",
+        "summary": "多层噪点塑造的径向多色烟雾圆环，可调节内外半径、厚度与烟气翻涌尺度。",
+        "entrypoint": "demos/materials/paper-shaders/index.html?demo=smoke-ring",
+        "parameters": [
+          {
+            "name": "radius / thickness / noiseScale",
+            "value": "0–1 / 0.01–5",
+            "note": "控制光环半径、环壁厚度与烟雾细节频率。"
+          }
+        ]
+      },
+      {
+        "id": "god-rays",
+        "title": "体积光线",
+        "component": "GodRays",
+        "summary": "最多 5 色混合的中心辐射动态光束，可调光束密度、偏移中心与泛光强度。",
+        "entrypoint": "demos/materials/paper-shaders/index.html?demo=god-rays",
+        "parameters": [
+          {
+            "name": "density / spotty / bloom",
+            "value": "0–1",
+            "note": "控制光线疏密、斑驳感与中心泛光。"
+          }
+        ]
+      }
+    ],
+    "prompt": "在网页项目中使用固定版本的 Paper Shaders（@paper-design/shaders@0.0.84 或 @paper-design/shaders-react@0.0.84，Apache-2.0），按场景从全部 30 个 WebGL2 着色器中选择合适效果（如 MeshGradient、GrainGradient、Dithering、PulsingBorder、LiquidMetal、PaperTexture、HalftoneCmyk 或 FlutedGlass）。先读取 demos/materials/paper-shaders/ 中对应着色器的官方预设与参数范围；核心正文与交互控件保留在真实 DOM 中，仅将着色器作为背景、材质层或图形遮罩。静态纹理直接将 speed 设为 0 以关闭持续 rAF；动态画布按容器大小设置合理的 maxPixelCount 与 minPixelRatio，并保留 WebGL2 不可用时的静态后备。若作为着色器库或工具二次分发，保留随附的 LICENSE 与 NOTICE 文件。",
+    "demo": "demos/materials/paper-shaders/index.html",
+    "defaultViewport": "wide",
+    "fidelity": "demos/materials/paper-shaders/fidelity.md",
+    "preview": "previews/materials/paper-shaders.jpg",
+    "research": "docs/materials/paper-shaders.md",
+    "sourceFiles": [
+      "demos/materials/paper-shaders/index.html",
+      "demos/materials/paper-shaders/demo/app.css",
+      "demos/materials/paper-shaders/vendor/@paper-design/shaders@0.0.84/index.js",
+      "demos/materials/paper-shaders/vendor/@paper-design/shaders-react@0.0.84/index.js",
+      "demos/materials/paper-shaders/vendor/paper-shaders-docs@0.0.84/app.js",
+      "demos/materials/paper-shaders/fidelity.md",
+      "demos/materials/paper-shaders/LICENSES.md",
+      "demos/materials/paper-shaders/source/README.md",
+      "demos/materials/paper-shaders/source/build.mjs"
+    ]
+  },
+  "documents": [
+    {
+      "path": "docs/materials/paper-shaders.md",
+      "role": "research",
+      "content": "# Paper Shaders · 零依赖 WebGL2 着色器库\n\n[结构化条目](../../entries/materials/paper-shaders.json) · [打开官网交互复刻](../../demos/materials/paper-shaders/index.html) · [复刻对照](../../demos/materials/paper-shaders/fidelity.md) · [许可索引](../../demos/materials/paper-shaders/LICENSES.md)\n\nPaper Shaders（`@paper-design/shaders@0.0.84`）是一套面向网页与设计系统的零依赖 WebGL2 Canvas 着色器库，采用 Apache-2.0 许可。全部 30 个着色器共用同一个轻量级 `ShaderMount` 渲染底座，同时提供原生 Vanilla JS 与 React 组件封装。\n\n## 30 个着色器速查\n\n### Image Filters · 图像滤镜（7）\n\n支持传入图片 URL 或 `HTMLImageElement`（部分也可无图独立作为纹理运行），在官网演示中点击画布可循环切换 18 张示例照片，亦可在 Leva 面板上传本地图片测试：\n\n| 样例 | 组件名 | 适用视觉特征 |\n| --- | --- | --- |\n| [纸张质感](../../demos/materials/paper-shaders/index.html?demo=paper-texture) | `PaperTexture` | 纸纤维、粗糙度、折痕、褶皱与水渍；可叠加照片或作纯纸底 |\n| [长虹玻璃](../../demos/materials/paper-shaders/index.html?demo=fluted-glass) | `FlutedGlass` | 竖条纹/波形压花玻璃折射、色偏与高光遮罩 |\n| [水面焦散](../../demos/materials/paper-shaders/index.html?demo=water) | `Water` | 动态水波折射与自然焦散高光，支持底图或独立水面纹理 |\n| [图像抖动](../../demos/materials/paper-shaders/index.html?demo=image-dithering) | `ImageDithering` | 4 种经典像素抖动算法与双色/三色/多色调色板 |\n| [半调网点](../../demos/materials/paper-shaders/index.html?demo=halftone-dots) | `HalftoneDots` | 可自定义网格、点形、反相与颗粒的印刷网点滤镜 |\n| [CMYK 四色网点](../../demos/materials/paper-shaders/index.html?demo=halftone-cmyk) | `HalftoneCmyk` | 模拟青品黄黑四色错网套印与油墨色板 |\n| [镜头畸变](../../demos/materials/paper-shaders/index.html?demo=lens-distortion) | `LensDistortion` | 径向镜头形变与 RGB 通道色散分离 |\n\n### Logo Animations · 标志与形状动效（3）\n\n面向品牌标志、图标轮廓或几何图形，支持点击画布切换 27 枚示例 SVG 或在面板上传自定义透明底图形：\n\n| 样例 | 组件名 | 适用视觉特征 |\n| --- | --- | --- |\n| [热力图流光](../../demos/materials/paper-shaders/index.html?demo=heatmap) | `Heatmap` | 多色热力渐变波沿图形边缘与内部流动 |\n| [液态金属](../../demos/materials/paper-shaders/index.html?demo=liquid-metal) | `LiquidMetal` | 流动高光与色散反射的液态铬金属质感，内置多种抽象造型与自定义标志输入 |\n| [宝石烟雾](../../demos/materials/paper-shaders/index.html?demo=gem-smoke) | `GemSmoke` | 围绕并受图形轮廓折射扭曲的流体烟雾光晕 |\n\n### Effects · 背景与程序化纹理（20）\n\n| 样例 | 组件名 | 视觉特征 |\n| --- | --- | --- |\n| [网格渐变](../../demos/materials/paper-shaders/index.html?demo=mesh-gradient) | `MeshGradient` | 多色光斑沿轨迹流动并伴随有机扭曲与噪点混合 |\n| [静态网格渐变](../../demos/materials/paper-shaders/index.html?demo=static-mesh-gradient) | `StaticMeshGradient` | 最多 10 色点的静态双向扭曲网格渐变（零持续 rAF 开销） |\n| [静态径向渐变](../../demos/materials/paper-shaders/index.html?demo=static-radial-gradient) | `StaticRadialGradient` | 最多 10 色的焦点偏移径向渐变与混合模式 |\n| [程序化抖动](../../demos/materials/paper-shaders/index.html?demo=dithering) | `Dithering` | 噪点、扭曲、波纹、旋涡、球体等 7 种动态底图上的复古双色抖动 |\n| [颗粒渐变](../../demos/materials/paper-shaders/index.html?demo=grain-gradient) | `GrainGradient` | 带明显胶片颗粒噪点的 7 种抽象形态渐变 |\n| [轨道点阵](../../demos/materials/paper-shaders/index.html?demo=dot-orbit) | `DotOrbit` | 彩色圆点在网格单元内做轨道偏心运动 |\n| [静态点阵](../../demos/materials/paper-shaders/index.html?demo=dot-grid) | `DotGrid` | 圆形、菱形、方形与三角形组成的静态几何点阵 |\n| [流体扭曲](../../demos/materials/paper-shaders/index.html?demo=warp) | `Warp` | 棋盘格、条纹或分界底图经噪点与旋涡扭曲形成液态色域 |\n| [螺旋线](../../demos/materials/paper-shaders/index.html?demo=spiral) | `Spiral` | 单色动态螺旋，从锐利几何线条过渡到柔和流体形态 |\n| [旋涡色带](../../demos/materials/paper-shaders/index.html?demo=swirl) | `Swirl` | 扭转弯曲的多色旋涡带与弧形循环纹理 |\n| [波浪线条](../../demos/materials/paper-shaders/index.html?demo=waves) | `Waves` | 从尖锐锯齿到柔和流动的静态线条纹理 |\n| [神经网纹](../../demos/materials/paper-shaders/index.html?demo=neuro-noise) | `NeuroNoise` | 发光流体丝线交织的有机神经质感 |\n| [柏林噪点](../../demos/materials/paper-shaders/index.html?demo=perlin-noise) | `PerlinNoise` | 经典 3D 柏林噪点动画 |\n| [单纯形噪点](../../demos/materials/paper-shaders/index.html?demo=simplex-noise) | `SimplexNoise` | 双层 Simplex 噪点驱动的多色平滑曲线场 |\n| [沃罗诺伊晶胞](../../demos/materials/paper-shaders/index.html?demo=voronoi) | `Voronoi` | 抗锯齿动态泰森多边形晶格与发光边缘 |\n| [脉冲边框](../../demos/materials/paper-shaders/index.html?demo=pulsing-border) | `PulsingBorder` | 沿矩形/圆角外框流动汇聚的发光渐变轮廓 |\n| [元球融合](../../demos/materials/paper-shaders/index.html?demo=metaballs) | `Metaballs` | 最多 20 颗彩色液滴相互靠近并平滑粘连融合 |\n| [立体色板](../../demos/materials/paper-shaders/index.html?demo=color-panels) | `ColorPanels` | 绕中轴旋转的半透明发光 3D 玻璃色片 |\n| [烟雾光环](../../demos/materials/paper-shaders/index.html?demo=smoke-ring) | `SmokeRing` | 叠加多层噪点的环形渐变烟圈 |\n| [体积光线](../../demos/materials/paper-shaders/index.html?demo=god-rays) | `GodRays` | 从中心辐射的多色丁达尔光束 |\n\n## 在项目中取材与接入\n\n### 1. React 项目\n\n在任意单个着色器演示页调好预设或参数后，直接复制页面中 `Code` 区块的 JSX 片段即可：\n\n```bash\nnpm i @paper-design/shaders-react@0.0.84\n```\n\n```tsx\nimport { MeshGradient } from '@paper-design/shaders-react';\n\n<MeshGradient\n  width={1280}\n  height={720}\n  colors={['#e0eaff', '#241d9a', '#f75092', '#9f50d3']}\n  distortion={0.8}\n  swirl={0.1}\n  speed={1}\n/>\n```\n\n### 2. 无框架（Vanilla JS）项目\n\n可直接安装 `@paper-design/shaders@0.0.84` 或引用本条目 `vendor/@paper-design/shaders@0.0.84/index.js`，使用 `ShaderMount` 挂载对应片元着色器与 uniform：\n\n```js\nimport { ShaderMount, meshGradientFragmentShader, getShaderColorFromString } from '@paper-design/shaders';\n\nconst mount = new ShaderMount(\n  document.getElementById('hero-bg'),\n  meshGradientFragmentShader,\n  {\n    u_colors: ['#e0eaff', '#241d9a', '#f75092', '#9f50d3'].map(getShaderColorFromString),\n    u_colorsCount: 4,\n    u_distortion: 0.8,\n    u_swirl: 0.1,\n    u_grainMixer: 0,\n    u_grainOverlay: 0,\n  },\n  undefined,\n  1 // speed；设为 0 则仅绘制静态首帧并停止 rAF 循环\n);\n```\n\n## 工程与性能要点\n\n- **零额外循环开销**：`ShaderMount` 内建 `IntersectionObserver` 与 `visibilitychange` 监听，画布滚出视口或标签页隐藏时自动暂停动画；将 `speed` 设为 `0` 时完全停止 `requestAnimationFrame`，适合用作静态纹理背景。\n- **像素预算控制**：默认 `minPixelRatio = 2`、`maxPixelCount = 1920 * 1080 * 4`（约 4K 像素上限）。在移动端或大面积背景上，可显式调低 `maxPixelCount`（如 `1280 * 720 * 2`）与 `minPixelRatio`（如 `1`）换取更稳的帧率与更低功耗。\n- **图片跨域与 URL 校验**：React 版 `ShaderMount` 在加载字符串 `image` 属性时会用 `new URL(url)` 验证，且仅在 `url.startsWith('/')` 或完整 URL 时放行。部署在子路径下时，建议将相对路径通过 `new URL('path/to/img.webp', document.baseURI).href` 解析后再传入，跨域图片须服务端允许 CORS。\n- **固定版本**：上游在 `0.0.x` 阶段仍可能引入参数名或默认行为调整，生产项目建议按官方 README 提示锁定精确版本号。\n"
+    },
+    {
+      "path": "prompts/materials/paper-shaders.md",
+      "role": "prompt",
+      "content": "# Paper Shaders · 零依赖 WebGL2 着色器库 · 复用 Prompt\n\n[结构化条目](../../entries/materials/paper-shaders.json)\n\n在网页项目中使用固定版本的 Paper Shaders（@paper-design/shaders@0.0.84 或 @paper-design/shaders-react@0.0.84，Apache-2.0），按场景从全部 30 个 WebGL2 着色器中选择合适效果（如 MeshGradient、GrainGradient、Dithering、PulsingBorder、LiquidMetal、PaperTexture、HalftoneCmyk 或 FlutedGlass）。先读取 demos/materials/paper-shaders/ 中对应着色器的官方预设与参数范围；核心正文与交互控件保留在真实 DOM 中，仅将着色器作为背景、材质层或图形遮罩。静态纹理直接将 speed 设为 0 以关闭持续 rAF；动态画布按容器大小设置合理的 maxPixelCount 与 minPixelRatio，并保留 WebGL2 不可用时的静态后备。若作为着色器库或工具二次分发，保留随附的 LICENSE 与 NOTICE 文件。\n\n## 制作约束\n\n- 底层依赖 WebGL2 上下文；浏览器不支持 WebGL2 时演示页原位展示静态预览图与重试入口。\n- 上游当前处于 0.0.x 阶段，本条目锁定 0.0.84 与完整提交 6a745ab；生产项目应锁定精确版本号。\n- 遵循 Apache-2.0 许可：在终端产品中使用无需强制署名；若作为着色器库、插件或工具二次分发源码，须保留随附 LICENSE 与 NOTICE。\n- 本地化保存的 Matter 字体与示例品牌 SVG 仅作官网复刻学习参考，不随开源软件代码授予商标或商用字体许可。\n"
+    },
+    {
+      "path": "demos/materials/paper-shaders/LICENSES.md",
+      "role": "license",
+      "content": "# Paper Shaders 许可索引\n\n[Paper Shaders 官方仓库](https://github.com/paper-design/shaders/tree/6a745ab08e96aadab785e52923bab84d41a5f9fe)（`@paper-design/shaders@0.0.84`、`@paper-design/shaders-react@0.0.84` 与官网交互文档 `docs/`）由 Lost Coast Labs, Inc.（Paper Design）以 **Apache License 2.0** 发布。\n\n## Paper Shaders 发行包与官网交互源码\n\n| 组件 / 目录 | 许可与署名原文 |\n| --- | --- |\n| `@paper-design/shaders@0.0.84` | [Apache-2.0](vendor/@paper-design/shaders@0.0.84/LICENSE) · [NOTICE](vendor/@paper-design/shaders@0.0.84/NOTICE) |\n| `@paper-design/shaders-react@0.0.84` | [Apache-2.0](vendor/@paper-design/shaders-react@0.0.84/LICENSE) · [NOTICE](vendor/@paper-design/shaders-react@0.0.84/NOTICE) |\n| `paper-shaders-docs@0.0.84`（官网交互复刻） | [Apache-2.0](vendor/paper-shaders-docs@0.0.84/LICENSE) · [NOTICE](vendor/paper-shaders-docs@0.0.84/NOTICE) |\n| 汇总副本 | [Apache-2.0](licenses/paper-shaders/LICENSE) · [NOTICE](licenses/paper-shaders/NOTICE) |\n\n依据官方 `README.md` 与 `NOTICE`：可在商业网站、应用、游戏、原型及内部工具中使用 Paper Shaders 而无需强制署名；若将 Paper Shaders 代码作为着色器库、插件或工具的一部分二次分发，须保留随附的 `LICENSE` 与 `NOTICE` 文件。\n\n## 官网演示运行依赖\n\n打包进 `vendor/paper-shaders-docs@0.0.84/app.js` 的第三方运行依赖许可如下：\n\n| 依赖 | 许可原文 |\n| --- | --- |\n| `react@19.2.2` | [MIT](licenses/react/LICENSE) |\n| `react-dom@19.2.2` | [MIT](licenses/react-dom/LICENSE) |\n| `scheduler` | [MIT](licenses/scheduler/LICENSE) |\n| `leva@0.9.34` | [MIT](licenses/leva/LICENSE) |\n| `culori@4.0.2` | [MIT](licenses/culori/LICENSE) |\n| `clsx@2.1.1` | [MIT](licenses/clsx/LICENSE) |\n\n## 字体与官方演示素材\n\n- **Matter 字体**（`fonts/matter.woff2`）：取自 Paper 官网 `https://paper.design/matter.woff2`（专有品牌字体，由上游 `docs/src/index.css` 的 `@font-face` 引用），本地化保存仅用于个人学习与 1:1 复刻演示，不得另行作为开放字体商用或再分发。\n- **演示缩略图、照片与标志图形**（`assets/shaders/`、`assets/images/image-filters/`、`assets/images/logos/`）：随上游仓库 `docs/public/` 在同一提交归档；其中标志 SVG 对应各品牌注册商标，仅作为着色器遮罩演示样例保留原貌。\n"
+    },
+    {
+      "path": "demos/materials/paper-shaders/fidelity.md",
+      "role": "fidelity",
+      "content": "# Paper Shaders 官网交互复刻对照\n\n对照对象为 [shaders.paper.design](https://shaders.paper.design/) 官网首页及全部 30 个着色器交互页。上游源码固定在 [paper-design/shaders@6a745ab](https://github.com/paper-design/shaders/tree/6a745ab08e96aadab785e52923bab84d41a5f9fe)（`@paper-design/shaders@0.0.84`），本地直接由上游 `packages/shaders`、`packages/shaders-react` 与 `docs/src` 编译生成静态运行包，未重写着色器绘制逻辑或官方参数定义。\n\n## 模块与状态对照\n\n| 模块 / 状态 | 原站定位 | 起始条件与触发 | 原站可见响应与先后 | 本地对应 | 证据与判定 |\n| --- | --- | --- | --- | --- | --- |\n| 官网首页总览 | `https://shaders.paper.design/` | 冷启动进入；分为 Image Filters（7）、Logo Animations（3）、Effects（20）三组 | 顶部 Paper Logo、GitHub 入口、标题与 `npm i @paper-design/shaders-react` 复制栏；4:3 圆角卡片展示静态预览图，指针悬停（非触屏）后在原位挂载真实 WebGL2 着色器并在离开时 100ms 模糊淡出 | `index.html`（`overview`） | 源码复用 + 浏览器实测通过 |\n| 单着色器舞台与尺寸拖拽 | `/<shader-id>` | 点击首页卡片或通过宿主下拉选择进入任意着色器页 | 顶部显示 `Paper Shaders` 返回标志与 GitHub 入口；舞台按 `4:3` / `3:2` / `16:9` 响应式铺满；按住 `Alt` 键移动指针可开启 CSS resize 自由拖拽舞台比例 | `index.html?demo=<shader-id>` | 源码复用 + 浏览器实测通过 |\n| Presets 与 Leva 实时调参面板 | 舞台右侧悬浮卡片（`>=1024px`） | 点击官方预设按钮、拖动滑块、改色、切枚举或上传自定义图片 | 预设按钮高亮（`data-selected-preset`）与当前 Leva 状态同步；参数实时驱动 WebGL2 uniform；含 Copy link 参数序列化链接 | 原版 `leva@0.9.34` + `usePresetHighlight` + `useUrlParams` | 桌面 `>=1024px` 1:1 复刻；`<1024px` 本地适配为舞台下方流式展示（见下方差异说明） |\n| 图像滤镜与 Logo 样例切换 | 7 个 Image Filters + `heatmap` / `gem-smoke` | 点击实时画布或下方 `Click to change the sample image` 提示 | 按序循环切换 18 张官方摄影图或 27 枚 SVG 标志；亦可在 Leva 的 `Image` 折叠区上传本地图片或删除当前图片 | 完整本地化 `assets/images/image-filters/` 与 `assets/images/logos/` | 源码复用 + 浏览器实测通过 |\n| 安装命令、JSX 代码与 Props 文档 | 舞台下方 `ShaderDetails` | 调节任意预设或参数 | `Code` 区块实时同步当前参数的 JSX 代码并高亮着色（颜色自动转为 Hex）；`Shader Props` 与 `Common Props` 表格完整列出类型、范围与推荐区间，支持一键复制 | 原版 `ShaderDetails` 与 `highlightJsx` | 源码复用 + 浏览器实测通过 |\n| 深浅色主题 | 系统 `prefers-color-scheme` | 切换浅色（米白渐变顶栏 `#f0efe4` + `#fff`）与深色（纯黑 `#000` + `#181818` 面板） | 全部颜色令牌通过 CSS `light-dark(...)` 与 `.dark` 类切换，含 Leva 面板与代码语法高亮 | 接入 `embed-theme.js`（`data-theme-class=\"dark\" data-color-scheme`）同步宿主与独立打开主题 | 浏览器实测通过 |\n\n## 范围与本地适配说明\n\n- **保留范围**：完整保留官网首页及全部 30 个正式着色器页面（Image Filters 7、Logo Animations 3、Effects 20）、全部官方预设、Leva 调参控件、URL Hash 参数序列化（`copy link`）、JSX 实时代码生成与 Props 参数表。\n- **剔除无关内容**：按收录规范移除 `@vercel/analytics` 统计脚本，以及上游 `docs/` 中仅供开发测试的 `color-demo-*`、`paper-texture-migration` 与 `test/` 内部路由；移除未被引用的 `test.png` 测试图。\n- **窄屏与双栏嵌入适配（`< 1024px`）**：原官网在 `< 1024px` 断点通过 `hidden lg:block` 隐藏了 Leva 参数面板。为保证在 Web Atlas 详情左栏与手机视口（390px）中仍可直接体验官方预设与实时调参，本地在 `demo/app.css` 中将 `< 1024px` 下的同一份原版 Leva 容器改为舞台正下方流式展开；在 `>= 1024px`（如桌面 1440px）下 100% 保持原官网右侧悬浮定位。\n- **离线化与宿主协议**：\n  - 将上游 `https://paper.design/matter.woff2` 本地化至 `fonts/matter.woff2`，所有图片与标志资源本地化至 `assets/` 并以 `document.baseURI` 相对解析，保证离线与子路径发布完整可用。\n  - 通过极薄的 `next/link`、`next/image`、`next/navigation` 垫片接入 `embed-demo.js`：内嵌态切页通过宿主协议同步且不污染外层浏览器历史，独立打开支持浏览器前进后退与 `?demo=<id>` 直达。\n  - 新增 `ShaderErrorBoundary`：在浏览器不支持 WebGL2 时原位展示说明、对应静态预览图与重试按钮。\n"
+    },
+    {
+      "path": "demos/materials/paper-shaders/licenses/clsx/LICENSE",
+      "role": "license",
+      "content": "MIT License\n\nCopyright (c) Luke Edwards <luke.edwards05@gmail.com> (lukeed.com)\n\nPermission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the \"Software\"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.\n"
+    },
+    {
+      "path": "demos/materials/paper-shaders/licenses/culori/LICENSE",
+      "role": "license",
+      "content": "MIT License\n\nCopyright (c) 2018 Dan Burzo\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n"
+    },
+    {
+      "path": "demos/materials/paper-shaders/licenses/leva/LICENSE",
+      "role": "license",
+      "content": "MIT License\n\nCopyright (c) 2021 Poimandres\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n"
+    },
+    {
+      "path": "demos/materials/paper-shaders/licenses/paper-shaders/LICENSE",
+      "role": "license",
+      "content": "                                 Apache License\n                           Version 2.0, January 2004\n                        http://www.apache.org/licenses/\n\n   TERMS AND CONDITIONS FOR USE, REPRODUCTION, AND DISTRIBUTION\n\n   1. Definitions.\n\n      \"License\" shall mean the terms and conditions for use, reproduction,\n      and distribution as defined by Sections 1 through 9 of this document.\n\n      \"Licensor\" shall mean the copyright owner or entity authorized by\n      the copyright owner that is granting the License.\n\n      \"Legal Entity\" shall mean the union of the acting entity and all\n      other entities that control, are controlled by, or are under common\n      control with that entity. For the purposes of this definition,\n      \"control\" means (i) the power, direct or indirect, to cause the\n      direction or management of such entity, whether by contract or\n      otherwise, or (ii) ownership of fifty percent (50%) or more of the\n      outstanding shares, or (iii) beneficial ownership of such entity.\n\n      \"You\" (or \"Your\") shall mean an individual or Legal Entity\n      exercising permissions granted by this License.\n\n      \"Source\" form shall mean the preferred form for making modifications,\n      including but not limited to software source code, documentation\n      source, and configuration files.\n\n      \"Object\" form shall mean any form resulting from mechanical\n      transformation or translation of a Source form, including but\n      not limited to compiled object code, generated documentation,\n      and conversions to other media types.\n\n      \"Work\" shall mean the work of authorship, whether in Source or\n      Object form, made available under the License, as indicated by a\n      copyright notice that is included in or attached to the work\n      (an example is provided in the Appendix below).\n\n      \"Derivative Works\" shall mean any work, whether in Source or Object\n      form, that is based on (or derived from) the Work and for which the\n      editorial revisions, annotations, elaborations, or other modifications\n      represent, as a whole, an original work of authorship. For the purposes\n      of this License, Derivative Works shall not include works that remain\n      separable from, or merely link (or bind by name) to the interfaces of,\n      the Work and Derivative Works thereof.\n\n      \"Contribution\" shall mean any work of authorship, including\n      the original version of the Work and any modifications or additions\n      to that Work or Derivative Works thereof, that is intentionally\n      submitted to Licensor for inclusion in the Work by the copyright owner\n      or by an individual or Legal Entity authorized to submit on behalf of\n      the copyright owner. For the purposes of this definition, \"submitted\"\n      means any form of electronic, verbal, or written communication sent\n      to the Licensor or its representatives, including but not limited to\n      communication on electronic mailing lists, source code control systems,\n      and issue tracking systems that are managed by, or on behalf of, the\n      Licensor for the purpose of discussing and improving the Work, but\n      excluding communication that is conspicuously marked or otherwise\n      designated in writing by the copyright owner as \"Not a Contribution.\"\n\n      \"Contributor\" shall mean Licensor and any individual or Legal Entity\n      on behalf of whom a Contribution has been received by Licensor and\n      subsequently incorporated within the Work.\n\n   2. Grant of Copyright License. Subject to the terms and conditions of\n      this License, each Contributor hereby grants to You a perpetual,\n      worldwide, non-exclusive, no-charge, royalty-free, irrevocable\n      copyright license to reproduce, prepare Derivative Works of,\n      publicly display, publicly perform, sublicense, and distribute the\n      Work and such Derivative Works in Source or Object form.\n\n   3. Grant of Patent License. Subject to the terms and conditions of\n      this License, each Contributor hereby grants to You a perpetual,\n      worldwide, non-exclusive, no-charge, royalty-free, irrevocable\n      (except as stated in this section) patent license to make, have made,\n      use, offer to sell, sell, import, and otherwise transfer the Work,\n      where such license applies only to those patent claims licensable\n      by such Contributor that are necessarily infringed by their\n      Contribution(s) alone or by combination of their Contribution(s)\n      with the Work to which such Contribution(s) was submitted. If You\n      institute patent litigation against any entity (including a\n      cross-claim or counterclaim in a lawsuit) alleging that the Work\n      or a Contribution incorporated within the Work constitutes direct\n      or contributory patent infringement, then any patent licenses\n      granted to You under this License for that Work shall terminate\n      as of the date such litigation is filed.\n\n   4. Redistribution. You may reproduce and distribute copies of the\n      Work or Derivative Works thereof in any medium, with or without\n      modifications, and in Source or Object form, provided that You\n      meet the following conditions:\n\n      (a) You must give any other recipients of the Work or\n          Derivative Works a copy of this License; and\n\n      (b) You must cause any modified files to carry prominent notices\n          stating that You changed the files; and\n\n      (c) You must retain, in the Source form of any Derivative Works\n          that You distribute, all copyright, patent, trademark, and\n          attribution notices from the Source form of the Work,\n          excluding those notices that do not pertain to any part of\n          the Derivative Works; and\n\n      (d) If the Work includes a \"NOTICE\" text file as part of its\n          distribution, then any Derivative Works that You distribute must\n          include a readable copy of the attribution notices contained\n          within such NOTICE file, excluding those notices that do not\n          pertain to any part of the Derivative Works, in at least one\n          of the following places: within a NOTICE text file distributed\n          as part of the Derivative Works; within the Source form or\n          documentation, if provided along with the Derivative Works; or,\n          within a display generated by the Derivative Works, if and\n          wherever such third-party notices normally appear. The contents\n          of the NOTICE file are for informational purposes only and\n          do not modify the License. You may add Your own attribution\n          notices within Derivative Works that You distribute, alongside\n          or as an addendum to the NOTICE text from the Work, provided\n          that such additional attribution notices cannot be construed\n          as modifying the License.\n\n      You may add Your own copyright statement to Your modifications and\n      may provide additional or different license terms and conditions\n      for use, reproduction, or distribution of Your modifications, or\n      for any such Derivative Works as a whole, provided Your use,\n      reproduction, and distribution of the Work otherwise complies with\n      the conditions stated in this License.\n\n   5. Submission of Contributions. Unless You explicitly state otherwise,\n      any Contribution intentionally submitted for inclusion in the Work\n      by You to the Licensor shall be under the terms and conditions of\n      this License, without any additional terms or conditions.\n      Notwithstanding the above, nothing herein shall supersede or modify\n      the terms of any separate license agreement you may have executed\n      with Licensor regarding such Contributions.\n\n   6. Trademarks. This License does not grant permission to use the trade\n      names, trademarks, service marks, or product names of the Licensor,\n      except as required for reasonable and customary use in describing the\n      origin of the Work and reproducing the content of the NOTICE file.\n\n   7. Disclaimer of Warranty. Unless required by applicable law or\n      agreed to in writing, Licensor provides the Work (and each\n      Contributor provides its Contributions) on an \"AS IS\" BASIS,\n      WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or\n      implied, including, without limitation, any warranties or conditions\n      of TITLE, NON-INFRINGEMENT, MERCHANTABILITY, or FITNESS FOR A\n      PARTICULAR PURPOSE. You are solely responsible for determining the\n      appropriateness of using or redistributing the Work and assume any\n      risks associated with Your exercise of permissions under this License.\n\n   8. Limitation of Liability. In no event and under no legal theory,\n      whether in tort (including negligence), contract, or otherwise,\n      unless required by applicable law (such as deliberate and grossly\n      negligent acts) or agreed to in writing, shall any Contributor be\n      liable to You for damages, including any direct, indirect, special,\n      incidental, or consequential damages of any character arising as a\n      result of this License or out of the use or inability to use the\n      Work (including but not limited to damages for loss of goodwill,\n      work stoppage, computer failure or malfunction, or any and all\n      other commercial damages or losses), even if such Contributor\n      has been advised of the possibility of such damages.\n\n   9. Accepting Warranty or Additional Liability. While redistributing\n      the Work or Derivative Works thereof, You may choose to offer,\n      and charge a fee for, acceptance of support, warranty, indemnity,\n      or other liability obligations and/or rights consistent with this\n      License. However, in accepting such obligations, You may act only\n      on Your own behalf and on Your sole responsibility, not on behalf\n      of any other Contributor, and only if You agree to indemnify,\n      defend, and hold each Contributor harmless for any liability\n      incurred by, or claims asserted against, such Contributor by reason\n      of your accepting any such warranty or additional liability.\n\n   END OF TERMS AND CONDITIONS\n\n   APPENDIX: How to apply the Apache License to your work.\n\n      To apply the Apache License to your work, attach the following\n      boilerplate notice, with the fields enclosed by brackets \"[]\"\n      replaced with your own identifying information. (Don't include\n      the brackets!)  The text should be enclosed in the appropriate\n      comment syntax for the file format. We also recommend that a\n      file or class name and description of purpose be included on the\n      same \"printed page\" as the copyright notice for easier\n      identification within third-party archives.\n\n   Copyright [yyyy] [name of copyright owner]\n\n   Licensed under the Apache License, Version 2.0 (the \"License\");\n   you may not use this file except in compliance with the License.\n   You may obtain a copy of the License at\n\n       http://www.apache.org/licenses/LICENSE-2.0\n\n   Unless required by applicable law or agreed to in writing, software\n   distributed under the License is distributed on an \"AS IS\" BASIS,\n   WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\n   See the License for the specific language governing permissions and\n   limitations under the License.\n"
+    },
+    {
+      "path": "demos/materials/paper-shaders/licenses/react/LICENSE",
+      "role": "license",
+      "content": "MIT License\n\nCopyright (c) Meta Platforms, Inc. and affiliates.\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n"
+    },
+    {
+      "path": "demos/materials/paper-shaders/licenses/react-dom/LICENSE",
+      "role": "license",
+      "content": "MIT License\n\nCopyright (c) Meta Platforms, Inc. and affiliates.\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n"
+    },
+    {
+      "path": "demos/materials/paper-shaders/licenses/scheduler/LICENSE",
+      "role": "license",
+      "content": "MIT License\n\nCopyright (c) Meta Platforms, Inc. and affiliates.\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n"
+    },
+    {
+      "path": "demos/materials/paper-shaders/source/README.md",
+      "role": "process",
+      "content": "# Paper Shaders 源码与重建说明\n\n上游提交、版本与许可范围见[素材条目](../../../../entries/materials/paper-shaders.json)。本目录保存构建浏览器运行包所需的完整上游源码与极薄适配层，不随线上 `dist/` 分发。\n\n## 目录结构\n\n| 路径 | 内容 |\n| --- | --- |\n| `upstream/packages/shaders/` | `@paper-design/shaders@0.0.84` 零依赖 WebGL2 引擎与全部 30 个 GLSL 片元着色器源码 |\n| `upstream/packages/shaders-react/` | `@paper-design/shaders-react@0.0.84` React 组件、预设与 `ShaderMount` 封装源码 |\n| `upstream/docs/src/` | `shaders.paper.design` 官网首页、全部 30 个着色器交互页、`shader-defs/` 参数定义、`components/` 与 `helpers/`（不含开发调试用的 `color-demo-*`、`paper-texture-migration` 与 `test/`） |\n| `shim/` | 静态单页路由与宿主协议适配层（`next/link`、`next/image`、`next/navigation` 垫片及 `main.tsx` 入口） |\n| `app-input.css` | Tailwind v4 样式入口：引用上游 `docs/src/index.css`，切换为本地 `../fonts/matter.woff2`，补充 `.dark` 主题联动与窄屏 Leva 面板流式布局 |\n| `build.mjs` | 离线重建脚本：输出 `vendor/@paper-design/shaders@0.0.84/index.js`、`vendor/@paper-design/shaders-react@0.0.84/index.js`、`vendor/paper-shaders-docs@0.0.84/app.js`、`demo/app.css` 与 `licenses/` |\n| `package.json` / `package-lock.json` | 锁定的构建与运行依赖清单（`react`、`react-dom`、`leva`、`culori`、`clsx`、`esbuild`、`tailwindcss`、`@tailwindcss/cli`） |\n\n## 离线重建\n\n将整个 `demos/materials/paper-shaders/` 复制到仓库外临时目录，进入副本的 `source/` 目录执行：\n\n```sh\nnpm install --legacy-peer-deps\nnpm run build\n```\n\n构建完成后，将生成的 `vendor/`、`demo/app.css` 与 `licenses/` 同步回素材目录即可（仓库内不保留 `node_modules/`）。\n"
+    },
+    {
+      "path": "demos/materials/paper-shaders/source/upstream/LICENSE",
+      "role": "license",
+      "content": "                                 Apache License\n                           Version 2.0, January 2004\n                        http://www.apache.org/licenses/\n\n   TERMS AND CONDITIONS FOR USE, REPRODUCTION, AND DISTRIBUTION\n\n   1. Definitions.\n\n      \"License\" shall mean the terms and conditions for use, reproduction,\n      and distribution as defined by Sections 1 through 9 of this document.\n\n      \"Licensor\" shall mean the copyright owner or entity authorized by\n      the copyright owner that is granting the License.\n\n      \"Legal Entity\" shall mean the union of the acting entity and all\n      other entities that control, are controlled by, or are under common\n      control with that entity. For the purposes of this definition,\n      \"control\" means (i) the power, direct or indirect, to cause the\n      direction or management of such entity, whether by contract or\n      otherwise, or (ii) ownership of fifty percent (50%) or more of the\n      outstanding shares, or (iii) beneficial ownership of such entity.\n\n      \"You\" (or \"Your\") shall mean an individual or Legal Entity\n      exercising permissions granted by this License.\n\n      \"Source\" form shall mean the preferred form for making modifications,\n      including but not limited to software source code, documentation\n      source, and configuration files.\n\n      \"Object\" form shall mean any form resulting from mechanical\n      transformation or translation of a Source form, including but\n      not limited to compiled object code, generated documentation,\n      and conversions to other media types.\n\n      \"Work\" shall mean the work of authorship, whether in Source or\n      Object form, made available under the License, as indicated by a\n      copyright notice that is included in or attached to the work\n      (an example is provided in the Appendix below).\n\n      \"Derivative Works\" shall mean any work, whether in Source or Object\n      form, that is based on (or derived from) the Work and for which the\n      editorial revisions, annotations, elaborations, or other modifications\n      represent, as a whole, an original work of authorship. For the purposes\n      of this License, Derivative Works shall not include works that remain\n      separable from, or merely link (or bind by name) to the interfaces of,\n      the Work and Derivative Works thereof.\n\n      \"Contribution\" shall mean any work of authorship, including\n      the original version of the Work and any modifications or additions\n      to that Work or Derivative Works thereof, that is intentionally\n      submitted to Licensor for inclusion in the Work by the copyright owner\n      or by an individual or Legal Entity authorized to submit on behalf of\n      the copyright owner. For the purposes of this definition, \"submitted\"\n      means any form of electronic, verbal, or written communication sent\n      to the Licensor or its representatives, including but not limited to\n      communication on electronic mailing lists, source code control systems,\n      and issue tracking systems that are managed by, or on behalf of, the\n      Licensor for the purpose of discussing and improving the Work, but\n      excluding communication that is conspicuously marked or otherwise\n      designated in writing by the copyright owner as \"Not a Contribution.\"\n\n      \"Contributor\" shall mean Licensor and any individual or Legal Entity\n      on behalf of whom a Contribution has been received by Licensor and\n      subsequently incorporated within the Work.\n\n   2. Grant of Copyright License. Subject to the terms and conditions of\n      this License, each Contributor hereby grants to You a perpetual,\n      worldwide, non-exclusive, no-charge, royalty-free, irrevocable\n      copyright license to reproduce, prepare Derivative Works of,\n      publicly display, publicly perform, sublicense, and distribute the\n      Work and such Derivative Works in Source or Object form.\n\n   3. Grant of Patent License. Subject to the terms and conditions of\n      this License, each Contributor hereby grants to You a perpetual,\n      worldwide, non-exclusive, no-charge, royalty-free, irrevocable\n      (except as stated in this section) patent license to make, have made,\n      use, offer to sell, sell, import, and otherwise transfer the Work,\n      where such license applies only to those patent claims licensable\n      by such Contributor that are necessarily infringed by their\n      Contribution(s) alone or by combination of their Contribution(s)\n      with the Work to which such Contribution(s) was submitted. If You\n      institute patent litigation against any entity (including a\n      cross-claim or counterclaim in a lawsuit) alleging that the Work\n      or a Contribution incorporated within the Work constitutes direct\n      or contributory patent infringement, then any patent licenses\n      granted to You under this License for that Work shall terminate\n      as of the date such litigation is filed.\n\n   4. Redistribution. You may reproduce and distribute copies of the\n      Work or Derivative Works thereof in any medium, with or without\n      modifications, and in Source or Object form, provided that You\n      meet the following conditions:\n\n      (a) You must give any other recipients of the Work or\n          Derivative Works a copy of this License; and\n\n      (b) You must cause any modified files to carry prominent notices\n          stating that You changed the files; and\n\n      (c) You must retain, in the Source form of any Derivative Works\n          that You distribute, all copyright, patent, trademark, and\n          attribution notices from the Source form of the Work,\n          excluding those notices that do not pertain to any part of\n          the Derivative Works; and\n\n      (d) If the Work includes a \"NOTICE\" text file as part of its\n          distribution, then any Derivative Works that You distribute must\n          include a readable copy of the attribution notices contained\n          within such NOTICE file, excluding those notices that do not\n          pertain to any part of the Derivative Works, in at least one\n          of the following places: within a NOTICE text file distributed\n          as part of the Derivative Works; within the Source form or\n          documentation, if provided along with the Derivative Works; or,\n          within a display generated by the Derivative Works, if and\n          wherever such third-party notices normally appear. The contents\n          of the NOTICE file are for informational purposes only and\n          do not modify the License. You may add Your own attribution\n          notices within Derivative Works that You distribute, alongside\n          or as an addendum to the NOTICE text from the Work, provided\n          that such additional attribution notices cannot be construed\n          as modifying the License.\n\n      You may add Your own copyright statement to Your modifications and\n      may provide additional or different license terms and conditions\n      for use, reproduction, or distribution of Your modifications, or\n      for any such Derivative Works as a whole, provided Your use,\n      reproduction, and distribution of the Work otherwise complies with\n      the conditions stated in this License.\n\n   5. Submission of Contributions. Unless You explicitly state otherwise,\n      any Contribution intentionally submitted for inclusion in the Work\n      by You to the Licensor shall be under the terms and conditions of\n      this License, without any additional terms or conditions.\n      Notwithstanding the above, nothing herein shall supersede or modify\n      the terms of any separate license agreement you may have executed\n      with Licensor regarding such Contributions.\n\n   6. Trademarks. This License does not grant permission to use the trade\n      names, trademarks, service marks, or product names of the Licensor,\n      except as required for reasonable and customary use in describing the\n      origin of the Work and reproducing the content of the NOTICE file.\n\n   7. Disclaimer of Warranty. Unless required by applicable law or\n      agreed to in writing, Licensor provides the Work (and each\n      Contributor provides its Contributions) on an \"AS IS\" BASIS,\n      WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or\n      implied, including, without limitation, any warranties or conditions\n      of TITLE, NON-INFRINGEMENT, MERCHANTABILITY, or FITNESS FOR A\n      PARTICULAR PURPOSE. You are solely responsible for determining the\n      appropriateness of using or redistributing the Work and assume any\n      risks associated with Your exercise of permissions under this License.\n\n   8. Limitation of Liability. In no event and under no legal theory,\n      whether in tort (including negligence), contract, or otherwise,\n      unless required by applicable law (such as deliberate and grossly\n      negligent acts) or agreed to in writing, shall any Contributor be\n      liable to You for damages, including any direct, indirect, special,\n      incidental, or consequential damages of any character arising as a\n      result of this License or out of the use or inability to use the\n      Work (including but not limited to damages for loss of goodwill,\n      work stoppage, computer failure or malfunction, or any and all\n      other commercial damages or losses), even if such Contributor\n      has been advised of the possibility of such damages.\n\n   9. Accepting Warranty or Additional Liability. While redistributing\n      the Work or Derivative Works thereof, You may choose to offer,\n      and charge a fee for, acceptance of support, warranty, indemnity,\n      or other liability obligations and/or rights consistent with this\n      License. However, in accepting such obligations, You may act only\n      on Your own behalf and on Your sole responsibility, not on behalf\n      of any other Contributor, and only if You agree to indemnify,\n      defend, and hold each Contributor harmless for any liability\n      incurred by, or claims asserted against, such Contributor by reason\n      of your accepting any such warranty or additional liability.\n\n   END OF TERMS AND CONDITIONS\n\n   APPENDIX: How to apply the Apache License to your work.\n\n      To apply the Apache License to your work, attach the following\n      boilerplate notice, with the fields enclosed by brackets \"[]\"\n      replaced with your own identifying information. (Don't include\n      the brackets!)  The text should be enclosed in the appropriate\n      comment syntax for the file format. We also recommend that a\n      file or class name and description of purpose be included on the\n      same \"printed page\" as the copyright notice for easier\n      identification within third-party archives.\n\n   Copyright [yyyy] [name of copyright owner]\n\n   Licensed under the Apache License, Version 2.0 (the \"License\");\n   you may not use this file except in compliance with the License.\n   You may obtain a copy of the License at\n\n       http://www.apache.org/licenses/LICENSE-2.0\n\n   Unless required by applicable law or agreed to in writing, software\n   distributed under the License is distributed on an \"AS IS\" BASIS,\n   WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\n   See the License for the specific language governing permissions and\n   limitations under the License.\n"
+    },
+    {
+      "path": "demos/materials/paper-shaders/source/upstream/packages/shaders/LICENSE",
+      "role": "license",
+      "content": "                                 Apache License\n                           Version 2.0, January 2004\n                        http://www.apache.org/licenses/\n\n   TERMS AND CONDITIONS FOR USE, REPRODUCTION, AND DISTRIBUTION\n\n   1. Definitions.\n\n      \"License\" shall mean the terms and conditions for use, reproduction,\n      and distribution as defined by Sections 1 through 9 of this document.\n\n      \"Licensor\" shall mean the copyright owner or entity authorized by\n      the copyright owner that is granting the License.\n\n      \"Legal Entity\" shall mean the union of the acting entity and all\n      other entities that control, are controlled by, or are under common\n      control with that entity. For the purposes of this definition,\n      \"control\" means (i) the power, direct or indirect, to cause the\n      direction or management of such entity, whether by contract or\n      otherwise, or (ii) ownership of fifty percent (50%) or more of the\n      outstanding shares, or (iii) beneficial ownership of such entity.\n\n      \"You\" (or \"Your\") shall mean an individual or Legal Entity\n      exercising permissions granted by this License.\n\n      \"Source\" form shall mean the preferred form for making modifications,\n      including but not limited to software source code, documentation\n      source, and configuration files.\n\n      \"Object\" form shall mean any form resulting from mechanical\n      transformation or translation of a Source form, including but\n      not limited to compiled object code, generated documentation,\n      and conversions to other media types.\n\n      \"Work\" shall mean the work of authorship, whether in Source or\n      Object form, made available under the License, as indicated by a\n      copyright notice that is included in or attached to the work\n      (an example is provided in the Appendix below).\n\n      \"Derivative Works\" shall mean any work, whether in Source or Object\n      form, that is based on (or derived from) the Work and for which the\n      editorial revisions, annotations, elaborations, or other modifications\n      represent, as a whole, an original work of authorship. For the purposes\n      of this License, Derivative Works shall not include works that remain\n      separable from, or merely link (or bind by name) to the interfaces of,\n      the Work and Derivative Works thereof.\n\n      \"Contribution\" shall mean any work of authorship, including\n      the original version of the Work and any modifications or additions\n      to that Work or Derivative Works thereof, that is intentionally\n      submitted to Licensor for inclusion in the Work by the copyright owner\n      or by an individual or Legal Entity authorized to submit on behalf of\n      the copyright owner. For the purposes of this definition, \"submitted\"\n      means any form of electronic, verbal, or written communication sent\n      to the Licensor or its representatives, including but not limited to\n      communication on electronic mailing lists, source code control systems,\n      and issue tracking systems that are managed by, or on behalf of, the\n      Licensor for the purpose of discussing and improving the Work, but\n      excluding communication that is conspicuously marked or otherwise\n      designated in writing by the copyright owner as \"Not a Contribution.\"\n\n      \"Contributor\" shall mean Licensor and any individual or Legal Entity\n      on behalf of whom a Contribution has been received by Licensor and\n      subsequently incorporated within the Work.\n\n   2. Grant of Copyright License. Subject to the terms and conditions of\n      this License, each Contributor hereby grants to You a perpetual,\n      worldwide, non-exclusive, no-charge, royalty-free, irrevocable\n      copyright license to reproduce, prepare Derivative Works of,\n      publicly display, publicly perform, sublicense, and distribute the\n      Work and such Derivative Works in Source or Object form.\n\n   3. Grant of Patent License. Subject to the terms and conditions of\n      this License, each Contributor hereby grants to You a perpetual,\n      worldwide, non-exclusive, no-charge, royalty-free, irrevocable\n      (except as stated in this section) patent license to make, have made,\n      use, offer to sell, sell, import, and otherwise transfer the Work,\n      where such license applies only to those patent claims licensable\n      by such Contributor that are necessarily infringed by their\n      Contribution(s) alone or by combination of their Contribution(s)\n      with the Work to which such Contribution(s) was submitted. If You\n      institute patent litigation against any entity (including a\n      cross-claim or counterclaim in a lawsuit) alleging that the Work\n      or a Contribution incorporated within the Work constitutes direct\n      or contributory patent infringement, then any patent licenses\n      granted to You under this License for that Work shall terminate\n      as of the date such litigation is filed.\n\n   4. Redistribution. You may reproduce and distribute copies of the\n      Work or Derivative Works thereof in any medium, with or without\n      modifications, and in Source or Object form, provided that You\n      meet the following conditions:\n\n      (a) You must give any other recipients of the Work or\n          Derivative Works a copy of this License; and\n\n      (b) You must cause any modified files to carry prominent notices\n          stating that You changed the files; and\n\n      (c) You must retain, in the Source form of any Derivative Works\n          that You distribute, all copyright, patent, trademark, and\n          attribution notices from the Source form of the Work,\n          excluding those notices that do not pertain to any part of\n          the Derivative Works; and\n\n      (d) If the Work includes a \"NOTICE\" text file as part of its\n          distribution, then any Derivative Works that You distribute must\n          include a readable copy of the attribution notices contained\n          within such NOTICE file, excluding those notices that do not\n          pertain to any part of the Derivative Works, in at least one\n          of the following places: within a NOTICE text file distributed\n          as part of the Derivative Works; within the Source form or\n          documentation, if provided along with the Derivative Works; or,\n          within a display generated by the Derivative Works, if and\n          wherever such third-party notices normally appear. The contents\n          of the NOTICE file are for informational purposes only and\n          do not modify the License. You may add Your own attribution\n          notices within Derivative Works that You distribute, alongside\n          or as an addendum to the NOTICE text from the Work, provided\n          that such additional attribution notices cannot be construed\n          as modifying the License.\n\n      You may add Your own copyright statement to Your modifications and\n      may provide additional or different license terms and conditions\n      for use, reproduction, or distribution of Your modifications, or\n      for any such Derivative Works as a whole, provided Your use,\n      reproduction, and distribution of the Work otherwise complies with\n      the conditions stated in this License.\n\n   5. Submission of Contributions. Unless You explicitly state otherwise,\n      any Contribution intentionally submitted for inclusion in the Work\n      by You to the Licensor shall be under the terms and conditions of\n      this License, without any additional terms or conditions.\n      Notwithstanding the above, nothing herein shall supersede or modify\n      the terms of any separate license agreement you may have executed\n      with Licensor regarding such Contributions.\n\n   6. Trademarks. This License does not grant permission to use the trade\n      names, trademarks, service marks, or product names of the Licensor,\n      except as required for reasonable and customary use in describing the\n      origin of the Work and reproducing the content of the NOTICE file.\n\n   7. Disclaimer of Warranty. Unless required by applicable law or\n      agreed to in writing, Licensor provides the Work (and each\n      Contributor provides its Contributions) on an \"AS IS\" BASIS,\n      WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or\n      implied, including, without limitation, any warranties or conditions\n      of TITLE, NON-INFRINGEMENT, MERCHANTABILITY, or FITNESS FOR A\n      PARTICULAR PURPOSE. You are solely responsible for determining the\n      appropriateness of using or redistributing the Work and assume any\n      risks associated with Your exercise of permissions under this License.\n\n   8. Limitation of Liability. In no event and under no legal theory,\n      whether in tort (including negligence), contract, or otherwise,\n      unless required by applicable law (such as deliberate and grossly\n      negligent acts) or agreed to in writing, shall any Contributor be\n      liable to You for damages, including any direct, indirect, special,\n      incidental, or consequential damages of any character arising as a\n      result of this License or out of the use or inability to use the\n      Work (including but not limited to damages for loss of goodwill,\n      work stoppage, computer failure or malfunction, or any and all\n      other commercial damages or losses), even if such Contributor\n      has been advised of the possibility of such damages.\n\n   9. Accepting Warranty or Additional Liability. While redistributing\n      the Work or Derivative Works thereof, You may choose to offer,\n      and charge a fee for, acceptance of support, warranty, indemnity,\n      or other liability obligations and/or rights consistent with this\n      License. However, in accepting such obligations, You may act only\n      on Your own behalf and on Your sole responsibility, not on behalf\n      of any other Contributor, and only if You agree to indemnify,\n      defend, and hold each Contributor harmless for any liability\n      incurred by, or claims asserted against, such Contributor by reason\n      of your accepting any such warranty or additional liability.\n\n   END OF TERMS AND CONDITIONS\n\n   APPENDIX: How to apply the Apache License to your work.\n\n      To apply the Apache License to your work, attach the following\n      boilerplate notice, with the fields enclosed by brackets \"[]\"\n      replaced with your own identifying information. (Don't include\n      the brackets!)  The text should be enclosed in the appropriate\n      comment syntax for the file format. We also recommend that a\n      file or class name and description of purpose be included on the\n      same \"printed page\" as the copyright notice for easier\n      identification within third-party archives.\n\n   Copyright [yyyy] [name of copyright owner]\n\n   Licensed under the Apache License, Version 2.0 (the \"License\");\n   you may not use this file except in compliance with the License.\n   You may obtain a copy of the License at\n\n       http://www.apache.org/licenses/LICENSE-2.0\n\n   Unless required by applicable law or agreed to in writing, software\n   distributed under the License is distributed on an \"AS IS\" BASIS,\n   WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\n   See the License for the specific language governing permissions and\n   limitations under the License.\n"
+    },
+    {
+      "path": "demos/materials/paper-shaders/source/upstream/packages/shaders/README.md",
+      "role": "process",
+      "content": "# @paper-design/shaders\n\nThis is the vanilla JS of Paper Shaders. You can also find framework specific wrappers\n\n## Release notes\n\n[View changelog →](https://github.com/paper-design/shaders/blob/main/CHANGELOG.md)\n"
+    },
+    {
+      "path": "demos/materials/paper-shaders/source/upstream/packages/shaders-react/LICENSE",
+      "role": "license",
+      "content": "                                 Apache License\n                           Version 2.0, January 2004\n                        http://www.apache.org/licenses/\n\n   TERMS AND CONDITIONS FOR USE, REPRODUCTION, AND DISTRIBUTION\n\n   1. Definitions.\n\n      \"License\" shall mean the terms and conditions for use, reproduction,\n      and distribution as defined by Sections 1 through 9 of this document.\n\n      \"Licensor\" shall mean the copyright owner or entity authorized by\n      the copyright owner that is granting the License.\n\n      \"Legal Entity\" shall mean the union of the acting entity and all\n      other entities that control, are controlled by, or are under common\n      control with that entity. For the purposes of this definition,\n      \"control\" means (i) the power, direct or indirect, to cause the\n      direction or management of such entity, whether by contract or\n      otherwise, or (ii) ownership of fifty percent (50%) or more of the\n      outstanding shares, or (iii) beneficial ownership of such entity.\n\n      \"You\" (or \"Your\") shall mean an individual or Legal Entity\n      exercising permissions granted by this License.\n\n      \"Source\" form shall mean the preferred form for making modifications,\n      including but not limited to software source code, documentation\n      source, and configuration files.\n\n      \"Object\" form shall mean any form resulting from mechanical\n      transformation or translation of a Source form, including but\n      not limited to compiled object code, generated documentation,\n      and conversions to other media types.\n\n      \"Work\" shall mean the work of authorship, whether in Source or\n      Object form, made available under the License, as indicated by a\n      copyright notice that is included in or attached to the work\n      (an example is provided in the Appendix below).\n\n      \"Derivative Works\" shall mean any work, whether in Source or Object\n      form, that is based on (or derived from) the Work and for which the\n      editorial revisions, annotations, elaborations, or other modifications\n      represent, as a whole, an original work of authorship. For the purposes\n      of this License, Derivative Works shall not include works that remain\n      separable from, or merely link (or bind by name) to the interfaces of,\n      the Work and Derivative Works thereof.\n\n      \"Contribution\" shall mean any work of authorship, including\n      the original version of the Work and any modifications or additions\n      to that Work or Derivative Works thereof, that is intentionally\n      submitted to Licensor for inclusion in the Work by the copyright owner\n      or by an individual or Legal Entity authorized to submit on behalf of\n      the copyright owner. For the purposes of this definition, \"submitted\"\n      means any form of electronic, verbal, or written communication sent\n      to the Licensor or its representatives, including but not limited to\n      communication on electronic mailing lists, source code control systems,\n      and issue tracking systems that are managed by, or on behalf of, the\n      Licensor for the purpose of discussing and improving the Work, but\n      excluding communication that is conspicuously marked or otherwise\n      designated in writing by the copyright owner as \"Not a Contribution.\"\n\n      \"Contributor\" shall mean Licensor and any individual or Legal Entity\n      on behalf of whom a Contribution has been received by Licensor and\n      subsequently incorporated within the Work.\n\n   2. Grant of Copyright License. Subject to the terms and conditions of\n      this License, each Contributor hereby grants to You a perpetual,\n      worldwide, non-exclusive, no-charge, royalty-free, irrevocable\n      copyright license to reproduce, prepare Derivative Works of,\n      publicly display, publicly perform, sublicense, and distribute the\n      Work and such Derivative Works in Source or Object form.\n\n   3. Grant of Patent License. Subject to the terms and conditions of\n      this License, each Contributor hereby grants to You a perpetual,\n      worldwide, non-exclusive, no-charge, royalty-free, irrevocable\n      (except as stated in this section) patent license to make, have made,\n      use, offer to sell, sell, import, and otherwise transfer the Work,\n      where such license applies only to those patent claims licensable\n      by such Contributor that are necessarily infringed by their\n      Contribution(s) alone or by combination of their Contribution(s)\n      with the Work to which such Contribution(s) was submitted. If You\n      institute patent litigation against any entity (including a\n      cross-claim or counterclaim in a lawsuit) alleging that the Work\n      or a Contribution incorporated within the Work constitutes direct\n      or contributory patent infringement, then any patent licenses\n      granted to You under this License for that Work shall terminate\n      as of the date such litigation is filed.\n\n   4. Redistribution. You may reproduce and distribute copies of the\n      Work or Derivative Works thereof in any medium, with or without\n      modifications, and in Source or Object form, provided that You\n      meet the following conditions:\n\n      (a) You must give any other recipients of the Work or\n          Derivative Works a copy of this License; and\n\n      (b) You must cause any modified files to carry prominent notices\n          stating that You changed the files; and\n\n      (c) You must retain, in the Source form of any Derivative Works\n          that You distribute, all copyright, patent, trademark, and\n          attribution notices from the Source form of the Work,\n          excluding those notices that do not pertain to any part of\n          the Derivative Works; and\n\n      (d) If the Work includes a \"NOTICE\" text file as part of its\n          distribution, then any Derivative Works that You distribute must\n          include a readable copy of the attribution notices contained\n          within such NOTICE file, excluding those notices that do not\n          pertain to any part of the Derivative Works, in at least one\n          of the following places: within a NOTICE text file distributed\n          as part of the Derivative Works; within the Source form or\n          documentation, if provided along with the Derivative Works; or,\n          within a display generated by the Derivative Works, if and\n          wherever such third-party notices normally appear. The contents\n          of the NOTICE file are for informational purposes only and\n          do not modify the License. You may add Your own attribution\n          notices within Derivative Works that You distribute, alongside\n          or as an addendum to the NOTICE text from the Work, provided\n          that such additional attribution notices cannot be construed\n          as modifying the License.\n\n      You may add Your own copyright statement to Your modifications and\n      may provide additional or different license terms and conditions\n      for use, reproduction, or distribution of Your modifications, or\n      for any such Derivative Works as a whole, provided Your use,\n      reproduction, and distribution of the Work otherwise complies with\n      the conditions stated in this License.\n\n   5. Submission of Contributions. Unless You explicitly state otherwise,\n      any Contribution intentionally submitted for inclusion in the Work\n      by You to the Licensor shall be under the terms and conditions of\n      this License, without any additional terms or conditions.\n      Notwithstanding the above, nothing herein shall supersede or modify\n      the terms of any separate license agreement you may have executed\n      with Licensor regarding such Contributions.\n\n   6. Trademarks. This License does not grant permission to use the trade\n      names, trademarks, service marks, or product names of the Licensor,\n      except as required for reasonable and customary use in describing the\n      origin of the Work and reproducing the content of the NOTICE file.\n\n   7. Disclaimer of Warranty. Unless required by applicable law or\n      agreed to in writing, Licensor provides the Work (and each\n      Contributor provides its Contributions) on an \"AS IS\" BASIS,\n      WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or\n      implied, including, without limitation, any warranties or conditions\n      of TITLE, NON-INFRINGEMENT, MERCHANTABILITY, or FITNESS FOR A\n      PARTICULAR PURPOSE. You are solely responsible for determining the\n      appropriateness of using or redistributing the Work and assume any\n      risks associated with Your exercise of permissions under this License.\n\n   8. Limitation of Liability. In no event and under no legal theory,\n      whether in tort (including negligence), contract, or otherwise,\n      unless required by applicable law (such as deliberate and grossly\n      negligent acts) or agreed to in writing, shall any Contributor be\n      liable to You for damages, including any direct, indirect, special,\n      incidental, or consequential damages of any character arising as a\n      result of this License or out of the use or inability to use the\n      Work (including but not limited to damages for loss of goodwill,\n      work stoppage, computer failure or malfunction, or any and all\n      other commercial damages or losses), even if such Contributor\n      has been advised of the possibility of such damages.\n\n   9. Accepting Warranty or Additional Liability. While redistributing\n      the Work or Derivative Works thereof, You may choose to offer,\n      and charge a fee for, acceptance of support, warranty, indemnity,\n      or other liability obligations and/or rights consistent with this\n      License. However, in accepting such obligations, You may act only\n      on Your own behalf and on Your sole responsibility, not on behalf\n      of any other Contributor, and only if You agree to indemnify,\n      defend, and hold each Contributor harmless for any liability\n      incurred by, or claims asserted against, such Contributor by reason\n      of your accepting any such warranty or additional liability.\n\n   END OF TERMS AND CONDITIONS\n\n   APPENDIX: How to apply the Apache License to your work.\n\n      To apply the Apache License to your work, attach the following\n      boilerplate notice, with the fields enclosed by brackets \"[]\"\n      replaced with your own identifying information. (Don't include\n      the brackets!)  The text should be enclosed in the appropriate\n      comment syntax for the file format. We also recommend that a\n      file or class name and description of purpose be included on the\n      same \"printed page\" as the copyright notice for easier\n      identification within third-party archives.\n\n   Copyright [yyyy] [name of copyright owner]\n\n   Licensed under the Apache License, Version 2.0 (the \"License\");\n   you may not use this file except in compliance with the License.\n   You may obtain a copy of the License at\n\n       http://www.apache.org/licenses/LICENSE-2.0\n\n   Unless required by applicable law or agreed to in writing, software\n   distributed under the License is distributed on an \"AS IS\" BASIS,\n   WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\n   See the License for the specific language governing permissions and\n   limitations under the License.\n"
+    },
+    {
+      "path": "demos/materials/paper-shaders/source/upstream/packages/shaders-react/README.md",
+      "role": "process",
+      "content": "# @paper-design/shaders-react\n\n## Usage\n\n```\nimport { MeshGradient, DotOrbit } from '@paper-design/shaders-react';\n\n<MeshGradient\n    colors={['#5100ff', '#00ff80', '#ffcc00', '#ea00ff']}\n    distortion={1}\n    swirl={0.8}\n    speed={0.2}\n    style={{width: 200, height: 200}}\n/>\n\n<DotOrbit\n    colors={['#d2822d', '#0c3b7e', '#b31a57', '#37a066']}\n    colorBack={'#000000'}\n    scale={0.3}\n    style={{width: 200, height: 200}}\n/>\n\n\n// these settings can be configured in code or designed in Paper\n```\n\n## Release notes\n\n[View changelog →](https://github.com/paper-design/shaders/blob/main/CHANGELOG.md)\n"
+    },
+    {
+      "path": "demos/materials/paper-shaders/vendor/@paper-design/shaders-react@0.0.84/LICENSE",
+      "role": "license",
+      "content": "                                 Apache License\n                           Version 2.0, January 2004\n                        http://www.apache.org/licenses/\n\n   TERMS AND CONDITIONS FOR USE, REPRODUCTION, AND DISTRIBUTION\n\n   1. Definitions.\n\n      \"License\" shall mean the terms and conditions for use, reproduction,\n      and distribution as defined by Sections 1 through 9 of this document.\n\n      \"Licensor\" shall mean the copyright owner or entity authorized by\n      the copyright owner that is granting the License.\n\n      \"Legal Entity\" shall mean the union of the acting entity and all\n      other entities that control, are controlled by, or are under common\n      control with that entity. For the purposes of this definition,\n      \"control\" means (i) the power, direct or indirect, to cause the\n      direction or management of such entity, whether by contract or\n      otherwise, or (ii) ownership of fifty percent (50%) or more of the\n      outstanding shares, or (iii) beneficial ownership of such entity.\n\n      \"You\" (or \"Your\") shall mean an individual or Legal Entity\n      exercising permissions granted by this License.\n\n      \"Source\" form shall mean the preferred form for making modifications,\n      including but not limited to software source code, documentation\n      source, and configuration files.\n\n      \"Object\" form shall mean any form resulting from mechanical\n      transformation or translation of a Source form, including but\n      not limited to compiled object code, generated documentation,\n      and conversions to other media types.\n\n      \"Work\" shall mean the work of authorship, whether in Source or\n      Object form, made available under the License, as indicated by a\n      copyright notice that is included in or attached to the work\n      (an example is provided in the Appendix below).\n\n      \"Derivative Works\" shall mean any work, whether in Source or Object\n      form, that is based on (or derived from) the Work and for which the\n      editorial revisions, annotations, elaborations, or other modifications\n      represent, as a whole, an original work of authorship. For the purposes\n      of this License, Derivative Works shall not include works that remain\n      separable from, or merely link (or bind by name) to the interfaces of,\n      the Work and Derivative Works thereof.\n\n      \"Contribution\" shall mean any work of authorship, including\n      the original version of the Work and any modifications or additions\n      to that Work or Derivative Works thereof, that is intentionally\n      submitted to Licensor for inclusion in the Work by the copyright owner\n      or by an individual or Legal Entity authorized to submit on behalf of\n      the copyright owner. For the purposes of this definition, \"submitted\"\n      means any form of electronic, verbal, or written communication sent\n      to the Licensor or its representatives, including but not limited to\n      communication on electronic mailing lists, source code control systems,\n      and issue tracking systems that are managed by, or on behalf of, the\n      Licensor for the purpose of discussing and improving the Work, but\n      excluding communication that is conspicuously marked or otherwise\n      designated in writing by the copyright owner as \"Not a Contribution.\"\n\n      \"Contributor\" shall mean Licensor and any individual or Legal Entity\n      on behalf of whom a Contribution has been received by Licensor and\n      subsequently incorporated within the Work.\n\n   2. Grant of Copyright License. Subject to the terms and conditions of\n      this License, each Contributor hereby grants to You a perpetual,\n      worldwide, non-exclusive, no-charge, royalty-free, irrevocable\n      copyright license to reproduce, prepare Derivative Works of,\n      publicly display, publicly perform, sublicense, and distribute the\n      Work and such Derivative Works in Source or Object form.\n\n   3. Grant of Patent License. Subject to the terms and conditions of\n      this License, each Contributor hereby grants to You a perpetual,\n      worldwide, non-exclusive, no-charge, royalty-free, irrevocable\n      (except as stated in this section) patent license to make, have made,\n      use, offer to sell, sell, import, and otherwise transfer the Work,\n      where such license applies only to those patent claims licensable\n      by such Contributor that are necessarily infringed by their\n      Contribution(s) alone or by combination of their Contribution(s)\n      with the Work to which such Contribution(s) was submitted. If You\n      institute patent litigation against any entity (including a\n      cross-claim or counterclaim in a lawsuit) alleging that the Work\n      or a Contribution incorporated within the Work constitutes direct\n      or contributory patent infringement, then any patent licenses\n      granted to You under this License for that Work shall terminate\n      as of the date such litigation is filed.\n\n   4. Redistribution. You may reproduce and distribute copies of the\n      Work or Derivative Works thereof in any medium, with or without\n      modifications, and in Source or Object form, provided that You\n      meet the following conditions:\n\n      (a) You must give any other recipients of the Work or\n          Derivative Works a copy of this License; and\n\n      (b) You must cause any modified files to carry prominent notices\n          stating that You changed the files; and\n\n      (c) You must retain, in the Source form of any Derivative Works\n          that You distribute, all copyright, patent, trademark, and\n          attribution notices from the Source form of the Work,\n          excluding those notices that do not pertain to any part of\n          the Derivative Works; and\n\n      (d) If the Work includes a \"NOTICE\" text file as part of its\n          distribution, then any Derivative Works that You distribute must\n          include a readable copy of the attribution notices contained\n          within such NOTICE file, excluding those notices that do not\n          pertain to any part of the Derivative Works, in at least one\n          of the following places: within a NOTICE text file distributed\n          as part of the Derivative Works; within the Source form or\n          documentation, if provided along with the Derivative Works; or,\n          within a display generated by the Derivative Works, if and\n          wherever such third-party notices normally appear. The contents\n          of the NOTICE file are for informational purposes only and\n          do not modify the License. You may add Your own attribution\n          notices within Derivative Works that You distribute, alongside\n          or as an addendum to the NOTICE text from the Work, provided\n          that such additional attribution notices cannot be construed\n          as modifying the License.\n\n      You may add Your own copyright statement to Your modifications and\n      may provide additional or different license terms and conditions\n      for use, reproduction, or distribution of Your modifications, or\n      for any such Derivative Works as a whole, provided Your use,\n      reproduction, and distribution of the Work otherwise complies with\n      the conditions stated in this License.\n\n   5. Submission of Contributions. Unless You explicitly state otherwise,\n      any Contribution intentionally submitted for inclusion in the Work\n      by You to the Licensor shall be under the terms and conditions of\n      this License, without any additional terms or conditions.\n      Notwithstanding the above, nothing herein shall supersede or modify\n      the terms of any separate license agreement you may have executed\n      with Licensor regarding such Contributions.\n\n   6. Trademarks. This License does not grant permission to use the trade\n      names, trademarks, service marks, or product names of the Licensor,\n      except as required for reasonable and customary use in describing the\n      origin of the Work and reproducing the content of the NOTICE file.\n\n   7. Disclaimer of Warranty. Unless required by applicable law or\n      agreed to in writing, Licensor provides the Work (and each\n      Contributor provides its Contributions) on an \"AS IS\" BASIS,\n      WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or\n      implied, including, without limitation, any warranties or conditions\n      of TITLE, NON-INFRINGEMENT, MERCHANTABILITY, or FITNESS FOR A\n      PARTICULAR PURPOSE. You are solely responsible for determining the\n      appropriateness of using or redistributing the Work and assume any\n      risks associated with Your exercise of permissions under this License.\n\n   8. Limitation of Liability. In no event and under no legal theory,\n      whether in tort (including negligence), contract, or otherwise,\n      unless required by applicable law (such as deliberate and grossly\n      negligent acts) or agreed to in writing, shall any Contributor be\n      liable to You for damages, including any direct, indirect, special,\n      incidental, or consequential damages of any character arising as a\n      result of this License or out of the use or inability to use the\n      Work (including but not limited to damages for loss of goodwill,\n      work stoppage, computer failure or malfunction, or any and all\n      other commercial damages or losses), even if such Contributor\n      has been advised of the possibility of such damages.\n\n   9. Accepting Warranty or Additional Liability. While redistributing\n      the Work or Derivative Works thereof, You may choose to offer,\n      and charge a fee for, acceptance of support, warranty, indemnity,\n      or other liability obligations and/or rights consistent with this\n      License. However, in accepting such obligations, You may act only\n      on Your own behalf and on Your sole responsibility, not on behalf\n      of any other Contributor, and only if You agree to indemnify,\n      defend, and hold each Contributor harmless for any liability\n      incurred by, or claims asserted against, such Contributor by reason\n      of your accepting any such warranty or additional liability.\n\n   END OF TERMS AND CONDITIONS\n\n   APPENDIX: How to apply the Apache License to your work.\n\n      To apply the Apache License to your work, attach the following\n      boilerplate notice, with the fields enclosed by brackets \"[]\"\n      replaced with your own identifying information. (Don't include\n      the brackets!)  The text should be enclosed in the appropriate\n      comment syntax for the file format. We also recommend that a\n      file or class name and description of purpose be included on the\n      same \"printed page\" as the copyright notice for easier\n      identification within third-party archives.\n\n   Copyright [yyyy] [name of copyright owner]\n\n   Licensed under the Apache License, Version 2.0 (the \"License\");\n   you may not use this file except in compliance with the License.\n   You may obtain a copy of the License at\n\n       http://www.apache.org/licenses/LICENSE-2.0\n\n   Unless required by applicable law or agreed to in writing, software\n   distributed under the License is distributed on an \"AS IS\" BASIS,\n   WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\n   See the License for the specific language governing permissions and\n   limitations under the License.\n"
+    },
+    {
+      "path": "demos/materials/paper-shaders/vendor/@paper-design/shaders@0.0.84/LICENSE",
+      "role": "license",
+      "content": "                                 Apache License\n                           Version 2.0, January 2004\n                        http://www.apache.org/licenses/\n\n   TERMS AND CONDITIONS FOR USE, REPRODUCTION, AND DISTRIBUTION\n\n   1. Definitions.\n\n      \"License\" shall mean the terms and conditions for use, reproduction,\n      and distribution as defined by Sections 1 through 9 of this document.\n\n      \"Licensor\" shall mean the copyright owner or entity authorized by\n      the copyright owner that is granting the License.\n\n      \"Legal Entity\" shall mean the union of the acting entity and all\n      other entities that control, are controlled by, or are under common\n      control with that entity. For the purposes of this definition,\n      \"control\" means (i) the power, direct or indirect, to cause the\n      direction or management of such entity, whether by contract or\n      otherwise, or (ii) ownership of fifty percent (50%) or more of the\n      outstanding shares, or (iii) beneficial ownership of such entity.\n\n      \"You\" (or \"Your\") shall mean an individual or Legal Entity\n      exercising permissions granted by this License.\n\n      \"Source\" form shall mean the preferred form for making modifications,\n      including but not limited to software source code, documentation\n      source, and configuration files.\n\n      \"Object\" form shall mean any form resulting from mechanical\n      transformation or translation of a Source form, including but\n      not limited to compiled object code, generated documentation,\n      and conversions to other media types.\n\n      \"Work\" shall mean the work of authorship, whether in Source or\n      Object form, made available under the License, as indicated by a\n      copyright notice that is included in or attached to the work\n      (an example is provided in the Appendix below).\n\n      \"Derivative Works\" shall mean any work, whether in Source or Object\n      form, that is based on (or derived from) the Work and for which the\n      editorial revisions, annotations, elaborations, or other modifications\n      represent, as a whole, an original work of authorship. For the purposes\n      of this License, Derivative Works shall not include works that remain\n      separable from, or merely link (or bind by name) to the interfaces of,\n      the Work and Derivative Works thereof.\n\n      \"Contribution\" shall mean any work of authorship, including\n      the original version of the Work and any modifications or additions\n      to that Work or Derivative Works thereof, that is intentionally\n      submitted to Licensor for inclusion in the Work by the copyright owner\n      or by an individual or Legal Entity authorized to submit on behalf of\n      the copyright owner. For the purposes of this definition, \"submitted\"\n      means any form of electronic, verbal, or written communication sent\n      to the Licensor or its representatives, including but not limited to\n      communication on electronic mailing lists, source code control systems,\n      and issue tracking systems that are managed by, or on behalf of, the\n      Licensor for the purpose of discussing and improving the Work, but\n      excluding communication that is conspicuously marked or otherwise\n      designated in writing by the copyright owner as \"Not a Contribution.\"\n\n      \"Contributor\" shall mean Licensor and any individual or Legal Entity\n      on behalf of whom a Contribution has been received by Licensor and\n      subsequently incorporated within the Work.\n\n   2. Grant of Copyright License. Subject to the terms and conditions of\n      this License, each Contributor hereby grants to You a perpetual,\n      worldwide, non-exclusive, no-charge, royalty-free, irrevocable\n      copyright license to reproduce, prepare Derivative Works of,\n      publicly display, publicly perform, sublicense, and distribute the\n      Work and such Derivative Works in Source or Object form.\n\n   3. Grant of Patent License. Subject to the terms and conditions of\n      this License, each Contributor hereby grants to You a perpetual,\n      worldwide, non-exclusive, no-charge, royalty-free, irrevocable\n      (except as stated in this section) patent license to make, have made,\n      use, offer to sell, sell, import, and otherwise transfer the Work,\n      where such license applies only to those patent claims licensable\n      by such Contributor that are necessarily infringed by their\n      Contribution(s) alone or by combination of their Contribution(s)\n      with the Work to which such Contribution(s) was submitted. If You\n      institute patent litigation against any entity (including a\n      cross-claim or counterclaim in a lawsuit) alleging that the Work\n      or a Contribution incorporated within the Work constitutes direct\n      or contributory patent infringement, then any patent licenses\n      granted to You under this License for that Work shall terminate\n      as of the date such litigation is filed.\n\n   4. Redistribution. You may reproduce and distribute copies of the\n      Work or Derivative Works thereof in any medium, with or without\n      modifications, and in Source or Object form, provided that You\n      meet the following conditions:\n\n      (a) You must give any other recipients of the Work or\n          Derivative Works a copy of this License; and\n\n      (b) You must cause any modified files to carry prominent notices\n          stating that You changed the files; and\n\n      (c) You must retain, in the Source form of any Derivative Works\n          that You distribute, all copyright, patent, trademark, and\n          attribution notices from the Source form of the Work,\n          excluding those notices that do not pertain to any part of\n          the Derivative Works; and\n\n      (d) If the Work includes a \"NOTICE\" text file as part of its\n          distribution, then any Derivative Works that You distribute must\n          include a readable copy of the attribution notices contained\n          within such NOTICE file, excluding those notices that do not\n          pertain to any part of the Derivative Works, in at least one\n          of the following places: within a NOTICE text file distributed\n          as part of the Derivative Works; within the Source form or\n          documentation, if provided along with the Derivative Works; or,\n          within a display generated by the Derivative Works, if and\n          wherever such third-party notices normally appear. The contents\n          of the NOTICE file are for informational purposes only and\n          do not modify the License. You may add Your own attribution\n          notices within Derivative Works that You distribute, alongside\n          or as an addendum to the NOTICE text from the Work, provided\n          that such additional attribution notices cannot be construed\n          as modifying the License.\n\n      You may add Your own copyright statement to Your modifications and\n      may provide additional or different license terms and conditions\n      for use, reproduction, or distribution of Your modifications, or\n      for any such Derivative Works as a whole, provided Your use,\n      reproduction, and distribution of the Work otherwise complies with\n      the conditions stated in this License.\n\n   5. Submission of Contributions. Unless You explicitly state otherwise,\n      any Contribution intentionally submitted for inclusion in the Work\n      by You to the Licensor shall be under the terms and conditions of\n      this License, without any additional terms or conditions.\n      Notwithstanding the above, nothing herein shall supersede or modify\n      the terms of any separate license agreement you may have executed\n      with Licensor regarding such Contributions.\n\n   6. Trademarks. This License does not grant permission to use the trade\n      names, trademarks, service marks, or product names of the Licensor,\n      except as required for reasonable and customary use in describing the\n      origin of the Work and reproducing the content of the NOTICE file.\n\n   7. Disclaimer of Warranty. Unless required by applicable law or\n      agreed to in writing, Licensor provides the Work (and each\n      Contributor provides its Contributions) on an \"AS IS\" BASIS,\n      WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or\n      implied, including, without limitation, any warranties or conditions\n      of TITLE, NON-INFRINGEMENT, MERCHANTABILITY, or FITNESS FOR A\n      PARTICULAR PURPOSE. You are solely responsible for determining the\n      appropriateness of using or redistributing the Work and assume any\n      risks associated with Your exercise of permissions under this License.\n\n   8. Limitation of Liability. In no event and under no legal theory,\n      whether in tort (including negligence), contract, or otherwise,\n      unless required by applicable law (such as deliberate and grossly\n      negligent acts) or agreed to in writing, shall any Contributor be\n      liable to You for damages, including any direct, indirect, special,\n      incidental, or consequential damages of any character arising as a\n      result of this License or out of the use or inability to use the\n      Work (including but not limited to damages for loss of goodwill,\n      work stoppage, computer failure or malfunction, or any and all\n      other commercial damages or losses), even if such Contributor\n      has been advised of the possibility of such damages.\n\n   9. Accepting Warranty or Additional Liability. While redistributing\n      the Work or Derivative Works thereof, You may choose to offer,\n      and charge a fee for, acceptance of support, warranty, indemnity,\n      or other liability obligations and/or rights consistent with this\n      License. However, in accepting such obligations, You may act only\n      on Your own behalf and on Your sole responsibility, not on behalf\n      of any other Contributor, and only if You agree to indemnify,\n      defend, and hold each Contributor harmless for any liability\n      incurred by, or claims asserted against, such Contributor by reason\n      of your accepting any such warranty or additional liability.\n\n   END OF TERMS AND CONDITIONS\n\n   APPENDIX: How to apply the Apache License to your work.\n\n      To apply the Apache License to your work, attach the following\n      boilerplate notice, with the fields enclosed by brackets \"[]\"\n      replaced with your own identifying information. (Don't include\n      the brackets!)  The text should be enclosed in the appropriate\n      comment syntax for the file format. We also recommend that a\n      file or class name and description of purpose be included on the\n      same \"printed page\" as the copyright notice for easier\n      identification within third-party archives.\n\n   Copyright [yyyy] [name of copyright owner]\n\n   Licensed under the Apache License, Version 2.0 (the \"License\");\n   you may not use this file except in compliance with the License.\n   You may obtain a copy of the License at\n\n       http://www.apache.org/licenses/LICENSE-2.0\n\n   Unless required by applicable law or agreed to in writing, software\n   distributed under the License is distributed on an \"AS IS\" BASIS,\n   WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\n   See the License for the specific language governing permissions and\n   limitations under the License.\n"
+    },
+    {
+      "path": "demos/materials/paper-shaders/vendor/paper-shaders-docs@0.0.84/LICENSE",
+      "role": "license",
+      "content": "                                 Apache License\n                           Version 2.0, January 2004\n                        http://www.apache.org/licenses/\n\n   TERMS AND CONDITIONS FOR USE, REPRODUCTION, AND DISTRIBUTION\n\n   1. Definitions.\n\n      \"License\" shall mean the terms and conditions for use, reproduction,\n      and distribution as defined by Sections 1 through 9 of this document.\n\n      \"Licensor\" shall mean the copyright owner or entity authorized by\n      the copyright owner that is granting the License.\n\n      \"Legal Entity\" shall mean the union of the acting entity and all\n      other entities that control, are controlled by, or are under common\n      control with that entity. For the purposes of this definition,\n      \"control\" means (i) the power, direct or indirect, to cause the\n      direction or management of such entity, whether by contract or\n      otherwise, or (ii) ownership of fifty percent (50%) or more of the\n      outstanding shares, or (iii) beneficial ownership of such entity.\n\n      \"You\" (or \"Your\") shall mean an individual or Legal Entity\n      exercising permissions granted by this License.\n\n      \"Source\" form shall mean the preferred form for making modifications,\n      including but not limited to software source code, documentation\n      source, and configuration files.\n\n      \"Object\" form shall mean any form resulting from mechanical\n      transformation or translation of a Source form, including but\n      not limited to compiled object code, generated documentation,\n      and conversions to other media types.\n\n      \"Work\" shall mean the work of authorship, whether in Source or\n      Object form, made available under the License, as indicated by a\n      copyright notice that is included in or attached to the work\n      (an example is provided in the Appendix below).\n\n      \"Derivative Works\" shall mean any work, whether in Source or Object\n      form, that is based on (or derived from) the Work and for which the\n      editorial revisions, annotations, elaborations, or other modifications\n      represent, as a whole, an original work of authorship. For the purposes\n      of this License, Derivative Works shall not include works that remain\n      separable from, or merely link (or bind by name) to the interfaces of,\n      the Work and Derivative Works thereof.\n\n      \"Contribution\" shall mean any work of authorship, including\n      the original version of the Work and any modifications or additions\n      to that Work or Derivative Works thereof, that is intentionally\n      submitted to Licensor for inclusion in the Work by the copyright owner\n      or by an individual or Legal Entity authorized to submit on behalf of\n      the copyright owner. For the purposes of this definition, \"submitted\"\n      means any form of electronic, verbal, or written communication sent\n      to the Licensor or its representatives, including but not limited to\n      communication on electronic mailing lists, source code control systems,\n      and issue tracking systems that are managed by, or on behalf of, the\n      Licensor for the purpose of discussing and improving the Work, but\n      excluding communication that is conspicuously marked or otherwise\n      designated in writing by the copyright owner as \"Not a Contribution.\"\n\n      \"Contributor\" shall mean Licensor and any individual or Legal Entity\n      on behalf of whom a Contribution has been received by Licensor and\n      subsequently incorporated within the Work.\n\n   2. Grant of Copyright License. Subject to the terms and conditions of\n      this License, each Contributor hereby grants to You a perpetual,\n      worldwide, non-exclusive, no-charge, royalty-free, irrevocable\n      copyright license to reproduce, prepare Derivative Works of,\n      publicly display, publicly perform, sublicense, and distribute the\n      Work and such Derivative Works in Source or Object form.\n\n   3. Grant of Patent License. Subject to the terms and conditions of\n      this License, each Contributor hereby grants to You a perpetual,\n      worldwide, non-exclusive, no-charge, royalty-free, irrevocable\n      (except as stated in this section) patent license to make, have made,\n      use, offer to sell, sell, import, and otherwise transfer the Work,\n      where such license applies only to those patent claims licensable\n      by such Contributor that are necessarily infringed by their\n      Contribution(s) alone or by combination of their Contribution(s)\n      with the Work to which such Contribution(s) was submitted. If You\n      institute patent litigation against any entity (including a\n      cross-claim or counterclaim in a lawsuit) alleging that the Work\n      or a Contribution incorporated within the Work constitutes direct\n      or contributory patent infringement, then any patent licenses\n      granted to You under this License for that Work shall terminate\n      as of the date such litigation is filed.\n\n   4. Redistribution. You may reproduce and distribute copies of the\n      Work or Derivative Works thereof in any medium, with or without\n      modifications, and in Source or Object form, provided that You\n      meet the following conditions:\n\n      (a) You must give any other recipients of the Work or\n          Derivative Works a copy of this License; and\n\n      (b) You must cause any modified files to carry prominent notices\n          stating that You changed the files; and\n\n      (c) You must retain, in the Source form of any Derivative Works\n          that You distribute, all copyright, patent, trademark, and\n          attribution notices from the Source form of the Work,\n          excluding those notices that do not pertain to any part of\n          the Derivative Works; and\n\n      (d) If the Work includes a \"NOTICE\" text file as part of its\n          distribution, then any Derivative Works that You distribute must\n          include a readable copy of the attribution notices contained\n          within such NOTICE file, excluding those notices that do not\n          pertain to any part of the Derivative Works, in at least one\n          of the following places: within a NOTICE text file distributed\n          as part of the Derivative Works; within the Source form or\n          documentation, if provided along with the Derivative Works; or,\n          within a display generated by the Derivative Works, if and\n          wherever such third-party notices normally appear. The contents\n          of the NOTICE file are for informational purposes only and\n          do not modify the License. You may add Your own attribution\n          notices within Derivative Works that You distribute, alongside\n          or as an addendum to the NOTICE text from the Work, provided\n          that such additional attribution notices cannot be construed\n          as modifying the License.\n\n      You may add Your own copyright statement to Your modifications and\n      may provide additional or different license terms and conditions\n      for use, reproduction, or distribution of Your modifications, or\n      for any such Derivative Works as a whole, provided Your use,\n      reproduction, and distribution of the Work otherwise complies with\n      the conditions stated in this License.\n\n   5. Submission of Contributions. Unless You explicitly state otherwise,\n      any Contribution intentionally submitted for inclusion in the Work\n      by You to the Licensor shall be under the terms and conditions of\n      this License, without any additional terms or conditions.\n      Notwithstanding the above, nothing herein shall supersede or modify\n      the terms of any separate license agreement you may have executed\n      with Licensor regarding such Contributions.\n\n   6. Trademarks. This License does not grant permission to use the trade\n      names, trademarks, service marks, or product names of the Licensor,\n      except as required for reasonable and customary use in describing the\n      origin of the Work and reproducing the content of the NOTICE file.\n\n   7. Disclaimer of Warranty. Unless required by applicable law or\n      agreed to in writing, Licensor provides the Work (and each\n      Contributor provides its Contributions) on an \"AS IS\" BASIS,\n      WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or\n      implied, including, without limitation, any warranties or conditions\n      of TITLE, NON-INFRINGEMENT, MERCHANTABILITY, or FITNESS FOR A\n      PARTICULAR PURPOSE. You are solely responsible for determining the\n      appropriateness of using or redistributing the Work and assume any\n      risks associated with Your exercise of permissions under this License.\n\n   8. Limitation of Liability. In no event and under no legal theory,\n      whether in tort (including negligence), contract, or otherwise,\n      unless required by applicable law (such as deliberate and grossly\n      negligent acts) or agreed to in writing, shall any Contributor be\n      liable to You for damages, including any direct, indirect, special,\n      incidental, or consequential damages of any character arising as a\n      result of this License or out of the use or inability to use the\n      Work (including but not limited to damages for loss of goodwill,\n      work stoppage, computer failure or malfunction, or any and all\n      other commercial damages or losses), even if such Contributor\n      has been advised of the possibility of such damages.\n\n   9. Accepting Warranty or Additional Liability. While redistributing\n      the Work or Derivative Works thereof, You may choose to offer,\n      and charge a fee for, acceptance of support, warranty, indemnity,\n      or other liability obligations and/or rights consistent with this\n      License. However, in accepting such obligations, You may act only\n      on Your own behalf and on Your sole responsibility, not on behalf\n      of any other Contributor, and only if You agree to indemnify,\n      defend, and hold each Contributor harmless for any liability\n      incurred by, or claims asserted against, such Contributor by reason\n      of your accepting any such warranty or additional liability.\n\n   END OF TERMS AND CONDITIONS\n\n   APPENDIX: How to apply the Apache License to your work.\n\n      To apply the Apache License to your work, attach the following\n      boilerplate notice, with the fields enclosed by brackets \"[]\"\n      replaced with your own identifying information. (Don't include\n      the brackets!)  The text should be enclosed in the appropriate\n      comment syntax for the file format. We also recommend that a\n      file or class name and description of purpose be included on the\n      same \"printed page\" as the copyright notice for easier\n      identification within third-party archives.\n\n   Copyright [yyyy] [name of copyright owner]\n\n   Licensed under the Apache License, Version 2.0 (the \"License\");\n   you may not use this file except in compliance with the License.\n   You may obtain a copy of the License at\n\n       http://www.apache.org/licenses/LICENSE-2.0\n\n   Unless required by applicable law or agreed to in writing, software\n   distributed under the License is distributed on an \"AS IS\" BASIS,\n   WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\n   See the License for the specific language governing permissions and\n   limitations under the License.\n"
+    }
+  ],
+  "files": [
+    {
+      "path": "demos/materials/paper-shaders/LICENSES.md",
+      "role": "license"
+    },
+    {
+      "path": "demos/materials/paper-shaders/assets/apple-touch-icon.png",
+      "role": "asset"
+    },
+    {
+      "path": "demos/materials/paper-shaders/assets/favicon.ico",
+      "role": "asset"
+    },
+    {
+      "path": "demos/materials/paper-shaders/assets/flowers.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/materials/paper-shaders/assets/images/image-filters/001.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/materials/paper-shaders/assets/images/image-filters/0010.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/materials/paper-shaders/assets/images/image-filters/0011.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/materials/paper-shaders/assets/images/image-filters/0012.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/materials/paper-shaders/assets/images/image-filters/0013.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/materials/paper-shaders/assets/images/image-filters/0014.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/materials/paper-shaders/assets/images/image-filters/0015.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/materials/paper-shaders/assets/images/image-filters/0016.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/materials/paper-shaders/assets/images/image-filters/0017.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/materials/paper-shaders/assets/images/image-filters/0018.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/materials/paper-shaders/assets/images/image-filters/0019.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/materials/paper-shaders/assets/images/image-filters/002.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/materials/paper-shaders/assets/images/image-filters/0020.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/materials/paper-shaders/assets/images/image-filters/003.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/materials/paper-shaders/assets/images/image-filters/004.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/materials/paper-shaders/assets/images/image-filters/005.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/materials/paper-shaders/assets/images/image-filters/006.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/materials/paper-shaders/assets/images/image-filters/007.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/materials/paper-shaders/assets/images/image-filters/008.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/materials/paper-shaders/assets/images/image-filters/009.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/materials/paper-shaders/assets/images/logos/apple.svg",
+      "role": "source"
+    },
+    {
+      "path": "demos/materials/paper-shaders/assets/images/logos/brave.svg",
+      "role": "source"
+    },
+    {
+      "path": "demos/materials/paper-shaders/assets/images/logos/capy.svg",
+      "role": "source"
+    },
+    {
+      "path": "demos/materials/paper-shaders/assets/images/logos/chanel.svg",
+      "role": "source"
+    },
+    {
+      "path": "demos/materials/paper-shaders/assets/images/logos/cibc.svg",
+      "role": "source"
+    },
+    {
+      "path": "demos/materials/paper-shaders/assets/images/logos/cloudflare.svg",
+      "role": "source"
+    },
+    {
+      "path": "demos/materials/paper-shaders/assets/images/logos/contra.svg",
+      "role": "source"
+    },
+    {
+      "path": "demos/materials/paper-shaders/assets/images/logos/diamond.svg",
+      "role": "source"
+    },
+    {
+      "path": "demos/materials/paper-shaders/assets/images/logos/discord.svg",
+      "role": "source"
+    },
+    {
+      "path": "demos/materials/paper-shaders/assets/images/logos/enterprise-rent.svg",
+      "role": "source"
+    },
+    {
+      "path": "demos/materials/paper-shaders/assets/images/logos/inbound.svg",
+      "role": "source"
+    },
+    {
+      "path": "demos/materials/paper-shaders/assets/images/logos/infinite.svg",
+      "role": "source"
+    },
+    {
+      "path": "demos/materials/paper-shaders/assets/images/logos/linear.svg",
+      "role": "source"
+    },
+    {
+      "path": "demos/materials/paper-shaders/assets/images/logos/mercury.svg",
+      "role": "source"
+    },
+    {
+      "path": "demos/materials/paper-shaders/assets/images/logos/microsoft.svg",
+      "role": "source"
+    },
+    {
+      "path": "demos/materials/paper-shaders/assets/images/logos/mymind.svg",
+      "role": "source"
+    },
+    {
+      "path": "demos/materials/paper-shaders/assets/images/logos/nasa.svg",
+      "role": "source"
+    },
+    {
+      "path": "demos/materials/paper-shaders/assets/images/logos/netflix.svg",
+      "role": "source"
+    },
+    {
+      "path": "demos/materials/paper-shaders/assets/images/logos/nike.svg",
+      "role": "source"
+    },
+    {
+      "path": "demos/materials/paper-shaders/assets/images/logos/paper-logo-only.svg",
+      "role": "source"
+    },
+    {
+      "path": "demos/materials/paper-shaders/assets/images/logos/paper.svg",
+      "role": "source"
+    },
+    {
+      "path": "demos/materials/paper-shaders/assets/images/logos/paradigm.svg",
+      "role": "source"
+    },
+    {
+      "path": "demos/materials/paper-shaders/assets/images/logos/resend.svg",
+      "role": "source"
+    },
+    {
+      "path": "demos/materials/paper-shaders/assets/images/logos/shopify.svg",
+      "role": "source"
+    },
+    {
+      "path": "demos/materials/paper-shaders/assets/images/logos/vercel.svg",
+      "role": "source"
+    },
+    {
+      "path": "demos/materials/paper-shaders/assets/images/logos/volkswagen.svg",
+      "role": "source"
+    },
+    {
+      "path": "demos/materials/paper-shaders/assets/images/logos/wealth-simple.svg",
+      "role": "source"
+    },
+    {
+      "path": "demos/materials/paper-shaders/assets/logo-placeholder.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/materials/paper-shaders/assets/shaders/color-panels.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/materials/paper-shaders/assets/shaders/dithering.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/materials/paper-shaders/assets/shaders/dot-grid.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/materials/paper-shaders/assets/shaders/dot-orbit.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/materials/paper-shaders/assets/shaders/fluted-glass.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/materials/paper-shaders/assets/shaders/gem-smoke.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/materials/paper-shaders/assets/shaders/god-rays.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/materials/paper-shaders/assets/shaders/grain-gradient.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/materials/paper-shaders/assets/shaders/halftone-cmyk.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/materials/paper-shaders/assets/shaders/halftone-dots.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/materials/paper-shaders/assets/shaders/heatmap.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/materials/paper-shaders/assets/shaders/image-dithering.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/materials/paper-shaders/assets/shaders/lens-distortion.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/materials/paper-shaders/assets/shaders/liquid-metal.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/materials/paper-shaders/assets/shaders/mesh-gradient.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/materials/paper-shaders/assets/shaders/metaballs.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/materials/paper-shaders/assets/shaders/neuro-noise.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/materials/paper-shaders/assets/shaders/paper-texture.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/materials/paper-shaders/assets/shaders/perlin-noise.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/materials/paper-shaders/assets/shaders/pulsing-border.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/materials/paper-shaders/assets/shaders/simplex-noise.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/materials/paper-shaders/assets/shaders/smoke-ring.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/materials/paper-shaders/assets/shaders/spiral.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/materials/paper-shaders/assets/shaders/static-mesh-gradient.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/materials/paper-shaders/assets/shaders/static-radial-gradient.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/materials/paper-shaders/assets/shaders/swirl.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/materials/paper-shaders/assets/shaders/voronoi.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/materials/paper-shaders/assets/shaders/warp.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/materials/paper-shaders/assets/shaders/water.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/materials/paper-shaders/assets/shaders/waves.webp",
+      "role": "asset"
+    },
+    {
+      "path": "demos/materials/paper-shaders/demo/app.css",
+      "role": "source"
+    },
+    {
+      "path": "demos/materials/paper-shaders/fidelity.md",
+      "role": "source"
+    },
+    {
+      "path": "demos/materials/paper-shaders/fonts/matter.woff2",
+      "role": "font"
+    },
+    {
+      "path": "demos/materials/paper-shaders/index.html",
+      "role": "source"
+    },
+    {
+      "path": "demos/materials/paper-shaders/licenses/clsx/LICENSE",
+      "role": "license"
+    },
+    {
+      "path": "demos/materials/paper-shaders/licenses/culori/LICENSE",
+      "role": "license"
+    },
+    {
+      "path": "demos/materials/paper-shaders/licenses/leva/LICENSE",
+      "role": "license"
+    },
+    {
+      "path": "demos/materials/paper-shaders/licenses/paper-shaders/LICENSE",
+      "role": "license"
+    },
+    {
+      "path": "demos/materials/paper-shaders/licenses/paper-shaders/NOTICE",
+      "role": "asset"
+    },
+    {
+      "path": "demos/materials/paper-shaders/licenses/react-dom/LICENSE",
+      "role": "license"
+    },
+    {
+      "path": "demos/materials/paper-shaders/licenses/react/LICENSE",
+      "role": "license"
+    },
+    {
+      "path": "demos/materials/paper-shaders/licenses/scheduler/LICENSE",
+      "role": "license"
+    },
+    {
+      "path": "demos/materials/paper-shaders/source/README.md",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/paper-shaders/source/app-input.css",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/paper-shaders/source/build.mjs",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/paper-shaders/source/package-lock.json",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/paper-shaders/source/package.json",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/paper-shaders/source/shim/asset-url.ts",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/paper-shaders/source/shim/main.tsx",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/paper-shaders/source/shim/next-image.tsx",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/paper-shaders/source/shim/next-link.tsx",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/paper-shaders/source/shim/next-navigation.ts",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/paper-shaders/source/shim/router.ts",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/paper-shaders/source/upstream/LICENSE",
+      "role": "license"
+    },
+    {
+      "path": "demos/materials/paper-shaders/source/upstream/NOTICE",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/paper-shaders/source/upstream/docs/src/app/(shaders)/color-panels/page.tsx",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/paper-shaders/source/upstream/docs/src/app/(shaders)/dithering/page.tsx",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/paper-shaders/source/upstream/docs/src/app/(shaders)/dot-grid/page.tsx",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/paper-shaders/source/upstream/docs/src/app/(shaders)/dot-orbit/page.tsx",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/paper-shaders/source/upstream/docs/src/app/(shaders)/fluted-glass/page.tsx",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/paper-shaders/source/upstream/docs/src/app/(shaders)/gem-smoke/page.tsx",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/paper-shaders/source/upstream/docs/src/app/(shaders)/god-rays/page.tsx",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/paper-shaders/source/upstream/docs/src/app/(shaders)/grain-gradient/page.tsx",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/paper-shaders/source/upstream/docs/src/app/(shaders)/halftone-cmyk/page.tsx",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/paper-shaders/source/upstream/docs/src/app/(shaders)/halftone-dots/page.tsx",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/paper-shaders/source/upstream/docs/src/app/(shaders)/heatmap/page.tsx",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/paper-shaders/source/upstream/docs/src/app/(shaders)/image-dithering/page.tsx",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/paper-shaders/source/upstream/docs/src/app/(shaders)/layout.tsx",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/paper-shaders/source/upstream/docs/src/app/(shaders)/lens-distortion/page.tsx",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/paper-shaders/source/upstream/docs/src/app/(shaders)/liquid-metal/page.tsx",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/paper-shaders/source/upstream/docs/src/app/(shaders)/mesh-gradient/page.tsx",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/paper-shaders/source/upstream/docs/src/app/(shaders)/metaballs/page.tsx",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/paper-shaders/source/upstream/docs/src/app/(shaders)/neuro-noise/page.tsx",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/paper-shaders/source/upstream/docs/src/app/(shaders)/paper-texture/page.tsx",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/paper-shaders/source/upstream/docs/src/app/(shaders)/perlin-noise/page.tsx",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/paper-shaders/source/upstream/docs/src/app/(shaders)/pulsing-border/page.tsx",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/paper-shaders/source/upstream/docs/src/app/(shaders)/simplex-noise/page.tsx",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/paper-shaders/source/upstream/docs/src/app/(shaders)/smoke-ring/page.tsx",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/paper-shaders/source/upstream/docs/src/app/(shaders)/spiral/page.tsx",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/paper-shaders/source/upstream/docs/src/app/(shaders)/static-mesh-gradient/page.tsx",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/paper-shaders/source/upstream/docs/src/app/(shaders)/static-radial-gradient/page.tsx",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/paper-shaders/source/upstream/docs/src/app/(shaders)/swirl/page.tsx",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/paper-shaders/source/upstream/docs/src/app/(shaders)/voronoi/page.tsx",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/paper-shaders/source/upstream/docs/src/app/(shaders)/warp/page.tsx",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/paper-shaders/source/upstream/docs/src/app/(shaders)/water/page.tsx",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/paper-shaders/source/upstream/docs/src/app/(shaders)/waves/page.tsx",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/paper-shaders/source/upstream/docs/src/app/home-thumbnails.ts",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/paper-shaders/source/upstream/docs/src/app/page.tsx",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/paper-shaders/source/upstream/docs/src/components/copy-button.tsx",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/paper-shaders/source/upstream/docs/src/components/logo.tsx",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/paper-shaders/source/upstream/docs/src/components/save-previous-pathname.tsx",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/paper-shaders/source/upstream/docs/src/components/shader-container.tsx",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/paper-shaders/source/upstream/docs/src/components/shader-details.tsx",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/paper-shaders/source/upstream/docs/src/components/site-header.tsx",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/paper-shaders/source/upstream/docs/src/helpers/clean-up-leva-params.ts",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/paper-shaders/source/upstream/docs/src/helpers/color-utils.ts",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/paper-shaders/source/upstream/docs/src/helpers/highlight-code.ts",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/paper-shaders/source/upstream/docs/src/helpers/leva-image-button.ts",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/paper-shaders/source/upstream/docs/src/helpers/leva-slider.tsx",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/paper-shaders/source/upstream/docs/src/helpers/url-serializer.test.ts",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/paper-shaders/source/upstream/docs/src/helpers/url-serializer.ts",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/paper-shaders/source/upstream/docs/src/helpers/use-colors.ts",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/paper-shaders/source/upstream/docs/src/helpers/use-preset-highlight.ts",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/paper-shaders/source/upstream/docs/src/helpers/use-reset-leva-params.ts",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/paper-shaders/source/upstream/docs/src/helpers/use-url-params.ts",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/paper-shaders/source/upstream/docs/src/icons.tsx",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/paper-shaders/source/upstream/docs/src/index.css",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/paper-shaders/source/upstream/docs/src/shader-defs/color-panels-def.ts",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/paper-shaders/source/upstream/docs/src/shader-defs/common-param-def.ts",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/paper-shaders/source/upstream/docs/src/shader-defs/dithering-def.ts",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/paper-shaders/source/upstream/docs/src/shader-defs/dot-grid-def.ts",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/paper-shaders/source/upstream/docs/src/shader-defs/dot-orbit-def.ts",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/paper-shaders/source/upstream/docs/src/shader-defs/fluted-glass-def.ts",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/paper-shaders/source/upstream/docs/src/shader-defs/gem-smoke-def.ts",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/paper-shaders/source/upstream/docs/src/shader-defs/god-rays-def.ts",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/paper-shaders/source/upstream/docs/src/shader-defs/grain-gradient-def.ts",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/paper-shaders/source/upstream/docs/src/shader-defs/halftone-cmyk-def.ts",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/paper-shaders/source/upstream/docs/src/shader-defs/halftone-dots-def.ts",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/paper-shaders/source/upstream/docs/src/shader-defs/heatmap-def.ts",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/paper-shaders/source/upstream/docs/src/shader-defs/image-dithering-def.ts",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/paper-shaders/source/upstream/docs/src/shader-defs/lens-distortion-def.ts",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/paper-shaders/source/upstream/docs/src/shader-defs/liquid-metal-def.ts",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/paper-shaders/source/upstream/docs/src/shader-defs/mesh-gradient-def.ts",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/paper-shaders/source/upstream/docs/src/shader-defs/metaballs-def.ts",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/paper-shaders/source/upstream/docs/src/shader-defs/neuro-noise-def.ts",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/paper-shaders/source/upstream/docs/src/shader-defs/paper-texture-def.ts",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/paper-shaders/source/upstream/docs/src/shader-defs/perlin-noise-def.ts",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/paper-shaders/source/upstream/docs/src/shader-defs/pulsing-border-def.ts",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/paper-shaders/source/upstream/docs/src/shader-defs/shader-def-types.ts",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/paper-shaders/source/upstream/docs/src/shader-defs/shader-defs.ts",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/paper-shaders/source/upstream/docs/src/shader-defs/simplex-noise-def.ts",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/paper-shaders/source/upstream/docs/src/shader-defs/smoke-ring-def.ts",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/paper-shaders/source/upstream/docs/src/shader-defs/spiral-def.ts",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/paper-shaders/source/upstream/docs/src/shader-defs/static-mesh-gradient-def.ts",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/paper-shaders/source/upstream/docs/src/shader-defs/static-radial-gradient-def.ts",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/paper-shaders/source/upstream/docs/src/shader-defs/swirl-def.ts",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/paper-shaders/source/upstream/docs/src/shader-defs/voronoi-def.ts",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/paper-shaders/source/upstream/docs/src/shader-defs/warp-def.ts",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/paper-shaders/source/upstream/docs/src/shader-defs/water-def.ts",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/paper-shaders/source/upstream/docs/src/shader-defs/waves-def.ts",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/paper-shaders/source/upstream/package.json",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/paper-shaders/source/upstream/packages/shaders-react/LICENSE",
+      "role": "license"
+    },
+    {
+      "path": "demos/materials/paper-shaders/source/upstream/packages/shaders-react/NOTICE",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/paper-shaders/source/upstream/packages/shaders-react/README.md",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/paper-shaders/source/upstream/packages/shaders-react/package.json",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/paper-shaders/source/upstream/packages/shaders-react/src/color-props-are-equal.ts",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/paper-shaders/source/upstream/packages/shaders-react/src/index.ts",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/paper-shaders/source/upstream/packages/shaders-react/src/set-min-image-size.tsx",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/paper-shaders/source/upstream/packages/shaders-react/src/shader-mount.tsx",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/paper-shaders/source/upstream/packages/shaders-react/src/shaders/color-panels.tsx",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/paper-shaders/source/upstream/packages/shaders-react/src/shaders/dithering.tsx",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/paper-shaders/source/upstream/packages/shaders-react/src/shaders/dot-grid.tsx",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/paper-shaders/source/upstream/packages/shaders-react/src/shaders/dot-orbit.tsx",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/paper-shaders/source/upstream/packages/shaders-react/src/shaders/fluted-glass.tsx",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/paper-shaders/source/upstream/packages/shaders-react/src/shaders/gem-smoke.tsx",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/paper-shaders/source/upstream/packages/shaders-react/src/shaders/god-rays.tsx",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/paper-shaders/source/upstream/packages/shaders-react/src/shaders/grain-gradient.tsx",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/paper-shaders/source/upstream/packages/shaders-react/src/shaders/halftone-cmyk.tsx",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/paper-shaders/source/upstream/packages/shaders-react/src/shaders/halftone-dots.tsx",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/paper-shaders/source/upstream/packages/shaders-react/src/shaders/heatmap.tsx",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/paper-shaders/source/upstream/packages/shaders-react/src/shaders/image-dithering.tsx",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/paper-shaders/source/upstream/packages/shaders-react/src/shaders/lens-distortion.tsx",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/paper-shaders/source/upstream/packages/shaders-react/src/shaders/liquid-metal.tsx",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/paper-shaders/source/upstream/packages/shaders-react/src/shaders/mesh-gradient.tsx",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/paper-shaders/source/upstream/packages/shaders-react/src/shaders/metaballs.tsx",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/paper-shaders/source/upstream/packages/shaders-react/src/shaders/neuro-noise.tsx",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/paper-shaders/source/upstream/packages/shaders-react/src/shaders/paper-texture.tsx",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/paper-shaders/source/upstream/packages/shaders-react/src/shaders/perlin-noise.tsx",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/paper-shaders/source/upstream/packages/shaders-react/src/shaders/pulsing-border.tsx",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/paper-shaders/source/upstream/packages/shaders-react/src/shaders/simplex-noise.tsx",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/paper-shaders/source/upstream/packages/shaders-react/src/shaders/smoke-ring.tsx",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/paper-shaders/source/upstream/packages/shaders-react/src/shaders/spiral.tsx",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/paper-shaders/source/upstream/packages/shaders-react/src/shaders/static-mesh-gradient.tsx",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/paper-shaders/source/upstream/packages/shaders-react/src/shaders/static-radial-gradient.tsx",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/paper-shaders/source/upstream/packages/shaders-react/src/shaders/swirl.tsx",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/paper-shaders/source/upstream/packages/shaders-react/src/shaders/voronoi.tsx",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/paper-shaders/source/upstream/packages/shaders-react/src/shaders/warp.tsx",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/paper-shaders/source/upstream/packages/shaders-react/src/shaders/water.tsx",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/paper-shaders/source/upstream/packages/shaders-react/src/shaders/waves.tsx",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/paper-shaders/source/upstream/packages/shaders-react/src/suspend.tsx",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/paper-shaders/source/upstream/packages/shaders-react/src/transparent-pixel.ts",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/paper-shaders/source/upstream/packages/shaders-react/src/use-merge-refs.ts",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/paper-shaders/source/upstream/packages/shaders-react/tsconfig.build.json",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/paper-shaders/source/upstream/packages/shaders-react/tsconfig.json",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/paper-shaders/source/upstream/packages/shaders/LICENSE",
+      "role": "license"
+    },
+    {
+      "path": "demos/materials/paper-shaders/source/upstream/packages/shaders/NOTICE",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/paper-shaders/source/upstream/packages/shaders/README.md",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/paper-shaders/source/upstream/packages/shaders/package.json",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/paper-shaders/source/upstream/packages/shaders/src/empty-pixel.ts",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/paper-shaders/source/upstream/packages/shaders/src/get-shader-color-from-string.test.ts",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/paper-shaders/source/upstream/packages/shaders/src/get-shader-color-from-string.ts",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/paper-shaders/source/upstream/packages/shaders/src/get-shader-noise-texture.ts",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/paper-shaders/source/upstream/packages/shaders/src/index.ts",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/paper-shaders/source/upstream/packages/shaders/src/shader-color-spaces.ts",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/paper-shaders/source/upstream/packages/shaders/src/shader-mount.ts",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/paper-shaders/source/upstream/packages/shaders/src/shader-sizing.ts",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/paper-shaders/source/upstream/packages/shaders/src/shader-utils.ts",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/paper-shaders/source/upstream/packages/shaders/src/shaders/color-panels.ts",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/paper-shaders/source/upstream/packages/shaders/src/shaders/dithering.ts",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/paper-shaders/source/upstream/packages/shaders/src/shaders/dot-grid.ts",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/paper-shaders/source/upstream/packages/shaders/src/shaders/dot-orbit.ts",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/paper-shaders/source/upstream/packages/shaders/src/shaders/fluted-glass.ts",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/paper-shaders/source/upstream/packages/shaders/src/shaders/gem-smoke.ts",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/paper-shaders/source/upstream/packages/shaders/src/shaders/god-rays.ts",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/paper-shaders/source/upstream/packages/shaders/src/shaders/grain-gradient.ts",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/paper-shaders/source/upstream/packages/shaders/src/shaders/halftone-cmyk.ts",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/paper-shaders/source/upstream/packages/shaders/src/shaders/halftone-dots.ts",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/paper-shaders/source/upstream/packages/shaders/src/shaders/heatmap.ts",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/paper-shaders/source/upstream/packages/shaders/src/shaders/image-dithering.ts",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/paper-shaders/source/upstream/packages/shaders/src/shaders/lens-distortion.ts",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/paper-shaders/source/upstream/packages/shaders/src/shaders/liquid-metal.ts",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/paper-shaders/source/upstream/packages/shaders/src/shaders/mesh-gradient.ts",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/paper-shaders/source/upstream/packages/shaders/src/shaders/metaballs.ts",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/paper-shaders/source/upstream/packages/shaders/src/shaders/neuro-noise.ts",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/paper-shaders/source/upstream/packages/shaders/src/shaders/paper-texture.ts",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/paper-shaders/source/upstream/packages/shaders/src/shaders/perlin-noise.ts",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/paper-shaders/source/upstream/packages/shaders/src/shaders/pulsing-border.ts",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/paper-shaders/source/upstream/packages/shaders/src/shaders/simplex-noise.ts",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/paper-shaders/source/upstream/packages/shaders/src/shaders/smoke-ring.ts",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/paper-shaders/source/upstream/packages/shaders/src/shaders/spiral.ts",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/paper-shaders/source/upstream/packages/shaders/src/shaders/static-mesh-gradient.ts",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/paper-shaders/source/upstream/packages/shaders/src/shaders/static-radial-gradient.ts",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/paper-shaders/source/upstream/packages/shaders/src/shaders/swirl.ts",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/paper-shaders/source/upstream/packages/shaders/src/shaders/voronoi.ts",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/paper-shaders/source/upstream/packages/shaders/src/shaders/warp.ts",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/paper-shaders/source/upstream/packages/shaders/src/shaders/water.ts",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/paper-shaders/source/upstream/packages/shaders/src/shaders/waves.ts",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/paper-shaders/source/upstream/packages/shaders/src/types.ts",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/paper-shaders/source/upstream/packages/shaders/src/vertex-shader.ts",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/paper-shaders/source/upstream/packages/shaders/tsconfig.build.json",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/paper-shaders/source/upstream/packages/shaders/tsconfig.json",
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/paper-shaders/vendor/@paper-design/shaders-react@0.0.84/LICENSE",
+      "role": "license"
+    },
+    {
+      "path": "demos/materials/paper-shaders/vendor/@paper-design/shaders-react@0.0.84/NOTICE",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/paper-shaders/vendor/@paper-design/shaders-react@0.0.84/index.js",
+      "role": "source"
+    },
+    {
+      "path": "demos/materials/paper-shaders/vendor/@paper-design/shaders@0.0.84/LICENSE",
+      "role": "license"
+    },
+    {
+      "path": "demos/materials/paper-shaders/vendor/@paper-design/shaders@0.0.84/NOTICE",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/paper-shaders/vendor/@paper-design/shaders@0.0.84/index.js",
+      "role": "source"
+    },
+    {
+      "path": "demos/materials/paper-shaders/vendor/paper-shaders-docs@0.0.84/LICENSE",
+      "role": "license"
+    },
+    {
+      "path": "demos/materials/paper-shaders/vendor/paper-shaders-docs@0.0.84/NOTICE",
+      "role": "vendor"
+    },
+    {
+      "path": "demos/materials/paper-shaders/vendor/paper-shaders-docs@0.0.84/app.js",
+      "role": "source"
+    },
+    {
+      "path": "docs/materials/paper-shaders.md",
+      "role": "context"
+    },
+    {
+      "path": "entries/materials/paper-shaders.json",
+      "role": "context"
+    },
+    {
+      "path": "previews/materials/paper-shaders.jpg",
+      "role": "preview"
+    },
+    {
+      "path": "prompts/materials/paper-shaders.md",
+      "role": "context"
+    },
+    {
+      "path": "site/runtime/demo-scrollbars.css",
+      "role": "source"
+    },
+    {
+      "path": "site/runtime/embed-demo.js",
+      "role": "source"
+    },
+    {
+      "path": "site/runtime/embed-theme.js",
+      "role": "source"
+    }
+  ],
+  "sourceFiles": [
+    "demos/materials/paper-shaders/index.html",
+    "demos/materials/paper-shaders/demo/app.css",
+    "demos/materials/paper-shaders/vendor/@paper-design/shaders@0.0.84/index.js",
+    "demos/materials/paper-shaders/vendor/@paper-design/shaders-react@0.0.84/index.js",
+    "demos/materials/paper-shaders/vendor/paper-shaders-docs@0.0.84/app.js",
+    "demos/materials/paper-shaders/fidelity.md",
+    "demos/materials/paper-shaders/LICENSES.md",
+    "demos/materials/paper-shaders/source/README.md",
+    "demos/materials/paper-shaders/source/build.mjs"
+  ]
+}
