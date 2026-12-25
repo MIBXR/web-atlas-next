@@ -40,35 +40,174 @@ const direction = vec(
   Math.cos(rad(-14.8)) * Math.cos(rad(54.7)),
 )
 const right = vec().crossVectors(vec(0, 1), direction).normalize()
+const up = vec().crossVectors(direction, right)
 const light = direction.clone().multiplyScalar(13.5).add(vec(0, 2.96))
-const paper = new T.ShaderMaterial({
-  uniforms: {
-    light: { value: light },
-    axis: { value: direction },
-    right: { value: right },
-    up: { value: vec().crossVectors(direction, right) },
-  },
-  vertexShader: `
-    varying vec3 world, surface;
-    void main(){
-      world=(modelMatrix*vec4(position,1.)).xyz;
-      surface=mat3(modelMatrix)*normal;
-      gl_Position=projectionMatrix*viewMatrix*vec4(world,1.);
-    }`,
-  fragmentShader: `
-    uniform vec3 light, axis, right, up;
-    varying vec3 world, surface;
-    void main(){
-      vec3 ray=normalize(light-world);
-      float dist=length(vec2(dot(ray,right),dot(ray,up))/vec2(.2521,.2653))/max(.001,dot(ray,axis));
-      float intensity=mix(dot(normalize(surface),ray),-1.,smoothstep(.59,1.,dist));
-      float aa=max(.0001,fwidth(intensity));
-      float band=smoothstep(.33-aa,.33+aa,intensity)-smoothstep(.52-aa,.52+aa,intensity);
-      gl_FragColor=vec4(mix(vec3(1.),vec3(.90466,.87962,.89627),band),1.);
-      #include <colorspace_fragment>
-    }`,
-})
-const ink = new T.MeshBasicMaterial({ color: 0xbcbcbc, side: T.BackSide })
+
+export const uniformDepth = { value: 10.8 }
+export const pageFadeColor = new T.Color(0xf9f9fb)
+export const DIM_GLSL = `
+  if (uDim > 0.001) {
+    float lum = dot(gl_FragColor.rgb, vec3(0.2126, 0.7152, 0.0722));
+    gl_FragColor.rgb = mix(gl_FragColor.rgb, mix(vec3(lum), vec3(1.0), 0.25), uDim);
+  }`
+
+export function createSolidMaterial(color, fadeUniform = { value: 0 }, dimUniform = { value: 0 }) {
+  return new T.ShaderMaterial({
+    uniforms: {
+      uColor: { value: new T.Color(color) },
+      uFade: fadeUniform,
+      uFadeColor: { value: pageFadeColor },
+      uDim: dimUniform,
+    },
+    vertexShader: `
+      void main(){
+        gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+      }`,
+    fragmentShader: `
+      uniform vec3 uColor, uFadeColor;
+      uniform float uFade, uDim;
+      void main(){
+        vec3 col = mix(uColor, uFadeColor, uFade);
+        gl_FragColor = vec4(col, 1.0);
+        #include <colorspace_fragment>
+        ${DIM_GLSL}
+      }`,
+  })
+}
+
+export function createPaperMaterial(fadeUniform = { value: 0 }, dimUniform = { value: 0 }) {
+  return new T.ShaderMaterial({
+    uniforms: {
+      light: { value: light },
+      axis: { value: direction },
+      right: { value: right },
+      up: { value: up },
+      uFade: fadeUniform,
+      uFadeColor: { value: pageFadeColor },
+      uDim: dimUniform,
+    },
+    vertexShader: `
+      varying vec3 world, surface;
+      void main(){
+        world=(modelMatrix*vec4(position,1.)).xyz;
+        surface=mat3(modelMatrix)*normal;
+        gl_Position=projectionMatrix*viewMatrix*vec4(world,1.);
+      }`,
+    fragmentShader: `
+      uniform vec3 light, axis, right, up, uFadeColor;
+      uniform float uFade, uDim;
+      varying vec3 world, surface;
+      void main(){
+        vec3 ray=normalize(light-world);
+        float dist=length(vec2(dot(ray,right),dot(ray,up))/vec2(.2521,.2653))/max(.001,dot(ray,axis));
+        float intensity=mix(dot(normalize(surface),ray),-1.,smoothstep(.59,1.,dist));
+        float aa=max(.0001,fwidth(intensity));
+        float band=smoothstep(.33-aa,.33+aa,intensity)-smoothstep(.52-aa,.52+aa,intensity);
+        vec3 col=mix(vec3(1.),vec3(.90466,.87962,.89627),band);
+        col=mix(col,uFadeColor,uFade);
+        gl_FragColor=vec4(col,1.);
+        #include <colorspace_fragment>
+        ${DIM_GLSL}
+      }`,
+  })
+}
+
+export const paper = createPaperMaterial()
+
+// Uniform-depth outline shader matching original rU (scales offset by camera distance)
+export function createOutlineMaterial({
+  width = 0.008,
+  color = 0xbcbcbc,
+  fadeUniform = { value: 0 },
+  dimUniform = { value: 0 },
+  stencilNotPole = false,
+  useOffsets = true,
+} = {}) {
+  const mat = new T.ShaderMaterial({
+    side: T.BackSide,
+    uniforms: {
+      uThickness: { value: width },
+      uUniformDepth: uniformDepth,
+      uColor: { value: new T.Color(color) },
+      uFade: fadeUniform,
+      uFadeColor: { value: pageFadeColor },
+      uDim: dimUniform,
+    },
+    vertexShader: `
+      ${useOffsets ? 'attribute vec3 outlineOffset;' : ''}
+      uniform float uThickness, uUniformDepth;
+      void main(){
+        vec3 dir = ${useOffsets ? 'outlineOffset' : 'normalize(normal)'};
+        vec4 mv = modelViewMatrix * vec4(position, 1.0);
+        float sc = length(vec3(modelMatrix[0].xyz));
+        float distScale = uUniformDepth > 0.0 ? (-mv.z / uUniformDepth) / max(sc, 0.001) : 1.0;
+        vec3 pushed = position + dir * uThickness * clamp(distScale, 0.35, 2.5);
+        gl_Position = projectionMatrix * modelViewMatrix * vec4(pushed, 1.0);
+      }`,
+    fragmentShader: `
+      uniform vec3 uColor, uFadeColor;
+      uniform float uFade, uDim;
+      void main(){
+        vec3 col = mix(uColor, uFadeColor, uFade);
+        gl_FragColor = vec4(col, 1.0);
+        #include <colorspace_fragment>
+        ${DIM_GLSL}
+      }`,
+  })
+  if (stencilNotPole) {
+    mat.stencilWrite = true
+    mat.stencilFunc = T.NotEqualStencilFunc
+    mat.stencilRef = 1
+    mat.stencilFail = T.KeepStencilOp
+    mat.stencilZFail = T.KeepStencilOp
+    mat.stencilZPass = T.KeepStencilOp
+  }
+  return mat
+}
+
+export function createFaceMaterial(
+  art,
+  fadeUniform = { value: 0 },
+  flashUniform = { value: 0 },
+  dimUniform = { value: 0 },
+) {
+  return new T.ShaderMaterial({
+    uniforms: {
+      uMap: { value: art },
+      uFade: fadeUniform,
+      uFadeColor: { value: pageFadeColor },
+      uFlash: flashUniform,
+      uDim: dimUniform,
+    },
+    vertexShader: `
+      varying vec2 vUv;
+      void main(){
+        vUv = uv;
+        gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+      }`,
+    fragmentShader: `
+      uniform sampler2D uMap;
+      uniform float uFade, uFlash, uDim;
+      uniform vec3 uFadeColor;
+      varying vec2 vUv;
+      void main(){
+        vec4 tex = texture2D(uMap, vUv);
+        vec3 col = tex.rgb;
+        if (uFlash > 0.001 && uFlash < 0.999) {
+          float diag = (vUv.x * 0.72 + (1.0 - vUv.y) * 0.69);
+          float band = 1.0 - smoothstep(0.0, 0.24, abs(diag - (uFlash * 1.75 - 0.35)));
+          float env = sin(uFlash * 3.14159265);
+          col = mix(col, vec3(1.0), clamp(band * env * 0.78, 0.0, 0.85));
+        }
+        col = mix(col, uFadeColor, uFade);
+        gl_FragColor = vec4(col, 1.0);
+        #include <colorspace_fragment>
+        ${DIM_GLSL}
+      }`,
+  })
+}
+
+const defaultInk = createOutlineMaterial({ width: 0.008, useOffsets: false })
 const blueprint = new T.LineBasicMaterial({ color: 0x0099ff })
 const blank = new T.MeshBasicMaterial({
   color: 0xffffff,
@@ -83,37 +222,61 @@ export function mesh(parent, geometry, material = paper) {
   return object
 }
 
-export function solid(parent, geometry, material = paper, hull = null, width = 0.008) {
+export function solid(
+  parent,
+  geometry,
+  material = paper,
+  hull = null,
+  width = 0.008,
+  outlineOpts = null,
+) {
   const node = group(parent)
   const body = mesh(node, geometry, material)
   if (width) {
-    if (!hull) {
-      hull = geometry.clone()
-      const { position, normal } = hull.attributes
-      for (let i = 0; i < position.count; i++) {
-        const p = vec().fromBufferAttribute(position, i)
-        p.addScaledVector(vec().fromBufferAttribute(normal, i), width)
-        position.setXYZ(i, p.x, p.y, p.z)
-      }
+    const hasOffset = !!hull?.getAttribute?.('outlineOffset')
+    const hullGeo = hull || geometry
+    let mat
+    if (outlineOpts || hasOffset || width !== 0.008) {
+      mat = createOutlineMaterial({
+        width,
+        useOffsets: hasOffset,
+        ...(outlineOpts || {}),
+      })
+    } else {
+      mat = defaultInk
     }
-    mesh(node, hull, ink).userData.trim = true
+    const trim = mesh(node, hullGeo, mat)
+    trim.userData.trim = true
   }
   body.userData.solid = true
   return node
 }
 
-// The ink hull shares the plate's contour, including the oblique corners of the arrow.
-function extrudeHull(shapes, depth, unit, inflate) {
+function extrudeRaw(shapes, depth, unit, inflate) {
   const g = new T.ExtrudeGeometry(shapes, {
     depth: depth / unit,
     curveSegments: 16,
-    bevelEnabled: inflate > 0,
+    bevelEnabled: inflate !== undefined,
     bevelSegments: 1,
-    bevelSize: inflate / unit,
-    bevelThickness: inflate / unit,
+    bevelSize: (inflate || 0) / unit,
+    bevelThickness: (inflate || 0) / unit,
   })
   g.rotateX(Math.PI).scale(unit, unit, unit)
   return g
+}
+
+// Compute exact vertex outlineOffset vector matching original extrudeHull (12113)
+export function extrudeHull(shapes, depth, unit) {
+  const base = extrudeRaw(shapes, depth, unit, 0)
+  const inflated = extrudeRaw(shapes, depth, unit, 0.01)
+  const p0 = base.getAttribute('position').array
+  const p1 = inflated.getAttribute('position').array
+  const off = new Float32Array(p0.length)
+  for (let i = 0; i < p0.length; i++) off[i] = (p1[i] - p0[i]) / 0.01
+  inflated.dispose()
+  base.deleteAttribute('uv')
+  base.setAttribute('outlineOffset', new T.BufferAttribute(off, 3))
+  return base
 }
 
 function outlineBand(shapes, design, x, y) {
@@ -165,19 +328,22 @@ function veil(parent, geometry, design) {
       uniform float strength;
       varying float distanceOut;
       void main(){
-        gl_FragColor=vec4(.97647,.97647,.98431,strength*(1.-smoothstep(.08,1.,distanceOut)));
+        float a = strength * (1.0 - smoothstep(0.08, 1.0, distanceOut));
+        gl_FragColor=vec4(.97647,.97647,.98431, a);
       }`,
   })
-  mesh(parent, geometry, material).renderOrder = 30
+  const m = mesh(parent, geometry, material)
+  m.renderOrder = 30
+  m.userData.halo = true
 }
 
 export function plate(parent, shapes, design, art, depth = design.depth, x = 0, y = 0, z = 0, face = null) {
-  const { unit, w, h, stroke } = design
+  const { unit, w, h, stroke, fade, flash, dim } = design
   if (design.halo && z === 0) veil(parent, outlineBand(shapes, design, x, y), design)
-  const build = (amount) =>
-    extrudeHull(shapes, depth, unit, amount).translate((x - w / 2) * unit, (h / 2 - y) * unit, 0)
-  const body = build(0),
-    hull = build(stroke)
+  const tx = (x - w / 2) * unit
+  const ty = (h / 2 - y) * unit
+  const body = extrudeRaw(shapes, depth, unit, undefined).translate(tx, ty, 0)
+  const hull = extrudeHull(shapes, depth, unit).translate(tx, ty, 0)
   const { position, uv, normal } = body.attributes
   const front = [],
     sides = []
@@ -189,22 +355,31 @@ export function plate(parent, shapes, design, art, depth = design.depth, x = 0, 
   body.setIndex([...front, ...sides])
   body.addGroup(0, front.length, 0)
   body.addGroup(front.length, sides.length, 1)
-  const object = solid(parent, body, [face ?? new T.MeshBasicMaterial({ map: art }), paper], hull, stroke)
+  const sideMat = fade || dim ? createPaperMaterial(fade || { value: 0 }, dim || { value: 0 }) : paper
+  const frontMat = face ?? createFaceMaterial(art, fade || { value: 0 }, flash || { value: 0 }, dim || { value: 0 })
+  const object = solid(
+    parent,
+    body,
+    [frontMat, sideMat],
+    hull,
+    stroke,
+    fade || dim ? { fadeUniform: fade || { value: 0 }, dimUniform: dim || { value: 0 } } : null,
+  )
   object.position.z = z
   return object.children[0]
 }
 
-export function tube(parent, path, radius, material, segments = 48, edge = 0.008) {
-  return solid(parent, new T.TubeGeometry(path, segments, radius, 24, false), material, null, edge)
+export function tube(parent, path, radius, material, segments = 48, edge = 0.008, outlineOpts = null) {
+  return solid(parent, new T.TubeGeometry(path, segments, radius, 24, false), material, null, edge, outlineOpts)
 }
-export function rod(parent, a, b, r, mat) {
+export function rod(parent, a, b, r, mat, outlineOpts = null) {
   const axis = b.clone().sub(a)
   const geo = new T.CylinderGeometry(r, r, axis.length(), 32)
   geo.applyQuaternion(new T.Quaternion().setFromUnitVectors(vec(0, 1), axis.normalize()))
   geo.translate(...a.clone().lerp(b, 0.5).toArray())
-  return solid(parent, geo, mat)
+  return solid(parent, geo, mat, null, 0.008, outlineOpts)
 }
-export function band(parent, radius, height, y) {
+export function band(parent, radius, height, y, stencilNotPole = true, material = paper, outlineOpts = null) {
   const profile = [
     [radius - 0.008, 0],
     [radius, 0.01],
@@ -216,10 +391,10 @@ export function band(parent, radius, height, y) {
     64,
   )
   geo.translate(0, y, 0)
-  return solid(parent, geo)
+  return solid(parent, geo, material, null, 0.008, { stencilNotPole, ...(outlineOpts || {}) })
 }
 
-export function visor(parent, r, edge) {
+export function visor(parent, r, edge, fadeUniform = { value: 0 }, dimUniform = { value: 0 }) {
   const half = rad(103),
     rim = new T.Shape()
   rim.absarc(0, 0, r * 1.03, Math.PI / 2 - half, Math.PI / 2 + half)
@@ -234,20 +409,18 @@ export function visor(parent, r, edge) {
     p.setZ(i, p.getZ(i) * (0.2 + 0.8 * Math.sqrt(f * (2 - f))))
   }
   const hull = toCreasedNormals(shell.clone(), Math.PI)
-  const { position, normal } = hull.attributes
-  for (let i = 0; i < position.count; i++) {
-    const pt = vec()
-      .fromBufferAttribute(position, i)
-      .addScaledVector(vec().fromBufferAttribute(normal, i), edge)
-    position.setXYZ(i, ...pt.toArray())
-  }
-  return solid(parent, toCreasedNormals(shell, rad(50)), paper, hull, edge)
+  hull.setAttribute('outlineOffset', hull.getAttribute('normal'))
+  const body = toCreasedNormals(shell, rad(50))
+  const mat = createPaperMaterial(fadeUniform, dimUniform)
+  return solid(parent, body, mat, hull, edge, { fadeUniform, dimUniform })
 }
 
 export function wireModel(root) {
   const records = []
   root.traverse((obj) => {
-    if (obj.isMesh) records.push({ obj, material: obj.material, shown: obj.visible })
+    if (obj.isMesh && !obj.userData.halo) {
+      records.push({ obj, material: obj.material, shown: obj.visible })
+    }
   })
   const wires = []
   for (const { obj } of records) {
@@ -257,11 +430,16 @@ export function wireModel(root) {
       ? new T.EdgesGeometry(new T.CylinderGeometry(0.185, 0.185, 16, 18).translate(0, 4, 0), 8)
       : new T.EdgesGeometry(obj.geometry, 9)
     const wire = new T.LineSegments(edges, blueprint)
+    wire.visible = false
     obj.add(wire)
     wires.push(wire)
   }
   return (enabled) => {
     for (const { obj, material, shown } of records) {
+      if (obj.userData.decal) {
+        obj.visible = !enabled && shown
+        continue
+      }
       obj.visible = enabled ? !!obj.userData.solid : shown
       if (obj.userData.solid) obj.material = enabled ? blank : material
     }

@@ -1,5 +1,11 @@
 import { $, clamp, lerp, wide } from './common.js'
 
+// Matches original 10zaff52c0ds8.js Ruido audio engine:
+// - Master dynamics chain: Highpass (35Hz) -> DynamicsCompressor (-12dB, 4:1) -> Soft-clip WaveShaper -> Master Gain
+// - Deterministic PRNG noise & reverb impulse buffers with early reflections
+// - Idle AudioContext suspension when silent
+// - Smooth 450ms fade-in / 300ms fade-out gain ramp on Spotify track preview
+
 const tone = (hz, decay, peak, offset = 0, attack = 0.001) => ({
   hz: hz * 1.6,
   end: hz,
@@ -89,14 +95,25 @@ const cues = {
 }
 export const scale = [12, 10, 7, 5, 3, 0, -2, -5, -7, -9]
 
+function mulberry32(seed) {
+  let a = seed >>> 0
+  return () => {
+    a = (a + 0x6d2b79f5) | 0
+    let t = Math.imul(a ^ (a >>> 15), 1 | a)
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296
+  }
+}
+
 function noiseBuffer(ctx, color, seconds = 2) {
+  const rand = mulberry32(color === 'pink' ? 1337 : color === 'brown' ? 7331 : 4242)
   const buffer = ctx.createBuffer(1, ctx.sampleRate * seconds, ctx.sampleRate)
   const samples = buffer.getChannelData(0)
   let low = 0,
     mid = 0,
     hi = 0
   for (let i = 0; i < samples.length; i++) {
-    const white = Math.random() * 2 - 1
+    const white = rand() * 2 - 1
     low = 0.99765 * low + white * 0.099046
     mid = 0.963 * mid + white * 0.2965164
     hi = 0.57 * hi + white * 1.052692
@@ -106,22 +123,38 @@ function noiseBuffer(ctx, color, seconds = 2) {
   return buffer
 }
 
-function room(ctx, decay, predelay, damping, tone, mix) {
+function softClipCurve() {
+  const curve = new Float32Array(1024)
+  for (let i = 0; i < 1024; i++) {
+    const x = (i / 1023) * 2 - 1
+    curve[i] = Math.tanh(1.65 * x) / Math.tanh(1.65)
+  }
+  return curve
+}
+
+function room(ctx, bus, decay, predelay, damping, toneHz, mix, seed) {
+  const rand = mulberry32(seed)
   const samples = ctx.createBuffer(2, Math.ceil(ctx.sampleRate * (decay + predelay)), ctx.sampleRate)
+  const earlyTaps = [0.004, 0.011, 0.019, 0.029, 0.041]
   for (let ear = 0; ear < 2; ear++) {
     const channel = samples.getChannelData(ear)
+    for (let k = 0; k < earlyTaps.length; k++) {
+      const idx = Math.floor((earlyTaps[k] + ear * 0.0017) * ctx.sampleRate)
+      if (idx < channel.length) channel[idx] += (k % 2 ? 0.34 : -0.34) * (1 - k * 0.14)
+    }
     for (let j = Math.floor(predelay * ctx.sampleRate); j < channel.length; j++) {
       const t = (j / ctx.sampleRate - predelay) / decay
-      channel[j] = (Math.random() * 2 - 1) * (1 - t) ** (2 + damping)
+      channel[j] += (rand() * 2 - 1) * (1 - t) ** (2 + damping)
     }
   }
   const effect = ctx.createConvolver(),
     filter = ctx.createBiquadFilter(),
     wet = ctx.createGain()
   effect.buffer = samples
-  filter.frequency.value = tone
+  filter.type = 'lowpass'
+  filter.frequency.value = toneHz
   wet.gain.value = mix
-  effect.connect(filter).connect(wet).connect(ctx.destination)
+  effect.connect(filter).connect(wet).connect(bus)
   return effect
 }
 
@@ -130,6 +163,7 @@ export function soundEngine() {
     desktop = matchMedia('(hover:hover) and (pointer:fine)')
   let enabled = localStorage.getItem('sound') !== 'off'
   let ctx,
+    dryBus,
     master,
     rooms,
     held,
@@ -137,46 +171,83 @@ export function soundEngine() {
     level,
     frequencies,
     peak = -44,
-    sampled = 0
+    sampled = 0,
+    idleTimer = null,
+    fadeStopTimer = null
   const noiseBank = {},
     recent = {}
   const preview = new Audio('assets/listening/preview.mp3')
   preview.preload = 'metadata'
   const valid = () => enabled && wide.matches && desktop.matches && !document.hidden
+
+  function bumpIdle() {
+    clearTimeout(idleTimer)
+    idleTimer = setTimeout(() => {
+      if (ctx && ctx.state === 'running' && preview.paused && !held) {
+        ctx.suspend().catch(() => {})
+      }
+    }, 8000)
+  }
+
   function unlock() {
     if (!ctx) {
       ctx = new AudioContext()
+      // Master dynamics chain: HPF (35Hz) -> DynamicsCompressor (-12dB, 4:1) -> Soft-clip WaveShaper -> Master Gain
+      const hpf = ctx.createBiquadFilter()
+      hpf.type = 'highpass'
+      hpf.frequency.value = 35
+      const comp = ctx.createDynamicsCompressor()
+      comp.threshold.value = -12
+      comp.knee.value = 18
+      comp.ratio.value = 4
+      comp.attack.value = 0.004
+      comp.release.value = 0.14
+      const shaper = ctx.createWaveShaper()
+      shaper.curve = softClipCurve()
+      shaper.oversample = '2x'
+
+      dryBus = ctx.createGain()
       master = ctx.createGain()
-      master.gain.value = valid() ? 3 : 0
-      master.connect(ctx.destination)
-      rooms = [room(ctx, 0.55, 0.012, 0.8, 2400, 0.14), room(ctx, 0.9, 0.014, 0.7, 3200, 0.16)]
+      master.gain.value = valid() ? 2.8 : 0
+      dryBus.connect(hpf).connect(comp).connect(shaper).connect(master).connect(ctx.destination)
+
+      rooms = [
+        room(ctx, hpf, 0.55, 0.012, 0.8, 2400, 0.15, 901),
+        room(ctx, hpf, 0.9, 0.014, 0.7, 3200, 0.17, 902),
+      ]
+
       analyser = ctx.createAnalyser()
       analyser.fftSize = 1024
       analyser.smoothingTimeConstant = 0.15
       frequencies = new Float32Array(analyser.frequencyBinCount)
       level = ctx.createGain()
-      level.gain.value = 0.15
+      level.gain.value = 0
       ctx.createMediaElementSource(preview).connect(analyser).connect(level).connect(ctx.destination)
     }
-    if (ctx.state === 'suspended') ctx.resume()
+    if (ctx.state === 'suspended') ctx.resume().catch(() => {})
+    bumpIdle()
   }
+
   function release() {
-    if (!held) return
+    if (!held || !ctx) return
     const { gain, signal } = held
     gain.cancelAndHoldAtTime(ctx.currentTime)
     gain.exponentialRampToValueAtTime(0.00001, ctx.currentTime + 0.08)
     signal.stop(ctx.currentTime + 0.09)
     held = null
   }
+
   function play(name, { pan = 0, pitch = 0, volume = 1, delay = 0 } = {}) {
     if (!valid() || !ctx) return
+    if (ctx.state === 'suspended') ctx.resume().catch(() => {})
+    bumpIdle()
     const time = ctx.currentTime + delay
     const gap = { notch: 0.05, hover: 0.09, knock: 0.03, squeeze: 0 }[name] ?? 0.02
     if (time - recent[name] < gap) return
     recent[name] = time
     const stereo = ctx.createStereoPanner()
     stereo.pan.value = pan
-    stereo.connect(master)
+    stereo.connect(dryBus)
     stereo.connect(rooms[+(name === 'notch')])
     const variation = name === 'tap' ? 0.04 : ['hover', 'knock'].includes(name) ? 0.012 : 0
     const ratio = 2 ** (pitch / 12) * (1 + variation * (2 * Math.random() - 1))
@@ -188,10 +259,10 @@ export function soundEngine() {
         stop = top + layer.decay
       const envelope = ctx.createGain(),
         gain = envelope.gain
-      const peak = layer.peak * loudness
+      const peakGain = layer.peak * loudness
       gain.setValueAtTime(0, at)
-      gain.linearRampToValueAtTime(peak, top)
-      gain.exponentialRampToValueAtTime(layer.hold ? peak * 0.25 : 0.00001, stop)
+      gain.linearRampToValueAtTime(peakGain, top)
+      gain.exponentialRampToValueAtTime(layer.hold ? peakGain * 0.25 : 0.00001, stop)
       envelope.connect(stereo)
       let signal, freq
       if (layer.color) {
@@ -230,10 +301,12 @@ export function soundEngine() {
       } else signal.stop(stop + 0.01)
     }
   }
+
   const pan = (x) => clamp((x / innerWidth) * 2 - 1, -1, 1) * 0.45
   const bands = new Float32Array(9),
     base = new Float32Array(9).fill(-72),
     display = new Float32Array(9)
+
   function samplePreviewSpectrum() {
     if (preview.paused || !analyser || document.hidden) return null
     analyser.getFloatFrequencyData(frequencies)
@@ -269,9 +342,33 @@ export function soundEngine() {
     })
     return display
   }
+
+  // Smooth 300ms fade-out when leaving/muting Spotify preview
+  function stopPreview(resetTime = false) {
+    clearTimeout(fadeStopTimer)
+    if (preview.paused) {
+      if (resetTime) preview.currentTime = 0
+      return
+    }
+    if (ctx && level) {
+      const now = ctx.currentTime
+      level.gain.cancelScheduledValues(now)
+      level.gain.setValueAtTime(level.gain.value, now)
+      level.gain.linearRampToValueAtTime(0.0001, now + 0.3)
+      fadeStopTimer = setTimeout(() => {
+        preview.pause()
+        if (resetTime) preview.currentTime = 0
+        bumpIdle()
+      }, 310)
+    } else {
+      preview.pause()
+      if (resetTime) preview.currentTime = 0
+    }
+  }
+
   const sync = () => {
     button.ariaPressed = String(enabled)
-    if (master) master.gain.setTargetAtTime(valid() ? 3 : 0, ctx.currentTime, 0.01)
+    if (master) master.gain.setTargetAtTime(valid() ? 2.8 : 0, ctx.currentTime, 0.015)
   }
   sync()
   button.onclick = () => {
@@ -279,7 +376,7 @@ export function soundEngine() {
     localStorage.setItem('sound', enabled ? 'on' : 'off')
     sync()
     if (enabled) play('toggle')
-    else preview.pause()
+    else stopPreview(false)
   }
   wide.addEventListener('change', sync)
   window.addEventListener('pointerdown', unlock, true)
@@ -291,20 +388,33 @@ export function soundEngine() {
     sync()
     if (document.hidden) {
       release()
-      preview.pause()
-      ctx?.suspend()
-    } else if (ctx) ctx.resume()
+      stopPreview(false)
+      ctx?.suspend().catch(() => {})
+    } else if (ctx && valid()) {
+      ctx.resume().catch(() => {})
+    }
   })
+
   return {
     play,
     pan,
     release,
     samplePreviewSpectrum,
     preview,
+    stopPreview,
     listen() {
       unlock()
-      if (preview.paused) return preview.play()
-      preview.pause()
+      clearTimeout(fadeStopTimer)
+      if (preview.paused) {
+        if (ctx && level) {
+          const now = ctx.currentTime
+          level.gain.cancelScheduledValues(now)
+          level.gain.setValueAtTime(0.0001, now)
+          level.gain.linearRampToValueAtTime(0.16, now + 0.45)
+        }
+        return preview.play()
+      }
+      stopPreview(false)
     },
   }
 }

@@ -5,6 +5,10 @@ export const still = matchMedia('(prefers-reduced-motion: reduce)')
 export const dpr = () => Math.min(devicePixelRatio, 2)
 export const clamp = (x, lo = 0, hi = 1) => Math.min(hi, Math.max(lo, x))
 export const lerp = (a, b, t) => a + (b - a) * t
+export const smoothstep = (e0, e1, x) => {
+  const t = clamp((x - e0) / (e1 - e0))
+  return t * t * (3 - 2 * t)
+}
 export const progress = (t, start, duration) => clamp((t - start) / duration)
 export const TAU = 2 * Math.PI
 export const rad = (angle) => (angle * Math.PI) / 180
@@ -34,8 +38,9 @@ export class Spring {
     this.damping = damping
   }
   step(seconds) {
-    const steps = Math.max(1, Math.ceil(seconds * 240))
-    const dt = seconds / steps
+    const dtTotal = Math.min(0.05, Math.max(0, seconds))
+    const steps = Math.max(1, Math.ceil(dtTotal * 240))
+    const dt = dtTotal / steps
     for (let i = 0; i < steps; i++) {
       this.velocity +=
         dt * this.omega * (this.omega * (this.target - this.value) - 2 * this.damping * this.velocity)
@@ -43,6 +48,52 @@ export class Spring {
     }
     return this.value
   }
+}
+
+export function stepStiffSpring(state, target, dt, stiffness, damping, mass = 1) {
+  const dtTotal = Math.min(0.05, Math.max(0, dt))
+  const steps = Math.max(1, Math.ceil(dtTotal * 240))
+  const h = dtTotal / steps
+  let x = state.value,
+    v = state.velocity
+  for (let i = 0; i < steps; i++) {
+    const a = (-stiffness * (x - target) - damping * v) / mass
+    v += a * h
+    x += v * h
+  }
+  state.value = x
+  state.velocity = v
+  return x
+}
+
+// Smooth continuous Figma/Apple-style squircle SVG path (zero corner pinch)
+export function squirclePath(w, h, radius, smoothing = 0.6) {
+  const r = Math.min(radius, w / 2, h / 2)
+  const exp = 2 / (2 + smoothing * 1.15) // ~0.744 for smoothing=0.6 (superellipse n≈2.69)
+  const steps = 14
+  const pts = []
+  const f = (n) => +n.toFixed(2)
+  // Top-right corner: theta -PI/2 -> 0
+  for (let i = 0; i <= steps; i++) {
+    const a = -Math.PI / 2 + (Math.PI / 2) * (i / steps)
+    pts.push([w - r + r * Math.pow(Math.max(0, Math.cos(a)), exp), r - r * Math.pow(Math.max(0, -Math.sin(a)), exp)])
+  }
+  // Bottom-right corner: theta 0 -> PI/2
+  for (let i = 0; i <= steps; i++) {
+    const a = (Math.PI / 2) * (i / steps)
+    pts.push([w - r + r * Math.pow(Math.max(0, Math.cos(a)), exp), h - r + r * Math.pow(Math.max(0, Math.sin(a)), exp)])
+  }
+  // Bottom-left corner: theta PI/2 -> PI
+  for (let i = 0; i <= steps; i++) {
+    const a = Math.PI / 2 + (Math.PI / 2) * (i / steps)
+    pts.push([r - r * Math.pow(Math.max(0, -Math.cos(a)), exp), h - r + r * Math.pow(Math.max(0, Math.sin(a)), exp)])
+  }
+  // Top-left corner: theta PI -> 3*PI/2
+  for (let i = 0; i <= steps; i++) {
+    const a = Math.PI + (Math.PI / 2) * (i / steps)
+    pts.push([r - r * Math.pow(Math.max(0, -Math.cos(a)), exp), r - r * Math.pow(Math.max(0, -Math.sin(a)), exp)])
+  }
+  return 'M' + pts.map(([x, y]) => `${f(x)},${f(y)}`).join('L') + 'Z'
 }
 
 export async function read(url, type = 'json') {
