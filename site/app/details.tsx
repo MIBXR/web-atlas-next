@@ -358,7 +358,8 @@ function FileList({ files }: { files?: string[] }) {
 /* ---------- 素材 ---------- */
 
 function MaterialStage({ e, ctrl }: { e: Entry; ctrl: MaterialDemoController }) {
-  const [viewport, setViewport] = useViewport("fit");
+  const defaultViewport: Viewport = e.defaultViewport === "wide" || e.defaultViewport === "mobile" ? e.defaultViewport : "fit";
+  const [viewport, setViewport] = useViewport(defaultViewport);
   const render = useContext(RenderSession);
   const { demos, activeDemo: cur, activeIndex: i, unregistered } = ctrl;
   const countText = unregistered || i < 0 ? `—/${demos.length}` : `${i + 1}/${demos.length}`;

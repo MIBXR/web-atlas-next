@@ -1,0 +1,27 @@
+@import './upstream/docs/src/index.css';
+
+/* Sync Tailwind dark: utilities with Atlas embed-theme.js .dark class */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Override remote @font-face with locally archived Matter font */
+@font-face {
+  font-family: Matter;
+  font-style: normal;
+  font-display: swap;
+  src: url('../fonts/matter.woff2') format('woff2');
+}
+
+/* On narrow viewports and embedded split panes (<1024px), flow the official Leva
+   presets & controls panel directly beneath the shader stage so presets and sliders
+   remain accessible on both desktop split view and mobile. At >=1024px the original
+   floating side panel layout is preserved 1:1. */
+@media (max-width: 1023px) {
+  div:has(> [data-leva-container]) {
+    display: block !important;
+    position: static !important;
+    width: 100% !important;
+    margin-top: 20px !important;
+    right: auto !important;
+    top: auto !important;
+  }
+}
