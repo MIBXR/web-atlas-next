@@ -1,0 +1,70 @@
+{
+  "id": "cat-cursor-live-move-dock",
+  "order": 240,
+  "title": "同步实时缩略动作栏",
+  "category": "交互反馈",
+  "experienceTypes": [
+    "micro-motion",
+    "visual"
+  ],
+  "summary": "用 11 格实时微缩动画替代文字说明书，既是当前状态指示灯，也是可一键演练的动作触发器。",
+  "mechanism": "底部网格内每个动作按钮包含一块低分辨率独立 Canvas，直接调用主角色同一套程序化骨骼引擎循环绘制对应姿态。当用户通过真实输入或点击按钮触发某一动作时，对应格子底部点亮倾斜 22° 比例的琥珀色椭圆光斑；切换物种或桌面/触控模式时，全部缩略画布与标签文案同步更新。",
+  "trigger": "依次点击底部 11 格动作按钮，或在舞台自由互动后观察底部光斑随之移动，再从顶栏切换其他物种。",
+  "effect": "把原本藏在各种隐蔽手势里的 11 种彩蛋一次性摊开在底部视野中，降低发现成本，同时形成高识别度的视觉基座。",
+  "useCases": [
+    "包含多种隐蔽手势、键盘或物理彩蛋的互动展示页",
+    "需要实时反映当前角色换装或皮肤状态的功能面板"
+  ],
+  "avoid": [
+    "动作条目过多（超过 12 项）或低端机无法承担多画布实时重绘的页面"
+  ],
+  "constraints": [
+    "窄屏（≤720px）从单行 11 列折为 6×2 网格，触控设备将鼠标文案替换为 Tap / Long press / Two fingers 等对应手势词。"
+  ],
+  "composition": {
+    "role": "support",
+    "pairsWellWith": [
+      "cat-cursor-character-pointer",
+      "cat-cursor-playground-spritesheet"
+    ],
+    "conflicts": []
+  },
+  "parameters": [
+    {
+      "name": "微缩画布与网格",
+      "value": "124×92 px / 11 列（方形 6×2）",
+      "note": "桌面总宽 min(100%-32px, 1240px)，小屏缩小为 80×64 px。"
+    },
+    {
+      "name": "地面激活光斑",
+      "value": "84 px 宽，纵横比 0.4，#e9b53a",
+      "note": "椭圆比例贴合 22° 俯视地平线，按下缩放至 0.86。"
+    }
+  ],
+  "prompt": "为【含多种隐藏手势的角色互动页】设计同步实时缩略动作栏。底部网格内每个动作按钮包含一块低分辨率独立 Canvas，直接调用主角色同一套程序化骨骼引擎循环绘制对应姿态。当用户通过真实输入或点击按钮触发某一动作时，对应格子底部点亮倾斜 22° 比例的琥珀色椭圆光斑；切换物种或桌面/触控模式时，全部缩略画布与标签文案同步更新。以微缩画布 124×92 px、11 列网格和 84 px 宽琥珀色椭圆光斑为起点。窄屏（≤720px）从单行 11 列折为 6×2 网格，触控设备将鼠标文案替换为对应手势词。",
+  "sources": [
+    {
+      "caseId": "cat-cursor",
+      "locator": "entries/cases/cat-cursor.json#interaction/2",
+      "observation": "底部 11 格实时动作栏（方形模式下扩展为 12 格含动物循环切换按钮）的每个按钮都由独立小画布实时渲染同一套骨骼动画；点击按钮可立即演练对应动作，当前活跃状态在底部点亮琥珀色椭圆光斑，切换任意物种时所有微缩动画和触控/桌面文案同步更新。",
+      "evidence": "observed",
+      "referenceUrl": "https://cat-cursor-xi.vercel.app/#play",
+      "capturedAt": "2026-12-25",
+      "focus": {
+        "target": "#moves",
+        "label": "底部 11 格实时动作栏",
+        "instruction": "点击任意动作格子触发对应演出并查看琥珀光斑切换，再从右上角换一只动物看 11 格缩略动画同步变化。",
+        "viewport": "wide"
+      }
+    }
+  ],
+  "sourceFiles": [
+    "entries/cases/cat-cursor.json",
+    "docs/cases/cat-cursor.md",
+    "demos/cases/cat-cursor/fidelity.md",
+    "demos/cases/cat-cursor/index.html",
+    "demos/cases/cat-cursor/demo/main.js",
+    "demos/cases/cat-cursor/demo/styles.css"
+  ],
+  "preview": "previews/patterns/cat-cursor-live-move-dock.jpg"
+}

@@ -1,0 +1,449 @@
+{
+  "schemaVersion": 1,
+  "id": "cat-cursor-playground-spritesheet",
+  "pattern": {
+    "id": "cat-cursor-playground-spritesheet",
+    "order": 241,
+    "title": "试玩舞台与精灵表骨骼检视双视图",
+    "category": "导航与状态",
+    "experienceTypes": [
+      "visual",
+      "structure",
+      "micro-motion"
+    ],
+    "summary": "同一套程序化渲染内核既服务轻松试玩，也向专业访客敞开 16 组精灵表、8 方向朝向与 3D 骨骼透视。",
+    "mechanism": "在顶栏并置 Play、Sprite sheet 与解锁的 1:1 Square 入口，共享同一套实时角色实例。进入 #sheet 后，上方双栏播放器提供 16 组动画按钮、8 方向朝向盘、逐帧拖条、0.25x/0.5x/1x 倍速及 Show bones 彩色 3D 骨骼叠加；下方 16 条全宽帧带用 IntersectionObserver 按需渲染，同时 #x-sheet 支持 2×8 总览与点击钻取 4×4 单动作表。",
+    "trigger": "点击顶栏 Sprite sheet 进入播放器，打开 Show bones 切换动作和方向，再切换至 Square 查看方形展板。",
+    "effect": "普通用户留在无界面游乐场玩得开心，而同行与挑剔买家只需点一下即可逐帧检验动画质量和程序化骨骼真实性。",
+    "useCases": [
+      "以动效或程序化图形为核心卖点的工具产品页与设计工程作品集",
+      "需要同步展示成品体验与底层骨骼/精灵表资产的开源演示站"
+    ],
+    "avoid": [
+      "不包含可检视动画资产或无需对外公开实现工艺的内容型网站"
+    ],
+    "constraints": [
+      "下方 16 条长帧带必须按视口惰性绘制并在切物种或开关骨骼时只重绘可见条，避免首屏卡顿；iframe 嵌入时用 replaceState 同步哈希。"
+    ],
+    "composition": {
+      "role": "foundation",
+      "pairsWellWith": [
+        "cat-cursor-live-move-dock",
+        "cat-cursor-character-pointer"
+      ],
+      "conflicts": []
+    },
+    "parameters": [
+      {
+        "name": "动作循环与帧带",
+        "value": "16 组动作 × 16 帧（8 朝向）",
+        "note": "播放器支持 0.25x / 0.5x / 1x 倍速与逐帧拖动，帧带支持悬停点选。"
+      },
+      {
+        "name": "方形展板子视图",
+        "value": "#x / #x-sheet / #x-mechanism",
+        "note": "同一套组件按 1:1 比例重排，支持社媒发帖展示与 4×4 单动作展开。"
+      }
+    ],
+    "prompt": "为【程序化动效产品或设计工程作品集】设计试玩舞台与精灵表骨骼检视双视图。在顶栏并置 Play、Sprite sheet 与 1:1 方形展板入口，共享同一套实时角色内核。进入检视页后，上方双栏播放器提供 16 组动画按钮、8 方向朝向盘、逐帧拖条、0.25x/0.5x/1x 倍速及 Show bones 彩色 3D 骨骼叠加；下方 16 条全宽帧带按视口惰性绘制，并支持 2×8 总览钻取 4×4 单动作表。以 16 组动作 × 16 帧、8 方向朝向盘和按需绘制帧带为起点。iframe 嵌入时用 replaceState 同步视图状态，避免污染外层浏览历史。",
+    "sources": [
+      {
+        "caseId": "cat-cursor",
+        "locator": "entries/cases/cat-cursor.json#interaction/5",
+        "observation": "点击顶栏 Sprite sheet（#sheet）进入同引擎驱动的精灵表与骨骼检视器：上方播放器支持 16 组完整动作循环、8 方向朝向盘、逐帧拖动条、0.25x/0.5x/1x 变速与 Show bones 分色 3D 骨骼透视，下方 16 条长帧带按视口惰性渲染；点击顶栏 Square（1:1）还可切入隐藏的 1:1 方形发帖视图（#x、#x-sheet 2×8 全览及 4×4 单动作钻取、#x-mechanism）。",
+        "evidence": "observed",
+        "referenceUrl": "https://cat-cursor-xi.vercel.app/#sheet",
+        "capturedAt": "2026-12-25",
+        "focus": {
+          "entrypoint": "demos/cases/cat-cursor/index.html#sheet",
+          "target": "#player",
+          "label": "精灵表与 3D 骨骼播放器",
+          "instruction": "在播放器中切换 16 组动作、8 方向与变速，点击 Show bones 叠加分色骨骼，向下滚动可查看 16 条完整帧带。",
+          "viewport": "wide",
+          "prepare": [
+            {
+              "click": "#bones"
+            }
+          ]
+        }
+      }
+    ],
+    "sourceFiles": [
+      "entries/cases/cat-cursor.json",
+      "docs/cases/cat-cursor.md",
+      "demos/cases/cat-cursor/fidelity.md",
+      "demos/cases/cat-cursor/index.html",
+      "demos/cases/cat-cursor/demo/main.js",
+      "demos/cases/cat-cursor/demo/rig.js",
+      "demos/cases/cat-cursor/demo/clips.js"
+    ],
+    "preview": "previews/patterns/cat-cursor-playground-spritesheet.jpg"
+  },
+  "sourceCases": [
+    {
+      "id": "cat-cursor",
+      "title": "Cat cursor · 用 2.5D 程序化动物接管桌面指针的产品试玩页",
+      "paths": {
+        "bundle": "agent/cases/cat-cursor.json",
+        "demo": "demos/cases/cat-cursor/index.html"
+      }
+    }
+  ],
+  "documents": [
+    {
+      "path": "prompts/patterns/cat-cursor-playground-spritesheet.md",
+      "role": "prompt",
+      "content": "# 试玩舞台与精灵表骨骼检视双视图 · 复用 Prompt\n\n[结构化条目](../../entries/patterns/cat-cursor-playground-spritesheet.json)\n\n为【程序化动效产品或设计工程作品集】设计试玩舞台与精灵表骨骼检视双视图。在顶栏并置 Play、Sprite sheet 与 1:1 方形展板入口，共享同一套实时角色内核。进入检视页后，上方双栏播放器提供 16 组动画按钮、8 方向朝向盘、逐帧拖条、0.25x/0.5x/1x 倍速及 Show bones 彩色 3D 骨骼叠加；下方 16 条全宽帧带按视口惰性绘制，并支持 2×8 总览钻取 4×4 单动作表。以 16 组动作 × 16 帧、8 方向朝向盘和按需绘制帧带为起点。iframe 嵌入时用 replaceState 同步视图状态，避免污染外层浏览历史。\n\n## 制作约束\n\n- 下方 16 条长帧带必须按视口惰性绘制并在切物种或开关骨骼时只重绘可见条，避免首屏卡顿；iframe 嵌入时用 replaceState 同步哈希。\n"
+    }
+  ],
+  "files": [
+    {
+      "path": "asset-cache-worker.js",
+      "role": "source"
+    },
+    {
+      "path": "data/asset-sources.js",
+      "role": "source"
+    },
+    {
+      "path": "demos/cases/cat-cursor/assets-manifest.json",
+      "role": "context"
+    },
+    {
+      "path": "demos/cases/cat-cursor/assets/cat-cursor-logo-mark.png",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/cat-cursor/assets/cat-cursor-og.png",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/cat-cursor/assets/sound/arf1.mp3",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/cat-cursor/assets/sound/arf2.mp3",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/cat-cursor/assets/sound/arf3.mp3",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/cat-cursor/assets/sound/bark1.mp3",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/cat-cursor/assets/sound/bark2.mp3",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/cat-cursor/assets/sound/bark3.mp3",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/cat-cursor/assets/sound/bark4.mp3",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/cat-cursor/assets/sound/boof1.mp3",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/cat-cursor/assets/sound/boof2.mp3",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/cat-cursor/assets/sound/dogsleep.mp3",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/cat-cursor/assets/sound/drop.mp3",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/cat-cursor/assets/sound/fall.mp3",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/cat-cursor/assets/sound/hamsleep.mp3",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/cat-cursor/assets/sound/meow1.mp3",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/cat-cursor/assets/sound/meow2.mp3",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/cat-cursor/assets/sound/meow3.mp3",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/cat-cursor/assets/sound/meow4.mp3",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/cat-cursor/assets/sound/mew1.mp3",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/cat-cursor/assets/sound/mew2.mp3",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/cat-cursor/assets/sound/munch.mp3",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/cat-cursor/assets/sound/nibble.mp3",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/cat-cursor/assets/sound/pant.mp3",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/cat-cursor/assets/sound/pat.mp3",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/cat-cursor/assets/sound/pats.mp3",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/cat-cursor/assets/sound/peep1.mp3",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/cat-cursor/assets/sound/peep2.mp3",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/cat-cursor/assets/sound/purr.mp3",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/cat-cursor/assets/sound/rabbitsleep.mp3",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/cat-cursor/assets/sound/roll.mp3",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/cat-cursor/assets/sound/rub.mp3",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/cat-cursor/assets/sound/ruff1.mp3",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/cat-cursor/assets/sound/ruff2.mp3",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/cat-cursor/assets/sound/ruff3.mp3",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/cat-cursor/assets/sound/sleep.mp3",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/cat-cursor/assets/sound/squeak1.mp3",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/cat-cursor/assets/sound/squeak2.mp3",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/cat-cursor/assets/sound/squeak3.mp3",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/cat-cursor/assets/sound/squeak4.mp3",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/cat-cursor/assets/sound/thump1.mp3",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/cat-cursor/assets/sound/thump2.mp3",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/cat-cursor/assets/sound/thump3.mp3",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/cat-cursor/assets/sound/thumplow1.mp3",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/cat-cursor/assets/sound/thumplow2.mp3",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/cat-cursor/demo/animals-dog.js",
+      "role": "source"
+    },
+    {
+      "path": "demos/cases/cat-cursor/demo/animals-hamster.js",
+      "role": "source"
+    },
+    {
+      "path": "demos/cases/cat-cursor/demo/animals-rabbit.js",
+      "role": "source"
+    },
+    {
+      "path": "demos/cases/cat-cursor/demo/audio.js",
+      "role": "source"
+    },
+    {
+      "path": "demos/cases/cat-cursor/demo/clips.js",
+      "role": "source"
+    },
+    {
+      "path": "demos/cases/cat-cursor/demo/controller.js",
+      "role": "source"
+    },
+    {
+      "path": "demos/cases/cat-cursor/demo/desktop.js",
+      "role": "source"
+    },
+    {
+      "path": "demos/cases/cat-cursor/demo/main.js",
+      "role": "source"
+    },
+    {
+      "path": "demos/cases/cat-cursor/demo/pose.js",
+      "role": "source"
+    },
+    {
+      "path": "demos/cases/cat-cursor/demo/rig.js",
+      "role": "source"
+    },
+    {
+      "path": "demos/cases/cat-cursor/demo/styles.css",
+      "role": "source"
+    },
+    {
+      "path": "demos/cases/cat-cursor/demo/yarn.js",
+      "role": "source"
+    },
+    {
+      "path": "demos/cases/cat-cursor/fidelity.md",
+      "role": "context"
+    },
+    {
+      "path": "demos/cases/cat-cursor/fonts/figtree-latin-ext.woff2",
+      "role": "font"
+    },
+    {
+      "path": "demos/cases/cat-cursor/fonts/figtree-latin.woff2",
+      "role": "font"
+    },
+    {
+      "path": "demos/cases/cat-cursor/fonts/figtree-OFL.txt",
+      "role": "license"
+    },
+    {
+      "path": "demos/cases/cat-cursor/fonts/fonts.css",
+      "role": "font"
+    },
+    {
+      "path": "demos/cases/cat-cursor/fonts/inter-OFL.txt",
+      "role": "license"
+    },
+    {
+      "path": "demos/cases/cat-cursor/fonts/mac-inter-400.woff2",
+      "role": "font"
+    },
+    {
+      "path": "demos/cases/cat-cursor/fonts/mac-inter-600.woff2",
+      "role": "font"
+    },
+    {
+      "path": "demos/cases/cat-cursor/index.html",
+      "role": "source"
+    },
+    {
+      "path": "demos/cases/cat-cursor/LICENSES.md",
+      "role": "license"
+    },
+    {
+      "path": "demos/cases/cat-cursor/source/README.md",
+      "role": "process"
+    },
+    {
+      "path": "docs/cases/cat-cursor.md",
+      "role": "context"
+    },
+    {
+      "path": "entries/cases/cat-cursor.json",
+      "role": "context"
+    },
+    {
+      "path": "entries/patterns/cat-cursor-playground-spritesheet.json",
+      "role": "context"
+    },
+    {
+      "path": "previews/cases/cat-cursor-mobile.jpg",
+      "role": "preview"
+    },
+    {
+      "path": "previews/cases/cat-cursor-reference.png",
+      "role": "preview"
+    },
+    {
+      "path": "previews/cases/cat-cursor.jpg",
+      "role": "preview"
+    },
+    {
+      "path": "previews/patterns/cat-cursor-playground-spritesheet.jpg",
+      "role": "preview"
+    },
+    {
+      "path": "prompts/cases/cat-cursor.md",
+      "role": "context"
+    },
+    {
+      "path": "prompts/patterns/cat-cursor-playground-spritesheet.md",
+      "role": "context"
+    },
+    {
+      "path": "site/icons/favicon.svg",
+      "role": "asset"
+    },
+    {
+      "path": "site/runtime/asset-cache.js",
+      "role": "source"
+    },
+    {
+      "path": "site/runtime/asset-runtime.js",
+      "role": "source"
+    },
+    {
+      "path": "site/runtime/case-loading.css",
+      "role": "source"
+    },
+    {
+      "path": "site/runtime/case-loading.js",
+      "role": "source"
+    },
+    {
+      "path": "site/runtime/demo-scrollbars.css",
+      "role": "source"
+    },
+    {
+      "path": "site/runtime/embed-loading.js",
+      "role": "source"
+    }
+  ]
+}

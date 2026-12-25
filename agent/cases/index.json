@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "repository": "https://github.com/MIBXR/web-atlas-next",
-  "entryCount": 49,
+  "entryCount": 50,
   "entries": [
     {
       "id": "apple-product",
@@ -3800,6 +3800,87 @@
         "preview": "previews/cases/teki-gg.jpg",
         "demo": "demos/cases/teki-gg/index.html",
         "entry": "entries/cases/teki-gg.json"
+      }
+    },
+    {
+      "id": "cat-cursor",
+      "title": "Cat cursor · 用 2.5D 程序化动物接管桌面指针的产品试玩页",
+      "category": "产品",
+      "tags": [
+        "桌面指针",
+        "桌宠",
+        "产品试玩",
+        "Canvas 2D",
+        "程序化骨骼",
+        "SDF 元球",
+        "Marching Squares",
+        "精灵表",
+        "仿 macOS",
+        "Web Audio"
+      ],
+      "summary": "把面向桌面端售卖的动态动物指针直接做成零文案说明书的试玩网页：精细指针进入舞台即化作带白边贴纸描边的 2.5D 小动物，底部 11 格实时微缩动画既是状态指示器也是动作触发器，配合可拖拽毛线球、高仿 macOS 的 meow.txt 文件及右键菜单、43 段物种原声，以及同引擎驱动的 16 组动作精灵表与骨骼检视器。",
+      "useCases": [
+        "桌面小工具、光标或桌宠产品的互动试玩落地页",
+        "面向设计工程师展示程序化 2D/2.5D 角色动画与骨骼系统的作品页",
+        "需要同时提供“面向用户的轻试玩”与“面向专业观众的工艺拆解视图”的产品站"
+      ],
+      "avoid": [
+        "需要大量对比参数表格或复杂多步骤下单表单的常规电商页",
+        "对低端移动设备 CPU 预算极度紧张、无法承担多枚小画布实时重绘的页面"
+      ],
+      "country": "未确认",
+      "implementation": "reference-study",
+      "capturedAt": "2026-12-25",
+      "tokens": {
+        "palette": [
+          "#eaeaea",
+          "#f6f6f3",
+          "#050505",
+          "#4c4c4a",
+          "#d4d4d1",
+          "#dcdcd9",
+          "#e9b53a",
+          "#d5d5d2",
+          "#0a7bff"
+        ],
+        "type": "Figtree 500 / 700（顶栏、动作栏与检视器）；Inter 400 / 600（模拟 macOS 文件、菜单与弹窗）。",
+        "layout": "桌面顶栏 72px，动作栏宽 min(100%-32px, 1240px) × 124px（11 列）；≤720px 顶栏 60px、动作栏 6 列 2 行；≤940px 物种切换折叠为 44×44 单按钮及悬浮圆角面板。",
+        "motion": "22° 斜俯视投影，SDF 网格 + Marching Squares + Chaikin 平滑轮廓，16 组关键帧循环（0.72s 步行至 4s 待机），音量滑块 0.12s/0.25s 显隐过渡。"
+      },
+      "composition": {
+        "color": "#eaeaea 中性桌面底、#f6f6f3 贴纸白边与胶囊底、#050505 墨黑主体与文字、#4c4c4a 次级说明，高饱和 #e9b53a 琥珀黄专注点亮眼睛、毛线球、音量条与激活态。",
+        "typography": "界面统一使用 Figtree 500/700，字形圆润亲和；模拟 macOS 桌面文件、右键菜单与 TextEdit 窗口切回 SF Pro / Inter 400/600 营造真实的系统错觉。",
+        "layout": "#play 采用全屏无滚动固定舞台，顶栏 72px 承载品牌、导航、音量与物种切换，底部 1240px 居中 11 列动作栏；#sheet 为最大 1440px 的上下两段（双栏播放器 + 16 组全宽帧带）；移动端顶栏缩至 60px、动作栏转为 6×2 网格。",
+        "imagery": "全部动物、毛线球、阴影、气泡和骨骼均由 2D Canvas 程序化绘制；仅品牌标识使用内联 SVG symbol，桌面文件图标使用矢量 SVG，无外部位图精灵表。",
+        "shape": "药丸圆角按钮（22px 半径）、圆形物种徽章、白色贴纸外轮廓与 22° 倾斜的椭圆地面高光构成统一的柔软几何体系，与尖锐方正的仿 macOS 窗口形成材质反差。",
+        "hierarchy": "中央留白与实时运动的角色占绝对主视觉，底部 11 格实时动作条引导试探，右上角桌面文件与右下角毛线球提供次级发现乐趣，顶栏负责切换物种与深入检视。",
+        "motion": "全部 16 组动画由解析 IK 骨架插值、SDF 融合平滑轮廓与重力耳/尾弹簧计算驱动，动作间连续衔接而非硬切帧。",
+        "coherence": "同一只当前选中的动物同步贯穿主光标、底部 11 格微缩图、精灵表播放器、16 条帧带、声音库和漫画拟声词，切换物种即全站即时换装。"
+      },
+      "interaction": [
+        "进入 #play 后，角色从舞台右侧迈步入场并落座；精细指针设备上通过隐藏原生光标，将鼠标移动、停顿和转向直接交给全屏 2D Canvas 上的 2.5D 动物角色接管。",
+        "角色按移动速度在站立、小跑与疾奔间连续过渡，并将左/右/中键拍爪、滚轮缩成球翻滚、音量调节发声冒泡、轻晃呼噜冒爱心、剧烈晃动旋转摔倒、久置打盹入睡映射为完整状态机，同时触发对应物种的多变体 Web Audio 音效。",
+        "底部 11 格实时动作栏（方形模式下扩展为 12 格含动物循环切换按钮）的每个按钮都由独立小画布实时渲染同一套骨骼动画；点击按钮可立即演练对应动作，当前活跃状态在底部点亮琥珀色椭圆光斑，切换任意物种时所有微缩动画和触控/桌面文案同步更新。",
+        "舞台留白处只放置右下角可拖拽抛掷与被扑击弹跳的金色毛线球，以及右上角高仿 macOS 桌面文件 meow.txt；右键文件呼出带磨砂玻璃、二级子菜单和 7 色标签点的 Finder 菜单，支持 Open（弹出 TextEdit 窗口展示待办文案）、Get Info、Rename、Duplicate、Compress 与 Move to Trash。",
+        "顶栏右侧提供声音开关与 7 只可选动物（原站开放的 Black cat、Orange striped cat，以及仓库解锁的 Brown dog、Pug、Dachshund、Golden hamster、Grey rabbit）；宽屏横排展示全部头像，≤940px 收折为单枚当前头像按钮并点击展开悬浮圆角面板。",
+        "点击顶栏 Sprite sheet（#sheet）进入同引擎驱动的精灵表与骨骼检视器：上方播放器支持 16 组完整动作循环、8 方向朝向盘、逐帧拖动条、0.25x/0.5x/1x 变速与 Show bones 分色 3D 骨骼透视，下方 16 条长帧带按视口惰性渲染；点击顶栏 Square（1:1）还可切入隐藏的 1:1 方形发帖视图（#x、#x-sheet 2×8 全览及 4×4 单动作钻取、#x-mechanism）。"
+      ],
+      "themeBehavior": {
+        "mode": "fixed",
+        "default": "light",
+        "control": "没有明暗切换按钮；普通视图固定浅灰 #eaeaea，1:1 方形模式外围遮罩为 #d5d5d2，衬托 #f6f6f3 白色贴纸描边。",
+        "designReason": "纯白贴纸描边和浅灰桌面在中性浅底上能同时看清深色黑猫与浅色八哥犬、仓鼠的轮廓与柔和投影。"
+      },
+      "soundBehavior": {
+        "kind": "interactive",
+        "control": "顶栏扬声器按钮可一键静音/开启，点击底部 Volume 或调节音调时在左侧滑出竖向琥珀色音量条（支持拖曳和键盘操作）；全站共 43 个原生 MP3 音效文件按需解码。",
+        "interactionRole": "声音与动作、漫画沸腾气泡（MEOW! / WOOF! / ARF! / SQUEAK! / THUMP!）共同强化不同物种的性格区分，包含单次发声变体与呼噜、喘气、咀嚼、打盹循环声部。"
+      },
+      "paths": {
+        "bundle": "agent/cases/cat-cursor.json",
+        "preview": "previews/cases/cat-cursor.jpg",
+        "demo": "demos/cases/cat-cursor/index.html",
+        "entry": "entries/cases/cat-cursor.json"
       }
     }
   ]

@@ -1,0 +1,524 @@
+{
+  "schemaVersion": 1,
+  "id": "cat-cursor",
+  "entry": {
+    "id": "cat-cursor",
+    "order": 50,
+    "title": "Cat cursor · 用 2.5D 程序化动物接管桌面指针的产品试玩页",
+    "subtitle": "CAT CURSOR / @BITAN_BUILDS",
+    "category": "产品",
+    "country": "未确认",
+    "capturedAt": "2026-12-25",
+    "referenceUrl": "https://cat-cursor-xi.vercel.app/#play",
+    "implementation": "reference-study",
+    "defaultViewport": "wide",
+    "edition": "2026-12-25 英文公开部署快照；完整复刻并解锁打包内的 5 只隐藏动物、43 段原声与 1:1 方形展板模式",
+    "demo": "demos/cases/cat-cursor/index.html",
+    "preview": "previews/cases/cat-cursor.jpg",
+    "previewMobile": "previews/cases/cat-cursor-mobile.jpg",
+    "referencePreview": "previews/cases/cat-cursor-reference.png",
+    "research": "docs/cases/cat-cursor.md",
+    "fidelity": "demos/cases/cat-cursor/fidelity.md",
+    "assetManifest": "demos/cases/cat-cursor/assets-manifest.json",
+    "tags": [
+      "桌面指针",
+      "桌宠",
+      "产品试玩",
+      "Canvas 2D",
+      "程序化骨骼",
+      "SDF 元球",
+      "Marching Squares",
+      "精灵表",
+      "仿 macOS",
+      "Web Audio"
+    ],
+    "summary": "把面向桌面端售卖的动态动物指针直接做成零文案说明书的试玩网页：精细指针进入舞台即化作带白边贴纸描边的 2.5D 小动物，底部 11 格实时微缩动画既是状态指示器也是动作触发器，配合可拖拽毛线球、高仿 macOS 的 meow.txt 文件及右键菜单、43 段物种原声，以及同引擎驱动的 16 组动作精灵表与骨骼检视器。",
+    "productFocus": "不靠截图或长篇卖点介绍产品，而是让访客直接用真鼠标在浏览器里试用这个动物光标的 11 种日常反应，并可切换至精灵表与 3D 骨骼视图检验每一帧的工艺细节。",
+    "theme": "固定浅灰白纸感舞台（#eaeaea 底面与 #f6f6f3 贴纸轮廓），以纯黑墨色（#050505）建立主体对比，把高饱和琥珀黄（#e9b53a）留给猫眼、毛线球、音量条和当前激活状态。",
+    "accent": "#e9b53a",
+    "background": "#eaeaea",
+    "principles": [
+      "用可上手的真实手感替代文字介绍：进入页面无需阅读说明，移动指针、点击、滚轮和晃动立即演示产品本身。",
+      "用同一套程序化 2.5D 骨骼与 SDF 渲染管线统一主舞台光标、底部 11 格微缩动作栏、顶栏物种徽章、精灵表长帧带与 1:1 方形展板。",
+      "舞台只放两件极低学习成本的熟悉物件——毛线球和仿 macOS 桌面文件，把“它陪你在桌面上干活”的情境瞬间立住。",
+      "保留全部上游打包内的物种资产与工具视图：完整呈现 7 只动物、43 段原声和 1:1 方形发帖模式，让研究者看到产品的完整扩展框架。"
+    ],
+    "interaction": [
+      "进入 #play 后，角色从舞台右侧迈步入场并落座；精细指针设备上通过隐藏原生光标，将鼠标移动、停顿和转向直接交给全屏 2D Canvas 上的 2.5D 动物角色接管。",
+      "角色按移动速度在站立、小跑与疾奔间连续过渡，并将左/右/中键拍爪、滚轮缩成球翻滚、音量调节发声冒泡、轻晃呼噜冒爱心、剧烈晃动旋转摔倒、久置打盹入睡映射为完整状态机，同时触发对应物种的多变体 Web Audio 音效。",
+      "底部 11 格实时动作栏（方形模式下扩展为 12 格含动物循环切换按钮）的每个按钮都由独立小画布实时渲染同一套骨骼动画；点击按钮可立即演练对应动作，当前活跃状态在底部点亮琥珀色椭圆光斑，切换任意物种时所有微缩动画和触控/桌面文案同步更新。",
+      "舞台留白处只放置右下角可拖拽抛掷与被扑击弹跳的金色毛线球，以及右上角高仿 macOS 桌面文件 meow.txt；右键文件呼出带磨砂玻璃、二级子菜单和 7 色标签点的 Finder 菜单，支持 Open（弹出 TextEdit 窗口展示待办文案）、Get Info、Rename、Duplicate、Compress 与 Move to Trash。",
+      "顶栏右侧提供声音开关与 7 只可选动物（原站开放的 Black cat、Orange striped cat，以及仓库解锁的 Brown dog、Pug、Dachshund、Golden hamster、Grey rabbit）；宽屏横排展示全部头像，≤940px 收折为单枚当前头像按钮并点击展开悬浮圆角面板。",
+      "点击顶栏 Sprite sheet（#sheet）进入同引擎驱动的精灵表与骨骼检视器：上方播放器支持 16 组完整动作循环、8 方向朝向盘、逐帧拖动条、0.25x/0.5x/1x 变速与 Show bones 分色 3D 骨骼透视，下方 16 条长帧带按视口惰性渲染；点击顶栏 Square（1:1）还可切入隐藏的 1:1 方形发帖视图（#x、#x-sheet 2×8 全览及 4×4 单动作钻取、#x-mechanism）。"
+    ],
+    "themeBehavior": {
+      "mode": "fixed",
+      "default": "light",
+      "control": "没有明暗切换按钮；普通视图固定浅灰 #eaeaea，1:1 方形模式外围遮罩为 #d5d5d2，衬托 #f6f6f3 白色贴纸描边。",
+      "designReason": "纯白贴纸描边和浅灰桌面在中性浅底上能同时看清深色黑猫与浅色八哥犬、仓鼠的轮廓与柔和投影。"
+    },
+    "soundBehavior": {
+      "kind": "interactive",
+      "control": "顶栏扬声器按钮可一键静音/开启，点击底部 Volume 或调节音调时在左侧滑出竖向琥珀色音量条（支持拖曳和键盘操作）；全站共 43 个原生 MP3 音效文件按需解码。",
+      "interactionRole": "声音与动作、漫画沸腾气泡（MEOW! / WOOF! / ARF! / SQUEAK! / THUMP!）共同强化不同物种的性格区分，包含单次发声变体与呼噜、喘气、咀嚼、打盹循环声部。"
+    },
+    "composition": {
+      "color": "#eaeaea 中性桌面底、#f6f6f3 贴纸白边与胶囊底、#050505 墨黑主体与文字、#4c4c4a 次级说明，高饱和 #e9b53a 琥珀黄专注点亮眼睛、毛线球、音量条与激活态。",
+      "typography": "界面统一使用 Figtree 500/700，字形圆润亲和；模拟 macOS 桌面文件、右键菜单与 TextEdit 窗口切回 SF Pro / Inter 400/600 营造真实的系统错觉。",
+      "layout": "#play 采用全屏无滚动固定舞台，顶栏 72px 承载品牌、导航、音量与物种切换，底部 1240px 居中 11 列动作栏；#sheet 为最大 1440px 的上下两段（双栏播放器 + 16 组全宽帧带）；移动端顶栏缩至 60px、动作栏转为 6×2 网格。",
+      "imagery": "全部动物、毛线球、阴影、气泡和骨骼均由 2D Canvas 程序化绘制；仅品牌标识使用内联 SVG symbol，桌面文件图标使用矢量 SVG，无外部位图精灵表。",
+      "shape": "药丸圆角按钮（22px 半径）、圆形物种徽章、白色贴纸外轮廓与 22° 倾斜的椭圆地面高光构成统一的柔软几何体系，与尖锐方正的仿 macOS 窗口形成材质反差。",
+      "hierarchy": "中央留白与实时运动的角色占绝对主视觉，底部 11 格实时动作条引导试探，右上角桌面文件与右下角毛线球提供次级发现乐趣，顶栏负责切换物种与深入检视。",
+      "motion": "全部 16 组动画由解析 IK 骨架插值、SDF 融合平滑轮廓与重力耳/尾弹簧计算驱动，动作间连续衔接而非硬切帧。",
+      "coherence": "同一只当前选中的动物同步贯穿主光标、底部 11 格微缩图、精灵表播放器、16 条帧带、声音库和漫画拟声词，切换物种即全站即时换装。"
+    },
+    "tokens": {
+      "palette": [
+        "#eaeaea",
+        "#f6f6f3",
+        "#050505",
+        "#4c4c4a",
+        "#d4d4d1",
+        "#dcdcd9",
+        "#e9b53a",
+        "#d5d5d2",
+        "#0a7bff"
+      ],
+      "type": "Figtree 500 / 700（顶栏、动作栏与检视器）；Inter 400 / 600（模拟 macOS 文件、菜单与弹窗）。",
+      "layout": "桌面顶栏 72px，动作栏宽 min(100%-32px, 1240px) × 124px（11 列）；≤720px 顶栏 60px、动作栏 6 列 2 行；≤940px 物种切换折叠为 44×44 单按钮及悬浮圆角面板。",
+      "motion": "22° 斜俯视投影，SDF 网格 + Marching Squares + Chaikin 平滑轮廓，16 组关键帧循环（0.72s 步行至 4s 待机），音量滑块 0.12s/0.25s 显隐过渡。"
+    },
+    "constraints": [
+      "保持全站 2D Canvas 实时骨骼与 SDF 渲染管线，不得用预渲染 GIF、视频或静态贴图替代。",
+      "保留原站 43 段原生 MP3 音效与 Figtree / Inter 本地字体文件，所有资源位于案例目录内，零外链依赖。",
+      "在 iframe 内嵌环境中改用 history.replaceState 同步哈希视图，避免污染宿主页面的后退栈。",
+      "上游原站作者保留角色美术、品牌标识与音频录音所有权利；迁移至其他商业产品时须替换自有角色造型与已获授权的音效。"
+    ],
+    "useCases": [
+      "桌面小工具、光标或桌宠产品的互动试玩落地页",
+      "面向设计工程师展示程序化 2D/2.5D 角色动画与骨骼系统的作品页",
+      "需要同时提供“面向用户的轻试玩”与“面向专业观众的工艺拆解视图”的产品站"
+    ],
+    "avoid": [
+      "需要大量对比参数表格或复杂多步骤下单表单的常规电商页",
+      "对低端移动设备 CPU 预算极度紧张、无法承担多枚小画布实时重绘的页面"
+    ],
+    "sources": [
+      {
+        "title": "Cat cursor 公开产品试玩站",
+        "url": "https://cat-cursor-xi.vercel.app/#play",
+        "type": "实例",
+        "note": "2026-12-25 公开部署快照；桌面与移动端双视口对照、原始音频字典、隐藏物种与 1:1 方形模式的直接来源。"
+      },
+      {
+        "title": "作者 @bitan_builds 公开主页（X）",
+        "url": "https://x.com/bitan_builds",
+        "type": "创作来源",
+        "note": "原站顶栏唯一链接的作者主页；页面本身未提供可核实的国家或地区声明，来源地区统一记为未确认。"
+      }
+    ],
+    "migration": [
+      {
+        "field": "demo/rig.js 与 demo/animals-*.js",
+        "how": "新增或替换角色物种参数（骨骼尺寸、头耳/尾巴模拟、毛色与花纹投射、气泡拟声词）时，沿用 CatRig.addAnimal 与 CatClips.own 扩展接口。"
+      },
+      {
+        "field": "demo/controller.js 与 demo/main.js",
+        "how": "调整桌面输入映射、底部动作栏条目、开场进场节奏以及 #play / #sheet / #x 视图切换逻辑。"
+      },
+      {
+        "field": "demo/desktop.js 与 demo/yarn.js",
+        "how": "替换模拟桌面文件的图标、右键菜单动作、弹窗文案或新增其他轻量桌面互动道具。"
+      },
+      {
+        "field": "demo/audio.js 与 assets/sound/",
+        "how": "更换为目标产品已获授权的 MP3 音频素材，并按物种映射发声变体与循环声部。"
+      }
+    ],
+    "prompt": "以 Cat cursor（2026-12-25 公开快照）为依据制作桌面动态光标产品的试玩网页。在中性浅灰舞台（#eaeaea）上用全屏 2D Canvas 实时绘制带 #f6f6f3 白色贴纸描边的 2.5D 程序化动物（22° 斜俯视投影、双骨 IK、椭球 SDF 融合与 Marching Squares 平滑轮廓），精细指针环境下隐藏原生鼠标并直接跟随走跑、点击拍爪、滚轮翻滚、音量发声冒泡、轻晃呼噜与剧烈晃动摔倒。底部放置 11 列由同引擎实时绘制的微缩动作栏（点按立即演练，激活时亮起琥珀椭圆光斑），舞台配右下角可拖拽毛线球与右上角高仿 macOS 文件 meow.txt（含磨砂玻璃右键菜单、色标、TextEdit 弹窗与复制/重命名/压缩/废纸篓）。顶栏提供 Play、Sprite sheet、Square（1:1 方形发帖模式含第 12 格物种切换按钮与 2×8/4×4 精灵表）、声音开关及全部 7 只动物切换；Sprite sheet 视图用同一引擎提供 16 组动作循环、8 方向朝向盘、逐帧拖条、变速与 Show bones 分色 3D 骨骼透视。全站资源与 43 段原声本地化，iframe 嵌入时不污染宿主历史栈。",
+    "negativePrompt": "不要用预渲染雪碧图、视频或 GIF 替代实时 2D Canvas 骨骼与 SDF 渲染；不要把 5 只已完整实现的隐藏动物重新置灰锁死；不要用死板的静态按钮图标替代底部实时缩略画布；不要在 iframe 中调用 pushState 破坏外层返回键。",
+    "exercise": "在 1440×900 下先体验黑猫的移动、点击、滚轮、音量条、右键 meow.txt 打开 TextEdit 和拖毛线球；随后逐一切换解锁的 Brown dog、Pug、Dachshund、Golden hamster 和 Grey rabbit，比较叫声气泡与摇尾/搓脸/腾跃动作；最后进入 Sprite sheet 打开 Show bones，并切至 Square（1:1）查看 12 格舞台与 4×4 单动作拆解。",
+    "patternIds": [
+      "cat-cursor-character-pointer",
+      "cat-cursor-live-move-dock",
+      "cat-cursor-playground-spritesheet",
+      "cat-cursor-desktop-toys"
+    ]
+  },
+  "patternIds": [
+    "cat-cursor-character-pointer",
+    "cat-cursor-live-move-dock",
+    "cat-cursor-playground-spritesheet",
+    "cat-cursor-desktop-toys"
+  ],
+  "documents": [
+    {
+      "path": "docs/cases/cat-cursor.md",
+      "role": "research",
+      "content": "# Cat cursor · 把桌面光标产品做成可上手的 2.5D 角色舞台\n\n## 页面任务与产品思路\n\nCat cursor 是作者 `@bitan_builds` 为一款桌面动态动物光标产品制作的展示与试玩站。与常见的“录屏动图 + 特性列表 + 价格卡”产品页不同，它整个首屏没有任何说明文字，而是直接隐藏桌面鼠标指针，让访客在 1 秒内开始操作一只带白色贴纸描边的 2.5D 小猫。\n\n这种“零口号、全手感”的组织方式依托三层递增体验：进入即玩的无压力舞台（`#play`）、证明细节深度的桌面小道具（毛线球与 `meow.txt`），以及面向设计师与开发者的工程透明视图（`#sheet` 精灵表与 `Show bones` 骨骼透视）。\n\n## 程序化 2.5D 角色与渲染管线\n\n整站没有任何外部角色位图或预导出精灵表，所有物种与动作均由纯 2D Canvas 实时求解：\n\n1. **斜俯视骨骼与双骨解析 IK（`demo/pose.js`、`demo/rig.js`）**：以 22° 固定仰角投影三维脊椎、头颅、四肢与多节尾巴，按步态相位解算落脚点与弯膝。\n2. **椭圆协方差 SDF 与平滑贴纸轮廓**：将每个躯干与肢体段投影为二维椭圆协方差场，通过平滑最小函数做元球融合，再用 Marching Squares 提取闭合轮廓并经 Chaikin 平滑，从而一次性画出干净的 `#f6f6f3` 贴纸白边与内部轮廓。\n3. **深度测试表面细节与拟声气泡**：在主体剪影上按深度测试叠加内高光边缘、3D 表面投射条纹（橘猫虎斑、腊肠犬眉斑与袜斑、八哥犬黑脸与卷尾）、曲面贴花五官，以及随音量颤动的漫画沸腾气泡（`MEOW!`、`WOOF!`、`ARF!`、`SQUEAK!`、`THUMP!`）。\n\n## 交互架构与双视图协同\n\n- **[角色化桌面指针](../../entries/patterns/cat-cursor-character-pointer.json)**：将移动速度、左/右/中键点击、滚轮、音量、轻晃、剧烈摇晃与静止休眠映射到 16 组完整动画循环，并由 43 段原生 MP3 经 Web Audio API 驱动对应物种的声音反馈。\n- **[同步实时缩略动作栏](../../entries/patterns/cat-cursor-live-move-dock.json)**：底部 11 格按钮每人持有一块独立小画布，直接调用同一渲染管线实时播放预览；操作主舞台或点击按钮都会同步点亮底部琥珀色椭圆光斑，成为无需解释文字的动态图例。\n- **[伪装桌面文件与毛线球微玩具](../../entries/patterns/cat-cursor-desktop-toys.json)**：舞台右侧的 `meow.txt` 复现了 macOS 图标选中、磨砂玻璃 Finder 右键菜单、二级子菜单、7 色标签圆点、TextEdit 与 Get Info 弹窗、重命名、复制、压缩与废纸篓；右下角毛线球提供弹性拖拽与被角色扑击弹跳的物理互动。\n- **[试玩舞台与精灵表骨骼检视双视图](../../entries/patterns/cat-cursor-playground-spritesheet.json)**：切换至 `#sheet` 后，同一角色引擎驱动 16 组动画、8 方向朝向盘、逐帧拖条、0.25x/0.5x/1x 倍速与 `Show bones` 分色三维骨骼叠加，下方 16 条完整帧带按视口惰性绘制。\n\n## 解锁的官方打包内容\n\n原站打包代码中已完整实现但在公开 UI 上隐藏或标为 `Coming soon` 的能力，在仓库中已全部作为运行资产解锁：\n\n- **5 只隐藏物种与专属动作/音效**：棕色小狗（重力垂耳、摇尾吐舌、`WOOF!`）、八哥犬（黑脸面具、螺旋卷尾、`ARF!`）、腊肠犬（加长低矮体躯、眉斑与四爪袜斑、`WOOF!`）、金色仓鼠（鼓起球形颊囊、双手搓脸、`SQUEAK!`）以及灰兔（长耳惯性摆动、绒球尾、凌空 Binky 腾跃、`THUMP!`），连同 29 段隐藏物种 MP3 音频完整启用。\n- **1:1 方形发帖模式（`#x` / `#x-sheet` / `#x-mechanism`）**：可通过顶栏新增的 `Square`（窄屏 `1:1`）进入，包含带第 12 格 `#swap` 循环换宠按钮的方形舞台、2×8 全览与点击钻取 4×4 单动作拆解的方形精灵表，以及紧凑骨骼检视器。\n\n## 源码组织与对照\n\n原站单文件压缩脚本已拆解为 11 个可读原生 ES 模块（`demos/cases/cat-cursor/demo/*.js`），音频与字体全部本地还原至 `assets/sound/` 与 `fonts/`，并在 iframe 嵌入时改用 `history.replaceState` 避免污染外层路由历史。同视口几何对照、实测状态矩阵与许可详见 [fidelity.md](../../demos/cases/cat-cursor/fidelity.md) 与 [LICENSES.md](../../demos/cases/cat-cursor/LICENSES.md)。\n"
+    },
+    {
+      "path": "prompts/cases/cat-cursor.md",
+      "role": "prompt",
+      "content": "# Cat cursor · 用 2.5D 程序化动物接管桌面指针的产品试玩页 · 复用 Prompt\n\n由 [结构化案例](../../entries/cases/cat-cursor.json) 自动生成。参考观察与具体边界见 [调研](../../docs/cases/cat-cursor.md)。\n\n## 正向 Prompt\n\n以 Cat cursor（2026-12-25 公开快照）为依据制作桌面动态光标产品的试玩网页。在中性浅灰舞台（#eaeaea）上用全屏 2D Canvas 实时绘制带 #f6f6f3 白色贴纸描边的 2.5D 程序化动物（22° 斜俯视投影、双骨 IK、椭球 SDF 融合与 Marching Squares 平滑轮廓），精细指针环境下隐藏原生鼠标并直接跟随走跑、点击拍爪、滚轮翻滚、音量发声冒泡、轻晃呼噜与剧烈晃动摔倒。底部放置 11 列由同引擎实时绘制的微缩动作栏（点按立即演练，激活时亮起琥珀椭圆光斑），舞台配右下角可拖拽毛线球与右上角高仿 macOS 文件 meow.txt（含磨砂玻璃右键菜单、色标、TextEdit 弹窗与复制/重命名/压缩/废纸篓）。顶栏提供 Play、Sprite sheet、Square（1:1 方形发帖模式含第 12 格物种切换按钮与 2×8/4×4 精灵表）、声音开关及全部 7 只动物切换；Sprite sheet 视图用同一引擎提供 16 组动作循环、8 方向朝向盘、逐帧拖条、变速与 Show bones 分色 3D 骨骼透视。全站资源与 43 段原声本地化，iframe 嵌入时不污染宿主历史栈。\n\n## 负向约束\n\n不要用预渲染雪碧图、视频或 GIF 替代实时 2D Canvas 骨骼与 SDF 渲染；不要把 5 只已完整实现的隐藏动物重新置灰锁死；不要用死板的静态按钮图标替代底部实时缩略画布；不要在 iframe 中调用 pushState 破坏外层返回键。\n\n## 制作约束\n\n- 保持全站 2D Canvas 实时骨骼与 SDF 渲染管线，不得用预渲染 GIF、视频或静态贴图替代。\n- 保留原站 43 段原生 MP3 音效与 Figtree / Inter 本地字体文件，所有资源位于案例目录内，零外链依赖。\n- 在 iframe 内嵌环境中改用 history.replaceState 同步哈希视图，避免污染宿主页面的后退栈。\n- 上游原站作者保留角色美术、品牌标识与音频录音所有权利；迁移至其他商业产品时须替换自有角色造型与已获授权的音效。\n\n## 检查方法\n\n在 1440×900 下先体验黑猫的移动、点击、滚轮、音量条、右键 meow.txt 打开 TextEdit 和拖毛线球；随后逐一切换解锁的 Brown dog、Pug、Dachshund、Golden hamster 和 Grey rabbit，比较叫声气泡与摇尾/搓脸/腾跃动作；最后进入 Sprite sheet 打开 Show bones，并切至 Square（1:1）查看 12 格舞台与 4×4 单动作拆解。\n\n[查看 Demo](../../demos/cases/cat-cursor/index.html) · [返回案例库](https://web-atlas-library.mibxranime.chatgpt.site/#/cases/cat-cursor)\n"
+    },
+    {
+      "path": "demos/cases/cat-cursor/fidelity.md",
+      "role": "fidelity",
+      "content": "# Cat cursor 复刻对照\n\n## 范围与条件\n\n来源为 `https://cat-cursor-xi.vercel.app/#play` 的 2026-12-25 英文公开部署快照（作者 `@bitan_builds` / Bitan Paul）。复刻覆盖完整的 Play 交互舞台、16 组动作 Sprite sheet 与骨骼检视器、毛线球与仿 macOS 桌面文件 `meow.txt`、43 段原声 Web Audio 音效，并按仓库收录决策解锁上游打包源码中完整实现但在原站隐藏/置灰的 5 只动物与 1:1 方形发帖模式（`#x`、`#x-sheet`、`#x-mechanism`）。\n\n使用同一台 Windows 上的 Edge（headless CDP），在 1440×900（DPR 1）桌面视口和 390×844（DPR 2，启用触摸仿真）移动视口、页面缩放 100% 下对照原站与本地独立 Demo。所有画面均由原生 2D Canvas 骨骼渲染管线与 DOM 实时绘制，未用截图或录屏替代实现；全程运行零控制台错误、零未捕获异常、零资源请求失败。\n\n## 同视口几何对照\n\n| 视口与元素 | 原站实测 (x, y, w, h) | 本地实测 (x, y, w, h) | 判定说明 |\n| --- | --- | --- | --- |\n| 桌面 1440×900 背景与字体 | `rgb(234, 234, 234)` / `Figtree` | `rgb(234, 234, 234)` / `Figtree` | 背景色 `#eaeaea` 与字族一致。 |\n| 桌面顶栏 `header` | `(0, 0, 1440, 72)` | `(0, 0, 1440, 72)` | 完全一致。 |\n| 桌面导航按钮宽度 (`Play` / `Sprite sheet` / `X`) | `61.2×44` / `114.1×44` / `44×44` | `61.2×44` / `114.1×44` / `44×44` | 按钮尺寸完全一致；本地新增 `Square` (`79.5×44`) 解锁 `#x` 视图，故 `Play` 与 `Sprite sheet` 整体左移 `87.5px`。 |\n| 桌面 7 只动物按钮 `#cats button` | 7 枚 `44×44`，`x = 1068..1368`（后 5 枚 `aria-disabled=\"true\"`） | 7 枚 `44×44`，`x = 1068..1368`（全部可点击解锁） | 位置和半径像素级一致；后 5 只去掉 `aria-disabled` 与灰显。 |\n| 桌面底部动作栏 `#moves` | `(100, 756, 1240, 124)`，11 列 | `(100, 756, 1240, 124)`，11 列 | 坐标、宽、高和 11 格等分完全一致。 |\n| 桌面 `meow.txt` 图标 `.file` | `(1338, 80, 92, 97.4)` | `(1338, 80, 92, 97.4)` | 位置与尺寸完全一致。 |\n| 移动 390×844 顶栏 `header` | `(0, 0, 390, 60)` | `(0, 0, 390, 60)` | 完全一致；零横向溢出（`scrollWidth === 390`）。 |\n| 移动音量与动物按钮 `#sound` / `#pick` | `(302, 8, 38, 44)` / `(340, 8, 44, 44)` | `(302, 8, 38, 44)` / `(340, 8, 44, 44)` | 完全一致；新增紧凑 `1:1` (`33.4×44`) 入口后不换行、不遮挡。 |\n| 移动底部动作栏 `#moves` | `(4, 640, 382, 196)`，6 列 2 行 | `(4, 640, 382, 196)`，6 列 2 行 | 完全一致；触控端文案自动切换为 `Walk / Tap / Long press / Three fingers / Two fingers / Meow` 等。 |\n| 移动 `meow.txt` 图标 `.file` | `(308.6, 67, 79.1, 86.9)` | `(308.6, 67, 79.1, 86.9)` | 完全一致。 |\n\n坐标单位为 CSS px。角色瞬时步态、毛线球漂移位置、漫画气泡抖动与闪烁状态未做锁相，桌面基准原站对照图归档于 `previews/cases/cat-cursor-reference.png`，本地正式预览图归档于 `previews/cases/cat-cursor.jpg` 与 `previews/cases/cat-cursor-mobile.jpg`。\n\n## 交互与状态矩阵\n\n| 模块／状态 | 触发方式与可见响应 | 验证结果 |\n| --- | --- | --- |\n| 开场落座与精细指针接管 | 进入 `#play` 后角色从右侧进场落座，在精细指针设备上通过 `html.live` 隐藏原生指针并由全屏 2D Canvas 接管 | 通过；实测桌面端画布实时输出，移动鼠标角色转向追随。 |\n| 11 项输入与底部实时动作栏 | 底部 11 格实时 Canvas 缩略动作（Move、Left/Right/Middle click、Drag yarn、Load、Scroll、Volume、Shake gently、Shake hard、Rest）；点击直接触发对应状态并点亮琥珀椭圆光斑 | 通过；桌面 11 列、移动端 6×2 均正常联动且按钮文案随输入模式和物种更新。 |\n| 声音开关与竖向音量滑块 | 点击顶栏 `#sound` 切换静音/有声，点击底部 `Volume` 或按音调触发角色发声并弹出左侧竖向 `#vol` 音量条，播放对应物种多变体 MP3 | 通过；43 个原生 `.mp3` 文件零失败加载。 |\n| 毛线球微玩具 | 右下角 Canvas 绘制金色毛线球与尾线，可拖动、抛掷并在角色靠近/拍击时带弹性滚动与碰撞弹跳 | 通过；位置随视口自适应，不阻挡顶栏与菜单操作。 |\n| 仿 macOS `meow.txt` 与 Finder 菜单 | 右键 `meow.txt` 弹出 14 项磨砂玻璃菜单、二级子菜单与 7 色标签点；测试 `Open` 弹出 TextEdit 窗口（显示 `meow / To do 1. Nap 2. Catch the yarn 3. Nap again`）、`Get Info` 弹出信息面板、`Duplicate` 生成 `meow copy.txt`、支持 `Rename` / `Compress` / `Move to Trash` | 通过；全部窗口关闭与文件复制行为实测通过。 |\n| Sprite sheet 与骨骼检视器 (`#sheet`) | 16 组完整动画循环（Idle 至 Roll）、8 方向朝向盘、逐帧拖动条、0.25x / 0.5x / 1x 变速、`Show bones` 分色 3D 骨骼叠加、下方 16 条惰性渲染帧带 | 通过；切物种时动作名（如 `Purr and turn` / `Wag and turn` / `Wash face` / `Jump for joy`，`Meow` / `Bark` / `Arf` / `Squeak` / `Thump`）同步切换。 |\n| 移动端动物切换面板 | 宽度 ≤940px 收折为单枚当前动物按钮，点击展开包含全部 7 只动物的悬浮圆角面板 | 通过；390×844 下实测弹出 `210×110` 面板并显示全部 7 只动物。 |\n\n## 解锁的官方打包内容\n\n公开原站（`https://cat-cursor-xi.vercel.app/#play`）在运行代码中已经完整打包了下列功能，但在 UI 上将其禁用或隐藏；本地版本按收录决策全部解锁为正式运行资产：\n\n1. **5 只原站标为 `Coming soon` 的完整动物与骨骼/动作覆盖**：\n   - **Brown dog**（棕色小狗）：重力垂耳仿真、关节下颌/舌头、白色尾尖、`Wag and turn` 与 `WOOF!` 气泡 + 吠叫/喘气/狗睡眠音效。\n   - **Pug**（八哥犬）：宽脸黑面具、短垂耳、双圈螺旋卷尾、`ARF!` 气泡 + 短吠音效。\n   - **Dachshund**（腊肠犬）：压低加长躯干、褐色眉斑与四爪袜斑、长垂耳、`WOOF!` 气泡（并顺带修复原包张嘴时下颌描边数组未遍历的细微渲染瑕疵）。\n   - **Golden hamster**（金色仓鼠）：鼓起球形颊囊、圆耳短尾、双手搓脸 (`Wash face`) 与 `SQUEAK!` 气泡 + 吱吱/啃咬/仓鼠睡眠音效。\n   - **Grey rabbit**（灰兔）：双长垂耳随惯性摆动、白色绒球尾、凌空扭身腾跃 (`Jump for joy` / Binky) 与 `THUMP!` 气泡 + 跺脚/咀嚼/兔睡眠音效。\n2. **29 段原站隐藏物种 MP3 音效**：连同猫咪与通用音效共 43 个原生 `.mp3` 文件全部提取至 `assets/sound/`。\n3. **1:1 方形发帖模式（`#x`、`#x-sheet`、`#x-mechanism`）**：通过顶栏新增的 `Square`（窄屏 `1:1`）入口进入：\n   - `#x`（Playground）：居中 1:1 方形画布，底部动作栏变为 6×2 共 12 格，解锁第 12 格 `#swap` 动物循环按钮（实时预览下一只动物并点击切换）。\n   - `#x-sheet`（Sprite sheet）：2×8 全览 16 组动画各 4 帧；点击任意动作组可钻取至 4×4 共 16 帧的单动作分解视图，右上角 `All animations` 返回。\n   - `#x-mechanism`（Mechanism）：将主骨骼播放器迁入方形舞台，支持与 `#sheet` 一致的 16 组动作、8 方向、变速与 `Show bones` 骨骼透视。\n\n## 接入差异与限制\n\n- **源码组织**：将原站单文件压缩打包脚本 `app.js` 拆分为 11 个原生 ES 模块（`demo/*.js`）及独立样式 `demo/styles.css`，并将内嵌 base64 音频与字体还原为 43 个 `.mp3` 和 2 个 `.woff2` 文件，Google Fonts 的 Figtree 亦完整本地化。\n- **嵌入安全**：在 iframe 内嵌场景（`window.self !== window.top`）下路由切换使用 `history.replaceState` 替代 `pushState`，防止污染外层参考库的浏览器后退栈；独立标签页打开仍保留 `pushState`。\n- **已知边界**：原站 `#play` 的精细指针隐藏与光标替换面向桌面鼠键设备，触摸设备自动切换为点按走动与手势文案；`prefers-reduced-motion: reduce` 仅关闭 CSS 过渡，Canvas 骨骼动画仍按用户点击播放。\n\n制作拆解与许可分别见 [source/README.md](source/README.md)、[LICENSES.md](LICENSES.md) 与 [assets-manifest.json](assets-manifest.json)。\n"
+    },
+    {
+      "path": "demos/cases/cat-cursor/assets-manifest.json",
+      "role": "asset-manifest",
+      "content": "{\n  \"capturedAt\": \"2026-12-25\",\n  \"referenceUrl\": \"https://cat-cursor-xi.vercel.app/#play\",\n  \"assets\": [\n    {\n      \"owner\": \"@bitan_builds (Bitan Paul)\",\n      \"usage\": \"Apple Touch Icon 与品牌猫头标志\",\n      \"license\": \"原作者保留所有权利；仅用于个人学习与归档研究\",\n      \"file\": \"assets/cat-cursor-logo-mark.png\",\n      \"sourceUrl\": \"https://cat-cursor-xi.vercel.app/assetrs/cat-cursor-logo-mark.png\",\n      \"transformation\": \"原始字节；未裁切、转码或重绘\",\n      \"dimensions\": \"2048x2048\",\n      \"bytes\": 240993\n    },\n    {\n      \"owner\": \"@bitan_builds (Bitan Paul)\",\n      \"usage\": \"原站 Open Graph 品牌预览图\",\n      \"license\": \"原作者保留所有权利；仅用于个人学习与归档研究\",\n      \"file\": \"assets/cat-cursor-og.png\",\n      \"sourceUrl\": \"https://cat-cursor-xi.vercel.app/assetrs/cat-cursor-og.png\",\n      \"transformation\": \"原始字节；未裁切、转码或重绘\",\n      \"dimensions\": \"1200x630\",\n      \"bytes\": 47026\n    },\n    {\n      \"owner\": \"@bitan_builds (Bitan Paul)\",\n      \"usage\": \"八哥犬短吠变体（原站打包内含，本地解锁）\",\n      \"license\": \"原作者保留所有权利；仅用于个人学习与归档研究\",\n      \"file\": \"assets/sound/arf1.mp3\",\n      \"sourceUrl\": \"https://cat-cursor-xi.vercel.app/app.js\",\n      \"transformation\": \"自原站 app.js base64 音频字典逐字节解码提取，未重编码\",\n      \"bytes\": 2342\n    },\n    {\n      \"owner\": \"@bitan_builds (Bitan Paul)\",\n      \"usage\": \"八哥犬短吠变体（原站打包内含，本地解锁）\",\n      \"license\": \"原作者保留所有权利；仅用于个人学习与归档研究\",\n      \"file\": \"assets/sound/arf2.mp3\",\n      \"sourceUrl\": \"https://cat-cursor-xi.vercel.app/app.js\",\n      \"transformation\": \"自原站 app.js base64 音频字典逐字节解码提取，未重编码\",\n      \"bytes\": 2760\n    },\n    {\n      \"owner\": \"@bitan_builds (Bitan Paul)\",\n      \"usage\": \"八哥犬短吠变体（原站打包内含，本地解锁）\",\n      \"license\": \"原作者保留所有权利；仅用于个人学习与归档研究\",\n      \"file\": \"assets/sound/arf3.mp3\",\n      \"sourceUrl\": \"https://cat-cursor-xi.vercel.app/app.js\",\n      \"transformation\": \"自原站 app.js base64 音频字典逐字节解码提取，未重编码\",\n      \"bytes\": 2133\n    },\n    {\n      \"owner\": \"@bitan_builds (Bitan Paul)\",\n      \"usage\": \"棕色小狗 / 腊肠犬吠叫变体（原站打包内含，本地解锁）\",\n      \"license\": \"原作者保留所有权利；仅用于个人学习与归档研究\",\n      \"file\": \"assets/sound/bark1.mp3\",\n      \"sourceUrl\": \"https://cat-cursor-xi.vercel.app/app.js\",\n      \"transformation\": \"自原站 app.js base64 音频字典逐字节解码提取，未重编码\",\n      \"bytes\": 2551\n    },\n    {\n      \"owner\": \"@bitan_builds (Bitan Paul)\",\n      \"usage\": \"棕色小狗 / 腊肠犬吠叫变体（原站打包内含，本地解锁）\",\n      \"license\": \"原作者保留所有权利；仅用于个人学习与归档研究\",\n      \"file\": \"assets/sound/bark2.mp3\",\n      \"sourceUrl\": \"https://cat-cursor-xi.vercel.app/app.js\",\n      \"transformation\": \"自原站 app.js base64 音频字典逐字节解码提取，未重编码\",\n      \"bytes\": 2969\n    },\n    {\n      \"owner\": \"@bitan_builds (Bitan Paul)\",\n      \"usage\": \"棕色小狗 / 腊肠犬吠叫变体（原站打包内含，本地解锁）\",\n      \"license\": \"原作者保留所有权利；仅用于个人学习与归档研究\",\n      \"file\": \"assets/sound/bark3.mp3\",\n      \"sourceUrl\": \"https://cat-cursor-xi.vercel.app/app.js\",\n      \"transformation\": \"自原站 app.js base64 音频字典逐字节解码提取，未重编码\",\n      \"bytes\": 3178\n    },\n    {\n      \"owner\": \"@bitan_builds (Bitan Paul)\",\n      \"usage\": \"棕色小狗 / 腊肠犬吠叫变体（原站打包内含，本地解锁）\",\n      \"license\": \"原作者保留所有权利；仅用于个人学习与归档研究\",\n      \"file\": \"assets/sound/bark4.mp3\",\n      \"sourceUrl\": \"https://cat-cursor-xi.vercel.app/app.js\",\n      \"transformation\": \"自原站 app.js base64 音频字典逐字节解码提取，未重编码\",\n      \"bytes\": 4223\n    },\n    {\n      \"owner\": \"@bitan_builds (Bitan Paul)\",\n      \"usage\": \"犬科低沉轻吠变体（原站打包内含，本地解锁）\",\n      \"license\": \"原作者保留所有权利；仅用于个人学习与归档研究\",\n      \"file\": \"assets/sound/boof1.mp3\",\n      \"sourceUrl\": \"https://cat-cursor-xi.vercel.app/app.js\",\n      \"transformation\": \"自原站 app.js base64 音频字典逐字节解码提取，未重编码\",\n      \"bytes\": 2551\n    },\n    {\n      \"owner\": \"@bitan_builds (Bitan Paul)\",\n      \"usage\": \"犬科低沉轻吠变体（原站打包内含，本地解锁）\",\n      \"license\": \"原作者保留所有权利；仅用于个人学习与归档研究\",\n      \"file\": \"assets/sound/boof2.mp3\",\n      \"sourceUrl\": \"https://cat-cursor-xi.vercel.app/app.js\",\n      \"transformation\": \"自原站 app.js base64 音频字典逐字节解码提取，未重编码\",\n      \"bytes\": 3596\n    },\n    {\n      \"owner\": \"@bitan_builds (Bitan Paul)\",\n      \"usage\": \"犬科睡眠呼吸循环音效（原站打包内含，本地解锁）\",\n      \"license\": \"原作者保留所有权利；仅用于个人学习与归档研究\",\n      \"file\": \"assets/sound/dogsleep.mp3\",\n      \"sourceUrl\": \"https://cat-cursor-xi.vercel.app/app.js\",\n      \"transformation\": \"自原站 app.js base64 音频字典逐字节解码提取，未重编码\",\n      \"bytes\": 31051\n    },\n    {\n      \"owner\": \"@bitan_builds (Bitan Paul)\",\n      \"usage\": \"角色落地音效（通用）\",\n      \"license\": \"原作者保留所有权利；仅用于个人学习与归档研究\",\n      \"file\": \"assets/sound/drop.mp3\",\n      \"sourceUrl\": \"https://cat-cursor-xi.vercel.app/app.js\",\n      \"transformation\": \"自原站 app.js base64 音频字典逐字节解码提取，未重编码\",\n      \"bytes\": 4486\n    },\n    {\n      \"owner\": \"@bitan_builds (Bitan Paul)\",\n      \"usage\": \"摔倒晕眩音效（通用）\",\n      \"license\": \"原作者保留所有权利；仅用于个人学习与归档研究\",\n      \"file\": \"assets/sound/fall.mp3\",\n      \"sourceUrl\": \"https://cat-cursor-xi.vercel.app/app.js\",\n      \"transformation\": \"自原站 app.js base64 音频字典逐字节解码提取，未重编码\",\n      \"bytes\": 25384\n    },\n    {\n      \"owner\": \"@bitan_builds (Bitan Paul)\",\n      \"usage\": \"金色仓鼠睡眠循环音效（原站打包内含，本地解锁）\",\n      \"license\": \"原作者保留所有权利；仅用于个人学习与归档研究\",\n      \"file\": \"assets/sound/hamsleep.mp3\",\n      \"sourceUrl\": \"https://cat-cursor-xi.vercel.app/app.js\",\n      \"transformation\": \"自原站 app.js base64 音频字典逐字节解码提取，未重编码\",\n      \"bytes\": 22692\n    },\n    {\n      \"owner\": \"@bitan_builds (Bitan Paul)\",\n      \"usage\": \"猫咪叫声变体（音量与点击发声）\",\n      \"license\": \"原作者保留所有权利；仅用于个人学习与归档研究\",\n      \"file\": \"assets/sound/meow1.mp3\",\n      \"sourceUrl\": \"https://cat-cursor-xi.vercel.app/app.js\",\n      \"transformation\": \"自原站 app.js base64 音频字典逐字节解码提取，未重编码\",\n      \"bytes\": 8927\n    },\n    {\n      \"owner\": \"@bitan_builds (Bitan Paul)\",\n      \"usage\": \"猫咪叫声变体（音量与点击发声）\",\n      \"license\": \"原作者保留所有权利；仅用于个人学习与归档研究\",\n      \"file\": \"assets/sound/meow2.mp3\",\n      \"sourceUrl\": \"https://cat-cursor-xi.vercel.app/app.js\",\n      \"transformation\": \"自原站 app.js base64 音频字典逐字节解码提取，未重编码\",\n      \"bytes\": 11016\n    },\n    {\n      \"owner\": \"@bitan_builds (Bitan Paul)\",\n      \"usage\": \"猫咪叫声变体（音量与点击发声）\",\n      \"license\": \"原作者保留所有权利；仅用于个人学习与归档研究\",\n      \"file\": \"assets/sound/meow3.mp3\",\n      \"sourceUrl\": \"https://cat-cursor-xi.vercel.app/app.js\",\n      \"transformation\": \"自原站 app.js base64 音频字典逐字节解码提取，未重编码\",\n      \"bytes\": 9449\n    },\n    {\n      \"owner\": \"@bitan_builds (Bitan Paul)\",\n      \"usage\": \"猫咪叫声变体（音量与点击发声）\",\n      \"license\": \"原作者保留所有权利；仅用于个人学习与归档研究\",\n      \"file\": \"assets/sound/meow4.mp3\",\n      \"sourceUrl\": \"https://cat-cursor-xi.vercel.app/app.js\",\n      \"transformation\": \"自原站 app.js base64 音频字典逐字节解码提取，未重编码\",\n      \"bytes\": 8143\n    },\n    {\n      \"owner\": \"@bitan_builds (Bitan Paul)\",\n      \"usage\": \"猫咪短叫声变体\",\n      \"license\": \"原作者保留所有权利；仅用于个人学习与归档研究\",\n      \"file\": \"assets/sound/mew1.mp3\",\n      \"sourceUrl\": \"https://cat-cursor-xi.vercel.app/app.js\",\n      \"transformation\": \"自原站 app.js base64 音频字典逐字节解码提取，未重编码\",\n      \"bytes\": 4225\n    },\n    {\n      \"owner\": \"@bitan_builds (Bitan Paul)\",\n      \"usage\": \"猫咪短叫声变体\",\n      \"license\": \"原作者保留所有权利；仅用于个人学习与归档研究\",\n      \"file\": \"assets/sound/mew2.mp3\",\n      \"sourceUrl\": \"https://cat-cursor-xi.vercel.app/app.js\",\n      \"transformation\": \"自原站 app.js base64 音频字典逐字节解码提取，未重编码\",\n      \"bytes\": 5270\n    },\n    {\n      \"owner\": \"@bitan_builds (Bitan Paul)\",\n      \"usage\": \"灰兔咀嚼循环音效（原站打包内含，本地解锁）\",\n      \"license\": \"原作者保留所有权利；仅用于个人学习与归档研究\",\n      \"file\": \"assets/sound/munch.mp3\",\n      \"sourceUrl\": \"https://cat-cursor-xi.vercel.app/app.js\",\n      \"transformation\": \"自原站 app.js base64 音频字典逐字节解码提取，未重编码\",\n      \"bytes\": 15273\n    },\n    {\n      \"owner\": \"@bitan_builds (Bitan Paul)\",\n      \"usage\": \"金色仓鼠咀嚼 / 搓脸循环音效（原站打包内含，本地解锁）\",\n      \"license\": \"原作者保留所有权利；仅用于个人学习与归档研究\",\n      \"file\": \"assets/sound/nibble.mp3\",\n      \"sourceUrl\": \"https://cat-cursor-xi.vercel.app/app.js\",\n      \"transformation\": \"自原站 app.js base64 音频字典逐字节解码提取，未重编码\",\n      \"bytes\": 14019\n    },\n    {\n      \"owner\": \"@bitan_builds (Bitan Paul)\",\n      \"usage\": \"犬科喘气循环音效（原站打包内含，本地解锁）\",\n      \"license\": \"原作者保留所有权利；仅用于个人学习与归档研究\",\n      \"file\": \"assets/sound/pant.mp3\",\n      \"sourceUrl\": \"https://cat-cursor-xi.vercel.app/app.js\",\n      \"transformation\": \"自原站 app.js base64 音频字典逐字节解码提取，未重编码\",\n      \"bytes\": 13863\n    },\n    {\n      \"owner\": \"@bitan_builds (Bitan Paul)\",\n      \"usage\": \"猫咪轻拍音效\",\n      \"license\": \"原作者保留所有权利；仅用于个人学习与归档研究\",\n      \"file\": \"assets/sound/pat.mp3\",\n      \"sourceUrl\": \"https://cat-cursor-xi.vercel.app/app.js\",\n      \"transformation\": \"自原站 app.js base64 音频字典逐字节解码提取，未重编码\",\n      \"bytes\": 3441\n    },\n    {\n      \"owner\": \"@bitan_builds (Bitan Paul)\",\n      \"usage\": \"猫咪连拍音效\",\n      \"license\": \"原作者保留所有权利；仅用于个人学习与归档研究\",\n      \"file\": \"assets/sound/pats.mp3\",\n      \"sourceUrl\": \"https://cat-cursor-xi.vercel.app/app.js\",\n      \"transformation\": \"自原站 app.js base64 音频字典逐字节解码提取，未重编码\",\n      \"bytes\": 4225\n    },\n    {\n      \"owner\": \"@bitan_builds (Bitan Paul)\",\n      \"usage\": \"金色仓鼠短叫变体（原站打包内含，本地解锁）\",\n      \"license\": \"原作者保留所有权利；仅用于个人学习与归档研究\",\n      \"file\": \"assets/sound/peep1.mp3\",\n      \"sourceUrl\": \"https://cat-cursor-xi.vercel.app/app.js\",\n      \"transformation\": \"自原站 app.js base64 音频字典逐字节解码提取，未重编码\",\n      \"bytes\": 1506\n    },\n    {\n      \"owner\": \"@bitan_builds (Bitan Paul)\",\n      \"usage\": \"金色仓鼠短叫变体（原站打包内含，本地解锁）\",\n      \"license\": \"原作者保留所有权利；仅用于个人学习与归档研究\",\n      \"file\": \"assets/sound/peep2.mp3\",\n      \"sourceUrl\": \"https://cat-cursor-xi.vercel.app/app.js\",\n      \"transformation\": \"自原站 app.js base64 音频字典逐字节解码提取，未重编码\",\n      \"bytes\": 3178\n    },\n    {\n      \"owner\": \"@bitan_builds (Bitan Paul)\",\n      \"usage\": \"猫咪呼噜循环音效\",\n      \"license\": \"原作者保留所有权利；仅用于个人学习与归档研究\",\n      \"file\": \"assets/sound/purr.mp3\",\n      \"sourceUrl\": \"https://cat-cursor-xi.vercel.app/app.js\",\n      \"transformation\": \"自原站 app.js base64 音频字典逐字节解码提取，未重编码\",\n      \"bytes\": 58192\n    },\n    {\n      \"owner\": \"@bitan_builds (Bitan Paul)\",\n      \"usage\": \"灰兔睡眠呼吸循环音效（原站打包内含，本地解锁）\",\n      \"license\": \"原作者保留所有权利；仅用于个人学习与归档研究\",\n      \"file\": \"assets/sound/rabbitsleep.mp3\",\n      \"sourceUrl\": \"https://cat-cursor-xi.vercel.app/app.js\",\n      \"transformation\": \"自原站 app.js base64 音频字典逐字节解码提取，未重编码\",\n      \"bytes\": 18774\n    },\n    {\n      \"owner\": \"@bitan_builds (Bitan Paul)\",\n      \"usage\": \"翻滚音效（通用）\",\n      \"license\": \"原作者保留所有权利；仅用于个人学习与归档研究\",\n      \"file\": \"assets/sound/roll.mp3\",\n      \"sourceUrl\": \"https://cat-cursor-xi.vercel.app/app.js\",\n      \"transformation\": \"自原站 app.js base64 音频字典逐字节解码提取，未重编码\",\n      \"bytes\": 7359\n    },\n    {\n      \"owner\": \"@bitan_builds (Bitan Paul)\",\n      \"usage\": \"猫咪蹭抚音效\",\n      \"license\": \"原作者保留所有权利；仅用于个人学习与归档研究\",\n      \"file\": \"assets/sound/rub.mp3\",\n      \"sourceUrl\": \"https://cat-cursor-xi.vercel.app/app.js\",\n      \"transformation\": \"自原站 app.js base64 音频字典逐字节解码提取，未重编码\",\n      \"bytes\": 5008\n    },\n    {\n      \"owner\": \"@bitan_builds (Bitan Paul)\",\n      \"usage\": \"犬科粗吠变体（原站打包内含，本地解锁）\",\n      \"license\": \"原作者保留所有权利；仅用于个人学习与归档研究\",\n      \"file\": \"assets/sound/ruff1.mp3\",\n      \"sourceUrl\": \"https://cat-cursor-xi.vercel.app/app.js\",\n      \"transformation\": \"自原站 app.js base64 音频字典逐字节解码提取，未重编码\",\n      \"bytes\": 2342\n    },\n    {\n      \"owner\": \"@bitan_builds (Bitan Paul)\",\n      \"usage\": \"犬科粗吠变体（原站打包内含，本地解锁）\",\n      \"license\": \"原作者保留所有权利；仅用于个人学习与归档研究\",\n      \"file\": \"assets/sound/ruff2.mp3\",\n      \"sourceUrl\": \"https://cat-cursor-xi.vercel.app/app.js\",\n      \"transformation\": \"自原站 app.js base64 音频字典逐字节解码提取，未重编码\",\n      \"bytes\": 2342\n    },\n    {\n      \"owner\": \"@bitan_builds (Bitan Paul)\",\n      \"usage\": \"犬科粗吠变体（原站打包内含，本地解锁）\",\n      \"license\": \"原作者保留所有权利；仅用于个人学习与归档研究\",\n      \"file\": \"assets/sound/ruff3.mp3\",\n      \"sourceUrl\": \"https://cat-cursor-xi.vercel.app/app.js\",\n      \"transformation\": \"自原站 app.js base64 音频字典逐字节解码提取，未重编码\",\n      \"bytes\": 2969\n    },\n    {\n      \"owner\": \"@bitan_builds (Bitan Paul)\",\n      \"usage\": \"猫咪打盹呼吸循环音效\",\n      \"license\": \"原作者保留所有权利；仅用于个人学习与归档研究\",\n      \"file\": \"assets/sound/sleep.mp3\",\n      \"sourceUrl\": \"https://cat-cursor-xi.vercel.app/app.js\",\n      \"transformation\": \"自原站 app.js base64 音频字典逐字节解码提取，未重编码\",\n      \"bytes\": 39541\n    },\n    {\n      \"owner\": \"@bitan_builds (Bitan Paul)\",\n      \"usage\": \"金色仓鼠吱吱叫变体（原站打包内含，本地解锁）\",\n      \"license\": \"原作者保留所有权利；仅用于个人学习与归档研究\",\n      \"file\": \"assets/sound/squeak1.mp3\",\n      \"sourceUrl\": \"https://cat-cursor-xi.vercel.app/app.js\",\n      \"transformation\": \"自原站 app.js base64 音频字典逐字节解码提取，未重编码\",\n      \"bytes\": 2342\n    },\n    {\n      \"owner\": \"@bitan_builds (Bitan Paul)\",\n      \"usage\": \"金色仓鼠吱吱叫变体（原站打包内含，本地解锁）\",\n      \"license\": \"原作者保留所有权利；仅用于个人学习与归档研究\",\n      \"file\": \"assets/sound/squeak2.mp3\",\n      \"sourceUrl\": \"https://cat-cursor-xi.vercel.app/app.js\",\n      \"transformation\": \"自原站 app.js base64 音频字典逐字节解码提取，未重编码\",\n      \"bytes\": 2551\n    },\n    {\n      \"owner\": \"@bitan_builds (Bitan Paul)\",\n      \"usage\": \"金色仓鼠吱吱叫变体（原站打包内含，本地解锁）\",\n      \"license\": \"原作者保留所有权利；仅用于个人学习与归档研究\",\n      \"file\": \"assets/sound/squeak3.mp3\",\n      \"sourceUrl\": \"https://cat-cursor-xi.vercel.app/app.js\",\n      \"transformation\": \"自原站 app.js base64 音频字典逐字节解码提取，未重编码\",\n      \"bytes\": 2133\n    },\n    {\n      \"owner\": \"@bitan_builds (Bitan Paul)\",\n      \"usage\": \"金色仓鼠吱吱叫变体（原站打包内含，本地解锁）\",\n      \"license\": \"原作者保留所有权利；仅用于个人学习与归档研究\",\n      \"file\": \"assets/sound/squeak4.mp3\",\n      \"sourceUrl\": \"https://cat-cursor-xi.vercel.app/app.js\",\n      \"transformation\": \"自原站 app.js base64 音频字典逐字节解码提取，未重编码\",\n      \"bytes\": 3178\n    },\n    {\n      \"owner\": \"@bitan_builds (Bitan Paul)\",\n      \"usage\": \"灰兔跺脚音效变体（原站打包内含，本地解锁）\",\n      \"license\": \"原作者保留所有权利；仅用于个人学习与归档研究\",\n      \"file\": \"assets/sound/thump1.mp3\",\n      \"sourceUrl\": \"https://cat-cursor-xi.vercel.app/app.js\",\n      \"transformation\": \"自原站 app.js base64 音频字典逐字节解码提取，未重编码\",\n      \"bytes\": 2133\n    },\n    {\n      \"owner\": \"@bitan_builds (Bitan Paul)\",\n      \"usage\": \"灰兔跺脚音效变体（原站打包内含，本地解锁）\",\n      \"license\": \"原作者保留所有权利；仅用于个人学习与归档研究\",\n      \"file\": \"assets/sound/thump2.mp3\",\n      \"sourceUrl\": \"https://cat-cursor-xi.vercel.app/app.js\",\n      \"transformation\": \"自原站 app.js base64 音频字典逐字节解码提取，未重编码\",\n      \"bytes\": 2133\n    },\n    {\n      \"owner\": \"@bitan_builds (Bitan Paul)\",\n      \"usage\": \"灰兔跺脚音效变体（原站打包内含，本地解锁）\",\n      \"license\": \"原作者保留所有权利；仅用于个人学习与归档研究\",\n      \"file\": \"assets/sound/thump3.mp3\",\n      \"sourceUrl\": \"https://cat-cursor-xi.vercel.app/app.js\",\n      \"transformation\": \"自原站 app.js base64 音频字典逐字节解码提取，未重编码\",\n      \"bytes\": 2133\n    },\n    {\n      \"owner\": \"@bitan_builds (Bitan Paul)\",\n      \"usage\": \"灰兔低沉跺脚变体（原站打包内含，本地解锁）\",\n      \"license\": \"原作者保留所有权利；仅用于个人学习与归档研究\",\n      \"file\": \"assets/sound/thumplow1.mp3\",\n      \"sourceUrl\": \"https://cat-cursor-xi.vercel.app/app.js\",\n      \"transformation\": \"自原站 app.js base64 音频字典逐字节解码提取，未重编码\",\n      \"bytes\": 2133\n    },\n    {\n      \"owner\": \"@bitan_builds (Bitan Paul)\",\n      \"usage\": \"灰兔低沉跺脚变体（原站打包内含，本地解锁）\",\n      \"license\": \"原作者保留所有权利；仅用于个人学习与归档研究\",\n      \"file\": \"assets/sound/thumplow2.mp3\",\n      \"sourceUrl\": \"https://cat-cursor-xi.vercel.app/app.js\",\n      \"transformation\": \"自原站 app.js base64 音频字典逐字节解码提取，未重编码\",\n      \"bytes\": 2133\n    },\n    {\n      \"owner\": \"Eric Kennedy / Google Fonts\",\n      \"usage\": \"界面主字体 Figtree Latin 子集（500/700）\",\n      \"license\": \"SIL Open Font License 1.1（见 fonts/figtree-OFL.txt）\",\n      \"file\": \"fonts/figtree-latin.woff2\",\n      \"sourceUrl\": \"https://fonts.googleapis.com/css2?family=Figtree:wght@500;700&display=swap\",\n      \"transformation\": \"原始字节；自 Google Fonts CSS 响应保存\",\n      \"bytes\": 20156\n    },\n    {\n      \"owner\": \"Eric Kennedy / Google Fonts\",\n      \"usage\": \"界面主字体 Figtree Latin-Ext 子集（500/700）\",\n      \"license\": \"SIL Open Font License 1.1（见 fonts/figtree-OFL.txt）\",\n      \"file\": \"fonts/figtree-latin-ext.woff2\",\n      \"sourceUrl\": \"https://fonts.googleapis.com/css2?family=Figtree:wght@500;700&display=swap\",\n      \"transformation\": \"原始字节；自 Google Fonts CSS 响应保存\",\n      \"bytes\": 10280\n    },\n    {\n      \"owner\": \"Rasmus Andersson\",\n      \"usage\": \"模拟 macOS 桌面与 Finder 菜单字体 Inter Regular 子集（400）\",\n      \"license\": \"SIL Open Font License 1.1（见 fonts/inter-OFL.txt）\",\n      \"file\": \"fonts/mac-inter-400.woff2\",\n      \"sourceUrl\": \"https://cat-cursor-xi.vercel.app/app.js\",\n      \"transformation\": \"自原站 app.js 内嵌 base64 字体逐字节解码还原\",\n      \"bytes\": 10180\n    },\n    {\n      \"owner\": \"Rasmus Andersson\",\n      \"usage\": \"模拟 macOS 桌面与 Finder 菜单字体 Inter SemiBold 子集（600）\",\n      \"license\": \"SIL Open Font License 1.1（见 fonts/inter-OFL.txt）\",\n      \"file\": \"fonts/mac-inter-600.woff2\",\n      \"sourceUrl\": \"https://cat-cursor-xi.vercel.app/app.js\",\n      \"transformation\": \"自原站 app.js 内嵌 base64 字体逐字节解码还原\",\n      \"bytes\": 10500\n    },\n    {\n      \"owner\": \"Eric Kennedy / Google Fonts\",\n      \"usage\": \"Figtree 字体 SIL OFL 1.1 许可原文\",\n      \"license\": \"SIL Open Font License 1.1\",\n      \"file\": \"fonts/figtree-OFL.txt\",\n      \"sourceUrl\": \"https://github.com/erikdkennedy/figtree/blob/main/OFL.txt\",\n      \"transformation\": \"原始许可文本（LF 行尾）\",\n      \"bytes\": 4388\n    },\n    {\n      \"owner\": \"Rasmus Andersson\",\n      \"usage\": \"Inter 字体 SIL OFL 1.1 许可原文\",\n      \"license\": \"SIL Open Font License 1.1\",\n      \"file\": \"fonts/inter-OFL.txt\",\n      \"sourceUrl\": \"https://github.com/rsms/inter/blob/master/LICENSE.txt\",\n      \"transformation\": \"原始许可文本（LF 行尾）\",\n      \"bytes\": 4377\n    }\n  ]\n}\n"
+    },
+    {
+      "path": "demos/cases/cat-cursor/LICENSES.md",
+      "role": "license",
+      "content": "# 来源与许可\n\n| 范围 | 原文与权利 |\n| --- | --- |\n| 原站程序、角色渲染与品牌内容 | 来源为 `https://cat-cursor-xi.vercel.app/`（作者 `@bitan_builds` / Bitan Paul，2026-12-25 公开部署快照）。公开站未附开源代码许可，角色造型、SVG 品牌标识、OG/图标位图及原站交互设计保留原作者所有权利；本仓库按个人学习与非商业归档收录，不构成再分发或商用授权。 |\n| 43 段角色与互动音效（`assets/sound/*.mp3`） | 自原站 `app.js` 内嵌数据逐字节还原，保留原作者及相关录音权利；仅用于本案例学习与机制研究，迁移到其他项目时请替换为具备明确授权的音效素材。 |\n| Figtree 字体（`fonts/figtree-*.woff2`） | [SIL Open Font License 1.1](fonts/figtree-OFL.txt)（Eric Kennedy / Google Fonts） |\n| Inter 字体（`fonts/mac-inter-*.woff2`） | [SIL Open Font License 1.1](fonts/inter-OFL.txt)（Rasmus Andersson；自原站模拟 macOS 字体子集逐字节还原） |\n\n逐文件素材网址、字节大小、尺寸与处理方式见 [素材清单](assets-manifest.json)。原站角色、品牌与音频仅作来源研究，迁移至其他产品时请替换为拥有对应授权的自有素材。\n"
+    }
+  ],
+  "files": [
+    {
+      "path": "asset-cache-worker.js",
+      "role": "source"
+    },
+    {
+      "path": "data/asset-sources.js",
+      "role": "source"
+    },
+    {
+      "path": "demos/cases/cat-cursor/LICENSES.md",
+      "role": "license"
+    },
+    {
+      "path": "demos/cases/cat-cursor/assets-manifest.json",
+      "role": "context"
+    },
+    {
+      "path": "demos/cases/cat-cursor/assets/cat-cursor-logo-mark.png",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/cat-cursor/assets/cat-cursor-og.png",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/cat-cursor/assets/sound/arf1.mp3",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/cat-cursor/assets/sound/arf2.mp3",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/cat-cursor/assets/sound/arf3.mp3",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/cat-cursor/assets/sound/bark1.mp3",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/cat-cursor/assets/sound/bark2.mp3",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/cat-cursor/assets/sound/bark3.mp3",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/cat-cursor/assets/sound/bark4.mp3",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/cat-cursor/assets/sound/boof1.mp3",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/cat-cursor/assets/sound/boof2.mp3",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/cat-cursor/assets/sound/dogsleep.mp3",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/cat-cursor/assets/sound/drop.mp3",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/cat-cursor/assets/sound/fall.mp3",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/cat-cursor/assets/sound/hamsleep.mp3",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/cat-cursor/assets/sound/meow1.mp3",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/cat-cursor/assets/sound/meow2.mp3",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/cat-cursor/assets/sound/meow3.mp3",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/cat-cursor/assets/sound/meow4.mp3",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/cat-cursor/assets/sound/mew1.mp3",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/cat-cursor/assets/sound/mew2.mp3",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/cat-cursor/assets/sound/munch.mp3",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/cat-cursor/assets/sound/nibble.mp3",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/cat-cursor/assets/sound/pant.mp3",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/cat-cursor/assets/sound/pat.mp3",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/cat-cursor/assets/sound/pats.mp3",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/cat-cursor/assets/sound/peep1.mp3",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/cat-cursor/assets/sound/peep2.mp3",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/cat-cursor/assets/sound/purr.mp3",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/cat-cursor/assets/sound/rabbitsleep.mp3",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/cat-cursor/assets/sound/roll.mp3",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/cat-cursor/assets/sound/rub.mp3",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/cat-cursor/assets/sound/ruff1.mp3",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/cat-cursor/assets/sound/ruff2.mp3",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/cat-cursor/assets/sound/ruff3.mp3",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/cat-cursor/assets/sound/sleep.mp3",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/cat-cursor/assets/sound/squeak1.mp3",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/cat-cursor/assets/sound/squeak2.mp3",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/cat-cursor/assets/sound/squeak3.mp3",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/cat-cursor/assets/sound/squeak4.mp3",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/cat-cursor/assets/sound/thump1.mp3",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/cat-cursor/assets/sound/thump2.mp3",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/cat-cursor/assets/sound/thump3.mp3",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/cat-cursor/assets/sound/thumplow1.mp3",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/cat-cursor/assets/sound/thumplow2.mp3",
+      "role": "asset"
+    },
+    {
+      "path": "demos/cases/cat-cursor/demo/animals-dog.js",
+      "role": "source"
+    },
+    {
+      "path": "demos/cases/cat-cursor/demo/animals-hamster.js",
+      "role": "source"
+    },
+    {
+      "path": "demos/cases/cat-cursor/demo/animals-rabbit.js",
+      "role": "source"
+    },
+    {
+      "path": "demos/cases/cat-cursor/demo/audio.js",
+      "role": "source"
+    },
+    {
+      "path": "demos/cases/cat-cursor/demo/clips.js",
+      "role": "source"
+    },
+    {
+      "path": "demos/cases/cat-cursor/demo/controller.js",
+      "role": "source"
+    },
+    {
+      "path": "demos/cases/cat-cursor/demo/desktop.js",
+      "role": "source"
+    },
+    {
+      "path": "demos/cases/cat-cursor/demo/main.js",
+      "role": "source"
+    },
+    {
+      "path": "demos/cases/cat-cursor/demo/pose.js",
+      "role": "source"
+    },
+    {
+      "path": "demos/cases/cat-cursor/demo/rig.js",
+      "role": "source"
+    },
+    {
+      "path": "demos/cases/cat-cursor/demo/styles.css",
+      "role": "source"
+    },
+    {
+      "path": "demos/cases/cat-cursor/demo/yarn.js",
+      "role": "source"
+    },
+    {
+      "path": "demos/cases/cat-cursor/fidelity.md",
+      "role": "context"
+    },
+    {
+      "path": "demos/cases/cat-cursor/fonts/figtree-OFL.txt",
+      "role": "license"
+    },
+    {
+      "path": "demos/cases/cat-cursor/fonts/figtree-latin-ext.woff2",
+      "role": "font"
+    },
+    {
+      "path": "demos/cases/cat-cursor/fonts/figtree-latin.woff2",
+      "role": "font"
+    },
+    {
+      "path": "demos/cases/cat-cursor/fonts/fonts.css",
+      "role": "font"
+    },
+    {
+      "path": "demos/cases/cat-cursor/fonts/inter-OFL.txt",
+      "role": "license"
+    },
+    {
+      "path": "demos/cases/cat-cursor/fonts/mac-inter-400.woff2",
+      "role": "font"
+    },
+    {
+      "path": "demos/cases/cat-cursor/fonts/mac-inter-600.woff2",
+      "role": "font"
+    },
+    {
+      "path": "demos/cases/cat-cursor/index.html",
+      "role": "source"
+    },
+    {
+      "path": "demos/cases/cat-cursor/source/README.md",
+      "role": "process"
+    },
+    {
+      "path": "docs/cases/cat-cursor.md",
+      "role": "context"
+    },
+    {
+      "path": "entries/cases/cat-cursor.json",
+      "role": "context"
+    },
+    {
+      "path": "previews/cases/cat-cursor-mobile.jpg",
+      "role": "preview"
+    },
+    {
+      "path": "previews/cases/cat-cursor-reference.png",
+      "role": "preview"
+    },
+    {
+      "path": "previews/cases/cat-cursor.jpg",
+      "role": "preview"
+    },
+    {
+      "path": "prompts/cases/cat-cursor.md",
+      "role": "context"
+    },
+    {
+      "path": "site/icons/favicon.svg",
+      "role": "asset"
+    },
+    {
+      "path": "site/runtime/asset-cache.js",
+      "role": "source"
+    },
+    {
+      "path": "site/runtime/asset-runtime.js",
+      "role": "source"
+    },
+    {
+      "path": "site/runtime/case-loading.css",
+      "role": "source"
+    },
+    {
+      "path": "site/runtime/case-loading.js",
+      "role": "source"
+    },
+    {
+      "path": "site/runtime/demo-scrollbars.css",
+      "role": "source"
+    },
+    {
+      "path": "site/runtime/embed-loading.js",
+      "role": "source"
+    }
+  ],
+  "webNotes": {
+    "format": "text/html",
+    "renderer": "scripts/detail-notes.mjs",
+    "content": "<section><h2>从要素看风格</h2><a class=\"element-lab-link\" href=\"https://web-atlas-library.mibxranime.chatgpt.site/#/tools/lab?style=cat-cursor\">调配这个风格的设计要素</a><dl class=\"element-map\"><div class=\"\"><dt>配色角色</dt><dd>#eaeaea 中性桌面底、#f6f6f3 贴纸白边与胶囊底、#050505 墨黑主体与文字、#4c4c4a 次级说明，高饱和 #e9b53a 琥珀黄专注点亮眼睛、毛线球、音量条与激活态。</dd></div><div class=\"\"><dt>字体排版</dt><dd>界面统一使用 Figtree 500/700，字形圆润亲和；模拟 macOS 桌面文件、右键菜单与 TextEdit 窗口切回 SF Pro / Inter 400/600 营造真实的系统错觉。</dd></div><div class=\"\"><dt>布局留白</dt><dd>#play 采用全屏无滚动固定舞台，顶栏 72px 承载品牌、导航、音量与物种切换，底部 1240px 居中 11 列动作栏；#sheet 为最大 1440px 的上下两段（双栏播放器 + 16 组全宽帧带）；移动端顶栏缩至 60px、动作栏转为 6×2 网格。</dd></div><div class=\"\"><dt>图像图标</dt><dd>全部动物、毛线球、阴影、气泡和骨骼均由 2D Canvas 程序化绘制；仅品牌标识使用内联 SVG symbol，桌面文件图标使用矢量 SVG，无外部位图精灵表。</dd></div><div class=\"\"><dt>线条形状</dt><dd>药丸圆角按钮（22px 半径）、圆形物种徽章、白色贴纸外轮廓与 22° 倾斜的椭圆地面高光构成统一的柔软几何体系，与尖锐方正的仿 macOS 窗口形成材质反差。</dd></div><div class=\"\"><dt>信息层级</dt><dd>中央留白与实时运动的角色占绝对主视觉，底部 11 格实时动作条引导试探，右上角桌面文件与右下角毛线球提供次级发现乐趣，顶栏负责切换物种与深入检视。</dd></div><div class=\"\"><dt>动效反馈</dt><dd>全部 16 组动画由解析 IK 骨架插值、SDF 融合平滑轮廓与重力耳/尾弹簧计算驱动，动作间连续衔接而非硬切帧。</dd></div><div class=\"coherence\"><dt>协调逻辑</dt><dd>同一只当前选中的动物同步贯穿主光标、底部 11 格微缩图、精灵表播放器、16 条帧带、声音库和漫画拟声词，切换物种即全站即时换装。</dd></div></dl></section><section><h2>设计机制</h2><ul><li>用可上手的真实手感替代文字介绍：进入页面无需阅读说明，移动指针、点击、滚轮和晃动立即演示产品本身。</li><li>用同一套程序化 2.5D 骨骼与 SDF 渲染管线统一主舞台光标、底部 11 格微缩动作栏、顶栏物种徽章、精灵表长帧带与 1:1 方形展板。</li><li>舞台只放两件极低学习成本的熟悉物件——毛线球和仿 macOS 桌面文件，把“它陪你在桌面上干活”的情境瞬间立住。</li><li>保留全部上游打包内的物种资产与工具视图：完整呈现 7 只动物、43 段原声和 1:1 方形发帖模式，让研究者看到产品的完整扩展框架。</li></ul><h3>设计重点</h3><p>不靠截图或长篇卖点介绍产品，而是让访客直接用真鼠标在浏览器里试用这个动物光标的 11 种日常反应，并可切换至精灵表与 3D 骨骼视图检验每一帧的工艺细节。</p><h3>主题与情绪</h3><p>固定浅灰白纸感舞台（#eaeaea 底面与 #f6f6f3 贴纸轮廓），以纯黑墨色（#050505）建立主体对比，把高饱和琥珀黄（#e9b53a）留给猫眼、毛线球、音量条和当前激活状态。</p></section><section><h2>页面交互</h2><ul><li>进入 #play 后，角色从舞台右侧迈步入场并落座；精细指针设备上通过隐藏原生光标，将鼠标移动、停顿和转向直接交给全屏 2D Canvas 上的 2.5D 动物角色接管。</li><li>角色按移动速度在站立、小跑与疾奔间连续过渡，并将左/右/中键拍爪、滚轮缩成球翻滚、音量调节发声冒泡、轻晃呼噜冒爱心、剧烈晃动旋转摔倒、久置打盹入睡映射为完整状态机，同时触发对应物种的多变体 Web Audio 音效。</li><li>底部 11 格实时动作栏（方形模式下扩展为 12 格含动物循环切换按钮）的每个按钮都由独立小画布实时渲染同一套骨骼动画；点击按钮可立即演练对应动作，当前活跃状态在底部点亮琥珀色椭圆光斑，切换任意物种时所有微缩动画和触控/桌面文案同步更新。</li><li>舞台留白处只放置右下角可拖拽抛掷与被扑击弹跳的金色毛线球，以及右上角高仿 macOS 桌面文件 meow.txt；右键文件呼出带磨砂玻璃、二级子菜单和 7 色标签点的 Finder 菜单，支持 Open（弹出 TextEdit 窗口展示待办文案）、Get Info、Rename、Duplicate、Compress 与 Move to Trash。</li><li>顶栏右侧提供声音开关与 7 只可选动物（原站开放的 Black cat、Orange striped cat，以及仓库解锁的 Brown dog、Pug、Dachshund、Golden hamster、Grey rabbit）；宽屏横排展示全部头像，≤940px 收折为单枚当前头像按钮并点击展开悬浮圆角面板。</li><li>点击顶栏 Sprite sheet（#sheet）进入同引擎驱动的精灵表与骨骼检视器：上方播放器支持 16 组完整动作循环、8 方向朝向盘、逐帧拖动条、0.25x/0.5x/1x 变速与 Show bones 分色 3D 骨骼透视，下方 16 条长帧带按视口惰性渲染；点击顶栏 Square（1:1）还可切入隐藏的 1:1 方形发帖视图（#x、#x-sheet 2×8 全览及 4×4 单动作钻取、#x-mechanism）。</li></ul><div class=\"behavior-block\"><span class=\"behavior-label\">显示主题</span><h3>固定主题</h3><p>没有明暗切换按钮；普通视图固定浅灰 #eaeaea，1:1 方形模式外围遮罩为 #d5d5d2，衬托 #f6f6f3 白色贴纸描边。</p><p>纯白贴纸描边和浅灰桌面在中性浅底上能同时看清深色黑猫与浅色八哥犬、仓鼠的轮廓与柔和投影。</p></div><div class=\"behavior-block\"><span class=\"behavior-label\">声音与交互</span><h3>操作／演奏声音</h3><p>顶栏扬声器按钮可一键静音/开启，点击底部 Volume 或调节音调时在左侧滑出竖向琥珀色音量条（支持拖曳和键盘操作）；全站共 43 个原生 MP3 音效文件按需解码。</p><p>声音与动作、漫画沸腾气泡（MEOW! / WOOF! / ARF! / SQUEAK! / THUMP!）共同强化不同物种的性格区分，包含单次发声变体与呼噜、喘气、咀嚼、打盹循环声部。</p></div></section><section><h2>约束与适用场景</h2><ul><li>保持全站 2D Canvas 实时骨骼与 SDF 渲染管线，不得用预渲染 GIF、视频或静态贴图替代。</li><li>保留原站 43 段原生 MP3 音效与 Figtree / Inter 本地字体文件，所有资源位于案例目录内，零外链依赖。</li><li>在 iframe 内嵌环境中改用 history.replaceState 同步哈希视图，避免污染宿主页面的后退栈。</li><li>上游原站作者保留角色美术、品牌标识与音频录音所有权利；迁移至其他商业产品时须替换自有角色造型与已获授权的音效。</li></ul><h3>适合</h3><p>桌面小工具、光标或桌宠产品的互动试玩落地页 / 面向设计工程师展示程序化 2D/2.5D 角色动画与骨骼系统的作品页 / 需要同时提供“面向用户的轻试玩”与“面向专业观众的工艺拆解视图”的产品站</p><h3>谨慎使用</h3><p>需要大量对比参数表格或复杂多步骤下单表单的常规电商页 / 对低端移动设备 CPU 预算极度紧张、无法承担多枚小画布实时重绘的页面</p></section><section><h2>设计参数</h2><div class=\"swatches\"><span class=\"swatch\"><i style=\"background:#eaeaea\"></i>#eaeaea</span><span class=\"swatch\"><i style=\"background:#f6f6f3\"></i>#f6f6f3</span><span class=\"swatch\"><i style=\"background:#050505\"></i>#050505</span><span class=\"swatch\"><i style=\"background:#4c4c4a\"></i>#4c4c4a</span><span class=\"swatch\"><i style=\"background:#d4d4d1\"></i>#d4d4d1</span><span class=\"swatch\"><i style=\"background:#dcdcd9\"></i>#dcdcd9</span><span class=\"swatch\"><i style=\"background:#e9b53a\"></i>#e9b53a</span><span class=\"swatch\"><i style=\"background:#d5d5d2\"></i>#d5d5d2</span><span class=\"swatch\"><i style=\"background:#0a7bff\"></i>#0a7bff</span></div><p><b>字体</b> · Figtree 500 / 700（顶栏、动作栏与检视器）；Inter 400 / 600（模拟 macOS 文件、菜单与弹窗）。<br><b>布局</b> · 桌面顶栏 72px，动作栏宽 min(100%-32px, 1240px) × 124px（11 列）；≤720px 顶栏 60px、动作栏 6 列 2 行；≤940px 物种切换折叠为 44×44 单按钮及悬浮圆角面板。<br><b>动效</b> · 22° 斜俯视投影，SDF 网格 + Marching Squares + Chaikin 平滑轮廓，16 组关键帧循环（0.72s 步行至 4s 待机），音量滑块 0.12s/0.25s 显隐过渡。</p></section><section><div class=\"prompt-head\"><h2>可复用 Prompt</h2><button class=\"copy-button\" id=\"copy-prompt\">复制 Prompt</button></div><textarea class=\"prompt-box\" aria-label=\"可复用 Prompt\" readonly>以 Cat cursor（2026-12-25 公开快照）为依据制作桌面动态光标产品的试玩网页。在中性浅灰舞台（#eaeaea）上用全屏 2D Canvas 实时绘制带 #f6f6f3 白色贴纸描边的 2.5D 程序化动物（22° 斜俯视投影、双骨 IK、椭球 SDF 融合与 Marching Squares 平滑轮廓），精细指针环境下隐藏原生鼠标并直接跟随走跑、点击拍爪、滚轮翻滚、音量发声冒泡、轻晃呼噜与剧烈晃动摔倒。底部放置 11 列由同引擎实时绘制的微缩动作栏（点按立即演练，激活时亮起琥珀椭圆光斑），舞台配右下角可拖拽毛线球与右上角高仿 macOS 文件 meow.txt（含磨砂玻璃右键菜单、色标、TextEdit 弹窗与复制/重命名/压缩/废纸篓）。顶栏提供 Play、Sprite sheet、Square（1:1 方形发帖模式含第 12 格物种切换按钮与 2×8/4×4 精灵表）、声音开关及全部 7 只动物切换；Sprite sheet 视图用同一引擎提供 16 组动作循环、8 方向朝向盘、逐帧拖条、变速与 Show bones 分色 3D 骨骼透视。全站资源与 43 段原声本地化，iframe 嵌入时不污染宿主历史栈。</textarea><details><summary>负面约束 / Negative Prompt</summary><p>不要用预渲染雪碧图、视频或 GIF 替代实时 2D Canvas 骨骼与 SDF 渲染；不要把 5 只已完整实现的隐藏动物重新置灰锁死；不要用死板的静态按钮图标替代底部实时缩略画布；不要在 iframe 中调用 pushState 破坏外层返回键。</p></details><h3>改造练习</h3><p>在 1440×900 下先体验黑猫的移动、点击、滚轮、音量条、右键 meow.txt 打开 TextEdit 和拖毛线球；随后逐一切换解锁的 Brown dog、Pug、Dachshund、Golden hamster 和 Grey rabbit，比较叫声气泡与摇尾/搓脸/腾跃动作；最后进入 Sprite sheet 打开 Show bones，并切至 Square（1:1）查看 12 格舞台与 4×4 单动作拆解。</p></section><section class=\"case-patterns\" aria-labelledby=\"case-patterns-heading\"><div class=\"prompt-head\"><h2 id=\"case-patterns-heading\">关联巧思</h2><a href=\"https://web-atlas-library.mibxranime.chatgpt.site/#/patterns?source=cat-cursor\">按来源浏览全部 4 项</a></div><p>这些机制可独立借用，触发条件、约束与组合建议见各项详情。</p><ul><li><a href=\"https://web-atlas-library.mibxranime.chatgpt.site/#/patterns/cat-cursor-character-pointer?source=cat-cursor\">角色化桌面指针与多输入响应</a><span>微动效 · 视觉巧思 · 声音巧思</span></li><li><a href=\"https://web-atlas-library.mibxranime.chatgpt.site/#/patterns/cat-cursor-live-move-dock?source=cat-cursor\">同步实时缩略动作栏</a><span>微动效 · 视觉巧思</span></li><li><a href=\"https://web-atlas-library.mibxranime.chatgpt.site/#/patterns/cat-cursor-playground-spritesheet?source=cat-cursor\">试玩舞台与精灵表骨骼检视双视图</a><span>视觉巧思 · 内容与组织 · 微动效</span></li><li><a href=\"https://web-atlas-library.mibxranime.chatgpt.site/#/patterns/cat-cursor-desktop-toys?source=cat-cursor\">伪装桌面文件与毛线球微玩具</a><span>微动效 · 视觉巧思 · 声音巧思</span></li></ul></section><section><h2>来源与证据</h2><div class=\"source-item\"><span class=\"source-badge\">实例</span><a href=\"https://cat-cursor-xi.vercel.app/#play\" target=\"_blank\" rel=\"noopener noreferrer\">Cat cursor 公开产品试玩站 </a><small>2026-12-25 公开部署快照；桌面与移动端双视口对照、原始音频字典、隐藏物种与 1:1 方形模式的直接来源。</small></div><div class=\"source-item\"><span class=\"source-badge\">创作来源</span><a href=\"https://x.com/bitan_builds\" target=\"_blank\" rel=\"noopener noreferrer\">作者 @bitan_builds 公开主页（X） </a><small>原站顶栏唯一链接的作者主页；页面本身未提供可核实的国家或地区声明，来源地区统一记为未确认。</small></div><p>参考站采集：2026-12-25。</p></section><section><h2>相关文档</h2><ul><li><a href=\"https://web-atlas-library.mibxranime.chatgpt.site/#/docs?path=docs%2Fcases%2Fcat-cursor.md\" target=\"_blank\">调研记录</a></li><li><a href=\"https://web-atlas-library.mibxranime.chatgpt.site/#/docs?path=demos%2Fcases%2Fcat-cursor%2Ffidelity.md\" target=\"_blank\">复现范围与差异</a></li><li><a href=\"demos/cases/cat-cursor/assets-manifest.json\" target=\"_blank\">素材来源清单</a></li><li><a href=\"https://web-atlas-library.mibxranime.chatgpt.site/#/docs?path=demos%2Fcases%2Fcat-cursor%2FLICENSES.md\" target=\"_blank\">许可原文索引</a></li></ul></section>"
+  }
+}
