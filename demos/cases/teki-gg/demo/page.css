@@ -145,15 +145,56 @@ img {
   place-items: center;
   background: white;
 }
-#walker {
+.loader-wrap {
+  position: relative;
+  width: 50.2px;
   height: 64px;
+}
+#walker {
+  width: 100%;
+  height: 100%;
   overflow: visible;
+}
+/* Spinning 8-spoke iOS throbber as loader walker head (exact match to original 04yurh0hotsa2.css) */
+.throbber {
+  --throbber-turn: 0.8s;
+  color: #8e8e93;
+  display: block;
+  position: relative;
+}
+.loader-head {
+  position: absolute;
+  width: 14.5px;
+  height: 14.5px;
+  translate: -50% -50%;
+}
+.throbber > span {
+  transform-origin: 50% 178.57%;
+  width: 11%;
+  height: 29%;
+  animation: throbber-fade var(--throbber-turn) linear infinite;
+  background: currentColor;
+  border-radius: 9999px;
+  position: absolute;
+  top: 0;
+  left: 44.5%;
+}
+@keyframes throbber-fade {
+  0% {
+    opacity: 1;
+  }
+  to {
+    opacity: 0.25;
+  }
 }
 .guide {
   position: absolute;
+  top: 0;
+  left: 0;
   border: 1.5px solid #0099ff;
   color: white;
   text-align: center;
+  will-change: transform, width, height, opacity;
 }
 .guide i {
   width: 8px;
@@ -174,20 +215,44 @@ img {
   padding: 0 4px;
   border-radius: 2px;
 }
-.pen svg {
-  display: none;
-}
-.pen[data-tool='arrow'] svg:first-child,
-.pen[data-tool='hand'] .hand,
-.pen[data-tool='cross'] .cross {
-  display: block;
-}
 .pen {
   position: absolute;
   top: 0;
   left: 0;
-  filter: drop-shadow(0 2px 3px #0005);
   transform-origin: 5px 4px;
+  transform-style: preserve-3d;
+  filter: drop-shadow(0 2px 3px #0004);
+  will-change: transform;
+}
+.pen-stack {
+  position: relative;
+  width: 27px;
+  height: 27px;
+  transform-style: preserve-3d;
+}
+.pen-stack svg {
+  position: absolute;
+  top: 0;
+  left: 0;
+}
+.pen .pen-stack,
+.pen .cross,
+.pen .hand {
+  display: none;
+}
+.pen[data-tool='arrow'] .pen-stack,
+.pen[data-tool='hand'] .hand,
+.pen[data-tool='cross'] .cross {
+  display: block;
+}
+.pen-ghost {
+  position: absolute;
+  top: 0;
+  left: 0;
+  transform-origin: 5px 4px;
+  mix-blend-mode: plus-lighter;
+  pointer-events: none;
+  will-change: transform, opacity;
 }
 #about {
   position: relative;
@@ -198,6 +263,7 @@ img {
   background: white;
   font-family: Inter, sans-serif;
   perspective: 1000px;
+  perspective-origin: 78% 45%;
 }
 #home:not(.entered) .sheet {
   visibility: hidden;
@@ -209,6 +275,7 @@ img {
   flex-direction: column;
   justify-content: space-between;
   gap: 48px;
+  transform-origin: 72% 45%;
   backface-visibility: hidden;
 }
 h1 {
@@ -278,7 +345,7 @@ h2 {
   text-decoration-skip-ink: none;
   text-underline-position: from-font;
   text-decoration-thickness: from-font;
-  transition: text-decoration-color 0.18s;
+  transition: text-decoration-color 0.18s ease-out;
 }
 .mention svg {
   opacity: 0;
@@ -289,18 +356,20 @@ h2 {
   left: 100%;
   transform: translate(-3px, 3px) scale(0.7);
   transition:
-    opacity 0.14s,
+    opacity 0.14s ease-out,
     transform 0.18s cubic-bezier(0.3, 0.5, 0.3, 1);
   pointer-events: none;
 }
-html:not(.selecting) .mention:is(:hover, :focus-visible) {
+html:not([data-selection-dragging]) .mention:is(:hover, :focus-visible) {
   text-decoration-color: black;
 }
-html:not(.selecting) .mention:is(:hover, :focus-visible) svg {
+html:not([data-selection-dragging]) .mention:is(:hover, :focus-visible) svg {
   opacity: 1;
+  transition-duration: 0.16s, 0.24s;
   transform: none;
 }
-html:not(.selecting) .mention:active svg {
+html:not([data-selection-dragging]) .mention:active svg {
+  transition-duration: 90ms;
   transform: translate(1px, -1px);
 }
 dl {
@@ -341,36 +410,58 @@ footer :is(a, button):not(#explore) {
   height: 24px;
   color: rgb(0 0 0/0.36);
   transition:
-    color 0.15s,
-    scale 0.2s var(--snap);
+    color 0.16s ease-out,
+    transform 0.24s cubic-bezier(0.22, 1.35, 0.36, 1);
 }
 footer :is(a, button):not(#explore):is(:hover, :focus-visible) {
   color: black;
+  transform: scale(1.07);
 }
-footer :is(a, button):active {
-  scale: 0.84;
+footer :is(a, button):not(#explore):active {
+  transform: scale(0.84);
+  transition-duration: 90ms;
 }
 #sound {
   display: none !important;
 }
-#sound[aria-pressed='true'] path:last-child,
-#sound[aria-pressed='false'] path:is(:nth-child(2), :nth-child(3)) {
-  display: none;
+#sound svg path {
+  transform-origin: 17px 12px;
+  transition:
+    opacity 0.2s ease-out,
+    transform 0.26s var(--snap);
+}
+#sound[aria-pressed='true'] path:last-child {
+  opacity: 0;
+  transform: scale(0.5);
+}
+#sound[aria-pressed='false'] path:nth-child(2) {
+  opacity: 0;
+  transform: translateX(-2px) scale(0.65);
+}
+#sound[aria-pressed='false'] path:nth-child(3) {
+  opacity: 0;
+  transform: translateX(-4px) scale(0.65);
+}
+#sound[aria-pressed='true'] path:nth-child(3) {
+  transition-delay: 45ms;
 }
 #copy svg {
   position: absolute;
   inset: 0;
   opacity: 0;
-  scale: 0.65;
+  transform: scale(0.6);
+  filter: blur(3px);
   transition:
-    opacity 0.18s,
-    scale 0.25s var(--snap);
+    opacity 0.2s ease-out,
+    transform 0.28s var(--snap),
+    filter 0.22s ease-out;
 }
 #copy:not(:hover, :focus-visible, .copied) svg:first-child,
 #copy:is(:hover, :focus-visible):not(.copied) svg:nth-child(2),
 #copy.copied svg:last-child {
   opacity: 1;
-  scale: 1;
+  transform: scale(1);
+  filter: blur(0px);
 }
 #explore {
   margin-left: auto;
@@ -381,10 +472,15 @@ footer :is(a, button):active {
   color: white;
   font: 500 16px/1.2 Inter;
   letter-spacing: -0.015em;
-  transition: scale 0.15s;
+  transition:
+    transform 0.16s var(--snap),
+    background-color 0.16s ease-out;
+}
+#explore:hover {
+  background: #262626;
 }
 #explore:active {
-  scale: 0.96;
+  transform: scale(0.96);
 }
 @media (min-width: 360px) {
   footer {
@@ -509,18 +605,19 @@ footer :is(a, button):active {
   }
 }
 
-.mac,
-.mac * {
+/* Zero-thrash macOS cursor hiding (exact selector pattern from original 04yurh0hotsa2.css) */
+html:is([data-mac-cursor], [data-selection-dragging]),
+html:is([data-mac-cursor], [data-selection-dragging])
+  :is(body, a, button, input, textarea, select, label, summary, [data-sign], [data-tooltip], [data-handle], .row, .deck, #bag):not(
+    [data-cursor-read],
+    [inert] *
+  ) {
   cursor: none !important;
 }
-.mac-cursor {
-  position: fixed;
-  z-index: 2147483647;
-  left: 0;
-  top: 0;
+html[data-selection-dragging] [data-handle] {
   pointer-events: none;
-  will-change: transform;
 }
+
 .selection-ui {
   position: fixed;
   inset: 0;
@@ -533,8 +630,9 @@ footer :is(a, button):active {
   width: 2px;
   transform: translateX(-1px);
   touch-action: none;
+  will-change: transform, height;
 }
-.selection-ui i:before {
+.selection-ui i::before {
   content: '';
   position: absolute;
   left: 50%;
@@ -546,13 +644,24 @@ footer :is(a, button):active {
   background: #05f;
   pointer-events: auto;
   cursor: grab;
-  transition: scale 0.22s cubic-bezier(0.22, 1.35, 0.36, 1);
+  transition: transform 0.2s cubic-bezier(0.22, 1.35, 0.36, 1);
+  animation: handle-pop 170ms cubic-bezier(0.22, 1.35, 0.36, 1) backwards;
 }
-.selection-ui i:last-child:before {
+.selection-ui i:last-child::before {
   top: auto;
   bottom: calc(2px - var(--ball));
 }
-.selection-ui i:hover:before,
-.selection-ui i:active:before {
-  scale: 1.4;
+.selection-ui i:hover::before {
+  transform: scale(1.22);
+}
+.selection-ui i.dragging::before {
+  transform: scale(1.18);
+}
+@keyframes handle-pop {
+  from {
+    transform: scale(0.55);
+  }
+  to {
+    transform: scale(1);
+  }
 }

@@ -1,4 +1,4 @@
-import { $, read, wait, still, copyName } from './common.js'
+import { $, read, wait, still, wide, copyName } from './common.js'
 import { loadArtwork, artwork } from './artwork.js'
 import { weatherAnimation } from './lamps.js'
 import { loadStickers } from './stickers.js'
@@ -20,7 +20,7 @@ export async function start({ advance }) {
     return result
   }
   const assets = await load(loadArtwork())
-  const stop = loader(assets)
+  const stop = loader()
   const pending = Promise.all([
     load(read('assets/api/weather.json')),
     load(read('assets/api/listening.json')),
@@ -48,7 +48,10 @@ export async function start({ advance }) {
   const weather = await load(weatherAnimation(forecast))
   const art = artwork(assets, portrait)
   const tooltip = tooltips({ audio, forecast, track, presence })
-  const gallery = portfolio(projects, audio)
+  const gallery = portfolio(projects, audio, {
+    onOpen: () => showAbout.leaveForWork(),
+    onClose: () => showAbout.returnFromWork(),
+  })
   const copy = $('#copy')
   copy.onclick = async () => {
     await copyName()
@@ -58,7 +61,9 @@ export async function start({ advance }) {
     copy.classList.remove('copied')
   }
   desktop()
-  if (!still.matches) await wait(Math.max(0, 2000 - (performance.now() - begin)))
+  // Original loader minimum: 2000ms desktop, 900ms compact
+  const minLoader = wide.matches ? 2000 : 900
+  if (!still.matches) await wait(Math.max(0, minLoader - (performance.now() - begin)))
   stop()
   const scene = street({
     assets,

@@ -85,10 +85,10 @@ function slot(el) {
     const scale = clamp((open - 0.15) / 0.85)
     box.style.width = ((width + 9) * open) / 38 + 'em'
     group.setAttribute('transform', 'translate(0 ' + 13.8 * (1 - scale) + ') scale(' + scale + ')')
-    group.style.opacity = clamp((scale - 0.2) / 0.35)
+    group.style.opacity = String(clamp((scale - 0.2) / 0.35))
     main.setAttribute('d', body)
     extra.setAttribute('d', detail)
-    extra.style.opacity = clamp((morph - 0.2) / 0.35)
+    extra.style.opacity = String(clamp((morph - 0.2) / 0.35))
     lit = Math.max(lit, open)
     el.style.color = 'rgb(17 17 17 / ' + (0.25 + 0.75 * lit) + ')'
   }
@@ -96,6 +96,7 @@ function slot(el) {
 
 export function setupAbout() {
   const sheet = $('.sheet')
+  const heading = $('.sheet h1')
   all('a.mention').forEach((el) => el.insertAdjacentHTML('beforeend', arrow))
   all('.stack dd').forEach((dd) => {
     const parts = dd.textContent.split(' · ')
@@ -104,22 +105,44 @@ export function setupAbout() {
       .join(' ')
   })
   const words = all('[data-craft]').map((el) => ({ el, draw: slot(el), value: [0, 0] }))
+  const blocks = all('.sheet h1>span,.sheet h2,.sheet p,.sheet dl>div,footer')
+
   let selected = false,
     dragging = false,
     over = null,
     timer,
     position = 0,
     raf,
-    previous = 0
-  const start = () => {
-    if (!raf && !still.matches) raf = requestAnimationFrame(frame)
+    previous = 0,
+    lockedHeight = false
+
+  // Lock h1 height + contain while Craft icons animate to prevent vertical layout shift below
+  function setLock(active) {
+    if (active === lockedHeight || !heading) return
+    lockedHeight = active
+    if (active) {
+      heading.style.height = heading.getBoundingClientRect().height + 'px'
+      heading.style.contain = 'layout size'
+    } else {
+      heading.style.height = ''
+      heading.style.contain = ''
+    }
   }
+
+  const start = () => {
+    if (!raf && !still.matches) {
+      setLock(true)
+      raf = requestAnimationFrame(frame)
+    }
+  }
+
   function frame(now) {
     const dt = previous ? Math.min(0.05, (now - previous) / 1000) : 0
     previous = now
     raf = 0
     if (dragging || selected) {
       previous = 0
+      setLock(false)
       return
     }
     if (!over) position += dt
@@ -142,19 +165,24 @@ export function setupAbout() {
       word.draw(x, y)
     })
     if (playing) start()
-    else previous = 0
+    else {
+      previous = 0
+      if (!over) setLock(false)
+    }
   }
+
   function light(word) {
     clearTimeout(timer)
     if (dragging || selected) return
     over = word
     position = 3
     for (const w of words) {
-      w.from = w.value
+      w.from = [...w.value]
       w.t = 0
     }
     start()
   }
+
   for (const word of words) {
     word.el.onpointerenter = (e) => {
       if (e.pointerType !== 'touch') light(word)
@@ -169,6 +197,7 @@ export function setupAbout() {
       timer = setTimeout(() => light(null), 1400)
     }
   }
+
   const craft = $('#craft')
   craft.addEventListener('pointerdown', () => {
     dragging = true
@@ -183,19 +212,25 @@ export function setupAbout() {
     selected = !selection.isCollapsed && selection.rangeCount && selection.getRangeAt(0).intersectsNode(craft)
     if (!selected) start()
   })
-  return () => {
+
+  // Initial dramatic 3D plane entrance (exact original y: 14px, transform-origin: 72% 45%)
+  function enter() {
     $('#home').classList.add('entered')
     if (still.matches) return
     const delay = wide.matches ? 460 : 350
     const easing = 'cubic-bezier(.16,1,.42,1.04)'
     sheet.animate(
       [
-        { transform: 'translate3d(-32px,112px,-56px) rotateX(14deg) rotateY(-42deg) rotateZ(2.2deg)' },
+        {
+          transform: wide.matches
+            ? 'translate3d(-32px,14px,-56px) rotateY(-42deg) rotateX(14deg) rotateZ(2.2deg)'
+            : 'translate3d(0,16px,0)',
+        },
         { transform: 'none' },
       ],
       { duration: 1450, easing, delay, fill: 'backwards' },
     )
-    all('.sheet h1>span,.sheet h2,.sheet p,.sheet dl>div,footer').forEach((el, i) => {
+    blocks.forEach((el, i) => {
       const offset = i < 2 ? i * 65 : 170 + (i - 2) * 74.75
       el.animate(
         [
@@ -213,4 +248,55 @@ export function setupAbout() {
     position = -(delay + 65) / 1000
     start()
   }
+
+  // Synchronized About exit/return on Work open/close (matches original About in 02nfp9i0i6dc9.js)
+  function leaveForWork() {
+    light(null)
+    if (still.matches) return
+    blocks.forEach((el, i) => {
+      el.getAnimations().forEach((a) => a.cancel())
+      el.animate(
+        [
+          { opacity: 1, transform: 'none', clipPath: 'inset(-20%)' },
+          {
+            opacity: 0,
+            transform: i < 2 ? 'translateY(-112%)' : 'translateY(-22px)',
+            clipPath: 'inset(100% -20% -20%)',
+          },
+        ],
+        {
+          duration: 420,
+          delay: i * 14,
+          easing: 'cubic-bezier(0.32, 0.72, 0, 1)',
+          fill: 'forwards',
+        },
+      )
+    })
+  }
+
+  function returnFromWork() {
+    if (still.matches) {
+      blocks.forEach((el) => el.getAnimations().forEach((a) => a.cancel()))
+      return
+    }
+    blocks.forEach((el, i) => {
+      el.getAnimations().forEach((a) => a.cancel())
+      el.animate(
+        [
+          { opacity: 0, transform: 'translateY(-8px)', clipPath: 'inset(-20%)' },
+          { opacity: 1, transform: 'none', clipPath: 'inset(-20%)' },
+        ],
+        {
+          duration: 700,
+          delay: 200 + i * 24,
+          easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
+          fill: 'both',
+        },
+      )
+    })
+  }
+
+  enter.leaveForWork = leaveForWork
+  enter.returnFromWork = returnFromWork
+  return enter
 }
