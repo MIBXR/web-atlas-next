@@ -7,18 +7,29 @@ import {chromium} from 'playwright-core';
 import {PNG} from 'pngjs';
 import sirv from 'sirv';
 
-const {values: {all, mobile}, positionals: ids} = parseArgs({
-  options: {all: {type:'boolean'}, mobile: {type:'boolean'}},
+const {values: {all, mobile, 'confirm-full': confirmFull}, positionals: ids} = parseArgs({
+  options: {all: {type:'boolean'}, mobile: {type:'boolean'}, 'confirm-full': {type:'boolean'}},
   allowPositionals:true,
 });
+function requireScope() {
+  console.error('请指定要验收的条目，例如 npm run check:site -- orchestrated');
+  console.error('全库巡检会逐页加载资源，可能产生大量流量。仅在用户明确同意本次全检后使用 --confirm-full。');
+  process.exit(2);
+}
+if (!ids.length && !confirmFull) requireScope();
+if (ids.length && confirmFull) throw new Error('--confirm-full 仅用于全库巡检，请勿与条目 id 混用。');
+
 const dist = fileURLToPath(new URL('../dist/', import.meta.url));
-fs.accessSync(new URL('../dist/index.html', import.meta.url));
 const targets = new Map();
 const missing = new Set(ids);
+let runnable = 0, selected = 0;
 for (const kind of ['cases', 'materials']) {
   const entries = JSON.parse(fs.readFileSync(new URL('../data/' + kind + '.json', import.meta.url), 'utf8'));
   for (const entry of entries) {
-    if (!entry.demo || (ids.length && !ids.includes(entry.id))) continue;
+    if (!entry.demo) continue;
+    runnable++;
+    if (ids.length && !ids.includes(entry.id)) continue;
+    selected++;
     missing.delete(entry.id);
     targets.set('#/' + kind + '/' + entry.id, {embedded:true, heavy:entry.renderLoad?.heavy});
     if (all) {
@@ -28,6 +39,8 @@ for (const kind of ['cases', 'materials']) {
   }
 }
 if (missing.size || !targets.size) throw new Error('没有对应的可运行演示 ' + [...missing].join(', '));
+if (!confirmFull && selected === runnable) requireScope();
+fs.accessSync(new URL('../dist/index.html', import.meta.url));
 
 // Native loading screens can outlive the host's iframe load event.
 function inspectStage({embedded, explain}) {
