@@ -477,22 +477,44 @@ npm run check
 | `npm run build:local` | 生成数据、检查 TypeScript、构建站点，并把本地内容和素材映射复制到 `dist/` |
 | `npm run build:site -- --commit <已推送提交的完整 SHA>` | 生成数据、检查 TypeScript、构建站点，并按指定提交生成 GitHub 素材映射与部署目录 |
 
-本地模式（`build:local`）的 `dist/` 包含 Vite 生成的站点入口、打包后的 JS／CSS、`site/public/` 的兼容入口与图标。构建按 `contentPaths` 复制 `demos/`、`previews/`、`docs/`、`prompts/`、`agent/`、`site/runtime/`、`site/icons/` 和 `asset-cache-worker.js`，另复制 `data/asset-sources.js`。
+两种模式都由 Vite 编译工作台，生成站点入口、打包后的 JS／CSS、`site/public/` 的兼容入口与图标。各 Demo 以独立文档运行，保留各自的模块边界、加载顺序和 import map。
 
-线上发布模式（`build:site -- --commit <SHA>`）遵循最小发布面契约：`dist/` 不再复制已被 Vite 内联的 `data/*.json`（`dist/data/` 仅保留 `asset-sources.js`）、`entries/`、`agent/` 除 `catalog.json` 外的资料包 JSON，以及非运行态清单与上游归档（所有 `demos/*/*/source/`、`demos/*/*/assets-manifest.json`、`vendor/**/dependencies.md`、纯快照素材归档、`taste-skill` 除可运行资产、`library/type.json` 与 `LICENSES.md` 之外的文件、`*.d.ts`/`*.cjs` 与未被引用的上游包产物）；在线文档阅读器（`site/core/markdown.ts`）、详情页与 Agent 工作流自动将这些归档路径、资料包及 `site/`／`scripts/` 仓库源码链接路由至固定提交的 GitHub 地址。同时发布构建会对 `dist/demos/` 与 `dist/site/vendor-shared/` 中的 JS／CSS 执行构建态无损压缩（不改仓库源文件）。
+本地模式（`build:local`）适合离线使用与自托管，Demo 脚本和样式不做额外压缩。构建按 `contentPaths` 复制 `demos/`、`previews/`、`docs/`、`prompts/`、`agent/`、`site/runtime/`、`site/icons/` 和 `asset-cache-worker.js`，另复制 `data/asset-sources.js`。
+
+线上发布模式（`build:site -- --commit <SHA>`）遵循最小发布面契约：`dist/` 不再复制已被 Vite 内联的 `data/*.json`（`dist/data/` 仅保留 `asset-sources.js`）、`entries/`、`agent/` 除 `catalog.json` 外的资料包 JSON，以及非运行态清单与上游归档（所有 `demos/*/*/source/`、`demos/*/*/assets-manifest.json`、`vendor/**/dependencies.md`、纯快照素材归档、`taste-skill` 除可运行资产、`library/type.json` 与 `LICENSES.md` 之外的文件、`*.d.ts`/`*.cjs` 与未被引用的上游包产物）；在线文档阅读器（`site/core/markdown.ts`）、详情页与 Agent 工作流自动将这些归档路径、资料包及 `site/`／`scripts/` 仓库源码链接路由至固定提交的 GitHub 地址。
+
+发布模式在 `dist/demos/` 和 `dist/site/vendor-shared/` 使用 Rolldown 解析 JS，仅对含明确 ES 模块语法的文件紧凑排版。保留许可注释，关闭标识符改名和逻辑优化，只采用体积更小的输出。普通脚本、只含动态导入的脚本、文件名以 `.min` 或 `-min` 结尾的 JS／MJS 和 Demo 样式跳过压缩。CSS 仍按素材映射改写地址。
 
 GitHub 模式按工作区文件清单与大小生成 `dist/data/asset-sources.js`。映射范围为进入 `dist/` 内容中至少 4096 字节（4 KiB）的媒体文件，扩展名为：图像 `.png/.jpg/.jpeg/.webp/.avif/.gif/.svg`；音视频 `.mp4/.webm/.mp3/.wav/.ogg/.m4a/.aac/.flac`；字体 `.woff/.woff2/.otf/.ttf`；三维及制作文件 `.glb/.gltf/.bin/.blend/.hdr/.ply`。映射中的文件由固定 GitHub 提交加载，其余文件随站点部署。在有未提交改动的工作树中预览 `build:site` 时，新增或修改的媒体保留在 `dist/` 本地交付，避免指向尚未推送的远端 SHA。清单格式为 `{ commit, baseUrl, assets: { [path]: bytes } }`。顶层 `baseUrl` 指向该提交的 GitHub Raw 根地址，`assets` 以仓库路径为键、文件字节数为值。资源 URL 形如 `https://raw.githubusercontent.com/MIBXR/web-atlas-next/<commit>/<path>`，路径各段按 URL 编码。
 
-发布副本的 HTML／CSS 引用指向映射地址，并统一接入 `site/runtime/asset-runtime.js`；该共享运行时同步拦截 `fetch`、`Image`、`HTMLMediaElement`、`FontFace`、`Element.setAttribute`、`innerHTML`、`a[href]` 与行内 `style`／`CSSStyleDeclaration`（通过同源根窗口共享的双向 `WeakMap` 透明 `Proxy` 兼容 WebIDL 原型借用与跨 iframe 写入，并按接收元素所属文档 `baseURI` 解析相对路径），同时对映射到 GitHub Raw 的图片和音视频自动补齐 `crossOrigin="anonymous"`，使 2D Canvas／WebGL 像素读取与双源回退、浏览器缓存无需任何条目白名单或源码热补丁即可工作。构建收尾自动执行 `dist-publish-contract` 硬断言（校验 0 `source/`、0 纯快照、无 `entries/` 或冗余 `data/*.json` 与 `agent/*.json`、扫描 `dist/` 全部 HTML 含 `<a href>`、CSS `url()`/`@import` 与 JS 模块导入确保不存在指向已剥离仓库文件的断链，核验全部卸载资产均真实存在于目标 Git 提交树，且 `dist/agent/catalog.json` 与 `dist/data/asset-sources.js` 的 `commit`、`baseUrl` 一致，目录中的 `source.repository` 与发布仓库匹配），并报告部署目录实际体积（超过 200 MB 时发出警告）。发布使用已通过 PR 合并并推送的源提交。
+发布副本的 HTML／CSS 引用指向映射地址，并统一接入 `site/runtime/asset-runtime.js`；该共享运行时同步拦截 `fetch`、`Image`、`new Audio(url)`、`HTMLMediaElement`、SVG `image`／`feImage` 的动态 `href`、`FontFace`、`Element.setAttribute`、`innerHTML`、`a[href]` 与行内 `style`／`CSSStyleDeclaration`（通过同源根窗口共享的双向 `WeakMap` 透明 `Proxy` 兼容 WebIDL 原型借用与跨 iframe 写入，并按接收元素所属文档 `baseURI` 解析相对路径），同时对映射到 GitHub Raw 的图片和音视频自动补齐 `crossOrigin="anonymous"`，使 2D Canvas／WebGL 像素读取与双源回退、浏览器缓存无需任何条目白名单或源码热补丁即可工作。构建收尾自动执行 `dist-publish-contract` 硬断言（校验 0 `source/`、0 纯快照、无 `entries/` 或冗余 `data/*.json` 与 `agent/*.json`、扫描 `dist/` 全部 HTML 含 `<a href>`、CSS `url()`/`@import` 与 JS 模块导入确保不存在指向已剥离仓库文件的断链，核验全部卸载资产均真实存在于目标 Git 提交树，且 `dist/agent/catalog.json` 与 `dist/data/asset-sources.js` 的 `commit`、`baseUrl` 一致，目录中的 `source.repository` 与发布仓库匹配），并报告部署目录实际体积（超过 200 MB 时发出警告）。发布使用已通过 PR 合并并推送的源提交。
 
 仓库内的 `data/asset-sources.js` 用于本地素材回退，可执行 `node scripts/build-asset-sources.mjs --commit <sha>` 生成，`<sha>` 为 40 位十六进制完整提交。发布构建独立生成部署目录中的映射。
 
 两种构建都会把指向本地实体文件的 `%40` 引用写成 `@`。浏览器按完整 URL 匹配 import map，托管服务可能把依赖目录中的 `@` 重定向为 `%40`。本地模块路径键只需写一次，构建会补齐两种拼写，并保留显式映射。包名与外部 URL 不参与这一步。验收时在静态服务上核对重定向后的子模块请求和首屏交互。
 
-托管方提供发布 checkout 后，执行：
+### 浏览器验收
+
+在仓库根目录对当前 `dist/` 执行以下命令。两种构建通用，切换构建模式后重新验收。
+
+| 命令 | 覆盖范围 |
+| --- | --- |
+| `npm run check:site` | 桌面视口逐一打开所有可运行案例和素材详情，检查实际内嵌演示 |
+| `npm run check:site -- --mobile` | 390 × 844 触摸视口 |
+| `npm run check:site -- --all` | 另查独立 Demo 和所有登记的素材样例，按入口地址去重 |
+| `npm run check:site -- --all orchestrated` | 限定条目，可列出多个 id，也可组合 `--mobile` |
+
+命令只用 Node、Playwright Core 和本机浏览器。Windows 默认使用 Edge，其他系统默认使用 Chrome，可通过环境变量 `ATLAS_BROWSER` 指定已安装的 Playwright 浏览器通道（如 `msedge`、`chrome`、`chromium`）。检查在回环地址临时提供 `dist/`，使用独立浏览器上下文，结束后关闭。发布模式需要访问固定提交的 GitHub 素材。
+
+浏览器检查脚本错误、请求失败、加载状态、可见图片和首屏像素。发生错误或超时时输出入口和原因，以非零状态退出。首屏可见后，仍需按[审查清单](docs/review.md)操作涉及的功能并对照画面。
+
+### 发布到 Sites
+
+托管方提供发布 checkout 后，构建并验收同一份产物，验收通过后再导出。
 
 ```sh
 npm run build:site -- --commit <已推送提交的完整 SHA>
+npm run check:site
 node scripts/export-site.mjs --checkout <绝对路径>
 ```
 

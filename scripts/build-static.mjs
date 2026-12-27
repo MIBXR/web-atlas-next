@@ -4,8 +4,7 @@ import {execFileSync} from 'node:child_process';
 import {createHash} from 'node:crypto';
 import {fileURLToPath} from 'node:url';
 import ts from 'typescript';
-import {minifySync as minifyScriptSync} from 'rolldown/experimental';
-import {transform as transformStyleSync} from 'lightningcss';
+import {minifySync, parseSync} from 'rolldown/utils';
 import {loadMaterials} from './build-materials.mjs';
 import {ASSET_THRESHOLD, buildAssetSources, contentPaths, isPublishedOmittedPath, isSourceArchivePath, pureSnapshotPrefixes, serializeAssetSources} from './build-asset-sources.mjs';
 import {assertRepositoryLineEndings} from './check-line-endings.mjs';
@@ -326,31 +325,17 @@ function compactJSON(target, canonical, commit) {
 
 const catalogSource = commit => ({repository:'MIBXR/web-atlas-next', commit, baseUrl:`https://raw.githubusercontent.com/MIBXR/web-atlas-next/${commit}/`});
 
-const isMinifiableDemoAsset = canonical => canonical.startsWith('demos/') || canonical.startsWith('site/vendor-shared/');
-
-function minifyPublishedJS(text, canonical) {
-  try {
-    const result = minifyScriptSync(canonical, text, {compress:true, mangle:true});
-    if (result?.code && !result.errors?.length && Buffer.byteLength(result.code, 'utf8') < Buffer.byteLength(text, 'utf8')) {
-      return result.code;
-    }
-  } catch {
-    // Keep original bytes if a vendor script uses non-standard syntax.
-  }
-  return text;
-}
-
-function minifyPublishedCSS(text, canonical) {
-  try {
-    const {code} = transformStyleSync({filename:canonical, code:Buffer.from(text, 'utf8'), minify:true});
-    const minified = Buffer.from(code).toString('utf8');
-    if (minified && Buffer.byteLength(minified, 'utf8') < Buffer.byteLength(text, 'utf8')) {
-      return minified;
-    }
-  } catch {
-    // Keep original bytes if a stylesheet uses non-standard syntax.
-  }
-  return text;
+function compactModule(text, canonical) {
+  if (!canonical.startsWith('demos/') && !canonical.startsWith('site/vendor-shared/')) return text;
+  if (/[.-]min\.m?js$/i.test(canonical)) return text;
+  // Classic scripts share globals. A dynamic import alone does not establish module scope.
+  const parsed = parseSync(canonical, text, {sourceType:'unambiguous'});
+  if (parsed.errors.length || !parsed.module.hasModuleSyntax) return text;
+  const {code, errors} = minifySync(canonical, text, {
+    module:true, compress:false, mangle:false,
+    codegen:{removeWhitespace:true, legalComments:'inline'},
+  });
+  return code && !errors.length && Buffer.byteLength(code) < Buffer.byteLength(text) ? code : text;
 }
 
 export function prepareStatic(assetsMode = 'local', commit) {
@@ -402,10 +387,10 @@ export function prepareStatic(assetsMode = 'local', commit) {
         if (/\.m?js$/i.test(item.name)) {
           const original = fs.readFileSync(target, 'utf8');
           let text = stripMissingSourceMap(original, canonical);
-          if (assetsMode === 'github' && isMinifiableDemoAsset(canonical)) {
-            const before = Buffer.byteLength(text, 'utf8');
-            text = minifyPublishedJS(text, canonical);
-            minifiedSavedBytes += before - Buffer.byteLength(text, 'utf8');
+          if (assetsMode === 'github') {
+            const compact = compactModule(text, canonical);
+            minifiedSavedBytes += Buffer.byteLength(text) - Buffer.byteLength(compact);
+            text = compact;
           }
           if (text !== original) fs.writeFileSync(target, text, 'utf8');
           continue;
@@ -415,11 +400,6 @@ export function prepareStatic(assetsMode = 'local', commit) {
           const original = fs.readFileSync(target, 'utf8');
           let text = item.name.endsWith('.css') ? stripMissingSourceMap(original, canonical) : original;
           if (assetsMode === 'github') text = item.name.endsWith('.html') ? rewriteHTML(text, canonical, sources) : rewriteCSS(text, canonical, sources);
-          if (assetsMode === 'github' && item.name.endsWith('.css') && isMinifiableDemoAsset(canonical)) {
-            const before = Buffer.byteLength(text, 'utf8');
-            text = minifyPublishedCSS(text, canonical);
-            minifiedSavedBytes += before - Buffer.byteLength(text, 'utf8');
-          }
           if (item.name.endsWith('.html') && /<head\b[^>]*>/i.test(text)) {
             text = injectAssets(expandImportMapPaths(text), canonical, assetsMode);
           }
@@ -449,7 +429,7 @@ export function prepareStatic(assetsMode = 'local', commit) {
     assertDistPublishContract(output, pureSnapshots, commit, totalBytes);
   }
   console.log(`Prepared dist (${assetsMode} assets): ${totalBytes} bytes (${(totalBytes / 1000000).toFixed(3)} MB).`);
-  console.log(`Omitted ${omitted.length} media assets (${omittedBytes} bytes); minified JS/CSS saved ${minifiedSavedBytes} bytes (${(minifiedSavedBytes / 1000000).toFixed(3)} MB); rewrote ${rewrittenDocuments} HTML/CSS documents.`);
+  console.log(`Omitted ${omitted.length} media assets (${omittedBytes} bytes); compacted ES modules saved ${minifiedSavedBytes} bytes (${(minifiedSavedBytes / 1000000).toFixed(3)} MB); rewrote ${rewrittenDocuments} HTML/CSS documents.`);
   return {assetsMode, totalBytes, omittedAssets:omitted.length, omittedBytes, minifiedSavedBytes, rewrittenDocuments};
 }
 

@@ -390,6 +390,17 @@
       },
     });
   }
+  // Audio(url) starts fetching inside the native constructor, before the src setter can run.
+  if (sources.size && typeof Audio === 'function') {
+    globalThis.Audio = new Proxy(Audio, {
+      construct(Target, args, NewTarget) {
+        if (!args.length || !mapped(String(args[0]), document.baseURI)) return Reflect.construct(Target, args, NewTarget);
+        const audio = Reflect.construct(Target, [], NewTarget);
+        audio.src = args[0];
+        return audio;
+      },
+    });
+  }
   Element.prototype.setAttribute = function (name, value) {
     const raw = String(value);
     const base = elemBase(this);
@@ -409,7 +420,7 @@
       }
       return nativeSetAttribute.call(this, name, target);
     }
-    if (this.localName === 'a' && /^href$/i.test(name)) {
+    if (['a', 'image', 'feImage'].includes(this.localName) && /^href$/i.test(name)) {
       return nativeSetAttribute.call(this, name, resolve(raw, base));
     }
     if (/^style$/i.test(name) && /url\s*\(/i.test(raw)) {
@@ -567,12 +578,19 @@
     Object.defineProperty(Element.prototype, 'innerHTML', {
       ...nativeInnerHTML,
       set(value) {
-        if (sources.size && this?.namespaceURI === 'http://www.w3.org/1999/xhtml' && typeof value === 'string' && /(?:<(?:img|video|audio|source)\b|url\s*\()/i.test(value)) {
+        if (sources.size && this?.namespaceURI === 'http://www.w3.org/1999/xhtml' && typeof value === 'string' && /(?:<(?:img|video|audio|source|image|feImage)\b|url\s*\()/i.test(value)) {
           const base = elemBase(this);
           const tpl = document.createElement('template');
           nativeInnerHTML.set.call(tpl, value);
           let changed = false;
-          for (const el of tpl.content.querySelectorAll('img,video,audio,source,[style]')) {
+          for (const el of tpl.content.querySelectorAll('img,video,audio,source,image,feImage,[style]')) {
+            if (el.localName === 'image' || el.localName === 'feImage') {
+              const raw = el.getAttribute('href');
+              if (raw && mapped(raw, base)) {
+                nativeSetAttribute.call(el, 'href', resolve(raw, base));
+                changed = true;
+              }
+            }
             if (/^(?:img|video|audio|source)$/i.test(el.localName)) {
               for (const attr of ['src', 'srcset', 'poster']) {
                 const raw = el.getAttribute(attr);

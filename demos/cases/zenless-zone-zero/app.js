@@ -63,13 +63,24 @@ let characterIndex = 0;
 let thumbPage = 0;
 const thumbTrack = $(`.${prefix}character__nav .swiper-wrapper`);
 const thumbViewport = $(`.${prefix}character__nav`);
+// Fading slides overlap, so native lazy loading alone treats the entire cast as visible.
+function prepareCharacters(start, end) {
+  for (const slide of characterSlides.items.slice(Math.max(0, start), end)) {
+    for (const image of $$('img[data-src]', slide)) {
+      image.src = image.dataset.src;
+      delete image.dataset.src;
+    }
+  }
+}
 function showThumbs() {
+  prepareCharacters(thumbPage, thumbPage + 3);
   const step = thumbs[1].offsetLeft - thumbs[0].offsetLeft;
   thumbTrack.style.transform = `translateX(${-step * thumbPage}px)`;
   $$(`.${prefix}character__main-nav .swiper-button-prev`).forEach(el => el.setAttribute('aria-disabled', String(thumbPage === 0)));
   $$(`.${prefix}character__main-nav .swiper-button-next`).forEach(el => el.setAttribute('aria-disabled', String(thumbPage >= thumbs.length - 3)));
 }
 const characterSlides = slides($(`.${prefix}character__list`), { fade: true, loop: false, onChange: index => {
+  prepareCharacters(index - 1, index + 2);
   characterIndex = index;
   thumbs.forEach((item, i) => { item.classList.toggle('swiper-slide-thumb-active', i === index); item.setAttribute('aria-pressed', String(i === index)); });
   if (nameBand) {

@@ -36,11 +36,11 @@ function atlasMoeratBridge(): Plugin {
         .replace(/(["'`])\/photo-/g, '$1demo/photo-')
         .replace(/(["'`])\/examples\//g, '$1demo/examples/');
 
-      // --stage-photo is consumed inside demo/runtime.css, so CSS url() resolves relative to demo/
+      // Resolve the photo against the document before an external stylesheet consumes the variable.
       if (norm.endsWith('/upstream/apps/site/src/components/LibraryMain.tsx')) {
         out = out.replace(
           'url(${(PHOTO_BY_ID.get(id) ?? PHOTOS[0]!).src})',
-          'url(${(PHOTO_BY_ID.get(id) ?? PHOTOS[0]!).src.replace(/^demo\\//, "./")})',
+          'url("${new URL((PHOTO_BY_ID.get(id) ?? PHOTOS[0]!).src, document.baseURI).href}")',
         );
       }
 
