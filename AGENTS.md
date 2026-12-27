@@ -8,6 +8,8 @@
 
 内容更新后运行 `npm run build`，再运行 `npm run check`；修改网站代码后运行 `npm run typecheck`。
 
+浏览器验收默认只查本次改动涉及的入口。全库浏览器巡检按需推荐，运行前说明范围、预计耗时和网络流量，取得用户对本次全检的明确确认后才可使用 `--confirm-full`。合并、发布、一般验收或上次全检的授权均不包含本次全检，不得拆批绕过确认。详见[浏览器验收](CONTRIBUTING.md#浏览器验收)。
+
 向仓库新增测试代码、测试数据、测试框架、自动检查脚本或额外完整性校验，须先获仓库所有者明确授权。
 
 `prompts/`、`agent/`、`data/`、`docs/cases/README.md`、`docs/materials/README.md`、`docs/overview.md` 中的案例画廊区块和 README 计数块由构建生成，不手改；预览和原文素材按 CONTRIBUTING 管理。

@@ -495,14 +495,20 @@ GitHub 模式按工作区文件清单与大小生成 `dist/data/asset-sources.js
 
 ### 浏览器验收
 
-在仓库根目录对当前 `dist/` 执行以下命令。两种构建通用，切换构建模式后重新验收。
+日常验收按条目 id 检查本次改动涉及的入口。两种构建都可在仓库根目录对当前 `dist/` 运行以下命令。构建、静态检查、导出和发布均不自动启动浏览器巡检。
+
+改动涉及打包、素材分流、共享加载机制或多类页面时，可以建议全库巡检。先说明要检查的入口、视口、预计耗时及流量影响，取得用户对本次范围的明确确认后再运行。未确认时只做定向验收。全库巡检不是发布前置条件。
 
 | 命令 | 覆盖范围 |
 | --- | --- |
-| `npm run check:site` | 桌面视口逐一打开所有可运行案例和素材详情，检查实际内嵌演示 |
-| `npm run check:site -- --mobile` | 390 × 844 触摸视口 |
-| `npm run check:site -- --all` | 另查独立 Demo 和所有登记的素材样例，按入口地址去重 |
-| `npm run check:site -- --all orchestrated` | 限定条目，可列出多个 id，也可组合 `--mobile` |
+| `npm run check:site -- orchestrated teki-gg` | 只查指定案例或素材的桌面详情，可列出多个 id |
+| `npm run check:site -- --mobile orchestrated` | 只查指定条目的 390 × 844 触摸视口 |
+| `npm run check:site -- --all moerat-liquid-glass` | 在指定范围内另查独立 Demo 和登记的样例，按入口地址去重 |
+| `npm run check:site -- --confirm-full` | 用户明确确认后，检查所有可运行案例和素材的详情 |
+
+未给 id 且未显式确认全检时，命令提示用法并退出，不启动浏览器。单独的 `--all` 或 `--mobile` 不代表确认全检。只有本次确认的范围覆盖独立样例或手机视口时，才将相应选项与 `--confirm-full` 组合。
+
+全库范围从本次构建生成的 `data/cases.json` 和 `data/materials.json` 读取，按有 `demo` 入口的条目计数。巧思复用来源案例，纯快照没有可运行入口。每个目标使用独立浏览器上下文，页面会请求首屏资源和预加载内容。轻量包会实际访问 GitHub Raw，全检可能耗时数分钟并产生大量网络流量。
 
 命令只用 Node、Playwright Core 和本机浏览器。Windows 默认使用 Edge，其他系统默认使用 Chrome，可通过环境变量 `ATLAS_BROWSER` 指定已安装的 Playwright 浏览器通道（如 `msedge`、`chrome`、`chromium`）。检查在回环地址临时提供 `dist/`，使用独立浏览器上下文，结束后关闭。发布模式需要访问固定提交的 GitHub 素材。
 
@@ -510,11 +516,10 @@ GitHub 模式按工作区文件清单与大小生成 `dist/data/asset-sources.js
 
 ### 发布到 Sites
 
-托管方提供发布 checkout 后，构建并验收同一份产物，验收通过后再导出。
+托管方提供发布 checkout 后，按本次变更范围验收构建产物，再导出同一份产物。需要命令行定向验收时，在构建与导出之间按[浏览器验收](#浏览器验收)指定条目。
 
 ```sh
 npm run build:site -- --commit <已推送提交的完整 SHA>
-npm run check:site
 node scripts/export-site.mjs --checkout <绝对路径>
 ```
 
