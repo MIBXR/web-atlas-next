@@ -17,7 +17,7 @@
   'monument-valley-game':{roots:'header,#home',native:'#loading-screen',videos:'#hero-video'},
   'mori-art-museum':{roots:'header,.exhibition-hero'},
   'notion-editorial':{roots:'header,.hero',videos:'#hero-video'},
-  'persona-kinetic':{roots:'header,.hero',images:['assets/dot.png','assets/star1.png','assets/star2.png','assets/star3.png','assets/star4.png','assets/star5.png','assets/star6.png']},
+  'persona-kinetic':{roots:'header,.hero',images:['assets/star1.png','assets/star2.png','assets/star3.png','assets/star4.png','assets/star5.png','assets/star6.png']},
   'philharmonie-music':{roots:'header,.hero'},
   'qoder-platform':{roots:'header,.hero',sections:{'.platforms':['assets/desktop.svg','assets/mobile.png','assets/ide.svg','assets/jetbrains.svg','assets/cli.svg']}},
   'rijksmuseum-art':{roots:'header,.hero'},

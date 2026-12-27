@@ -24,7 +24,8 @@ const loader=$('#entry-loader');let loaderGeneration=0,completeEntry;const entry
 function sectionCanPlay(section){const box=section.getBoundingClientRect();return !reduced&&!document.hidden&&document.documentElement.dataset.caseLoading==='ready'&&box.top<innerHeight&&box.bottom>0;}
 function playVisibleMedia(){for(const section of $$('main>.section-viewer-section'))if(sectionCanPlay(section))$$('video',section).filter(v=>v.muted&&!v.closest('.operator-video')).forEach(v=>assets.play(v).catch(()=>{}));}
 async function prepare(){const generation=++loaderGeneration;loader.classList.remove('leaving');loader.hidden=false;$('.entry-loader-error').hidden=true;$('.entry-loader-error p').textContent='部分首屏资源尚未就绪';let count=0;loader.style.setProperty('--progress','0%');
- const home=$('.bg-inner'),title=$('.bg-title');const urls=[home,title].flatMap(e=>[...getComputedStyle(e).backgroundImage.matchAll(/url\(["']?([^"')]+)/g)].map(m=>m[1]));urls.push(data.operators[0].illust,'assets/bg.9e174372.jpg');
+ const home=$('.bg-inner'),title=$('.bg-title');const urls=[home,title].flatMap(e=>[...getComputedStyle(e).backgroundImage.matchAll(/url\(["']?([^"')]+)/g)].map(m=>m[1]));urls.push('assets/bg.9e174372.jpg');
+ if(location.hash==='#operator')urls.push(data.operators[0].illust);
  const tasks=[...urls.map(imageReady),document.fonts.load('16px SansMedium'),document.fonts.load('16px Gilroy-Medium'),document.fonts.load('16px Novecentosanswide-DemiBold')];
  const slow=setTimeout(()=>{if(generation===loaderGeneration&&count<tasks.length){$('.entry-loader-error p').textContent='首屏资源仍在加载，可以继续等待';$('.entry-loader-error').hidden=false;}},25000);
  const fail=new Set();const run=tasks.map((p,i)=>p.catch(()=>fail.add(i)).finally(()=>{if(generation!==loaderGeneration)return;count++;const progress=Math.round(count/tasks.length*100);loader.style.setProperty('--progress',progress+'%');$('.entry-loader-percent b').textContent=progress;}));
