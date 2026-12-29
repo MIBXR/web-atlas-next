@@ -125,7 +125,6 @@ export function embedRuntimeFiles(source) {
   if (source.includes('site/runtime/case-loading.css')) files.push('site/runtime/case-loading.css');
   if (usesMaterialLoading || source.includes('site/runtime/embed-loading.js')) files.push('site/runtime/embed-loading.js');
   if (usesPosterShell) files.push('site/runtime/poster-shell.js', 'site/runtime/poster-shell.css');
-  if (source.includes('site/runtime/gradient-gallery.js')) files.push('site/runtime/gradient-gallery.js', 'site/runtime/gradient-gallery.css', 'site/runtime/material-feedback.js');
   if (usesPosterShell || source.includes('site/runtime/embed-theme.js')) files.push('site/runtime/embed-theme.js');
   if (source.includes('site/runtime/embed-demo.js')) files.push('site/runtime/embed-demo.js');
   if (source.includes('site/runtime/material-feedback.js')) files.push('site/runtime/material-feedback.js');

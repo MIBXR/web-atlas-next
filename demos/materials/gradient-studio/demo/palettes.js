@@ -20,3 +20,16 @@ export const palettes = [
     ["#06080D", "#08101F", "#123A8C", "#3D8BFF", "#0C2350"],
   ] },
 ];
+
+const labels = ['单色', '邻近色', '互补色', '点缀色'];
+
+export function paletteOptions(works) {
+  const standard = palettes.flatMap(({ lists }, i) =>
+    lists.map((colors, j) => ({ value: String(i * 3 + j), label: labels[i] + ' · ' + (j + 1), colors })));
+  const [ink, blue, cream, orange, red] = standard[6].colors;
+  return [
+    ...works.map(({ id, name, time, colors }) => ({ value: id, label: time + ' · ' + name, colors })),
+    { value: 'paper', label: '浅底 · 原图拟合', colors: [cream, blue, ink, red, orange] },
+    ...standard,
+  ];
+}

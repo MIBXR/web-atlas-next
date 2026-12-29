@@ -19,8 +19,22 @@ function scaleText(surface, t) {
   return scale[surface] ? ', ' + scale[surface] : '';
 }
 
-export function stylePrompt(look, prompt) {
+export function stylePrompt(look, prompt, work) {
   const { colors, shape, surface, size, texture, x, y, speed } = look;
+  if (work.glassNote) {
+    return [
+      '请按以下参数实现一款玻璃渐变。只需确认使用场景，按此款直接制作。',
+      '',
+      '配色按顺序为 ' + colors.join(' → ') + '，在 OKLab 空间插值。',
+      '形状采用' + ['线性', '径向', '网格', '丝带'][shape] + '，尺寸 ' + size + ' 倍。',
+      '表面采用 ' + work.name + '（' + work.zh + '）。' + work.glassNote,
+      '纹理尺度 ' + texture + ' 倍，折射强度 ' + look.strength + ' 倍。',
+      '构图以画高为单位，向右偏移 ' + percent(x) + '，向下偏移 ' + percent(y) + '。',
+      '初始时间 ' + look.phase + ' 秒，' + (speed ? '速度 ' + speed + ' 倍。' : '保持静止。'),
+      '',
+      prompt.slice(prompt.indexOf('实现与验收')),
+    ].join('\n');
+  }
   const palette = palettes.find(item => item.lists.some(list => list.join() === colors.join()));
   const kind = palette ? palette.name.toLowerCase() + '. ' : '';
   const form = [shapes[shape]];
@@ -40,6 +54,7 @@ export function stylePrompt(look, prompt) {
 - Shape: ${form.join(', ')}
 - Surface: ${surface.replace('-', ' ')}${scaleText(surface, texture)}
 - Movement: ${movement}
+- Placement: offset (${x.toFixed(3)}, ${y.toFixed(3)}) in canvas heights, positive right and down. Initial time ${look.phase}s.
 
 The sheet below explains these words and how to build it. Where a number above is different from the sheet, use the one above.
 

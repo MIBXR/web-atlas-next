@@ -1,14 +1,18 @@
-export const surfaces = [
+const textureIds = [
   'ribbed-glass', 'smoke', 'liquid-metal', 'halftone', 'dither',
   'pixel', 'thread', 'grain', 'silk', 'clean',
 ];
+const glassIds = [
+  'reeded', 'frosted', 'hammered', 'block', 'prism',
+  'fishscale', 'bullseye', 'wave', 'rain', 'crackle',
+];
+
+export const isGlass = id => glassIds.includes(id);
 
 const vertex = `#version 300 es
 void main(){vec2 p=vec2(gl_VertexID%2*4-1,gl_VertexID/2*4-1);gl_Position=vec4(p,0,1);}`;
 
-function renderer(canvas, fragment) {
-  const gl = canvas.getContext('webgl2', { antialias: false });
-  if (!gl) return null;
+function compile(gl, fragment, ids) {
   const program = gl.createProgram();
   for (const [type, source] of [[gl.VERTEX_SHADER, vertex], [gl.FRAGMENT_SHADER, fragment]]) {
     const shader = gl.createShader(type);
@@ -19,22 +23,40 @@ function renderer(canvas, fragment) {
   }
   gl.linkProgram(program);
   if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
+    console.error(gl.getProgramInfoLog(program), gl.getAttachedShaders(program).map(shader => gl.getShaderInfoLog(shader)));
     gl.deleteProgram(program);
     return null;
   }
-  gl.useProgram(program);
-  const keys = ['R', 'unit', 'time', 'K', 'shape', 'surf', 'size', 'tex', 'off'];
+  const keys = ['R', 'unit', 'time', 'K', 'shape', 'surf', 'size', 'tex', 'off', 'strength'];
   const u = Object.fromEntries(keys.map(key => [key, gl.getUniformLocation(program, key)]));
 
-  function paint(look) {
+  function paint(look, width, height, unit, time) {
+    gl.useProgram(program);
+    gl.uniform2f(u.R, width, height);
+    gl.uniform1f(u.unit, unit);
+    gl.uniform1f(u.time, time);
     const colors = [...look.colors, look.colors[0]];
     gl.uniform3fv(u.K, colors.flatMap(hex => [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16) / 255)));
     gl.uniform1i(u.shape, look.shape);
-    gl.uniform1i(u.surf, surfaces.indexOf(look.surface));
+    gl.uniform1i(u.surf, ids.indexOf(look.surface));
+    if (u.strength) gl.uniform1f(u.strength, look.strength);
     gl.uniform1f(u.size, look.size);
     gl.uniform1f(u.tex, look.texture);
     gl.uniform2f(u.off, look.x, look.y);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
+  }
+  return { paint, dispose: () => gl.deleteProgram(program) };
+}
+
+function renderer(canvas, sources) {
+  const gl = canvas.getContext('webgl2', { antialias: false });
+  if (!gl) return null;
+  const glass = compile(gl, sources.glass, glassIds);
+  const texture = compile(gl, sources.texture, textureIds);
+  if (!glass || !texture) {
+    glass?.dispose();
+    texture?.dispose();
+    return null;
   }
 
   function draw(look, width, height, unit, time, previous, progress) {
@@ -42,9 +64,7 @@ function renderer(canvas, fragment) {
     if (canvas.width !== w) canvas.width = w;
     if (canvas.height !== h) canvas.height = h;
     gl.viewport(0, 0, w, h);
-    gl.uniform2f(u.R, width, height);
-    gl.uniform1f(u.unit, unit);
-    gl.uniform1f(u.time, time);
+    const paint = style => (isGlass(style.surface) ? glass : texture).paint(style, width, height, unit, time);
     if (!previous) return paint(look);
     paint(previous);
     const cut = Math.round(w * progress);
@@ -56,13 +76,13 @@ function renderer(canvas, fragment) {
     gl.clear(gl.COLOR_BUFFER_BIT);
     gl.disable(gl.SCISSOR_TEST);
   }
-  return { draw, dispose: () => gl.deleteProgram(program) };
+  return { draw, dispose() { glass.dispose(); texture.dispose(); } };
 }
 
-export function attachGradient(canvas, fragment, initial, onLoss) {
-  const main = renderer(canvas, fragment);
+export function attachGradient(canvas, sources, initial, onLoss, onReady) {
+  const main = renderer(canvas, sources);
   if (!main) return null;
-  let look = initial, previous, start, frame, last, time = 16.4;
+  let look = initial, previous, start, frame, last, time = initial.phase;
   let visible = true, dirty = true, scale = 1, slowFrames = 0;
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
   function tick(now) {
@@ -85,6 +105,8 @@ export function attachGradient(canvas, fragment, initial, onLoss) {
     if (dirty || moving || start != null) {
       main.draw(look, width, height, Math.min(2, devicePixelRatio) * scale, time, previous, progress);
       dirty = false;
+      onReady?.();
+      onReady = null;
     }
     if (!previous) start = null;
     if (moving || previous) frame = requestAnimationFrame(tick);
@@ -106,8 +128,14 @@ export function attachGradient(canvas, fragment, initial, onLoss) {
   refresh();
 
   return {
-    update(next) {
-      if (next.surface !== look.surface || next.shape !== look.shape || next.preset !== look.preset) {
+    update(next, resetClock = false) {
+      if (resetClock) {
+        time = next.phase;
+        last = 0;
+        previous = null;
+        start = null;
+      }
+      if (!resetClock && (next.surface !== look.surface || next.shape !== look.shape || next.preset !== look.preset)) {
         previous = look;
         start = performance.now();
       }
