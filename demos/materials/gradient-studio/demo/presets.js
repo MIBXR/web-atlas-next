@@ -1,3 +1,5 @@
+export const defaultPreset = { texture: 'smoke', glass: 'reeded' };
+
 // Presets are visual fits to the two sets of posters. Coordinates use canvas heights.
 const glass = {
   // shape, size, speed, texture, strength, x, y, phase

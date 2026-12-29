@@ -1,10 +1,11 @@
 import {
-  h, Fragment, useEffect, useRef, useState, Button, Select, Slider, SegmentedControl,
+  h, Fragment, useEffect, useRef, useState, Button, Checkbox, Select, Slider, SegmentedControl,
   ColorPicker, Dialog, DialogContent, Copy, Download, RotateCcw, Shuffle, BookOpen,
   ChevronLeft, ChevronRight, Pause, Play, ZoomIn,
 } from '../../../../site/runtime/material-shell.js';
 import { stylePrompt } from './style-prompt.js';
 import { attachGradient, isGlass } from './renderer.js';
+import { cardLook, defaultPreset } from './presets.js';
 
 const icon = component => h(component, { 'aria-hidden': true });
 const pick = list => list[Math.floor(Math.random() * list.length)];
@@ -78,24 +79,27 @@ function PalettePanel({ palettes, look, change, feedback }) {
     h(Button, { variant: 'ghost', size: 'sm', onClick: () => copyCSS(palettes.filter(item => isGlass(item.value))) }, icon(Copy), '复制十组玻璃色板'));
 }
 
-function SurfacePanel({ groups, look, change, tune }) {
-  const current = family(look.surface);
-  const [group, setGroup] = useState(current);
-  useEffect(() => setGroup(current), [current, look.surface]);
+function SurfacePanel({ groups, look, change, tune, selectPreset, mix, setMix }) {
+  const group = family(look.surface);
+  function select(id) {
+    if (mix) change({ surface: id });
+    else selectPreset(id);
+  }
   return h(Fragment, null,
     h(SegmentedControl, {
-      label: '表面分组', options: [{ value: 'glass', label: '玻璃' }, { value: 'texture', label: '纹理' }],
-      value: group, onValueChange: setGroup,
+      label: '表面分组', options: [{ value: 'texture', label: '纹理' }, { value: 'glass', label: '玻璃' }],
+      value: group, onValueChange: value => select(defaultPreset[value]),
     }),
+    h(Checkbox, { label: '只换表面，保留其他参数', checked: mix, onCheckedChange: setMix }),
     h('div', { className: 'surface-grid' }, groups[group].map((item, index) =>
       h(Button, {
         key: item.id, size: 'sm', 'aria-pressed': look.surface === item.id,
         variant: look.surface === item.id ? 'primary' : 'secondary', title: item.name,
-        onClick: () => change({ surface: item.id }),
-      }, h('i', { className: 'sample' }, h('img', { alt: '', src: 'assets/' + group + '.jpg',
+        onClick: () => select(item.id),
+      }, h('i', { className: 'sample' }, h('img', { alt: '', src: 'assets/' + group + '-preview.jpg',
         style: { objectPosition: (index * 100 / (groups[group].length - 1)) + '% center' } })), item.zh))),
     look.surface !== 'clean' && tune('texture', '纹理尺度', .5, 3),
-    current === 'glass' && tune('strength', '折射强度', 0, 2));
+    group === 'glass' && tune('strength', '折射强度', 0, 2));
 }
 
 export function Studio({ groups, selected, look, setLook, generation, enter, active, programs, prompts, palettes, feedback }) {
@@ -105,6 +109,7 @@ export function Studio({ groups, selected, look, setLook, generation, enter, act
   const [attempt, setAttempt] = useState(0);
   const [saving, setSaving] = useState(false);
   const [compare, setCompare] = useState(false);
+  const [mix, setMix] = useState(false);
   const [motionEnabled, setMotionEnabled] = useState(() => !reducedMotion.matches);
   const live = motionEnabled ? look : { ...look, speed: 0 };
   const engine = useRef(null);
@@ -117,13 +122,13 @@ export function Studio({ groups, selected, look, setLook, generation, enter, act
   const title = code + ' · ' + selected.name;
   const promptTitle = current === 'glass' ? '本库玻璃提示词' : 'Sujin 原版提示词';
   const change = patch => setLook(value => ({ ...value, ...patch }));
-  function reset() {
-    enter('studio', selected.id);
+  function selectPreset(id) {
+    enter('studio', id);
     if (look.speed === 0) change({ speed: 0 });
   }
   const step = delta => {
     const list = groups[origin];
-    enter('studio', list[(index + delta + list.length) % list.length].id);
+    selectPreset(list[(index + delta + list.length) % list.length].id);
   };
   useEffect(() => {
     const sync = () => setMotionEnabled(!reducedMotion.matches);
@@ -132,7 +137,8 @@ export function Studio({ groups, selected, look, setLook, generation, enter, act
   }, []);
   useEffect(() => {
     engine.current?.update(live, true);
-    if (look.speed > 0) speed.current = look.speed;
+    speed.current = look.speed || cardLook(selected, palettes).speed;
+    setMix(false);
     setTab('surface');
   }, [generation]);
   useEffect(() => {
@@ -202,7 +208,7 @@ export function Studio({ groups, selected, look, setLook, generation, enter, act
         h('div', { className: 'material-actions transport' },
           h(Button, { size: 'sm', variant: compare ? 'primary' : 'secondary', 'aria-pressed': compare, onClick: () => setCompare(!compare) }, '并排对照'),
           h(Button, { size: 'sm', variant: 'ghost', onClick: shuffle }, icon(Shuffle), '随机'),
-          h(Button, { size: 'sm', variant: 'ghost', onClick: reset }, icon(RotateCcw), '重置'),
+          h(Button, { size: 'sm', variant: 'ghost', onClick: () => selectPreset(selected.id) }, icon(RotateCcw), '重置'),
           h(Button, { size: 'sm', disabled: state !== 'ready', loading: saving, onClick: save }, icon(Download), '保存 PNG'))),
       h('div', { className: 'settings' },
         h(SegmentedControl, {
@@ -215,7 +221,7 @@ export function Studio({ groups, selected, look, setLook, generation, enter, act
             h(Button, { key: shape, size: 'sm', 'aria-pressed': look.shape === shape,
               variant: look.shape === shape ? 'primary' : 'secondary', onClick: () => change({ shape, x: 0, y: 0 }) }, label))),
           tune('size', '尺寸', .5, 2.5)),
-        tab === 'surface' && h(SurfacePanel, { key: generation, groups, look, change, tune }))),
+        tab === 'surface' && h(SurfacePanel, { groups, look, change, tune, selectPreset, mix, setMix }))),
     h('div', { className: 'material-actions exports' },
       h(Button, { size: 'sm', variant: 'ghost', onClick: () => setDialog(current) }, icon(BookOpen), '阅读提示词'),
       h(Button, { size: 'sm', variant: 'secondary',
@@ -233,7 +239,7 @@ export function Studio({ groups, selected, look, setLook, generation, enter, act
     h(Dialog, { open: dialog === 'texture' || dialog === 'glass', onOpenChange: open => !open && setDialog('') },
       h(DialogContent, { title: '提示词', className: 'prompt-dialog' },
         h(SegmentedControl, { label: '提示词来源', value: dialog, onValueChange: setDialog,
-          options: [{ value: 'glass', label: '本库玻璃提示词' }, { value: 'texture', label: 'Sujin 原版提示词' }] }),
+          options: [{ value: 'texture', label: 'Sujin 原版提示词' }, { value: 'glass', label: '本库玻璃提示词' }] }),
         h('pre', null, prompts[dialog]),
         h(Button, { size: 'sm', onClick: () => feedback.copy(prompts[dialog], '已复制提示词') }, icon(Copy), '复制全文'))));
 }

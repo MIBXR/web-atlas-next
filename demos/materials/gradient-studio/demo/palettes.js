@@ -28,8 +28,8 @@ export function paletteOptions(works) {
     lists.map((colors, j) => ({ value: String(i * 3 + j), label: labels[i] + ' · ' + (j + 1), colors })));
   const [ink, blue, cream, orange, red] = standard[6].colors;
   return [
-    ...works.map(({ id, name, time, colors }) => ({ value: id, label: time + ' · ' + name, colors })),
-    { value: 'paper', label: '浅底 · 原图拟合', colors: [cream, blue, ink, red, orange] },
     ...standard,
+    { value: 'paper', label: '浅底 · 原图拟合', colors: [cream, blue, ink, red, orange] },
+    ...works.map(({ id, name, time, colors }) => ({ value: id, label: time + ' · ' + name, colors })),
   ];
 }
