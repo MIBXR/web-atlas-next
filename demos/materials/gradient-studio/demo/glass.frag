@@ -46,208 +46,377 @@ vec3 ramp(float t) {
   return rgb(mix(lab(K[i]), lab(K[i+1]), mix(fract(u), smoothstep(0.,1.,fract(u)),.43)));
 }
 
-float field(vec2 uv) {
-  vec2 p = (uv-.5-off*vec2(R.y/R.x,1.))/size+.5;
-  float t = time*.40;
-  p += vec2(.034*sin(t*.8), .042*sin(t+p.x*2.8));
-  if (shape == 1) {
-    vec2 center = vec2(.5+.08*sin(t), .84);
-    return 1.05-length((p-center)*vec2(.62,1.30));
-  }
-  if (shape == 2) {
-    float a = .5+.13*sin(1.3*t);
-    return .02+.72*p.y+.32*spot(p,vec2(.82,a+.11),vec2(.48,.29))
+float phase;
+float scale;
+
+// The color field travels through the pane. Both waves start at the reference composition.
+vec2 flow(vec2 p) {
+  float a = 4.1*p.x - 1.9*p.y;
+  float b = 4.7*p.y + 1.3*p.x;
+  vec2 drift = vec2(.113*(sin(b+phase)-sin(b)), .122*(sin(a-2.*phase)-sin(a)));
+  drift.x += .060*(cos(2.*a-2.*phase)-cos(2.*a));
+  drift.y += .064*(sin(b+phase)-sin(b));
+  return p+drift;
+}
+
+vec2 plane(vec2 uv) {
+  return (uv-.5-off*vec2(R.y/R.x,1.))/size+.5;
+}
+
+float shapeAt(vec2 p) {
+  if (shape==1) return 1.08-length((p-vec2(.52,.80))*vec2(.78,1.19));
+  if (shape==2) {
+    return .02+.72*p.y+.32*spot(p,vec2(.82,.61),vec2(.48,.29))
          -.18*spot(p,vec2(.16,.14),vec2(.4,.32))+.34*spot(p,vec2(.26,1.12),vec2(.37,.39));
   }
-  if (shape == 3) {
-    float y = p.y-.54-.18*sin(5.*p.x-t)-.06*sin(9.*p.x+t*1.4);
-    return 1.10-abs(y)*2.65;
+  if (shape==3) {
+    float mid=.54+.15*sin(5.*p.x-phase)+.05*sin(9.*p.x+phase);
+    return 1.1-abs(p.y-mid)*2.9;
   }
-  return p.y+.055*sin(4.*p.x+t*.77)-.04*cos(t+p.y*4.5);
+  return p.y+.12*(p.x-.5);
 }
 
-// The same color field passes through different cross-sections of glass.
-vec3 flutes(vec2 uv, vec2 px, float pitch, bool wavy) {
-  float wave = sin(15.4*uv.y+.4)+.18*sin(27.*uv.y-1.4);
-  float u = px.x/pitch + (wavy ? 1.65*wave : .04);
-  float x = fract(u);
-  float slope = sin((x-.5)*2.78);
-  vec2 ray = vec2(.035*slope, (wavy ? .039 : .069)*slope);
-  vec2 q = uv + strength*ray;
-  float t = field(q);
-  if (!wavy) {
-    t += .19*spot(q,vec2(.5,.46),vec2(.36,.21))+.06*q.y;
-    t -= .14*bell((q.y-.135)/.16);
-  } else {
-    t += .152*spot(q,vec2(.58,.62),vec2(.4,.22))-.095;
+// A cylindrical rib sees a fan of rays from either side of the light.
+vec3 reeded(vec2 uv, vec2 px) {
+  float pitch = min(R.x,.84*R.y)*tex/24.;
+  float f = fract(px.x/pitch);
+  float s = f-.5;
+  vec2 p = plane(uv);
+  float bend = sin(2.92*s);
+  float sweep = sin(phase*2.+5.*p.y);
+  vec2 ray = vec2(.178*bend+.016*sin(phase*2.+p.y*4.), .037*bend-.057*cos(f*TAU));
+  vec2 q = flow(p+strength*ray);
+  float x = q.x-.505-.088*sin(phase);
+  float y = q.y;
+  float t = shapeAt(q);
+  if (shape==1) {
+    float wing = .036+.294*smoothstep(.13,.383,y-.175*abs(x));
+    wing += .456*smoothstep(.561,.872,y);
+    float glow = .85*smoothstep(.211,.425,y)+.169*smoothstep(.525,.768,y);
+    float radius = .153+.122*smoothstep(.416,.88,y)+.106*strength*cos(TAU*(f-.45));
+    float core = smoothstep(-.133,.136,radius-abs(x));
+    t = mix(wing,glow,core);
+    t -= .09*strength*bell((f-.92)/.13)*smoothstep(.31,.45,y);
   }
   vec3 c = ramp(t);
-  float glint = bell((x-.16)/.104);
-  float edge = bell((x-.94)/.15);
-  float light = .12 + .88*smoothstep(.01,.48,t);
-  c *= 1.+strength*(.18*cos(TAU*(x-.26))-.33*edge);
-  c += strength*light*(vec3(.26,.24,.20)*glint+.048*bell((x-.48)/.37));
+  float gate = smoothstep(.05,.60,t);
+  float peak = bell((f-.22-.052*sweep)/.152);
+  float glint = bell((f-.025)/.046);
+  c *= 1.+strength*(.059*cos(TAU*(f-.28))-.117*bell((f-.87)/.14));
+  c += strength*((.025+.11*gate)*peak*vec3(.46,.75,1.)+glint*vec3(.088,.075,.036));
   return c;
 }
 
-vec3 frost(vec2 uv, vec2 px) {
+vec3 frosted(vec2 uv, vec2 px) {
   vec2 g = random2(floor(px/(.85*tex)))-.5;
-  vec2 q = uv+.036*strength*g;
-  float t = field(q);
-  if (shape == 2) t = t*.72+.10*q.y+.11*spot(q,vec2(.56,1.),vec2(.5,.14));
-  return ramp(t) + (g.x+g.y)*.081*strength;
+  vec2 p = flow(plane(uv)+.021*strength*g);
+  float t = shapeAt(p);
+  if (shape==2) {
+    float sky = smoothstep(.178,.854,p.y+.26*(p.x-.5));
+    float haze = spot(p,vec2(.71,.618),vec2(.32,.118));
+    float heat = spot(p,vec2(.653,1.003),vec2(.385,.131));
+    t = .591*sky+.24*haze+.45*heat;
+    t += .075*spot(p,vec2(.36,.69),vec2(.22,.125));
+  }
+  float light = .063*spot(p,vec2(.86,.54),vec2(.5,.28));
+  vec3 c = ramp(t) * (.88+.10*smoothstep(.0,.62,p.x)+light);
+  return c + (g.x+g.y)*.066*strength;
 }
 
-// Distances to the two nearest sites locate each facet and its rim.
-vec3 cells(vec2 uv, vec2 px, float pitch, bool cut) {
-  vec2 p = px/pitch;
-  vec2 bend = vec2(noise(p*.49),noise(p*.64+12.1))-.5;
-  p += bend*(cut ? .34 : .69);
-  vec2 cell = floor(p), f = fract(p), v = vec2(0.);
-  float d1=9., d2=9., seed=0.;
+// The two shortest site distances determine the seam. Their direction gives its normal.
+struct Cell { vec2 v; vec2 seed; float edge; vec2 normal; };
+Cell findCell(vec2 p, float jitter) {
+  vec2 cell=floor(p), f=fract(p);
+  vec2 v=vec2(0.), second=v, seed=v;
+  float d1=9., d2=9.;
   for (int y=-1;y<=1;y++) for (int x=-1;x<=1;x++) {
-    vec2 j = vec2(x,y), r = random2(cell+j+3.8);
-    vec2 delta = f-j-.5-(r-.5)*(cut ? .99 : .80);
-    float d = dot(delta,delta);
+    vec2 j=vec2(x,y), r=random2(cell+j+3.8);
+    vec2 delta=f-j-.5-(r-.5)*jitter;
+    float d=dot(delta,delta);
     if (d<d1) {
-      d2 = d1; d1 = d; v = delta; seed = r.x+.37*r.y;
-    } else d2 = min(d2,d);
+      d2=d1; second=v; d1=d; v=delta; seed=r;
+    } else if (d<d2) {
+      d2=d; second=delta;
+    }
   }
-  float edge = sqrt(d2)-sqrt(d1);
-  float rim = 1.-smoothstep(.006,.021+1.4/(unit*pitch),edge);
-  vec2 q = uv+strength*(vec2(seed-.65,.5-seed)*.17+(cut ? .035 : .10)*v);
-  float t = field(q);
-  if (shape==2 && cut) {
-    t = .83*t+.42*spot(q, vec2(.19,.58), vec2(.68,.17))-.42*smoothstep(.57,1.,q.y)-.045;
-  }
-  if (shape==2 && !cut) t = .87*t+.24*spot(q,vec2(.28,.73),vec2(.43,.25));
-  t += strength*(cut ? .47 : .12)*(seed-.64);
-  vec3 c = ramp(t);
-  if (cut) {
-    c *= 1.+strength*(.16*(v.x-v.y)-.12*rim);
-    c += strength*rim*.12*(.45+.55*seed);
-  } else {
-    float spec = spot(v,vec2(-.19,-.21),vec2(.145,.105));
-    float curvature = smoothstep(0.,.36,edge);
-    c *= 1.+strength*(.065*curvature-.095*(1.-curvature)-.12*(v.x+v.y));
-    c += strength*(.15*spec+.045*rim+.063*bell((edge-.14)/.11)*max(0.,-v.y));
-  }
-  return c;
+  vec2 n=v-second;
+  float l=max(.001,length(n));
+  return Cell(v,seed,.5*(d2-d1)/l,n/l);
 }
 
-vec3 blockGlass(vec2 uv, vec2 px, float pitch) {
-  vec2 p = px/pitch;
-  vec2 u = fract(p)-.5;
-  vec2 d = abs(u)-.40;
-  float sd = length(max(d,0.))+min(max(d.x,d.y),0.)-.088;
-  vec2 face = smoothstep(.19,.5,abs(u))*sign(u);
-  float s = random2(floor(p)).x;
-  vec2 q = uv+strength*(face*.049+vec2(.06,.10)*(s-.5));
-  float t = field(q);
+vec3 hammered(vec2 uv, vec2 px) {
+  vec2 p = px/(scale/9.3);
+  p += .52*(vec2(noise(p*.8),noise(p*.76+12.1))-.5);
+  p += .13*(vec2(noise(p*2.+3.),noise(p*1.9))-.5);
+  Cell h=findCell(p,.81);
+  vec2 v=h.v;
+  vec2 n = normalize(vec3(v+h.normal*.04*bell(h.edge/.11),.55)).xy;
+  vec2 q = flow(plane(uv)+strength*(.064*n+.046*(h.seed-.5)));
+  float t=shapeAt(q);
+  if (shape==2) {
+    float day = smoothstep(.067,.652,q.y);
+    float pool = spot(q,vec2(.32,.925),vec2(.324,.176));
+    t = .018+.582*day+.102*spot(q,vec2(.28,.39),vec2(.36,.15))
+      -.095*spot(q,vec2(.77,.38),vec2(.3,.16))+.438*pool+.335*smoothstep(.779,1.025,q.y);
+    t += .13*spot(q,vec2(.65,.59),vec2(.24,.143))+.060*(h.seed.y-.5);
+  }
+  vec3 c = ramp(t);
+  vec2 key = vec2(-.16+.10*sin(phase*2.+q.y*5.),-.18+.073*sin(phase+q.x*3.));
+  float spec=spot(v,key,vec2(.123,.112));
+  float rim=bell(h.edge/.050);
+  float gloss=.10*max(0.,-dot(n,vec2(.64,.76)));
+  c *= 1.+strength*(gloss-.065*rim-.142*dot(n,vec2(.65,.75)));
+  return c+strength*(.159*spec+.033*rim*max(-h.normal.y,0.));
+}
+
+vec3 blocks(vec2 uv, vec2 px) {
+  float pitch = scale*.5;
+  vec2 p = (px-vec2(R.x*.5,0.))/pitch;
+  vec2 v = fract(p)-.5;
+  vec2 d = abs(v)-.42;
+  float edge = .073-length(max(d,0.))-min(max(d.x,d.y),0.);
+  vec2 side = sign(v)*smoothstep(.256,.51,abs(v));
+  vec2 pane = random2(floor(p)+3.1);
+  vec2 swirl = vec2(noise(p*1.72+vec2(phase*.6,0.)),noise(p*1.44+vec2(0.,phase*.6)))-.5;
+  vec2 lens = vec2(-.23*v.x-.085*v.y,-.245*v.y-.141*v.x);
+  float inner = bell((max(abs(v.x),abs(v.y))-.33)/.074);
+  float focus = noise(3.*p + 2.*swirl + sin(phase))-.5;
+  lens += inner*vec2(-.15*v.x,-.173*v.y) + .098*vec2(focus,-focus);
+  lens += .085*(pane-.5) + .18*swirl - side*vec2(.085,.126);
+  vec2 q = flow(plane(uv)+strength*lens);
+  float t = shapeAt(q);
   if (shape==0) {
-    t = 1.26*t + .37*spot(q,vec2(.79,.40),vec2(.24,.22))-.09;
-    t -= .18*spot(q,vec2(.27,.34),vec2(.27,.16));
+    float warm = smoothstep(.19,.85,q.y+.12*(q.x-.5));
+    float pool = spot(q,vec2(.77,.391),vec2(.24,.20));
+    t = .012+.979*warm+.49*pool+.059*spot(q,vec2(.8,.179),vec2(.3,.06));
+    t -= .098*spot(q,vec2(.20,.466),vec2(.26,.156));
+    float edgeHeat = spot(v,vec2(-.34,-.34),vec2(.258,.264))+.52*bell((v.y+.402)/.132);
+    t += (.32*(noise(p*2.3+phase)-.5)+.238*edgeHeat*bell((q.y-.42)/.19))*strength;
+    t -= .22*spot(q,vec2(.86,.168),vec2(.32,.099))+.194*spot(q,vec2(.716,.49),vec2(.164,.122));
+    t += .089*spot(q,vec2(.189,.43),vec2(.223,.188));
+    t += strength*(.095*focus+.117*inner*(.5+cos(phase+2.*p.x-3.*p.y)));
+    t -= .127*spot(q,vec2(.36,.726),vec2(.214,.085));
+    t -= .142*spot(q,vec2(.81,.24),vec2(.176,.10));
   }
-  float pool = noise(p*2.+uv*2.);
-  t += strength*(.26*(pool-.5)-.09*(face.x+face.y));
   vec3 c = ramp(t);
-  float bevel = bell((sd+.041)/.037);
-  float glint = bell((sd+.018)/.013);
-  float light = clamp(.58-.4*(u.x+u.y),0.,1.);
-  c *= 1.-strength*(.29*smoothstep(-.016,.01,sd)+.13*bevel*(1.-light));
-  c += strength*(.34*bevel*light+.13*glint+.14*pool*length(face))*(.5+.5*t);
+  float glint = bell((edge-.023)/.015);
+  float seam = 1.-smoothstep(-.01,.011,edge);
+  float light = clamp(.54-.52*(v.x+v.y),0.,1.);
+  float ridge = max(abs(v.x),abs(v.y));
+  float shine = bell((ridge-.319)/.029)*smoothstep(.0,.3,abs(v.x+v.y));
+  float bounce = .5+.5*sin(phase*2.+p.x*3.5+p.y*2.);
+  vec3 reflected = mix(vec3(.40,.83,1.),vec3(1.,.78,.36),light);
+  reflected *= .94+.13*sign(abs(v.x)-abs(v.y));
+  c *= 1.-strength*(.285*seam+.115*smoothstep(.405,.495,ridge)*(1.-light));
+  c += strength*reflected*(.105*glint+.116*shine*bounce+.10*length(side)*bounce);
   return c;
 }
 
-vec3 prism(vec2 uv, vec2 px, float pitch) {
-  vec2 p = px/vec2(pitch, pitch*1.51);
-  // Staggered diamonds meet at their four tips.
-  vec2 q = fract(p)-.5;
-  if (abs(q.x)+abs(q.y)>.5) q = fract(p+.5)-.5;
-  vec2 facet = vec2(sign(q.x),sign(q.y));
-  float d = abs(q.x)+abs(q.y);
-  vec2 ray = vec2(q.x,-q.y)*.21;
-  float t = field(uv+strength*ray);
-  if (shape==0) t = -.076+1.04*bell((t-.64)/.38)+.39*smoothstep(.74,1.,t);
-  t += strength*(.18*(d-.24)+.050*facet.y+.04*facet.x);
-  vec3 c = ramp(t);
-  float light = (q.x>0. ? 1. : -1.)*(.48-abs(q.y));
-  c *= 1.+strength*(.35*light-.12*facet.y+.13*q.y);
-  c += strength*(.13*max(0.,1.-2.*d)+.05*bell(q.x/.028))*vec3(1.,.88,.6);
-  return c;
+vec3 prism(vec2 uv, vec2 px) {
+  vec2 grid = px/vec2(scale/3., scale*.504);
+  vec2 q = fract(grid)-.5;
+  if (abs(q.x)+abs(q.y)>.5) q = fract(grid+.5)-.5;
+  float dist = 2.*(abs(q.x)+abs(q.y));
+  float aa = max(.002, .48*fwidth(dist));
+  float bevel = smoothstep(.40-aa,.40+aa,dist);
+  vec2 facet = sign(q);
+  float slope = (dist-.4)/.6;
+  vec2 ray = vec2(-facet.x*(.115+.15*slope),-facet.y*(.093+.059*slope));
+  vec2 p = plane(uv);
+  vec2 samplePos = flow(p+strength*bevel*ray);
+  float t = shapeAt(samplePos);
+  if (shape==0) {
+    float y = samplePos.y;
+    float glow = spot(samplePos,vec2(.46,.53),vec2(.50,.23));
+    t = .018+.737*smoothstep(.143,.49,y)+.112*glow-.12*smoothstep(.60,.97,y);
+    t += .068*samplePos.x*bell((y-.71)/.127)-.023;
+    t += .044*sin(samplePos.x*7.+y*8.);
+  }
+  float shine = .5+.5*sin(phase*2.+p.x*5.2+p.y*9.);
+  float tilt = dot(facet,vec2(cos(phase),sin(phase)))*.025;
+  t += strength*bevel*(tilt+.18*(slope-.5)+.069*facet.x*facet.y);
+  vec3 c=ramp(t);
+  float line=1.-smoothstep(.0,aa*2.,min(abs(dist-.40),1.-dist));
+  float ridge=bevel*bell(min(abs(q.x),abs(q.y))/(aa*.51));
+  float facetLight = .051*(1.-slope)+.058*shine-.066-.045*facet.x;
+  c *= 1.+strength*bevel*facetLight;
+  c += strength*vec3(.014,.032,.011)*bevel;
+  return c+strength*(.062*line+.063*ridge+.047*bevel*shine*bell((slope-.3)/.42))*vec3(1.,.88,.48);
 }
 
-vec3 scales(vec2 uv, vec2 px, float pitch) {
-  vec2 p = px/pitch;
-  float row = floor((p.y-.53)/.385)+1.;
+vec3 scales(vec2 uv, vec2 px) {
+  float pitch = scale/6.;
+  vec2 p=px/pitch;
+  float row=floor((p.y-.51)/.371)+1.;
   vec2 v;
   for (int i=0;i<3;i++) {
-    v = vec2(fract(p.x+row*.5)-.5,p.y-row*.385);
-    if (dot(v,v)<.53*.53) break;
+    v=vec2(fract(p.x+row*.5)-.5,p.y-row*.371);
+    if (dot(v,v)<.51*.51) break;
     row++;
   }
   float d = length(v);
   float seed = random2(vec2(floor(p.x+row*.5),row)).x;
-  vec2 q = uv+strength*(.13*v+.078*(seed-.5));
-  float t = field(q);
-  if (shape==0) t += .11*sin(3.5*uv.x+2.2*uv.y)-.06+.16*uv.y;
-  vec3 c = ramp(t);
-  float arc = bell((d-.499)/.024);
-  float shade = smoothstep(.475,.53,d);
-  float light = (.55-v.x)*smoothstep(.0,.29,v.y);
-  c *= 1.+strength*(.29*v.x-.19*shade+.09*(seed-.5));
-  c += strength*(.20*arc*light+.125*light+.09*bell((v.x-.38)/.15))*
-    mix(vec3(1.,.82,.33),vec3(.3,.94,1.),seed);
+  float angle = phase*2.+uv.x*3.+uv.y*4.;
+  vec2 normal = v/max(d,.001);
+  vec2 bend = v*.089+normal*smoothstep(.29,.51,d)*.029;
+  vec2 q = flow(plane(uv)+strength*(bend+.084*(seed-.5)));
+  float t = shapeAt(q);
+  if (shape==0) {
+    t = .013+.628*smoothstep(.253,.473,q.y)+.372*smoothstep(.55,.80,q.y);
+    t -= .152*spot(q,vec2(.279,.598),vec2(.215,.147))+.10*spot(q,vec2(.78,.365),vec2(.35,.13));
+    t += .087*spot(q,vec2(.73,.513),vec2(.22,.15));
+  }
+  float slant = dot(v,vec2(.91,.38));
+  t += strength*(.1*slant+.083*(seed-.5));
+  vec3 c=ramp(t);
+  float rim = bell((d-.487)/.023);
+  float lip = bell((d-.448)/.018);
+  float left = bell((uv.x-.02)/.161), right=bell((uv.x-1.)/.133);
+  vec3 glint=mix(vec3(.41,.96,1.),vec3(1.,.61,.22),smoothstep(.13,.8,uv.x));
+  float sheen = bell((slant-.25*sin(angle))/.19);
+  c *= 1.+strength*(.27*slant-.056*rim+.055*(seed-.5));
+  c += strength*(glint*(.06*sheen+.131*lip+.051*rim)-.06*bell((d-.504)/.008));
+  float sideLight = (right*1.15+left)*smoothstep(-.18,.4,v.x*sign(uv.x-.5));
+  c+=strength*vec3(.146,.081,0.)*left*bell((q.y-.56)/.29);
+  c = mix(c,mix(vec3(1.,.71,.32),vec3(.76,.64,.54),seed),.69*sideLight*strength);
   return c;
 }
 
-vec3 lens(vec2 uv, vec2 px, float pitch) {
-  vec2 p = px-(vec2(.50,.522)*R+off*R.y);
-  float r = length(p);
-  vec2 n = p/max(r,.001);
-  float x = fract(r/pitch);
-  float slope = sin(TAU*(x-.15));
-  float light = dot(n,vec2(-.68,-.73));
-  vec2 ray = n*slope*.031*strength;
-  float t = field(uv+ray);
-  if (shape==0) t += .12*spot(uv,vec2(.49,.48),vec2(.38,.18))-.14+.13*uv.y;
-  vec3 c = ramp(t);
-  float shine = max(0.,light*slope+.12);
-  c *= 1.+strength*(.12*light*slope-.18*bell((x-.90)/.21));
-  c += strength*vec3(1.,.91,.72)*(.32*shine*shine+.095*bell((x-.24)/.115));
+// The sloped face and the sharp step of each ring catch light at different angles.
+vec3 lens(vec2 uv, vec2 px) {
+  vec2 p = px-vec2(.5,.52)*R;
+  float pitch = scale/16.;
+  float radius = length(p)/pitch;
+  vec2 n = p/max(length(p),.001);
+  float f=fract(radius);
+  vec2 key = vec2(cos(phase-.6),sin(phase-.6));
+  float alignment=dot(n,key);
+  vec2 q=flow(plane(uv)+strength*n*(.058-.104*f));
+  float t=shapeAt(q);
+  if (shape==0) {
+    float y=q.y+.11*(.5-q.x);
+    t=.012+.445*smoothstep(.206,.47,y)+.475*smoothstep(.751,1.078,y);
+    t+=.154*spot(q,vec2(.022,.94),vec2(.21,.155));
+    t-=.331*spot(q,vec2(.788,.403),vec2(.277,.18))+.215*spot(q,vec2(.522,.731),vec2(.3,.225));
+  }
+  float peak = smoothstep(.1,.95,f);
+  float valley = bell((f-.12)/.27);
+  float outer = smoothstep(.152,.495,abs(uv.x-.5))*clamp(.43+.51*uv.y+.31*uv.x,0.,1.);
+  vec3 c=ramp(t+.102*strength*(f-.5)*alignment);
+  float glow=.5+.5*sin(phase*2.-radius*.36+.5);
+  c = mix(c,vec3(.07,.054,.17),clamp(outer*strength*valley*(.52+.108*alignment),0.,.9));
+  c *= 1.+strength*(.062*(peak-.68)-.058*valley);
+  c += strength*vec3(1.,.78,.44)*(.161*bell((f-.886)/.151)*(.84+.36*alignment)+.095*glow*peak);
+  if (radius<1.) {
+    vec2 u=p/pitch;
+    c=ramp(t+.11*strength*dot(u,key));
+    c+=strength*(.31*spot(u,vec2(-.32,-.37)+.16*key,vec2(.23))+.098*bell((radius-.9)/.15));
+  }
   return c;
 }
 
-vec3 rain(vec2 uv, vec2 px, float pitch) {
-  vec2 q = px/vec2(pitch,pitch*8.);
-  q.y -= .16*time;
-  q.x += .24*noise(q*.66);
-  float d = noise(q);
-  float ripples = .69*(d-.5)+.39*(noise(q*2.78)-.5)+.24*(noise(q*5.8)-.5);
-  float streak = smoothstep(.42,.76,d);
-  vec2 ray = vec2(.065*ripples,.37*ripples-.07*streak)*strength;
-  float t = field(uv+ray);
-  if (shape==0) t = 1.35*t-.38+.15*sin(uv.x*3.3+uv.y*4.2);
-  vec3 c = ramp(t);
-  c += strength*(.095*streak*streak+.12*ripples)*vec3(.76,.86,1.);
+vec3 wave(vec2 uv, vec2 px) {
+  float y=uv.y;
+  float t=phase*2.;
+  float bend=sin(y*14.1-2.96-.54*sin(phase)) + .267*sin(y*24.8+.92-.48*sin(t));
+  float x=fract((px.x-R.x*.5)/(min(R.x,.84*R.y)*tex/18.)-2.05*bend+.5);
+  float slope = cos(3.14*x);
+  vec2 ray = vec2(.149*slope, .067*slope+.027*cos(TAU*x));
+  vec2 q = flow(plane(uv)+strength*ray);
+  float color=shapeAt(q);
+  if (shape==0) {
+    color=.00+.518*smoothstep(.18,.525,q.y)+.37*smoothstep(.575,.942,q.y);
+    color-=.172*spot(q,vec2(.185,.33),vec2(.203,.186))+.168*spot(q,vec2(.76,.72),vec2(.229,.155));
+    color+=.208*spot(q,vec2(.461,.814),vec2(.298,.107))+.097*spot(q,vec2(.40,.452),vec2(.26,.099));
+    color-=.179*spot(q,vec2(.915,.346),vec2(.267,.172));
+  }
+  vec3 c = ramp(color);
+  float edge = bell((x-.06)/.191);
+  float spec = bell((x-.48)/.29);
+  float highlight = .5+.5*cos(phase*2.-uv.x*6.+uv.y*6.);
+  c *= 1.+strength*(.084*spec-.233*edge+.042*slope);
+  c += strength*(.26*bell((q.y-.54)/.198)*bell((x-.82)/.134)*vec3(1.,.73,.23)
+    +.221*spot(q,vec2(.964,.66),vec2(.165,.214))*vec3(.13,.49,1.)
+    +(.34+.18*highlight)*bell((uv.x-.03)/.158)*bell((x-.66)/.32)*vec3(.77,.83,.67));
+  return c;
+}
+
+vec3 rain(vec2 uv, vec2 px) {
+  float pitch=scale/42.;
+  vec2 p = px/vec2(pitch, pitch*11.);
+  p.x += .164*noise(p*.593);
+  vec2 v = p-vec2(.12*sin(phase),time*.86);
+  float bead=noise(v);
+  float trail=noise(v*vec2(2.15,1.74)+vec2(3.,time*.62));
+  float ripple=noise(v*vec2(4.5,2.3));
+  float curvature = (bead-.5)*.51+(trail-.5)*.30+(ripple-.5)*.14;
+  float flash = bell((bead-.64)/.057)*smoothstep(.23,.76,trail);
+  vec2 q = flow(plane(uv)+strength*vec2(.073*curvature,.375*curvature));
+  float t = shapeAt(q);
+  if (shape==0) {
+    float horizon=q.y+.164*(q.x-.5);
+    t=.012+.375*smoothstep(.25,.502,horizon)+.275*smoothstep(.48,.794,q.y);
+    t+=.432*smoothstep(.84,.978,horizon)+.125*spot(q,vec2(.866,.696),vec2(.126,.162));
+    t+=.226*spot(q,vec2(-.04,.598),vec2(.346,.151))-.104*spot(q,vec2(.46,.646),vec2(.214,.261));
+  }
+  vec3 c=ramp(t);
+  float streak=pow(bead,5.)*trail;
+  float line = pow(abs(2.*trail-1.),4.)*smoothstep(.16,.65,bead);
+  c = mix(c,ramp(t+.31*sign(curvature)),.72*strength*line);
+  c += .15*strength*line*vec3(.98,.92,.82);
+  c+=strength*(.043*flash+.183*streak+.066*curvature)*vec3(.82,.81,1.);
+  return c;
+}
+
+vec3 crackle(vec2 uv, vec2 px) {
+  float pitch=scale/6.65;
+  vec2 p=px/pitch;
+  p+=.44*(vec2(noise(p*.85),noise(p*.82+5.))-.5);
+  p+=.175*(vec2(noise(p*2.4),noise(p*2.8+14.))-.5);
+  Cell h=findCell(p,.985);
+  vec2 ray = (h.seed-.5)*vec2(.24,.171)+.012*h.v;
+  vec2 q=flow(plane(uv-strength*h.v*pitch/R)+strength*ray);
+  float t=shapeAt(q);
+  if (shape==2) {
+    float front=q.y+.023*sin(7.*q.x+phase);
+    t=.497*smoothstep(.211,.425,front)-.154*spot(q,vec2(.4,.347),vec2(.23,.081));
+    t+=.125*spot(q,vec2(.255,.51),vec2(.44,.115));
+    t+=.374*spot(q,vec2(.681,.637),vec2(.35,.084));
+    t+=.188*spot(q,vec2(.061,.696),vec2(.104,.12));
+    t+=.118*spot(q,vec2(.052,.96),vec2(.097,.087));
+    t-=.35*spot(q,vec2(.295,.806),vec2(.24,.082));
+  }
+  float contrast=smoothstep(.018,.33,t);
+  t+=strength*(.332*(h.seed.x-.5)*contrast+.062*dot(h.v,h.seed));
+  if (shape==2) {
+    float reflection=spot(flow(plane(uv)),vec2(.635,.64),vec2(.354,.076));
+    t=mix(t,.95+.16*(h.seed.y-.5),reflection*.78);
+    t-=.034*smoothstep(.72,.9,q.y);
+  }
+  float rim=1.-smoothstep(0.,.005+.76/(pitch*unit),h.edge);
+  vec3 c=ramp(t);
+  float shine=dot(h.normal,vec2(cos(phase), sin(phase)));
+  c *= 1.+strength*(.16*dot(h.v,vec2(.86,-.93))-.094*rim);
+  c += strength*rim*max(.0,.11+.095*shine);
   return c;
 }
 
 void main() {
-  vec2 px = vec2(gl_FragCoord.x,R.y*unit-gl_FragCoord.y)/unit;
-  vec2 uv = px/R;
-  float side = min(R.x,R.y)*tex;
+  vec2 px=vec2(gl_FragCoord.x,R.y*unit-gl_FragCoord.y)/unit;
+  vec2 uv=px/R;
+  phase = TAU*time/12.;
+  scale = min(R.x,.54*R.y)*tex;
   vec3 c;
-  if (surf==0) c = flutes(uv,px,side/24.,false);
-  else if (surf==1) c = frost(uv,px);
-  else if (surf==2) c = cells(uv,px,side/9.,false);
-  else if (surf==3) c = blockGlass(uv,px,side/2.);
-  else if (surf==4) c = prism(uv,px,side/3.);
-  else if (surf==5) c = scales(uv,px,side/6.);
-  else if (surf==6) c = lens(uv,px,side/16.);
-  else if (surf==7) c = flutes(uv,px,side/20.,true);
-  else if (surf==8) c = rain(uv,px,side/31.);
-  else c = cells(uv,px,side/6.,true);
-  vec2 grain = random2(floor(gl_FragCoord.xy));
-  outColor = vec4(clamp(c+.033*(grain.x+grain.y-1.),0.,1.),1.);
+  if (surf==0) c = reeded(uv,px);
+  else if (surf==1) c = frosted(uv,px);
+  else if (surf==2) c = hammered(uv,px);
+  else if (surf==3) c = blocks(uv,px);
+  else if (surf==4) c = prism(uv,px);
+  else if (surf==5) c = scales(uv,px);
+  else if (surf==6) c = lens(uv,px);
+  else if (surf==7) c = wave(uv,px);
+  else if (surf==8) c = rain(uv,px);
+  else c = crackle(uv,px);
+  vec2 grain = random2(floor(px*min(unit,2.)));
+  outColor=vec4(clamp(c+.047*(grain.x+grain.y-1.),0.,1.),1.);
 }

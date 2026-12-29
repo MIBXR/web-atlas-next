@@ -1,16 +1,16 @@
 // Presets are visual fits to the two sets of posters. Coordinates use canvas heights.
 const glass = {
   // shape, size, speed, texture, strength, x, y, phase
-  reeded:   [1, 1.05, .45, 1,    .95, 0,     .045, 0],
-  frosted:  [2, 1.1,  .4,  .9,   .85, 0,     .03,  1.4],
-  hammered: [2, .95,  .5,  .95,  1,   0,     0,    1.6],
-  block:    [0, 1.05, .45, 1,    1,   0,     .025, 0],
-  prism:    [0, 1,    .35, 1,    1,   0,     0,    .5],
-  fishscale:[0, 1.05, .4,  1,    1,   0,     .05,  2.4],
-  bullseye: [0, 1,    .35, 1,    1,   0,     0,    4.8],
-  wave:     [0, 1,    .5,  .95,  1,   0,    -.03,  0],
-  rain:     [0, 1,    .65, .8,   1,   0,    -.045, 1.8],
-  crackle:  [2, 1,    .35, 1.05, 1,   0,     .06,  2.6],
+  reeded:    [1, 1, 1,    1, 1, 0, 0, 0],
+  frosted:   [2, 1, 1.05, 1, 1, 0, 0, 0],
+  hammered:  [2, 1, .95,  1, 1, 0, 0, 0],
+  block:     [0, 1, .85,  1, 1, 0, 0, 0],
+  prism:     [0, 1, .90,  1, 1, 0, 0, 0],
+  fishscale: [0, 1, 1,    1, 1, 0, 0, 0],
+  bullseye:  [0, 1, 1.05, 1, 1, 0, 0, 0],
+  wave:      [0, 1, .90,  1, 1, 0, 0, 0],
+  rain:      [0, 1, .95,  1, 1, 0, 0, 0],
+  crackle:   [2, 1, .85,  1, 1, 0, 0, 0],
 };
 
 const texture = {

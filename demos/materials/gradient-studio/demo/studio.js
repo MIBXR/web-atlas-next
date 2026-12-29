@@ -10,6 +10,7 @@ const icon = component => h(component, { 'aria-hidden': true });
 const pick = list => list[Math.floor(Math.random() * list.length)];
 const labels = ['线性', '径向', '网格', '丝带'];
 const family = id => isGlass(id) ? 'glass' : 'texture';
+const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 
 function saveBlob(blob, name) {
   const link = document.createElement('a');
@@ -103,6 +104,9 @@ export function Studio({ groups, selected, look, setLook, generation, enter, act
   const [state, setState] = useState('pending');
   const [attempt, setAttempt] = useState(0);
   const [saving, setSaving] = useState(false);
+  const [compare, setCompare] = useState(false);
+  const [motionEnabled, setMotionEnabled] = useState(() => !reducedMotion.matches);
+  const live = motionEnabled ? look : { ...look, speed: 0 };
   const engine = useRef(null);
   const speed = useRef(look.speed);
   const origin = family(selected.id);
@@ -113,14 +117,22 @@ export function Studio({ groups, selected, look, setLook, generation, enter, act
   const title = code + ' · ' + selected.name;
   const promptTitle = current === 'glass' ? '本库玻璃提示词' : 'Sujin 原版提示词';
   const change = patch => setLook(value => ({ ...value, ...patch }));
-  const reset = () => enter('studio', selected.id);
+  function reset() {
+    enter('studio', selected.id);
+    if (look.speed === 0) change({ speed: 0 });
+  }
   const step = delta => {
     const list = groups[origin];
     enter('studio', list[(index + delta + list.length) % list.length].id);
   };
   useEffect(() => {
-    engine.current?.update(look, true);
-    speed.current = look.speed;
+    const sync = () => setMotionEnabled(!reducedMotion.matches);
+    reducedMotion.addEventListener('change', sync);
+    return () => reducedMotion.removeEventListener('change', sync);
+  }, []);
+  useEffect(() => {
+    engine.current?.update(live, true);
+    if (look.speed > 0) speed.current = look.speed;
     setTab('surface');
   }, [generation]);
   useEffect(() => {
@@ -153,9 +165,12 @@ export function Studio({ groups, selected, look, setLook, generation, enter, act
     return h(Slider, { label, min, max, step: .05, value: look[key], format: n => n.toFixed(2) + '×',
       onValueChange: value => change({ [key]: value }) });
   }
-  function toggleMotion() {
-    if (look.speed) speed.current = look.speed;
-    change({ speed: look.speed ? 0 : speed.current || 1 });
+  function setSpeed(value) {
+    if (value > 0) {
+      setMotionEnabled(true);
+      speed.current = value;
+    }
+    change({ speed: value });
   }
   return h(Fragment, null,
     h('header', { className: 'material-toolbar studio-title' },
@@ -168,16 +183,24 @@ export function Studio({ groups, selected, look, setLook, generation, enter, act
         h(Button, { variant: 'secondary', size: 'sm', onClick: () => enter(origin) }, '返回总览'))),
     h('div', { className: 'studio' },
       h('section', { className: 'visual' },
-        h('div', { className: 'canvas-frame' },
-          h(Stage, { key: attempt, look, change, engine, programs,
-            onFailure: () => setState('failed'), onReady: () => setState('ready') }),
+        h('div', { className: 'canvas-frame' + (compare ? ' compare' : '') },
+          compare && h('figure', { className: 'pane' },
+            h('figcaption', null, '原图'),
+            h('img', { alt: selected.zh + ' 原图主体', src: selected.image })),
+          h('figure', { className: 'pane' },
+            compare && h('figcaption', null, '实时渲染'),
+            h(Stage, { key: attempt, look: live, change, engine, programs,
+              onFailure: () => setState('failed'), onReady: () => setState('ready') })),
           state === 'pending' && h('span', { className: 'waiting', role: 'status' }, '正在绘制渐变…'),
           state === 'failed' && h('div', { className: 'webgl-fallback' },
             h('p', { role: 'alert' }, '无法绘制 WebGL2 渐变，仍可查看原图和提示词。'),
             h(Button, { size: 'sm', variant: 'secondary', onClick: () => { setState('pending'); setAttempt(attempt + 1); } }, '重试'))),
+        h('div', { className: 'motion-controls' },
+          h(Button, { size: 'sm', variant: 'secondary', 'aria-label': live.speed ? '暂停' : '播放',
+            title: live.speed ? '暂停' : '播放', onClick: () => setSpeed(live.speed ? 0 : speed.current || 1) }, icon(live.speed ? Pause : Play)),
+          h(Slider, { label: '流动速度', value: live.speed, min: 0, max: 2.5, step: .05, format: n => n.toFixed(2) + '×', onValueChange: setSpeed })),
         h('div', { className: 'material-actions transport' },
-          h(Button, { size: 'sm', variant: 'secondary', 'aria-label': look.speed ? '暂停' : '播放',
-            title: look.speed ? '暂停' : '播放', onClick: toggleMotion }, icon(look.speed ? Pause : Play)),
+          h(Button, { size: 'sm', variant: compare ? 'primary' : 'secondary', 'aria-pressed': compare, onClick: () => setCompare(!compare) }, '并排对照'),
           h(Button, { size: 'sm', variant: 'ghost', onClick: shuffle }, icon(Shuffle), '随机'),
           h(Button, { size: 'sm', variant: 'ghost', onClick: reset }, icon(RotateCcw), '重置'),
           h(Button, { size: 'sm', disabled: state !== 'ready', loading: saving, onClick: save }, icon(Download), '保存 PNG'))),
@@ -191,13 +214,13 @@ export function Studio({ groups, selected, look, setLook, generation, enter, act
           h('div', { className: 'shape-grid' }, labels.map((label, shape) =>
             h(Button, { key: shape, size: 'sm', 'aria-pressed': look.shape === shape,
               variant: look.shape === shape ? 'primary' : 'secondary', onClick: () => change({ shape, x: 0, y: 0 }) }, label))),
-          tune('size', '尺寸', .5, 2.5), tune('speed', '速度', 0, 2.5)),
+          tune('size', '尺寸', .5, 2.5)),
         tab === 'surface' && h(SurfacePanel, { key: generation, groups, look, change, tune }))),
     h('div', { className: 'material-actions exports' },
       h(Button, { size: 'sm', variant: 'ghost', onClick: () => setDialog(current) }, icon(BookOpen), '阅读提示词'),
       h(Button, { size: 'sm', variant: 'secondary',
         onClick: () => feedback.copy(prompts[current], '已复制' + promptTitle) }, icon(Copy), current === 'glass' ? '复制玻璃提示词' : '复制原版提示词'),
-      h(Button, { size: 'sm', onClick: () => feedback.copy(stylePrompt(look, prompts[current], work), '已复制当前样式') }, icon(Copy), '复制当前样式')),
+      h(Button, { size: 'sm', onClick: () => feedback.copy(stylePrompt(live, prompts[current], work), '已复制当前样式') }, icon(Copy), '复制当前样式')),
     h('p', { className: 'observation' }, h('strong', null, '原作观察 · ' + work.name), '　', work.observation),
     h(Dialog, { open: dialog === 'original', onOpenChange: open => !open && setDialog('') },
       h(DialogContent, { title: title + ' · 原图', className: 'original-dialog' },

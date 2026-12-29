@@ -43,23 +43,60 @@
   grid-template-columns: minmax(0, 1fr) clamp(270px, 33%, 340px);
   gap: var(--space-4);
 }
-.visual { display: flex; flex-direction: column; gap: var(--space-2); }
+.visual { display: flex; flex-direction: column; gap: var(--space-2); min-width: 0; }
 .canvas-frame {
   position: relative;
-  min-height: clamp(320px, 50vh, 620px);
+  min-height: clamp(310px, 47vh, 620px);
   flex: 1;
   border-radius: var(--radius-control);
   overflow: hidden;
   background: #07080f;
 }
-.canvas-frame canvas {
+.pane {
+  margin: 0;
   position: absolute;
   inset: 0;
+}
+.canvas-frame canvas, .pane img {
+  display: block;
   width: 100%;
   height: 100%;
+}
+.canvas-frame canvas {
   cursor: grab;
   touch-action: none;
 }
+.canvas-frame.compare {
+  display: flex;
+  min-height: clamp(396px, 63vh, 680px);
+  justify-content: center;
+  align-items: center;
+  column-gap: var(--space-3);
+  background: var(--surface-muted);
+  container-type: size;
+}
+.compare .pane {
+  position: relative;
+  width: min(calc((100cqh - 46px) * 744 / 3000), 46cqw);
+  aspect-ratio: 744 / 3000;
+  margin-top: 24px;
+}
+.compare .pane :is(img, canvas) {
+  position: absolute;
+  inset: 0;
+  object-position: top;
+  object-fit: cover;
+}
+.compare figcaption {
+  position: absolute;
+  bottom: calc(100% + 5px);
+  width: 100%;
+  text-align: center;
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+.motion-controls { display: flex; align-items: center; gap: var(--space-3); }
+.motion-controls > button { flex: none; }
 .canvas-frame canvas:active { cursor: grabbing; }
 .webgl-fallback, .waiting {
   position: absolute;
@@ -72,7 +109,7 @@
   background: var(--surface-muted);
 }
 .transport { gap: 3px; }
-.transport button { padding-inline: 8px; }
+.transport button { padding-inline: 6px; }
 .transport button:last-child { margin-left: auto; }
 .settings {
   min-width: 0;
@@ -132,6 +169,7 @@
   .prints { grid-template-columns: repeat(5, minmax(0, 1fr)); row-gap: 4px; }
   .studio { grid-template-columns: minmax(0, 1fr); gap: var(--space-3); }
   .canvas-frame { min-height: clamp(180px, 33vh, 310px); }
+  .canvas-frame.compare { min-height: clamp(350px, 62vh, 540px); }
   .exports button { flex: auto; }
   .studio-title .material-actions { gap: 3px; }
   .studio-title button { padding-inline: 8px; }

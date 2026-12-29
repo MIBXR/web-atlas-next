@@ -12,7 +12,10 @@ export const isGlass = id => glassIds.includes(id);
 const vertex = `#version 300 es
 void main(){vec2 p=vec2(gl_VertexID%2*4-1,gl_VertexID/2*4-1);gl_Position=vec4(p,0,1);}`;
 
-function compile(gl, fragment, ids) {
+function compile(gl, source, index) {
+  // Specialize the material branch at the GLSL entry point, after uniform declarations.
+  const entry = source.indexOf('void main(');
+  const fragment = source.slice(0, entry) + '\n#define surf ' + index + '\n' + source.slice(entry);
   const program = gl.createProgram();
   for (const [type, source] of [[gl.VERTEX_SHADER, vertex], [gl.FRAGMENT_SHADER, fragment]]) {
     const shader = gl.createShader(type);
@@ -27,7 +30,7 @@ function compile(gl, fragment, ids) {
     gl.deleteProgram(program);
     return null;
   }
-  const keys = ['R', 'unit', 'time', 'K', 'shape', 'surf', 'size', 'tex', 'off', 'strength'];
+  const keys = ['R', 'unit', 'time', 'K', 'shape', 'size', 'tex', 'off', 'strength'];
   const u = Object.fromEntries(keys.map(key => [key, gl.getUniformLocation(program, key)]));
 
   function paint(look, width, height, unit, time) {
@@ -38,7 +41,6 @@ function compile(gl, fragment, ids) {
     const colors = [...look.colors, look.colors[0]];
     gl.uniform3fv(u.K, colors.flatMap(hex => [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16) / 255)));
     gl.uniform1i(u.shape, look.shape);
-    gl.uniform1i(u.surf, ids.indexOf(look.surface));
     if (u.strength) gl.uniform1f(u.strength, look.strength);
     gl.uniform1f(u.size, look.size);
     gl.uniform1f(u.tex, look.texture);
@@ -51,12 +53,14 @@ function compile(gl, fragment, ids) {
 function renderer(canvas, sources) {
   const gl = canvas.getContext('webgl2', { antialias: false });
   if (!gl) return null;
-  const glass = compile(gl, sources.glass, glassIds);
-  const texture = compile(gl, sources.texture, textureIds);
-  if (!glass || !texture) {
-    glass?.dispose();
-    texture?.dispose();
-    return null;
+  const programs = new Map();
+  function program(id) {
+    if (!programs.has(id)) {
+      const glass = isGlass(id);
+      const index = (glass ? glassIds : textureIds).indexOf(id);
+      programs.set(id, compile(gl, glass ? sources.glass : sources.texture, index));
+    }
+    return programs.get(id);
   }
 
   function draw(look, width, height, unit, time, previous, progress) {
@@ -64,7 +68,7 @@ function renderer(canvas, sources) {
     if (canvas.width !== w) canvas.width = w;
     if (canvas.height !== h) canvas.height = h;
     gl.viewport(0, 0, w, h);
-    const paint = style => (isGlass(style.surface) ? glass : texture).paint(style, width, height, unit, time);
+    const paint = style => programs.get(style.surface).paint(style, width, height, unit, time);
     if (!previous) return paint(look);
     paint(previous);
     const cut = Math.round(w * progress);
@@ -76,12 +80,12 @@ function renderer(canvas, sources) {
     gl.clear(gl.COLOR_BUFFER_BIT);
     gl.disable(gl.SCISSOR_TEST);
   }
-  return { draw, dispose() { glass.dispose(); texture.dispose(); } };
+  return { draw, program, dispose() { for (const item of programs.values()) item?.dispose(); } };
 }
 
 export function attachGradient(canvas, sources, initial, onLoss, onReady) {
   const main = renderer(canvas, sources);
-  if (!main) return null;
+  if (!main?.program(initial.surface)) return null;
   let look = initial, previous, start, frame, last, time = initial.phase;
   let visible = true, dirty = true, scale = 1, slowFrames = 0;
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
@@ -89,9 +93,9 @@ export function attachGradient(canvas, sources, initial, onLoss, onReady) {
     frame = 0;
     const { clientWidth: width, clientHeight: height } = canvas;
     if (!visible || !width || !height) return;
-    const moving = !motion.matches && look.speed > 0;
-    if (moving && last && now - last < 200) {
-      time += (now - last) * look.speed / 1000;
+    const moving = look.speed > 0;
+    if (moving && last) {
+      time += Math.min(now - last, 200) * look.speed / 1000;
       slowFrames = now - last > 26 ? slowFrames + 1 : Math.max(0, slowFrames - 1);
       if (slowFrames > 40 && scale > .4) {
         scale *= .75;
@@ -129,6 +133,10 @@ export function attachGradient(canvas, sources, initial, onLoss, onReady) {
 
   return {
     update(next, resetClock = false) {
+      if (next.surface !== look.surface && !main.program(next.surface)) {
+        onLoss();
+        return;
+      }
       if (resetClock) {
         time = next.phase;
         last = 0;
