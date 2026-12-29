@@ -47,6 +47,17 @@ async function renderStrip(group) {
       const sources = { texture: await read('assets/gradient.frag'), glass: await read('demo/glass.frag') };
       const colors = paletteOptions(glass.works);
       const width = 160, height = 646, swatchHeight = 234;
+      const startTime = 8.8;
+      const textureScale = [1, .52, .59, .54, .76, 1/3.375, 1.05, 1, .86, .48];
+      if (group === 'texture') {
+        // Supply a common projection to Sujin's surface pass only while rendering the overview.
+        const projection = await read('source/panorama.glsl');
+        const split = sources.texture.indexOf('float S(vec2');
+        const helpers = sources.texture.slice(0, split);
+        const materials = sources.texture.slice(split);
+        sources.texture = helpers + '\n#define START_TIME ' + startTime + '\n'
+          + projection.replace('#include "surface-pass"', materials);
+      }
       const output = document.createElement('canvas');
       output.width = works.length * width;
       output.height = height + swatchHeight;
@@ -78,12 +89,19 @@ async function renderStrip(group) {
       gl.uniform2f(gl.getUniformLocation(program, 'pixels'), width, swatchHeight / 5);
       gl.uniform1i(gl.getUniformLocation(program, 'glass'), Number(group === 'glass'));
 
-      const cards = works.map(work => {
+      const cards = works.map((work, column) => {
         const canvas = document.createElement('canvas');
         canvas.style.cssText = 'position:absolute;inset:0;width:' + width + 'px;height:' + height + 'px';
         document.body.append(canvas);
         canvas.getContext('webgl2', { antialias: false, preserveDrawingBuffer: true });
         const look = cardLook(work, colors);
+        if (group === 'texture') {
+          // Camera offsets are measured in canvas heights. Each view begins where its neighbor ends.
+          Object.assign(look, {
+            shape: 3, size: 1, x: -column * width / height, y: 0,
+            phase: startTime, speed: 1, texture: textureScale[column],
+          });
+        }
         const engine = attachGradient(canvas, sources, { ...look, speed: 0 }, () => { throw Error(work.id); });
         if (!engine) throw Error('WebGL2 unavailable for ' + work.id);
         return { canvas, look, engine };
